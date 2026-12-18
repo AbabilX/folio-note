@@ -1,32 +1,61 @@
-import { useRef, useState, type WheelEvent } from "react";
-import type { Space } from "../../../lib/types";
+import { useEffect, useRef, type RefObject, type WheelEvent } from "react";
 import { useSpacesStore } from "../../../stores/spaces-store";
-import { emptySwipe, readSwipe } from "./swipe-gesture";
+import { followFinger, pickAxis, releaseStep, type Axis } from "./swipe-gesture";
+import { useSlide } from "./use-slide";
 
-export type SlideDirection = "none" | "left" | "right";
+const GESTURE_END_MS = 90;
 
-export function useSpaceSwipe(spaces: Space[], activeSpaceId: number | null) {
-  const swipe = useRef(emptySwipe());
+export function useSpaceSwipe(container: RefObject<HTMLElement | null>) {
+  const spaces = useSpacesStore((state) => state.spaces);
+  const activeSpaceId = useSpacesStore((state) => state.activeSpaceId);
   const step = useSpacesStore((state) => state.step);
-  const [shownSpaceId, setShownSpaceId] = useState(activeSpaceId);
-  const [slide, setSlide] = useState<SlideDirection>("none");
+  const slide = useSlide();
+  const axis = useRef<Axis>("none");
+  const busy = useRef(false);
+  const endTimer = useRef<number | undefined>(undefined);
+  const lastIndex = useRef(-1);
 
-  if (shownSpaceId !== activeSpaceId) {
-    const before = spaces.findIndex((space) => space.id === shownSpaceId);
-    const after = spaces.findIndex((space) => space.id === activeSpaceId);
-    setShownSpaceId(activeSpaceId);
-    setSlide(before === -1 ? "none" : after > before ? "left" : "right");
+  const index = spaces.findIndex((space) => space.id === activeSpaceId);
+  const canGoBack = index > 0;
+  const canGoNext = index >= 0 && index < spaces.length - 1;
+
+  useEffect(() => {
+    if (index === -1) return;
+    const before = lastIndex.current;
+    lastIndex.current = index;
+    if (busy.current || before === -1 || before === index) return;
+    slide.enterFrom(index > before ? 1 : -1, width());
+  }, [index]);
+
+  function width() {
+    return container.current?.offsetWidth ?? 240;
+  }
+
+  function finishGesture() {
+    axis.current = "none";
+    if (busy.current) return;
+    const direction = releaseStep(slide.current(), width(), canGoBack, canGoNext);
+    if (direction === 0) {
+      slide.settle();
+      return;
+    }
+    busy.current = true;
+    slide.leaveTo(direction, width(), () => {
+      step(direction);
+      slide.enterFrom(direction, width(), () => {
+        busy.current = false;
+      });
+    });
   }
 
   function onWheel(event: WheelEvent) {
-    const result = readSwipe(swipe.current, {
-      deltaX: event.deltaX,
-      deltaY: event.deltaY,
-      time: event.timeStamp,
-    });
-    swipe.current = result.state;
-    if (result.step !== 0) step(result.step);
+    window.clearTimeout(endTimer.current);
+    endTimer.current = window.setTimeout(finishGesture, GESTURE_END_MS);
+    if (busy.current) return;
+    axis.current = pickAxis(axis.current, event.deltaX, event.deltaY);
+    if (axis.current !== "x") return;
+    slide.drag(followFinger(slide.current(), event.deltaX, canGoBack, canGoNext, width()));
   }
 
-  return { onWheel, slide };
+  return { onWheel, offset: slide.offset, animating: slide.animating };
 }

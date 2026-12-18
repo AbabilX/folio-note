@@ -1,31 +1,36 @@
-export interface SwipeState {
-  total: number;
-  used: boolean;
-  lastTime: number;
+export type Axis = "none" | "x" | "y";
+
+const AXIS_PICK_DISTANCE = 4;
+const EDGE_RESISTANCE = 0.3;
+const MAX_THRESHOLD = 70;
+
+export function pickAxis(axis: Axis, deltaX: number, deltaY: number): Axis {
+  if (axis !== "none") return axis;
+  if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < AXIS_PICK_DISTANCE) return "none";
+  return Math.abs(deltaX) > Math.abs(deltaY) ? "x" : "y";
 }
 
-export interface WheelInput {
-  deltaX: number;
-  deltaY: number;
-  time: number;
+export function followFinger(
+  offset: number,
+  deltaX: number,
+  canGoBack: boolean,
+  canGoNext: boolean,
+  width: number,
+): number {
+  let next = offset - deltaX;
+  const blocked = (next < 0 && !canGoNext) || (next > 0 && !canGoBack);
+  if (blocked) next = offset - deltaX * EDGE_RESISTANCE;
+  return Math.max(-width, Math.min(width, next));
 }
 
-const SWITCH_DISTANCE = 80;
-const GESTURE_GAP_MS = 180;
-
-export function emptySwipe(): SwipeState {
-  return { total: 0, used: false, lastTime: -Infinity };
-}
-
-export function readSwipe(state: SwipeState, input: WheelInput): { state: SwipeState; step: 1 | -1 | 0 } {
-  const gestureEnded = input.time - state.lastTime > GESTURE_GAP_MS;
-  const current = gestureEnded ? { ...emptySwipe(), lastTime: input.time } : { ...state, lastTime: input.time };
-
-  const mostlyVertical = Math.abs(input.deltaY) > Math.abs(input.deltaX);
-  if (mostlyVertical || current.used) return { state: current, step: 0 };
-
-  const total = current.total + input.deltaX;
-  if (Math.abs(total) < SWITCH_DISTANCE) return { state: { ...current, total }, step: 0 };
-
-  return { state: { ...current, total: 0, used: true }, step: total > 0 ? 1 : -1 };
+export function releaseStep(
+  offset: number,
+  width: number,
+  canGoBack: boolean,
+  canGoNext: boolean,
+): 1 | -1 | 0 {
+  const threshold = Math.min(MAX_THRESHOLD, width / 4);
+  if (offset <= -threshold && canGoNext) return 1;
+  if (offset >= threshold && canGoBack) return -1;
+  return 0;
 }

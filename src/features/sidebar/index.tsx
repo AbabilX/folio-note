@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSpacesStore } from "../../stores/spaces-store";
 import { useToastStore } from "../../stores/toast-store";
 import { useTreeStore } from "../../stores/tree-store";
@@ -17,7 +17,8 @@ export function Sidebar() {
   const activeSpaceId = useSpacesStore((state) => state.activeSpaceId);
   const loadTree = useTreeStore((state) => state.load);
   const clearSearch = useSearchStore((state) => state.clear);
-  const { onWheel, slide } = useSpaceSwipe(spaces, activeSpaceId);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const { onWheel, offset, animating } = useSpaceSwipe(sidebarRef);
 
   useEffect(() => {
     if (activeSpaceId === null) return;
@@ -28,11 +29,14 @@ export function Sidebar() {
   const activeSpace = spaces.find((space) => space.id === activeSpaceId) ?? null;
 
   return (
-    <aside className="sb" onWheel={onWheel}>
+    <aside className="sb" ref={sidebarRef} onWheel={onWheel}>
       <div className="sb-drag" data-tauri-drag-region />
-      <SpaceHeader space={activeSpace} />
       <SearchBox />
-      <div className={`sb-slide sb-slide-${slide}`} key={activeSpaceId ?? "none"}>
+      <div
+        className={`sb-slide ${animating ? "sb-slide-animating" : ""}`}
+        style={{ transform: `translateX(${offset}px)` }}
+      >
+        <SpaceHeader space={activeSpace} />
         <TreeView />
       </div>
       <SpaceSwitcher />

@@ -1,60 +1,55 @@
 import { describe, expect, test } from "bun:test";
-import { emptySwipe, readSwipe } from "./swipe-gesture";
+import { followFinger, pickAxis, releaseStep } from "./swipe-gesture";
 
-describe("readSwipe", () => {
-  test("switches forward after enough rightward travel", () => {
-    let state = emptySwipe();
-    let step = 0;
-    for (let time = 0; time < 100; time += 10) {
-      const result = readSwipe(state, { deltaX: 20, deltaY: 0, time });
-      state = result.state;
-      if (result.step !== 0) step = result.step;
-    }
-    expect(step).toBe(1);
+const width = 240;
+
+describe("pickAxis", () => {
+  test("first clear movement decides the axis", () => {
+    expect(pickAxis("none", 12, 2)).toBe("x");
+    expect(pickAxis("none", 2, 12)).toBe("y");
   });
 
-  test("switches backward on leftward travel", () => {
-    let state = emptySwipe();
-    const steps: number[] = [];
-    for (let time = 0; time < 60; time += 10) {
-      const result = readSwipe(state, { deltaX: -30, deltaY: 2, time });
-      state = result.state;
-      steps.push(result.step);
-    }
-    expect(steps.filter((step) => step !== 0)).toEqual([-1]);
+  test("tiny movement decides nothing yet", () => {
+    expect(pickAxis("none", 1, 1)).toBe("none");
   });
 
-  test("switches only once per gesture", () => {
-    let state = emptySwipe();
-    const steps: number[] = [];
-    for (let time = 0; time < 300; time += 10) {
-      const result = readSwipe(state, { deltaX: 40, deltaY: 0, time });
-      state = result.state;
-      steps.push(result.step);
-    }
-    expect(steps.filter((step) => step !== 0).length).toBe(1);
+  test("a decided axis stays for the whole gesture", () => {
+    expect(pickAxis("x", 0, 50)).toBe("x");
+    expect(pickAxis("y", 50, 0)).toBe("y");
+  });
+});
+
+describe("followFinger", () => {
+  test("content moves opposite to scroll delta", () => {
+    expect(followFinger(0, 30, true, true, width)).toBe(-30);
+    expect(followFinger(0, -30, true, true, width)).toBe(30);
   });
 
-  test("a pause ends the gesture so the next swipe counts", () => {
-    let state = emptySwipe();
-    state = readSwipe(state, { deltaX: 100, deltaY: 0, time: 0 }).state;
-    const next = readSwipe(state, { deltaX: 100, deltaY: 0, time: 1000 });
-    expect(next.step).toBe(1);
+  test("pulls with resistance where no space waits", () => {
+    expect(followFinger(0, 30, true, false, width)).toBe(-9);
+    expect(followFinger(0, -30, false, true, width)).toBe(9);
   });
 
-  test("ignores mostly vertical scrolling", () => {
-    let state = emptySwipe();
-    let step = 0;
-    for (let time = 0; time < 100; time += 10) {
-      const result = readSwipe(state, { deltaX: 30, deltaY: 60, time });
-      state = result.state;
-      if (result.step !== 0) step = result.step;
-    }
-    expect(step).toBe(0);
+  test("never moves more than one full width", () => {
+    expect(followFinger(-230, 50, true, true, width)).toBe(-width);
+  });
+});
+
+describe("releaseStep", () => {
+  test("goes to next space past a quarter of the width", () => {
+    expect(releaseStep(-70, width, true, true)).toBe(1);
   });
 
-  test("small wiggles do not switch", () => {
-    const result = readSwipe(emptySwipe(), { deltaX: 50, deltaY: 0, time: 0 });
-    expect(result.step).toBe(0);
+  test("goes back to previous space", () => {
+    expect(releaseStep(70, width, true, true)).toBe(-1);
+  });
+
+  test("snaps back on a short pull", () => {
+    expect(releaseStep(-30, width, true, true)).toBe(0);
+  });
+
+  test("never steps where no space exists", () => {
+    expect(releaseStep(-200, width, true, false)).toBe(0);
+    expect(releaseStep(200, width, false, true)).toBe(0);
   });
 });
