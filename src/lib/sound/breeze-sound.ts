@@ -2,6 +2,8 @@ type WebkitAudioWindow = typeof globalThis & { webkitAudioContext?: typeof Audio
 
 const BREEZE_SECONDS = 1.05;
 const CLOSE_DELAY_MS = 1200;
+const PEAK_GAIN = 0.12;
+const MID_GAIN = 0.068;
 
 function audioContextCtor(): typeof AudioContext | null {
   if (typeof globalThis === "undefined") return null;
@@ -76,8 +78,8 @@ export function playBreezeSound(): () => void {
     band.frequency.exponentialRampToValueAtTime(310, now + BREEZE_SECONDS);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.31, now + 0.28);
-    gain.gain.exponentialRampToValueAtTime(0.17, now + 0.62);
+    gain.gain.exponentialRampToValueAtTime(PEAK_GAIN, now + 0.28);
+    gain.gain.exponentialRampToValueAtTime(MID_GAIN, now + 0.62);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + BREEZE_SECONDS);
 
     source.connect(band);
