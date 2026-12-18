@@ -2,7 +2,7 @@ use super::app_bundle::{backup_path, bundle_from_exe};
 use std::path::Path;
 use std::process::Command;
 
-const APP_NAME: &str = "Folio Note.app";
+const APP_NAME: &str = "Folio Note-beta.app";
 
 fn run(program: &str, args: &[&Path]) -> Result<(), String> {
     let status = Command::new(program).args(args).status().map_err(|error| error.to_string())?;
