@@ -8,7 +8,7 @@ impl Store {
     pub fn list_essentials(&self) -> Result<Vec<Node>> {
         let sql = format!(
             "SELECT {NODE_COLUMNS} FROM nodes, (SELECT node_id, position AS pin_order FROM essentials) AS pins
-             WHERE nodes.id = pins.node_id AND trashed_at IS NULL
+             WHERE nodes.id = pins.node_id AND trashed_at IS NULL AND kind != 'folder'
              ORDER BY pin_order, id"
         );
         let mut statement = self.conn.prepare(&sql).map_err(db_err)?;
@@ -18,7 +18,9 @@ impl Store {
 
     pub fn pin_essential(&self, node_id: i64) -> Result<()> {
         let transaction = self.write_transaction()?;
-        self.get_node(node_id)?;
+        if self.get_node(node_id)?.kind == "folder" {
+            return Err("folders can't be pinned to Essentials".to_string());
+        }
         if self.is_pinned(node_id)? {
             return Ok(());
         }
@@ -33,6 +35,13 @@ impl Store {
             )
             .map_err(db_err)?;
         transaction.commit().map_err(db_err)
+    }
+
+    pub fn clear_folder_pins(&self) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM essentials WHERE node_id IN (SELECT id FROM nodes WHERE kind = 'folder')", [])
+            .map_err(db_err)?;
+        Ok(())
     }
 
     pub fn unpin_essential(&self, node_id: i64) -> Result<()> {

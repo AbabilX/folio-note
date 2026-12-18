@@ -105,6 +105,7 @@ impl Store {
         page_links::rename_old_page_links(&conn)?;
         let store = Self { conn };
         store.seed_spaces()?;
+        store.clear_folder_pins()?;
         Ok(store)
     }
 }

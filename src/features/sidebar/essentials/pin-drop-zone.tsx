@@ -2,14 +2,16 @@ import { useState, type DragEvent } from "react";
 import { carriesNode } from "../drag-drop/drag-data";
 import { useDragStore } from "../drag-drop/drag-store";
 import { useEssentialsStore } from "./essentials-store";
-import { MAX_ESSENTIALS, dropMessage } from "./model/essentials-rules";
+import { MAX_ESSENTIALS, canPin, dropMessage } from "./model/essentials-rules";
+import { useTreeStore } from "../../../stores/tree-store";
 
 export function pinDraggedRow(event: DragEvent) {
   event.preventDefault();
   event.stopPropagation();
   const draggedId = useDragStore.getState().draggedId;
   useDragStore.getState().end();
-  if (draggedId !== null) useEssentialsStore.getState().pin(draggedId);
+  const node = useTreeStore.getState().nodes.find((item) => item.id === draggedId);
+  if (node && canPin(node.kind)) useEssentialsStore.getState().pin(node.id);
 }
 
 export function PinDropZone({ pinCount }: { pinCount: number }) {

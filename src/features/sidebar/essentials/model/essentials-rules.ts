@@ -16,3 +16,7 @@ export function pinRefusal(pins: TreeNode[], nodeId: number): string | null {
   if (isPinned(pins, nodeId)) return null;
   return pins.length >= MAX_ESSENTIALS ? FULL_MESSAGE : null;
 }
+
+export function canPin(kind: TreeNode["kind"]): boolean {
+  return kind !== "folder";
+}

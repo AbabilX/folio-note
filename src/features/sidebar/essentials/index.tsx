@@ -6,7 +6,7 @@ import { carriesNode } from "../drag-drop/drag-data";
 import { useDragStore } from "../drag-drop/drag-store";
 import { EssentialTile } from "./essential-tile";
 import { useEssentialsStore } from "./essentials-store";
-import { MAX_ESSENTIALS } from "./model/essentials-rules";
+import { MAX_ESSENTIALS, canPin } from "./model/essentials-rules";
 import { PinDropZone, pinDraggedRow } from "./pin-drop-zone";
 import "./essentials.css";
 
@@ -30,6 +30,12 @@ function EssentialsGrid({ pins }: { pins: TreeNode[] }) {
   );
 }
 
+function draggedCanPin(draggedId: number | null): boolean {
+  if (draggedId === null) return false;
+  const node = useTreeStore.getState().nodes.find((item) => item.id === draggedId);
+  return node !== undefined && canPin(node.kind);
+}
+
 function useShownAfterDragStart(dragging: boolean) {
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -45,7 +51,7 @@ function useShownAfterDragStart(dragging: boolean) {
 
 export function Essentials() {
   const pins = useEssentialsStore((state) => state.pins);
-  const rowDragging = useDragStore((state) => state.draggedId !== null);
+  const rowDragging = useDragStore((state) => draggedCanPin(state.draggedId));
   const nodes = useTreeStore((state) => state.nodes);
   const liveTick = useLiveSyncStore((state) => state.tick);
 

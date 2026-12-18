@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { makeNode } from "../../tree/test-nodes";
-import { MAX_ESSENTIALS, dropMessage, isPinned, pinRefusal } from "./essentials-rules";
+import { MAX_ESSENTIALS, canPin, dropMessage, isPinned, pinRefusal } from "./essentials-rules";
 
 const pins = (count: number) => Array.from({ length: count }, (_, index) => makeNode(index + 1, null, index));
 
@@ -20,5 +20,13 @@ describe("essentials rules", () => {
     expect(pinRefusal(pins(MAX_ESSENTIALS), 99)).toBe("Essentials is full (12)");
     expect(pinRefusal(pins(MAX_ESSENTIALS), 1)).toBeNull();
     expect(pinRefusal(pins(2), 99)).toBeNull();
+  });
+});
+
+describe("only pages and files can be pinned", () => {
+  test("folders are refused", () => {
+    expect(canPin("folder")).toBe(false);
+    expect(canPin("page")).toBe(true);
+    expect(canPin("file")).toBe(true);
   });
 });
