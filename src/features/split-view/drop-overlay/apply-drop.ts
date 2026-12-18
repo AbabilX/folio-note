@@ -10,8 +10,12 @@ export function mainPageId(): number | null {
 export function applyDrop(action: DropAction) {
   const panes = usePanesStore.getState();
   if (action.type === "open-side") panes.openSide(action.tab, action.place);
-  if (action.type === "open-main") {
-    useTreeStore.getState().select(action.nodeId);
-    panes.setFocused("main");
+  if (action.type === "replace-main" && action.tab.kind === "page") {
+    panes.showMainPage(action.tab);
+    useTreeStore.getState().select(action.tab.nodeId);
+  }
+  if (action.type === "add-main" && action.tab.kind === "page") {
+    panes.addMainTab(action.tab);
+    useTreeStore.getState().select(action.tab.nodeId);
   }
 }

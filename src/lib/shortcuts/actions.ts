@@ -8,7 +8,7 @@ export const SHORTCUT_ACTIONS = [
   { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+B" },
   { id: "toggle-agent-panel", label: "Show or hide the agent panel", group: "Layout", defaultCombo: "Mod+L" },
   { id: "toggle-side-pane", label: "Show or hide the side pane", group: "Layout", defaultCombo: "Mod+\\" },
-  { id: "close-side-tab", label: "Close the side pane tab (when the side pane has focus)", group: "Layout", defaultCombo: "Mod+W" },
+  { id: "close-side-tab", label: "Close the tab of the focused pane (while split)", group: "Layout", defaultCombo: "Mod+W" },
   { id: "duplicate-page", label: "Duplicate the open page", group: "Page", defaultCombo: "Mod+D" },
   { id: "rename-page", label: "Rename the open page", group: "Page", defaultCombo: "Mod+Shift+R" },
   { id: "move-page", label: "Move the open page to…", group: "Page", defaultCombo: "Mod+Shift+P" },

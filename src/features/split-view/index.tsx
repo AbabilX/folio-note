@@ -5,8 +5,9 @@ import { DropHighlight } from "./drop-overlay/drop-highlight";
 import { useContentDrop } from "./drop-overlay/use-content-drop";
 import { useElementWidth } from "./layout/use-element-width";
 import { usePresence } from "../../lib/motion/use-presence";
-import { useUniqueMainPage } from "./layout/use-unique-main-page";
+import { useMainTabsSync } from "./layout/use-main-tabs-sync";
 import { clampRatio } from "./model/ratio";
+import { MainTabs } from "./pane-tabs/main-tabs";
 import { useSplitShortcuts } from "./shortcuts/use-split-shortcuts";
 import { SidePane } from "./side-pane/side-pane";
 import "./split-view.css";
@@ -24,7 +25,7 @@ export function SplitView({ main }: { main: ReactNode }) {
   const { shown, leaving } = usePresence(sideOpen);
   const { box, dropProps } = useContentDrop(containerRef);
   useSplitShortcuts();
-  useUniqueMainPage();
+  useMainTabsSync();
 
   const mainShare = shown ? clampRatio(ratio, width) : 1;
 
@@ -38,7 +39,10 @@ export function SplitView({ main }: { main: ReactNode }) {
         onPointerDownCapture={() => setFocused("main")}
         onFocusCapture={() => setFocused("main")}
       >
-        {main}
+        {shown && <MainTabs />}
+        <div className="sv-main-body">
+          <div className="sv-main-scroll">{main}</div>
+        </div>
       </section>
       {shown && <Divider containerRef={containerRef} />}
       {shown && <SidePane leaving={leaving} />}

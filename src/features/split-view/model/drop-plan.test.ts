@@ -26,9 +26,9 @@ describe("planDrop with one pane", () => {
     });
   });
 
-  test("the middle replaces the page in the pane", () => {
+  test("the middle replaces the page, so no hidden tabs pile up", () => {
     expect(planDrop(input({}))).toEqual({
-      action: { type: "open-main", nodeId: 5 },
+      action: { type: "replace-main", tab: page(5) },
       highlight: { pane: "main", part: "center" },
     });
   });
@@ -47,21 +47,21 @@ describe("planDrop with one pane", () => {
   });
 
   test("with no page open, the middle opens the page there", () => {
-    expect(planDrop(input({ mainPageId: null })).action).toEqual({ type: "open-main", nodeId: 5 });
+    expect(planDrop(input({ mainPageId: null })).action).toEqual({ type: "replace-main", tab: page(5) });
   });
 });
 
 describe("planDrop with two panes", () => {
   const two = { list: openTab(empty, page(7)), sideOpen: true };
 
-  test("a page dropped on the main pane replaces it", () => {
+  test("a page dropped on the main pane is added there as a new tab", () => {
     expect(planDrop(input({ ...two }))).toEqual({
-      action: { type: "open-main", nodeId: 5 },
+      action: { type: "add-main", tab: page(5) },
       highlight: { pane: "main", part: "center" },
     });
   });
 
-  test("anything dropped on the side pane opens there as the shown tab", () => {
+  test("anything dropped on the side pane is added there as the shown tab", () => {
     expect(planDrop(input({ ...two, pane: "side", tab: file("a") }))).toEqual({
       action: { type: "open-side", tab: file("a"), place: "keep" },
       highlight: { pane: "side", part: "center" },

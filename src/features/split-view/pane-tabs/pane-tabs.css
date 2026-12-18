@@ -112,3 +112,14 @@
   background: var(--surface-2);
   color: var(--text);
 }
+
+.sv-tab-drop-target::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}

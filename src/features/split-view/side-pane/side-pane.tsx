@@ -1,6 +1,6 @@
 import { usePanesStore } from "../../../stores/panes-store";
 import { tabKey } from "../model/pane-tabs";
-import { PaneTabs } from "../pane-tabs/pane-tabs";
+import { SideTabs } from "../pane-tabs/side-tabs";
 import { SideEmpty } from "./side-empty";
 import { TabBody } from "./tab-body";
 import "./side-pane.css";
@@ -18,7 +18,7 @@ export function SidePane({ leaving }: { leaving: boolean }) {
       onPointerDownCapture={() => setFocused("side")}
       onFocusCapture={() => setFocused("side")}
     >
-      <PaneTabs />
+      <SideTabs />
       <div className="sv-side-body">
         {tabs.length === 0 && <SideEmpty />}
         {tabs.map((tab) => (

@@ -1,40 +1,44 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { LayoutTwoColumnIcon, Maximize01Icon } from "@hugeicons/core-free-icons";
-import { loadAttachment } from "../../../lib/attachment-cache";
-import { usePanesStore } from "../../../stores/panes-store";
-import { useToastStore } from "../../../stores/toast-store";
-import { useViewerStore } from "../../../stores/viewer-store";
-import { activeTab, tabKey } from "../model/pane-tabs";
+import type { ReactNode } from "react";
+import type { PaneName } from "../model/drop-plan";
+import { tabKey, type TabList } from "../model/pane-tabs";
 import { PaneTab } from "./pane-tab";
+import { endTabDrag, startTabDrag } from "./tab-drag";
+import { useTabDrop } from "./use-tab-drop";
 import "./pane-tabs.css";
 
-function expandFile(attachmentId: string) {
-  loadAttachment(attachmentId)
-    .then((attachment) => useViewerStore.getState().expand(attachment))
-    .catch((error) => useToastStore.getState().show(String(error)));
+interface PaneTabsProps {
+  pane: PaneName;
+  list: TabList;
+  label: string;
+  onActivate: (key: string) => void;
+  onClose: (key: string) => void;
+  children?: ReactNode;
 }
 
-export function PaneTabs() {
-  const tabs = usePanesStore((state) => state.tabs);
-  const activeKey = usePanesStore((state) => state.activeKey);
-  const toggleSide = usePanesStore((state) => state.toggleSide);
-  const current = activeTab({ tabs, activeKey });
+export function PaneTabs({ pane, list, label, onActivate, onClose, children }: PaneTabsProps) {
+  const tabDrop = useTabDrop(pane, list.tabs.length);
 
   return (
-    <header className="sv-tabs">
-      <div className="sv-tabs-list" role="tablist" aria-label="Side pane tabs">
-        {tabs.map((tab) => (
-          <PaneTab key={tabKey(tab)} tab={tab} active={tabKey(tab) === activeKey} />
-        ))}
+    <header className="sv-tabs" {...tabDrop.barProps}>
+      <div className="sv-tabs-list" role="tablist" aria-label={label}>
+        {list.tabs.map((tab, index) => {
+          const key = tabKey(tab);
+          return (
+            <PaneTab
+              key={key}
+              tab={tab}
+              active={key === list.activeKey}
+              dropTarget={tabDrop.overIndex === index}
+              onActivate={() => onActivate(key)}
+              onClose={() => onClose(key)}
+              onDragStart={(event) => startTabDrag(event, { pane, key })}
+              onDragEnd={endTabDrag}
+              {...tabDrop.targetProps(index)}
+            />
+          );
+        })}
       </div>
-      {current?.kind === "file" && (
-        <button className="sv-tabs-action" title="Open full window" onClick={() => expandFile(current.attachmentId)}>
-          <HugeiconsIcon icon={Maximize01Icon} size={14} strokeWidth={1.7} />
-        </button>
-      )}
-      <button className="sv-tabs-action" title="Hide side pane (⌘\)" onClick={toggleSide}>
-        <HugeiconsIcon icon={LayoutTwoColumnIcon} size={15} strokeWidth={1.6} />
-      </button>
+      {children}
     </header>
   );
 }

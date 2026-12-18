@@ -1,19 +1,32 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
-import type { MouseEvent } from "react";
-import { usePanesStore } from "../../../stores/panes-store";
+import type { DragEvent, MouseEvent } from "react";
 import { useTreeStore } from "../../../stores/tree-store";
-import { tabKey, type PaneTab as Tab } from "../model/pane-tabs";
+import type { PaneTab as Tab } from "../model/pane-tabs";
 import { TabIcon } from "./tab-icon";
 
 const MIDDLE_BUTTON = 1;
 
-export function PaneTab({ tab, active }: { tab: Tab; active: boolean }) {
-  const key = tabKey(tab);
+interface PaneTabProps {
+  tab: Tab;
+  active: boolean;
+  dropTarget: boolean;
+  onActivate: () => void;
+  onClose: () => void;
+  onDragStart: (event: DragEvent) => void;
+  onDragEnd: () => void;
+  onDragOver: (event: DragEvent) => void;
+  onDrop: (event: DragEvent) => void;
+}
+
+function tabClass(active: boolean, dropTarget: boolean) {
+  return `sv-tab${active ? " sv-tab-active" : ""}${dropTarget ? " sv-tab-drop-target" : ""}`;
+}
+
+export function PaneTab({ tab, active, dropTarget, onActivate, onClose, ...dragProps }: PaneTabProps) {
   const node = useTreeStore((state) =>
     tab.kind === "page" ? state.nodes.find((item) => item.id === tab.nodeId) : undefined,
   );
-  const { focusTab, closeTab } = usePanesStore.getState();
   const title = (node?.title ?? tab.title) || "Untitled";
 
   function onMouseDown(event: MouseEvent) {
@@ -21,18 +34,20 @@ export function PaneTab({ tab, active }: { tab: Tab; active: boolean }) {
   }
 
   function onAuxClick(event: MouseEvent) {
-    if (event.button === MIDDLE_BUTTON) closeTab(key);
+    if (event.button === MIDDLE_BUTTON) onClose();
   }
 
   return (
     <div
-      className={`sv-tab${active ? " sv-tab-active" : ""}`}
+      className={tabClass(active, dropTarget)}
       role="tab"
       aria-selected={active}
       title={title}
-      onClick={() => focusTab(key)}
+      draggable
+      onClick={onActivate}
       onMouseDown={onMouseDown}
       onAuxClick={onAuxClick}
+      {...dragProps}
     >
       <span className="sv-tab-icon">
         <TabIcon tab={tab} emoji={node?.icon ?? ""} />
@@ -43,7 +58,7 @@ export function PaneTab({ tab, active }: { tab: Tab; active: boolean }) {
         aria-label={`Close ${title}`}
         onClick={(event) => {
           event.stopPropagation();
-          closeTab(key);
+          onClose();
         }}
       >
         <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2} />
