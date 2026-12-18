@@ -60,7 +60,7 @@ fn hello(prompt: &Value) {
 impl Fake {
     fn request(&mut self, id: Value, method: &str, params: &Value) {
         match method {
-            "initialize" => reply(&id, json!({ "protocolVersion": 1, "authMethods": [{ "id": "key", "name": "API key" }], "agentCapabilities": { "loadSession": true } })),
+            "initialize" => reply(&id, json!({ "protocolVersion": 1, "authMethods": [{ "id": "key", "name": "API key" }], "agentCapabilities": { "loadSession": true, "promptCapabilities": { "image": true } } })),
             "authenticate" => {
                 if std::env::var("FAKE_ACP_FAIL_AUTH").is_ok() {
                     send(json!({ "jsonrpc": "2.0", "id": id, "error": { "code": -32000, "message": "This client is no longer supported for Gemini Code Assist for individuals." } }));
@@ -134,6 +134,11 @@ impl Fake {
                 self.waiting_for = Some("permission");
             }
             "wait" => self.waiting_for = Some("cancel"),
+            "blocks" => {
+                let kinds: Vec<&str> = prompt.as_array().into_iter().flatten().filter_map(|block| block["type"].as_str()).collect();
+                chunk(&format!("blocks:{}", kinds.join(",")));
+                self.end("end_turn");
+            }
             _ => {
                 chunk(&format!("mcp:{} ", self.mcp));
                 hello(prompt);

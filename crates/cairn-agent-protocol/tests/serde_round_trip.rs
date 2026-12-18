@@ -23,6 +23,7 @@ fn sample_session() -> SessionInfo {
         auth_methods: vec![AuthMethod { id: "key".into(), name: "API key".into(), description: String::new() }],
         commands: vec![SlashCommand { name: "compact".into(), description: "Compact".into() }],
         needs_sign_in: false,
+        prompt_support: PromptSupport { images: true, pdfs: false },
     }
 }
 
@@ -94,7 +95,7 @@ fn helper_commands_keep_their_shape() {
     });
     for command in [
         start,
-        HelperCommand::Prompt { text: "hi".into() },
+        HelperCommand::Prompt { text: "hi".into(), attachments: vec![] },
         HelperCommand::Cancel,
         HelperCommand::SetOption { option_id: "model".into(), value: "haiku".into() },
         HelperCommand::AnswerPermission { request_id: "r".into(), option_id: "allow_once".into() },
@@ -104,6 +105,6 @@ fn helper_commands_keep_their_shape() {
         let text = serde_json::to_string(&command).unwrap();
         assert_eq!(serde_json::from_str::<HelperCommand>(&text).unwrap(), command);
     }
-    let value = serde_json::to_value(HelperCommand::Prompt { text: "x".into() }).unwrap();
+    let value = serde_json::to_value(HelperCommand::Prompt { text: "x".into(), attachments: vec![] }).unwrap();
     assert_eq!(value, json!({ "type": "prompt", "text": "x" }));
 }

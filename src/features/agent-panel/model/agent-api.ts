@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { AgentEvent, AgentStatus, SessionInfo } from "./agent-types";
+import type { WireAttachment } from "./attachments";
 import type { AgentThread, ThreadSummary } from "./types";
 
 type EventHandler = (event: AgentEvent) => void;
@@ -16,8 +17,8 @@ export const agentApi = {
   clearSecret: (name: string) => invoke<void>("clear_agent_secret", { name }),
   startSession: (agent: string, threadId: string, allowWrites: boolean, onEvent: EventHandler) =>
     invoke<SessionInfo>("start_session", { agent, threadId, allowWrites, events: channelFor(onEvent) }),
-  sendPrompt: (threadId: string, text: string, onEvent: EventHandler) =>
-    invoke<void>("send_prompt", { threadId, text, events: channelFor(onEvent) }),
+  sendPrompt: (threadId: string, text: string, attachments: WireAttachment[], onEvent: EventHandler) =>
+    invoke<void>("send_prompt", { threadId, text, attachments, events: channelFor(onEvent) }),
   cancel: (threadId: string) => invoke<void>("cancel", { threadId }),
   setOption: (threadId: string, optionId: string, value: string) => invoke<SessionInfo>("set_option", { threadId, optionId, value }),
   setNotesWrites: (threadId: string, allow: boolean) => invoke<void>("set_notes_writes", { threadId, allow }),

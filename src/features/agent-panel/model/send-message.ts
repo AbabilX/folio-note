@@ -1,3 +1,4 @@
+import { useAgentAttachmentsStore } from "../../../stores/agent-attachments-store";
 import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
@@ -5,6 +6,7 @@ import { useSpacesStore } from "../../../stores/spaces-store";
 import { useToastStore } from "../../../stores/toast-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { agentApi } from "./agent-api";
+import { ATTACHMENTS_ONLY_ASK, attachmentSummary, sendProblem, toWire, type PromptAttachment } from "./attachments";
 import { autoContextItems } from "./auto-mentions";
 import { firstOption } from "./options";
 import { buildPrompt, threadTitle, type WorkspaceContext } from "./prompt";
@@ -25,29 +27,49 @@ function currentWorkspace(): WorkspaceContext | null {
   };
 }
 
-export async function sendMessage(text: string): Promise<void> {
+function attachmentProblem(attachments: PromptAttachment[]): string | null {
+  const { session } = useAgentStore.getState();
+  if (attachments.length === 0 || !session || session.agent !== useAgentPrefsStore.getState().agent) return null;
+  return sendProblem(attachments, session.prompt_support);
+}
+
+export function sendMessage(text: string): boolean {
   const store = useAgentStore.getState();
   const prefs = useAgentPrefsStore.getState();
   const trimmed = text.trim();
-  if (store.running || !trimmed) return;
+  const attachments = useAgentAttachmentsStore.getState().items;
+  if (store.running || (!trimmed && attachments.length === 0)) return false;
 
   const status = store.agents.find((agent) => agent.id === prefs.agent);
   if (status && !status.ready) {
     store.setSetupOpen(true);
-    return;
+    return false;
   }
+  const problem = attachmentProblem(attachments);
+  if (problem) {
+    useToastStore.getState().show(problem);
+    return false;
+  }
+  void runTurn(trimmed, attachments);
+  return true;
+}
 
+async function runTurn(trimmed: string, attachments: PromptAttachment[]): Promise<void> {
+  const store = useAgentStore.getState();
+  const prefs = useAgentPrefsStore.getState();
   const { pages, autoIds } = useAgentContextStore.getState();
   const context: ContextItem[] = [...autoContextItems(autoIds, useTreeStore.getState().nodes), ...pages];
   const sessionId = !store.thread.agent || store.thread.agent === prefs.agent ? store.thread.session_id : "";
   const user: ThreadMessage = { role: "user", id: crypto.randomUUID(), text: trimmed, context };
+  if (attachments.length > 0) user.attachments = attachments.map(attachmentSummary);
   const reply = emptyReply(crypto.randomUUID());
   const first = store.thread.messages.length === 0;
   const model = firstOption(store.session, "model")?.current ?? store.thread.model;
+  const ask = trimmed || ATTACHMENTS_ONLY_ASK;
 
   store.setThread({
     ...store.thread,
-    title: first ? threadTitle(trimmed) : store.thread.title,
+    title: first ? threadTitle(trimmed || attachments[0].name) : store.thread.title,
     agent: prefs.agent,
     model,
     session_id: sessionId,
@@ -55,6 +77,7 @@ export async function sendMessage(text: string): Promise<void> {
   });
   store.setRunning(true);
   useAgentContextStore.getState().clear();
+  useAgentAttachmentsStore.getState().clear();
 
   const session = await ensureSession();
   const activeThread = useAgentStore.getState().thread;
@@ -76,7 +99,7 @@ export async function sendMessage(text: string): Promise<void> {
   }
 
   try {
-    await agentApi.sendPrompt(activeThread.id, buildPrompt(trimmed, context, currentWorkspace()), onEvent);
+    await agentApi.sendPrompt(activeThread.id, buildPrompt(ask, context, currentWorkspace()), toWire(attachments), onEvent);
   } catch (error) {
     onEvent({ type: "turn_ended", end: { status: "failed", message: String(error), seconds: 0, steps: 0 } });
   }

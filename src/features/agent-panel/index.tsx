@@ -2,6 +2,7 @@ import { type DragEvent, useEffect, useState } from "react";
 import { useAgentPrefsStore } from "../../stores/agent-prefs-store";
 import { useAgentStore } from "../../stores/agent-store";
 import { useLayoutStore } from "../../stores/layout-store";
+import { addFiles, carriesFiles } from "./attachments/add-attachments";
 import { Composer } from "./composer/composer";
 import { attachNode, carriesCairnNode, droppedNodeId } from "./context-chips/attach-node";
 import { useAutoMentions } from "./context-chips/use-auto-mentions";
@@ -44,7 +45,8 @@ export function AgentPanel() {
   useAutoMentions();
 
   function onDragOver(event: DragEvent) {
-    if (!carriesCairnNode(event.dataTransfer.types)) return;
+    const types = event.dataTransfer.types;
+    if (!carriesCairnNode(types) && !carriesFiles(types)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
     setDropping(true);
@@ -52,6 +54,11 @@ export function AgentPanel() {
 
   function onDrop(event: DragEvent) {
     setDropping(false);
+    if (event.dataTransfer.files.length > 0) {
+      event.preventDefault();
+      void addFiles(Array.from(event.dataTransfer.files));
+      return;
+    }
     const id = droppedNodeId(event.dataTransfer);
     if (id === null) return;
     event.preventDefault();

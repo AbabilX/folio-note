@@ -1,3 +1,4 @@
+use crate::attachment::PromptSupport;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,6 +59,8 @@ pub struct SessionInfo {
     pub commands: Vec<SlashCommand>,
     #[serde(default)]
     pub needs_sign_in: bool,
+    #[serde(default)]
+    pub prompt_support: PromptSupport,
 }
 
 impl SessionInfo {

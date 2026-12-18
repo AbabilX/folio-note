@@ -2,7 +2,8 @@ import { effortsOf, isAllowedChoice } from "./options";
 import { answer, rejectAllPending } from "./permissions";
 import { currentSession, startQuery } from "./session";
 import { state } from "./state";
-import type { HelperCommand } from "./types";
+import { promptContent } from "./content";
+import type { Attachment, HelperCommand } from "./types";
 import { emit } from "./wire";
 
 export async function handle(command: HelperCommand): Promise<void> {
@@ -13,7 +14,7 @@ export async function handle(command: HelperCommand): Promise<void> {
     state.sessionId = command.resume;
     return startQuery(command, command.resume);
   }
-  if (command.type === "prompt") return prompt(command.text);
+  if (command.type === "prompt") return prompt(command.text, command.attachments ?? []);
   if (command.type === "cancel") return cancel();
   if (command.type === "set_option") return setOption(command.option_id, command.value);
   if (command.type === "answer_permission") return answer(command.request_id, command.option_id);
@@ -28,14 +29,14 @@ export async function handle(command: HelperCommand): Promise<void> {
   }
 }
 
-function prompt(text: string): void {
+function prompt(text: string, attachments: Attachment[]): void {
   if (state.turn) {
     emit({ type: "notice", text: "Claude is still working. Stop it first." });
     return;
   }
   state.turn = { started: Date.now(), steps: 0, interrupted: false };
   emit({ type: "turn_started" });
-  state.inbox.push(text);
+  state.inbox.push(promptContent(text, attachments));
 }
 
 async function cancel(): Promise<void> {

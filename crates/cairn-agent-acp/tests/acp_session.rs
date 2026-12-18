@@ -154,3 +154,18 @@ fn shutdown_reports_the_exit() {
     harness.client.shutdown();
     harness.until(|event| matches!(event, AgentEvent::Exited { .. }));
 }
+
+#[test]
+fn attachments_follow_the_prompt_capabilities() {
+    use cairn_agent_protocol::{Attachment, AttachmentKind};
+    let harness = start(false, vec![]);
+    let ready = harness.until(|event| matches!(event, AgentEvent::SessionReady { .. }));
+    let AgentEvent::SessionReady { session } = ready.last().unwrap() else { panic!() };
+    assert!(session.prompt_support.images && !session.prompt_support.pdfs);
+    let png = Attachment { kind: AttachmentKind::Image, name: "a.png".into(), media_type: "image/png".into(), data: "iVBORw0KGgoAAAAN".into() };
+    let pdf = Attachment { kind: AttachmentKind::Pdf, name: "b.pdf".into(), media_type: "application/pdf".into(), data: "JVBERi0xLjQK".into() };
+    let paste = Attachment { kind: AttachmentKind::Text, name: "Pasted text".into(), media_type: "text/plain".into(), data: "log line".into() };
+    assert!(harness.client.prompt_with("blocks", &[pdf]).unwrap_err().contains("PDF"));
+    harness.client.prompt_with("blocks", &[png, paste]).unwrap();
+    assert!(text_of(&harness.turn()).contains("blocks:text,image,text,text"));
+}

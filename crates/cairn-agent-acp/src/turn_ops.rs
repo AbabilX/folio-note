@@ -2,7 +2,7 @@ use crate::client::Shared;
 use crate::rpc::RpcError;
 use crate::state::Turn;
 use crate::{auth, permission, prompt, updates};
-use cairn_agent_protocol::{AgentEvent, SetupIssue, SetupKind, TurnEnd, TurnStatus};
+use cairn_agent_protocol::{AgentEvent, Attachment, SetupIssue, SetupKind, TurnEnd, TurnStatus, check_attachments};
 use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::Duration;
@@ -10,9 +10,13 @@ use std::time::Duration;
 const CANCEL_GRACE: Duration = Duration::from_secs(10);
 
 impl Shared {
-    pub fn prompt(self: &Arc<Self>, text: &str) -> Result<(), String> {
+    pub fn prompt(self: &Arc<Self>, text: &str, attachments: &[Attachment]) -> Result<(), String> {
         if text.trim().is_empty() {
             return Err("Write a message first".into());
+        }
+        check_attachments(attachments)?;
+        if let Some(reason) = self.state().session.prompt_support.refusal(attachments) {
+            return Err(reason);
         }
         if self.state().session_id().is_none() {
             self.open()?;
@@ -29,7 +33,7 @@ impl Shared {
             state.turn = Some(turn);
             let system = (!state.prompted).then_some(self.config.system_prompt.as_str());
             state.prompted = true;
-            (session_id, key, prompt::content(text, system))
+            (session_id, key, prompt::content(text, system, attachments))
         };
         self.emit(vec![AgentEvent::TurnStarted]);
         let params = json!({ "sessionId": session_id, "prompt": content });

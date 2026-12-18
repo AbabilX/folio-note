@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ClipboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUp02Icon, Attachment01Icon, StopIcon } from "@hugeicons/core-free-icons";
 import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useAgentStore } from "../../../stores/agent-store";
-import { useTreeStore } from "../../../stores/tree-store";
+import { useAgentAttachmentsStore } from "../../../stores/agent-attachments-store";
+import { addFiles, addPastedText, clipboardFiles } from "../attachments/add-attachments";
+import { AttachmentChips } from "../attachments/attachment-chips";
 import { ContextChips } from "../context-chips/context-chips";
-import { attachNode } from "../context-chips/attach-node";
+import { ACCEPTED_FILES, isLargePaste } from "../model/attachments";
 import { ModelChip } from "../model-picker/model-chip";
 import { cancelTurn, sendMessage } from "../model/send-message";
 import { AccessModeChip } from "./access-mode-chip";
@@ -17,9 +19,11 @@ import "./composer.css";
 export function Composer() {
   const [text, setText] = useState("");
   const running = useAgentStore((state) => state.running);
-  const selectedId = useTreeStore((state) => state.selectedId);
+  const hasAttachments = useAgentAttachmentsStore((state) => state.items.length > 0);
   const focusTick = useAgentContextStore((state) => state.focusTick);
   const field = useRef<HTMLTextAreaElement>(null);
+  const filePicker = useRef<HTMLInputElement>(null);
+  const canSend = text.trim().length > 0 || hasAttachments;
   const picker = useMentionPicker(text, setText);
 
   useEffect(() => {
@@ -36,9 +40,21 @@ export function Composer() {
   }, [text]);
 
   function send() {
-    if (running || !text.trim()) return;
-    void sendMessage(text);
-    setText("");
+    if (running || !canSend) return;
+    if (sendMessage(text)) setText("");
+  }
+
+  function onPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const files = clipboardFiles(event.clipboardData);
+    if (files.length > 0) {
+      event.preventDefault();
+      void addFiles(files);
+      return;
+    }
+    const pasted = event.clipboardData.getData("text/plain");
+    if (!isLargePaste(pasted)) return;
+    event.preventDefault();
+    addPastedText(pasted);
   }
 
   return (
@@ -46,11 +62,13 @@ export function Composer() {
       {picker.open && <PagePicker pages={picker.pages} activeIndex={picker.activeIndex} choose={picker.choose} />}
       <div className="ap-field">
         <ContextChips />
+        <AttachmentChips />
         <textarea
           ref={field}
           rows={1}
           value={text}
           placeholder="Ask your agent… @ to add a page"
+          onPaste={onPaste}
           onChange={(event) => {
             setText(event.target.value);
             picker.track(event.target.value, event.target.selectionStart);
@@ -67,13 +85,23 @@ export function Composer() {
           <ModelChip />
           <div className="ap-field-right">
             <ContextRing />
+            <input
+              ref={filePicker}
+              type="file"
+              accept={ACCEPTED_FILES}
+              multiple
+              hidden
+              onChange={(event) => {
+                void addFiles(Array.from(event.target.files ?? []));
+                event.target.value = "";
+              }}
+            />
             <button
               type="button"
               className="ap-icon-button"
-              title="Attach the open page"
-              aria-label="Attach the open page"
-              disabled={selectedId === null}
-              onClick={() => selectedId !== null && attachNode(selectedId)}
+              title="Attach images or PDFs"
+              aria-label="Attach images or PDFs"
+              onClick={() => filePicker.current?.click()}
             >
               <HugeiconsIcon icon={Attachment01Icon} size={15} strokeWidth={1.8} />
             </button>
@@ -83,7 +111,7 @@ export function Composer() {
                 <HugeiconsIcon icon={StopIcon} size={14} strokeWidth={2} />
               </button>
             ) : (
-              <button type="button" className="ap-send" title="Send" aria-label="Send" disabled={!text.trim()} onClick={send}>
+              <button type="button" className="ap-send" title="Send" aria-label="Send" disabled={!canSend} onClick={send}>
                 <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={2} />
               </button>
             )}

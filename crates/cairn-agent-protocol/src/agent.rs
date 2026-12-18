@@ -1,3 +1,4 @@
+use crate::attachment::Attachment;
 use crate::event::AgentEvent;
 use crate::session::SessionInfo;
 use std::sync::Arc;
@@ -6,7 +7,10 @@ pub type EventSink = Arc<dyn Fn(AgentEvent) + Send + Sync>;
 
 pub trait Agent: Send + Sync {
     fn session(&self) -> SessionInfo;
-    fn prompt(&self, text: &str) -> Result<(), String>;
+    fn prompt_with(&self, text: &str, attachments: &[Attachment]) -> Result<(), String>;
+    fn prompt(&self, text: &str) -> Result<(), String> {
+        self.prompt_with(text, &[])
+    }
     fn cancel(&self) -> Result<(), String>;
     fn set_option(&self, option_id: &str, value: &str) -> Result<SessionInfo, String>;
     fn answer_permission(&self, request_id: &str, option_id: &str) -> Result<(), String>;

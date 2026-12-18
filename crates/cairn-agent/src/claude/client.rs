@@ -1,4 +1,4 @@
-use super::events::{ClaudeState, observe};
+use super::events::{CLAUDE_READS, ClaudeState, observe};
 use super::helper_path::helper_launch;
 use crate::launch::SessionRequest;
 use crate::mcp::cairn_mcp_server;
@@ -50,7 +50,7 @@ impl ClaudeAgent {
     ) -> Result<Self, String> {
         let spec = LaunchSpec { program, args, cwd: request.work_dir.clone(), env };
         let (process, lines) = ChildProcess::spawn(&spec)?;
-        let session = SessionInfo { agent: "claude".into(), ..SessionInfo::default() };
+        let session = SessionInfo { agent: "claude".into(), prompt_support: CLAUDE_READS, ..SessionInfo::default() };
         let state = Mutex::new(ClaudeState { session, ..ClaudeState::default() });
         let inner = Arc::new(Inner { process, sink, access: request.notes_access.clone(), state });
         inner.send(&HelperCommand::Start(HelperStart {
@@ -109,17 +109,18 @@ impl Agent for ClaudeAgent {
         self.inner.state().session.clone()
     }
 
-    fn prompt(&self, text: &str) -> Result<(), String> {
+    fn prompt_with(&self, text: &str, attachments: &[Attachment]) -> Result<(), String> {
         if text.trim().is_empty() {
             return Err("Write a message first".into());
         }
+        check_attachments(attachments)?;
         let mut state = self.inner.state();
         if state.busy {
             return Err("Claude is still working. Stop it first.".into());
         }
         state.busy = true;
         drop(state);
-        self.inner.send(&HelperCommand::Prompt { text: text.into() }).inspect_err(|_| self.inner.state().busy = false)
+        self.inner.send(&HelperCommand::Prompt { text: text.into(), attachments: attachments.to_vec() }).inspect_err(|_| self.inner.state().busy = false)
     }
 
     fn cancel(&self) -> Result<(), String> {

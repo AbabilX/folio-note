@@ -3,6 +3,8 @@ import { File01Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { useTreeStore } from "../../../stores/tree-store";
 import { contextChipLabel, contextKey } from "../model/selection-context";
 import type { UserMessage as UserMessageData } from "../model/types";
+import { UserAttachments } from "./user-attachments";
+import "../attachments/attachments.css";
 
 export function UserMessage({ message }: { message: UserMessageData }) {
   const select = useTreeStore((state) => state.select);
@@ -29,7 +31,8 @@ export function UserMessage({ message }: { message: UserMessageData }) {
             })}
           </div>
         )}
-        <div className="ap-user-text">{message.text}</div>
+        {message.attachments && message.attachments.length > 0 && <UserAttachments items={message.attachments} />}
+        {message.text && <div className="ap-user-text">{message.text}</div>}
       </div>
     </div>
   );

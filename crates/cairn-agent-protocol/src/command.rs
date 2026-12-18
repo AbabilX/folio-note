@@ -1,3 +1,4 @@
+use crate::attachment::Attachment;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -24,7 +25,11 @@ pub struct HelperStart {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum HelperCommand {
     Start(HelperStart),
-    Prompt { text: String },
+    Prompt {
+        text: String,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        attachments: Vec<Attachment>,
+    },
     Cancel,
     SetOption { option_id: String, value: String },
     AnswerPermission { request_id: String, option_id: String },

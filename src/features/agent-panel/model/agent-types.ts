@@ -46,6 +46,11 @@ export interface AuthMethod {
   description?: string;
 }
 
+export interface PromptSupport {
+  images: boolean;
+  pdfs: boolean;
+}
+
 export interface SessionInfo {
   agent: string;
   session_id: string | null;
@@ -53,6 +58,7 @@ export interface SessionInfo {
   auth_methods: AuthMethod[];
   commands: { name: string; description?: string }[];
   needs_sign_in: boolean;
+  prompt_support?: PromptSupport;
 }
 
 export type ToolStatus = "pending" | "running" | "completed" | "failed" | "declined";

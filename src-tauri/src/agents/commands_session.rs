@@ -2,7 +2,7 @@ use super::paths::{data_dir, secrets_dir, threads_dir};
 use super::sessions::{AgentSessions, SessionEntry, channel_sink, replace_channel};
 use super::threads::{self, is_thread_id};
 use cairn_agent::{SessionRequest, private_dir, start_session as launch};
-use cairn_agent_protocol::{AgentEvent, NotesAccess, SessionInfo};
+use cairn_agent_protocol::{AgentEvent, Attachment, NotesAccess, SessionInfo};
 use std::sync::{Arc, Mutex};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, State};
@@ -45,13 +45,19 @@ pub fn start_session(
 }
 
 #[tauri::command]
-pub fn send_prompt(sessions: State<'_, AgentSessions>, thread_id: String, text: String, events: Channel<AgentEvent>) -> Result<(), String> {
+pub fn send_prompt(
+    sessions: State<'_, AgentSessions>,
+    thread_id: String,
+    text: String,
+    attachments: Option<Vec<Attachment>>,
+    events: Channel<AgentEvent>,
+) -> Result<(), String> {
     if text.chars().count() > MAX_PROMPT_CHARS {
         return Err("This message is too long. Attach fewer pages.".into());
     }
     let entry = sessions.get(&thread_id)?;
     replace_channel(&entry.channel, events);
-    entry.agent.prompt(&text)
+    entry.agent.prompt_with(&text, &attachments.unwrap_or_default())
 }
 
 #[tauri::command]

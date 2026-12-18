@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
+import type { ContentBlockParam } from "./content";
 
 export class Inbox {
   private queue: SDKUserMessage[] = [];
@@ -12,11 +13,11 @@ export class Inbox {
     }
   }
 
-  push(text: string): void {
+  push(content: ContentBlockParam[]): void {
     this.queue.push({
       type: "user",
       uuid: randomUUID(),
-      message: { role: "user", content: [{ type: "text", text }] },
+      message: { role: "user", content },
       parent_tool_use_id: null,
     } as SDKUserMessage);
     this.wake?.();

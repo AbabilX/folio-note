@@ -1,8 +1,8 @@
 use crate::config::AcpConfig;
 use crate::rpc::RpcProcess;
 use crate::state::State;
-use crate::{auth, dispatch, handshake};
-use cairn_agent_protocol::{Agent, AgentEvent, EventSink, SessionInfo, SetupIssue, SetupKind};
+use crate::{auth, dispatch, handshake, prompt};
+use cairn_agent_protocol::{Agent, AgentEvent, Attachment, EventSink, SessionInfo, SetupIssue, SetupKind};
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
@@ -45,7 +45,9 @@ impl AcpClient {
                 initial_auth_error = Some(auth::friendly_error(&error.message));
             }
         }
-        let state = Mutex::new(State::new(&config.agent_id, methods));
+        let mut first_state = State::new(&config.agent_id, methods);
+        first_state.session.prompt_support = prompt::support_from(&init);
+        let state = Mutex::new(first_state);
         let shared = Arc::new(Shared { rpc, config, sink, init, state });
         if let Some(reason) = initial_auth_error {
             shared.state().session.needs_sign_in = true;
@@ -66,8 +68,8 @@ impl Agent for AcpClient {
         self.shared.state().session.clone()
     }
 
-    fn prompt(&self, text: &str) -> Result<(), String> {
-        self.shared.prompt(text)
+    fn prompt_with(&self, text: &str, attachments: &[Attachment]) -> Result<(), String> {
+        self.shared.prompt(text, attachments)
     }
 
     fn cancel(&self) -> Result<(), String> {

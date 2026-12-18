@@ -35,6 +35,8 @@ export type AgentEvent =
   | { type: "turn_ended"; end: { status: TurnStatus; message?: string; seconds: number; steps: number } }
   | { type: "exited"; reason: string | null };
 
+export type Attachment = { kind: "image" | "pdf" | "text"; name: string; media_type: string; data: string };
+
 export type McpServer = { name: string; command: string; args: string[] };
 export type HelperStart = {
   cwd: string;
@@ -48,7 +50,7 @@ export type HelperStart = {
 
 export type HelperCommand =
   | ({ type: "start" } & HelperStart)
-  | { type: "prompt"; text: string }
+  | { type: "prompt"; text: string; attachments?: Attachment[] }
   | { type: "cancel" }
   | { type: "set_option"; option_id: string; value: string }
   | { type: "answer_permission"; request_id: string; option_id: string }

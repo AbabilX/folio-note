@@ -97,3 +97,15 @@ fn cancel_and_shutdown() {
     agent.shutdown();
     until(&events, |event| matches!(event, AgentEvent::Exited { .. }));
 }
+
+#[test]
+fn attachments_reach_the_helper_and_bad_ones_stop_here() {
+    use cairn_agent_protocol::{Attachment, AttachmentKind};
+    let (agent, events) = start(false);
+    assert!(agent.session().prompt_support.images && agent.session().prompt_support.pdfs);
+    let png = Attachment { kind: AttachmentKind::Image, name: "a.png".into(), media_type: "image/png".into(), data: "iVBORw0KGgoAAAAN".into() };
+    let fake = Attachment { data: "JVBERi0xLjQK".into(), ..png.clone() };
+    assert!(agent.prompt_with("hi", &[fake]).is_err(), "a PDF dressed as a PNG never leaves Cairn");
+    agent.prompt_with("hi", &[png]).unwrap();
+    assert!(text(&until(&events, ended)).contains("attachments=image"));
+}

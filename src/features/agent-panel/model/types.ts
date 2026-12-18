@@ -1,3 +1,4 @@
+import type { AttachmentSummary } from "./attachments";
 import type { PermissionRequest, PlanStep, SetupIssue, ToolCard, TurnEnd, Usage } from "./agent-types";
 
 export type ReplyPart =
@@ -24,6 +25,7 @@ export interface UserMessage {
   id: string;
   text: string;
   context: ContextItem[];
+  attachments?: AttachmentSummary[];
 }
 
 export interface AgentReply {

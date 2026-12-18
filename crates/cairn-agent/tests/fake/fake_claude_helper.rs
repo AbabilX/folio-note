@@ -14,6 +14,11 @@ fn session(model: &str, start: &HelperStart) -> SessionInfo {
     SessionInfo { agent: "claude".into(), session_id: start.resume.clone(), options: vec![model], commands: mcp, ..SessionInfo::default() }
 }
 
+fn attachment_note(attachments: &[Attachment]) -> String {
+    let kinds: Vec<String> = attachments.iter().map(|item| format!("{:?}", item.kind).to_lowercase()).collect();
+    if kinds.is_empty() { String::new() } else { format!(" attachments={}", kinds.join(",")) }
+}
+
 fn end(status: TurnStatus) {
     emit(AgentEvent::TurnEnded { end: TurnEnd { status, message: None, seconds: 0, steps: 1 } });
 }
@@ -28,7 +33,7 @@ fn main() {
                 emit(AgentEvent::SessionReady { session: session("default", &params) });
                 start = Some(params);
             }
-            HelperCommand::Prompt { text } => {
+            HelperCommand::Prompt { text, attachments } => {
                 emit(AgentEvent::TurnStarted);
                 emit(AgentEvent::SessionStarted { session_id: "claude-session-1".into() });
                 if text == "write" {
@@ -43,7 +48,7 @@ fn main() {
                     waiting = true;
                 } else {
                     let writes = start.as_ref().map(|params| params.allow_writes).unwrap_or_default();
-                    emit(AgentEvent::MessageDelta { item_id: "m1".into(), text: format!("hello writes={writes}") });
+                    emit(AgentEvent::MessageDelta { item_id: "m1".into(), text: format!("hello writes={writes}{}", attachment_note(&attachments)) });
                     end(TurnStatus::Completed);
                 }
             }

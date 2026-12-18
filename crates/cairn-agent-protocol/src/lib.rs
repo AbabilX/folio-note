@@ -1,4 +1,6 @@
 mod agent;
+mod attachment;
+mod base64_bytes;
 mod command;
 mod event;
 mod notes_access;
@@ -7,6 +9,11 @@ mod tool;
 mod turn;
 
 pub use agent::{Agent, EventSink};
+pub use attachment::{
+    Attachment, AttachmentKind, IMAGE_TYPES, MAX_ATTACHMENTS, MAX_IMAGE_BYTES, MAX_NAME_CHARS, MAX_PASTED_CHARS, MAX_PDF_BYTES, MAX_TOTAL_BYTES,
+    PromptSupport, check_attachments,
+};
+pub use base64_bytes::decoded_len;
 pub use command::{HelperCommand, HelperStart, McpServer};
 pub use event::AgentEvent;
 pub use notes_access::{
