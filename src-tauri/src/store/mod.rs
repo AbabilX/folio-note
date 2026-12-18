@@ -1,0 +1,56 @@
+mod attachments;
+pub(crate) mod files;
+mod node_moves;
+mod nodes;
+mod pages;
+mod rules;
+mod schema;
+mod spaces;
+
+#[cfg(test)]
+mod tests;
+
+pub use attachments::Attachment;
+pub use nodes::Node;
+pub use pages::Page;
+pub use spaces::Space;
+
+use rusqlite::Connection;
+use std::path::Path;
+
+pub struct Store {
+    conn: Connection,
+}
+
+pub type Result<T> = std::result::Result<T, String>;
+
+pub(crate) fn db_err(e: rusqlite::Error) -> String {
+    format!("database: {e}")
+}
+
+pub(crate) fn now_millis() -> i64 {
+    let since_epoch = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default();
+    since_epoch.as_millis() as i64
+}
+
+impl Store {
+    pub fn open(path: &Path) -> Result<Self> {
+        Self::init(Connection::open(path).map_err(db_err)?)
+    }
+
+    #[cfg(test)]
+    pub fn open_in_memory() -> Result<Self> {
+        Self::init(Connection::open_in_memory().map_err(db_err)?)
+    }
+
+    fn init(conn: Connection) -> Result<Self> {
+        conn.pragma_update(None, "journal_mode", "WAL").map_err(db_err)?;
+        conn.pragma_update(None, "foreign_keys", "ON").map_err(db_err)?;
+        schema::create_tables(&conn)?;
+        let store = Self { conn };
+        store.seed_spaces()?;
+        Ok(store)
+    }
+}

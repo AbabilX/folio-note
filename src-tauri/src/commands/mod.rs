@@ -1,0 +1,17 @@
+pub mod attachments;
+mod headers;
+pub mod nodes;
+pub mod pages;
+pub mod spaces;
+
+use crate::store::Store;
+use std::path::PathBuf;
+use std::sync::{Mutex, MutexGuard};
+
+pub struct Db(pub Mutex<Store>);
+
+pub struct FilesDir(pub PathBuf);
+
+pub fn lock(db: &Db) -> Result<MutexGuard<'_, Store>, String> {
+    db.0.lock().map_err(|_| "database is busy, try again".to_string())
+}
