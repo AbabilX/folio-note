@@ -24,7 +24,7 @@ function paintKind(mode: SpaceTheme["mode"], appKind: ThemeKind): ThemeKind {
 
 export function chromeColors(theme: SpaceTheme, appKind: ThemeKind) {
   const kind = paintKind(theme.mode, appKind);
-  if (!isDefaultLook(theme)) return adaptChromeColors(theme.colors, kind);
+  if (!isDefaultLook(theme) || kind === "black") return adaptChromeColors(theme.colors, kind);
   const wantsDark = kind !== "light";
   return theme.colors.map((color) => (wantsDark ? mixHex(color, DEEP_NIGHT, 0.6) : mixHex(color, SOFT_WHITE, 0.3)));
 }

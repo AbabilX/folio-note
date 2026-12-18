@@ -18,6 +18,11 @@ describe("chrome paint", () => {
     expect(angleDegrees(0.5)).toBe(180);
   });
 
+  test("default colors go near-black on the Black theme", () => {
+    const colors = chromeColors({ ...DEFAULT_SPACE_THEME }, "black");
+    expect(colors).toEqual(adaptChromeColors(DEFAULT_SPACE_THEME.colors, "black"));
+  });
+
   test("default colors keep the old soft look", () => {
     const [light] = chromeColors({ ...DEFAULT_SPACE_THEME }, "light");
     expect(light).toBe(mixHex(DEFAULT_SPACE_THEME.colors[0], "#ffffff", 0.3));
