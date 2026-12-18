@@ -7,6 +7,7 @@ import { Markdown } from "@tiptap/markdown";
 import { LiveChanges } from "../live-sync/live-changes-extension";
 import { AttachmentNode } from "./attachment-node/attachment-node";
 import { CalloutNode } from "./callout-node/callout-node";
+import { ClickToType } from "./click-to-type/click-to-type";
 import { CodeBlock } from "./code-block/code-block-extension";
 import { ColumnNode, ColumnsNode, FolioDocument } from "./columns/columns-schema";
 import { BlockDragHandle } from "./drag-handle/drag-handle-extension";
@@ -32,7 +33,7 @@ function placeholderText({ node }: { node: { type: { name: string }; attrs: Reco
 
 export function buildExtensions(pickFile: (accept: string) => void) {
   return [
-    StarterKit.configure({ document: false, codeBlock: false, link: { openOnClick: false, autolink: true, protocols: ["folio", "cairn"] } }),
+    StarterKit.configure({ document: false, codeBlock: false, trailingNode: false, link: { openOnClick: false, autolink: true, protocols: ["folio", "cairn"] } }),
     FolioDocument,
     TaskList,
     TaskItem.configure({ nested: true }),
@@ -51,6 +52,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     ColumnsNode,
     ColumnNode,
     BlockDragHandle,
+    ClickToType,
     FindInPage,
     TableOfContents,
     FileDrop,

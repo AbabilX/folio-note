@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useEditor } from "@tiptap/react";
 import { notes } from "../../../lib/api-notes";
 import { useToastStore } from "../../../stores/toast-store";
-import { parsePageContent } from "../content/parse-page-content";
 import { buildExtensions } from "../editor-extensions";
+import { editorContent, setPageLocked, showStoredPage } from "./page-load";
 import { createSaveScheduler, type SaveStatus } from "./save-scheduler";
 
 const SAVE_DELAY = 500;
@@ -32,7 +32,7 @@ export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept
   const editor = useEditor({
     extensions,
     editable: false,
-    onUpdate: ({ editor: current }) => scheduler.schedule(JSON.stringify(current.getJSON())),
+    onUpdate: ({ editor: current }) => scheduler.schedule(editorContent(current)),
   });
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept
       .getPage(pageId)
       .then((page) => {
         if (cancelled || editor.isDestroyed) return;
-        editor.commands.setContent(parsePageContent(page.content) ?? "", { emitUpdate: false });
+        showStoredPage(editor, page.content, scheduler);
         syncedContent.current = page.content;
         setLoaded(true);
       })
@@ -49,10 +49,10 @@ export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept
     return () => {
       cancelled = true;
     };
-  }, [editor, pageId]);
+  }, [editor, pageId, scheduler]);
 
   useEffect(() => {
-    if (loaded && !editor.isDestroyed) editor.setEditable(!locked);
+    if (loaded && !editor.isDestroyed) setPageLocked(editor, locked);
   }, [editor, loaded, locked]);
 
   useEffect(() => {

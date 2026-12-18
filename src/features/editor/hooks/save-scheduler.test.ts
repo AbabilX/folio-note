@@ -61,3 +61,56 @@ describe("createSaveScheduler", () => {
     expect(statuses.at(-1)).toBe("error");
   });
 });
+
+describe("createSaveScheduler unchanged content", () => {
+  test("content equal to what was loaded is never saved", async () => {
+    const { saved, statuses, scheduler } = setup();
+    scheduler.remember("loaded");
+    scheduler.schedule("loaded");
+    await scheduler.flush();
+    expect(saved).toEqual([]);
+    expect(statuses).toEqual([]);
+  });
+
+  test("a real edit is saved, and repeating the saved content is not", async () => {
+    const { saved, scheduler } = setup();
+    scheduler.remember("loaded");
+    scheduler.schedule("edited");
+    await scheduler.flush();
+    scheduler.schedule("edited");
+    await scheduler.flush();
+    expect(saved).toEqual(["edited"]);
+  });
+
+  test("going back to the loaded content after an edit is still saved", async () => {
+    const { saved, scheduler } = setup();
+    scheduler.remember("loaded");
+    scheduler.schedule("edited");
+    await scheduler.flush();
+    scheduler.schedule("loaded");
+    await scheduler.flush();
+    expect(saved).toEqual(["edited", "loaded"]);
+  });
+});
+
+test("going back to the loaded content while a save is running is still saved", async () => {
+  const saved: string[] = [];
+  let finishSave = () => {};
+  const scheduler = createSaveScheduler({
+    delay: 5,
+    save: (content) => new Promise<void>((resolve) => {
+      saved.push(content);
+      finishSave = resolve;
+    }),
+    onStatus: () => {},
+  });
+  scheduler.remember("loaded");
+  scheduler.schedule("edited");
+  const running = scheduler.flush();
+  scheduler.schedule("loaded");
+  finishSave();
+  await running;
+  await wait(20);
+  finishSave();
+  expect(saved).toEqual(["edited", "loaded"]);
+});

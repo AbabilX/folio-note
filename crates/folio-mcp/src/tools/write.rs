@@ -31,6 +31,9 @@ pub fn create_page(context: &Context, arguments: &Value) -> Result<String, Strin
 }
 
 pub fn save_body(context: &Context, page_id: i64, tool: &str, before: &str, new_doc: &Value) -> Result<(), String> {
+    if doc::parse(before).as_ref() == Ok(new_doc) {
+        return Ok(());
+    }
     let after = doc::to_content(new_doc);
     context.store.save_page_by_agent(page_id, &after)?;
     context.store.record_agent_change(page_id, tool, before, &after)

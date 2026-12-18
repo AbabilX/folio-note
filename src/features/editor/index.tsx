@@ -5,6 +5,7 @@ import { useTreeStore } from "../../stores/tree-store";
 import { AgentChangeBanner, ChangedPill, useLivePageSync } from "../live-sync";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
+import { typeBelowEditor } from "./click-to-type/click-to-type";
 import { BlockMenu } from "./drag-handle/block-menu";
 import { FindBar } from "./find-replace";
 import { usePageEditor } from "./hooks/use-page-editor";
@@ -49,7 +50,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
         <FindBar editor={editor} rootRef={rootRef} />
         <PageOutline editor={editor} scrollRoot={rootRef} />
       </div>
-      <div className="page-column">
+      <div className="page-column" onMouseDown={(event) => typeBelowEditor(editor, event)}>
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />
       </div>

@@ -103,3 +103,7 @@
 .ph-window ~ .editor-dock {
   top: 54px;
 }
+
+.page-body .ProseMirror-gapcursor:after {
+  border-top-color: var(--text);
+}
