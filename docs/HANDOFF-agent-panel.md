@@ -1,6 +1,6 @@
 # Handoff: finish the Folio Note agent panel
 
-You are working on **Folio Note**, an offline Notion-like note app ("Cursor, but for notes"). Repo: `/Users/murad/Developer/lazyhumans/others/cairn` (git, branch `main`). Tauri 2 + React 19 + TypeScript + Zustand + Hugeicons; Rust workspace (`crates/*`, `src-tauri`).
+You are working on **Folio Note**, an offline Notion-like note app ("Cursor, but for notes"). Repo: this repository (git, branch `main`). Tauri 2 + React 19 + TypeScript + Zustand + Hugeicons; Rust workspace (`crates/*`, `src-tauri`).
 
 ## Read first
 - `CONTRACT.md`: especially the **"Agents"** section, which lists the exact Tauri commands, their arguments and the event JSON.
