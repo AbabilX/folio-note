@@ -21,9 +21,15 @@ pub use spaces::Space;
 
 use rusqlite::Connection;
 use std::path::Path;
-use std::time::Duration;
+use std::thread;
+use std::time::{Duration, Instant};
 
 const DEFAULT_WAIT: Duration = Duration::from_secs(5);
+const RETRY_PAUSE: Duration = Duration::from_millis(25);
+
+fn is_busy(error: &str) -> bool {
+    error.contains("locked") || error.contains("busy")
+}
 
 pub struct Store {
     conn: Connection,
@@ -48,6 +54,16 @@ impl Store {
     }
 
     pub fn open_waiting(path: &Path, wait: Duration) -> Result<Self> {
+        let deadline = Instant::now() + wait;
+        loop {
+            match Self::open_once(path, wait) {
+                Err(error) if is_busy(&error) && Instant::now() < deadline => thread::sleep(RETRY_PAUSE),
+                result => return result,
+            }
+        }
+    }
+
+    fn open_once(path: &Path, wait: Duration) -> Result<Self> {
         let conn = Connection::open(path).map_err(db_err)?;
         conn.busy_timeout(wait).map_err(db_err)?;
         Self::init(conn)
