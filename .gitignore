@@ -43,4 +43,4 @@ src-tauri/gen/schemas
 .tauri/
 
 # Release builds, collected locally before publishing
-release/
+/release/

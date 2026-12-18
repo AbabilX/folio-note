@@ -9,7 +9,7 @@ Folio Note is an offline, Notion-like note app with Arc-style spaces. People wri
 - A Notion-style page editor: markdown shortcuts, a slash menu, tables, to-do lists, code blocks and callouts.
 - Files inside pages and inside folders: images, PDF, Excel and any other file.
 - Viewers built into the app: a PDF reader, a spreadsheet viewer and an image viewer.
-- Everything is stored on this computer in one SQLite file plus a `files/` folder. There are no network calls.
+- Everything is stored on this computer in one SQLite file plus a `files/` folder. The only network call is the update check (see the rules below).
 
 ## Phase 2: MCP server for agents
 
@@ -82,6 +82,7 @@ The goal is for writing with AI to feel like coding in Cursor: fast and inline, 
 ## Rules that do not change
 
 - Offline first. A network call happens only for a provider the user added, and only to that provider.
+- The one built-in network call is the update check: a plain GET of `folio-note/latest.json` from our R2 download server (and, when the user presses Update, the download itself). It sends no data, no ID and no notes. It runs in Rust, so the CSP stays closed, and Settings → General → "Check for updates automatically" turns it off.
 - The user's agent does the agent work. Folio Note gives it good tools and gets out of the way.
 - Every AI or agent change can be seen and undone.
 - Code style: simple, beginner-readable, every file under 200 lines, folders by feature, state in Zustand.

@@ -2,7 +2,7 @@
 
 Offline notes and boards for people and their own agents. Built with Tauri 2, React and TypeScript.
 
-- Everything is kept in one SQLite file on this computer (`folio.db` in the app data folder). Folio Note never talks to a network.
+- Everything is kept in one SQLite file on this computer (`folio.db` in the app data folder). Folio Note's only network call is the update check, which reads a version list from our download server, sends nothing, and can be turned off in Settings → General.
 - Folio Note was called Cairn. On first start it copies notes from the old `com.lazyhumans.cairn` data folder (`cairn.db`, files, agent threads) into its own folder, writes a `migrated-from-cairn` marker, and leaves the old folder untouched as a backup. Old `cairn://page/<id>` links and a `cairn` MCP registration still work.
 - Agents: Folio Note ships a local MCP server over the same file, so an agent you already run (Claude Code, Gemini CLI or any MCP client) can read and change your notes. No agent or model is bundled.
 
