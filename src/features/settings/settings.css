@@ -140,6 +140,7 @@
   width: 100%;
   height: 100%;
   display: block;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16));
 }
 
 .st-about-name {
