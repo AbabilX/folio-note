@@ -1,5 +1,5 @@
 use crate::mark::Mark;
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 
 pub fn block(kind: &str, content: Vec<Value>) -> Value {
     let mut node = Map::new();
@@ -19,11 +19,13 @@ pub fn block_with_attrs(kind: &str, attrs: Value, content: Vec<Value>) -> Value 
 }
 
 pub fn text(text: &str, marks: &[Mark]) -> Value {
-    if marks.is_empty() {
-        return json!({"type": "text", "text": text});
+    let mut node = Map::new();
+    node.insert("type".into(), "text".into());
+    node.insert("text".into(), text.into());
+    if !marks.is_empty() {
+        node.insert("marks".into(), marks.iter().map(Mark::to_json).collect::<Vec<Value>>().into());
     }
-    let marks: Vec<Value> = marks.iter().map(Mark::to_json).collect();
-    json!({"type": "text", "text": text, "marks": marks})
+    Value::Object(node)
 }
 
 pub fn kind(node: &Value) -> &str {

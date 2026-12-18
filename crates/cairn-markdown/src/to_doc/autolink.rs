@@ -7,7 +7,8 @@ pub fn resolve(pieces: Vec<Piece>) -> Vec<Piece> {
     let mut result = Vec::with_capacity(pieces.len());
     for index in 0..pieces.len() {
         let piece = &pieces[index];
-        if !piece.is_literal_text() || piece.marks.iter().any(|mark| matches!(mark, Mark::Link { .. })) {
+        let may_have_link = piece.text.contains("://") || piece.text.contains("www.");
+        if !may_have_link || !piece.is_literal_text() || piece.marks.iter().any(|mark| matches!(mark, Mark::Link { .. })) {
             result.push(piece.clone());
             continue;
         }
