@@ -4,6 +4,7 @@ import { useAgentStore } from "../../stores/agent-store";
 import { useLayoutStore } from "../../stores/layout-store";
 import { Composer } from "./composer/composer";
 import { attachNode, carriesCairnNode, droppedNodeId } from "./context-chips/attach-node";
+import { useAutoMentions } from "./context-chips/use-auto-mentions";
 import { AgentHeader } from "./header/agent-header";
 import { ChangesBar } from "./messages/changes-bar";
 import { ExitedBanner } from "./messages/exited-banner";
@@ -40,6 +41,7 @@ export function AgentPanel() {
   const wide = useAgentStore((state) => state.wide);
   const [dropping, setDropping] = useState(false);
   useAgentPanelSession();
+  useAutoMentions();
 
   function onDragOver(event: DragEvent) {
     if (!carriesCairnNode(event.dataTransfer.types)) return;

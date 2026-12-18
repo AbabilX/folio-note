@@ -12,15 +12,22 @@ export interface AttachedPage {
 interface AgentContextState {
   pages: AttachedPage[];
   focusTick: number;
+  autoIds: number[];
+  dismissedAutoIds: number[];
   attach: (page: AttachedPage) => void;
   detach: (target: string | number) => void;
   clear: () => void;
   requestFocus: () => void;
+  setAutoIds: (ids: number[]) => void;
+  dismissAuto: (id: number) => void;
+  resetAuto: () => void;
 }
 
 export const useAgentContextStore = create<AgentContextState>((set, get) => ({
   pages: [],
   focusTick: 0,
+  autoIds: [],
+  dismissedAutoIds: [],
   attach: (page) => {
     const key = contextKey(page);
     const entry: AttachedPage = { ...page, key };
@@ -34,4 +41,11 @@ export const useAgentContextStore = create<AgentContextState>((set, get) => ({
     }),
   clear: () => set({ pages: [] }),
   requestFocus: () => set({ focusTick: get().focusTick + 1 }),
+  setAutoIds: (ids) => set({ autoIds: ids }),
+  dismissAuto: (id) =>
+    set({
+      autoIds: get().autoIds.filter((item) => item !== id),
+      dismissedAutoIds: [...get().dismissedAutoIds.filter((item) => item !== id), id],
+    }),
+  resetAuto: () => set({ autoIds: [], dismissedAutoIds: [] }),
 }));

@@ -5,6 +5,7 @@ import { useSpacesStore } from "../../../stores/spaces-store";
 import { useToastStore } from "../../../stores/toast-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { agentApi } from "./agent-api";
+import { autoContextItems } from "./auto-mentions";
 import { firstOption } from "./options";
 import { buildPrompt, threadTitle, type WorkspaceContext } from "./prompt";
 import { answerPermission, emptyReply } from "./reducer";
@@ -36,7 +37,8 @@ export async function sendMessage(text: string): Promise<void> {
     return;
   }
 
-  const context: ContextItem[] = useAgentContextStore.getState().pages;
+  const { pages, autoIds } = useAgentContextStore.getState();
+  const context: ContextItem[] = [...autoContextItems(autoIds, useTreeStore.getState().nodes), ...pages];
   const sessionId = !store.thread.agent || store.thread.agent === prefs.agent ? store.thread.session_id : "";
   const user: ThreadMessage = { role: "user", id: crypto.randomUUID(), text: trimmed, context };
   const reply = emptyReply(crypto.randomUUID());
