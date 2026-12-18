@@ -1,0 +1,40 @@
+.cd-button {
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cd-button:hover:not(:disabled) {
+  background: var(--border);
+}
+
+.cd-button:disabled {
+  opacity: 0.45;
+}
+
+.cd-button-danger,
+.cd-button-danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: #fff;
+}
+
+.cd-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
+.cd-icon-button:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.cd-icon-button-danger:hover {
+  color: var(--danger);
+}

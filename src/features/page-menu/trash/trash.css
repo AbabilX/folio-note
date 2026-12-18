@@ -15,53 +15,6 @@
   color: var(--sidebar-text);
 }
 
-.pm-trash-list {
-  max-height: 340px;
-  overflow-y: auto;
-}
-
-.pm-trash-empty {
-  margin: 0;
-  padding: 14px 10px;
-  color: var(--text-3);
-}
-
-.pm-trash-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 10px;
-  border-radius: var(--radius-sm);
-}
-
-.pm-trash-row:hover {
-  background: var(--surface-2);
-}
-
-.pm-trash-icon {
-  width: 18px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.pm-trash-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.pm-trash-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pm-trash-when {
-  font-size: 11px;
-  color: var(--text-3);
-}
-
 .pm-trash-action {
   display: inline-grid;
   place-items: center;
@@ -74,23 +27,6 @@
 .pm-trash-action:hover {
   background: var(--border);
   color: var(--text);
-}
-
-.pm-trash-delete:hover {
-  color: var(--danger);
-}
-
-.pm-trash-confirm {
-  padding: 8px 10px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.pm-trash-confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-top: 8px;
 }
 
 .pm-button {

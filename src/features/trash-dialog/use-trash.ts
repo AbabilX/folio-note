@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { notes } from "../../../lib/api-notes";
-import type { TreeNode } from "../../../lib/types";
-import { useToastStore } from "../../../stores/toast-store";
-import { useTreeStore } from "../../../stores/tree-store";
+import { notes } from "../../lib/api-notes";
+import type { TreeNode } from "../../lib/types";
+import { useToastStore } from "../../stores/toast-store";
+import { useTreeStore } from "../../stores/tree-store";
 
 function report(error: unknown) {
   useToastStore.getState().show(String(error));
@@ -44,5 +44,17 @@ export function useTrash() {
     await reload();
   }
 
-  return { items, restore, deleteForever };
+  async function emptyTrash() {
+    for (const node of items ?? []) {
+      try {
+        await notes.deleteNode(node.id);
+      } catch (error) {
+        report(error);
+        break;
+      }
+    }
+    await reload();
+  }
+
+  return { items, restore, deleteForever, emptyTrash };
 }
