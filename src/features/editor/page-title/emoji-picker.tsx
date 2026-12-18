@@ -1,5 +1,8 @@
-import { useEffect, useRef } from "react";
-import { EMOJI_CHOICES } from "./emoji-choices";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Search01Icon } from "@hugeicons/core-free-icons";
+import { useState, type KeyboardEvent } from "react";
+import { CenterDialog, DialogEmpty } from "../../../components/center-dialog";
+import { filterEmojis } from "./emoji-search";
 
 interface EmojiPickerProps {
   onPick: (emoji: string) => void;
@@ -8,33 +11,44 @@ interface EmojiPickerProps {
 }
 
 export function EmojiPicker({ onPick, onRemove, onClose }: EmojiPickerProps) {
-  const pickerRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const emojis = filterEmojis(query);
 
-  useEffect(() => {
-    const closeOnOutsideClick = (event: MouseEvent) => {
-      if (!pickerRef.current?.contains(event.target as Node)) onClose();
-    };
-    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    document.addEventListener("mousedown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("mousedown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [onClose]);
+  function pickFirst(event: KeyboardEvent) {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing || emojis.length === 0) return;
+    event.preventDefault();
+    onPick(emojis[0]);
+  }
 
   return (
-    <div className="emoji-picker" ref={pickerRef}>
-      <div className="emoji-grid">
-        {EMOJI_CHOICES.map((emoji) => (
-          <button key={emoji} className="emoji-choice" onClick={() => onPick(emoji)}>
-            {emoji}
+    <CenterDialog
+      open
+      onClose={onClose}
+      title="Choose an icon"
+      width={420}
+      searchPlaceholder="Search icons"
+      onSearch={setQuery}
+      onSearchKeyDown={pickFirst}
+      footer={
+        <>
+          <span className="cd-footer-note">Enter picks the first one</span>
+          <button className="cd-button" onClick={onRemove}>
+            Remove icon
           </button>
-        ))}
-      </div>
-      <button className="emoji-remove" onClick={onRemove}>
-        Remove icon
-      </button>
-    </div>
+        </>
+      }
+    >
+      {emojis.length === 0 ? (
+        <DialogEmpty icon={<HugeiconsIcon icon={Search01Icon} size={28} strokeWidth={1.4} />} title="No icon matches" hint="Try another word, like “star” or “home”." />
+      ) : (
+        <div className="emoji-grid">
+          {emojis.map((emoji) => (
+            <button key={emoji} className="emoji-choice" onClick={() => onPick(emoji)}>
+              {emoji}
+            </button>
+          ))}
+        </div>
+      )}
+    </CenterDialog>
   );
 }

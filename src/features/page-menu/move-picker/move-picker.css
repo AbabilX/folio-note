@@ -1,83 +1,8 @@
-.pm-picker-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 12vh;
-}
-
-.pm-picker {
-  width: min(460px, calc(100vw - 32px));
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-  animation: pm-in 0.14s ease-out;
-}
-
-.pm-picker-input {
-  width: 100%;
-  height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.pm-picker-list {
-  max-height: 320px;
-  overflow-y: auto;
-  padding: 6px;
-}
-
-.pm-picker-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  color: var(--text);
-  text-align: left;
-}
-
-.pm-picker-row svg {
-  color: var(--text-2);
-  flex-shrink: 0;
-}
-
-.pm-picker-row-active {
-  background: var(--surface-2);
-}
-
-.pm-picker-title {
-  flex-shrink: 0;
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pm-picker-path,
-.pm-picker-empty {
-  min-width: 0;
+.pm-picker-path {
+  max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
   color: var(--text-3);
-}
-
-.pm-picker-empty {
-  padding: 10px;
-  margin: 0;
 }

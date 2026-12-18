@@ -109,3 +109,14 @@
     transform: translateY(8px) scale(0.97);
   }
 }
+
+.cd-search-large {
+  height: 54px;
+  margin: 14px 14px 6px;
+  padding: 0 16px;
+  border-radius: 14px;
+}
+
+.cd-search-large input {
+  font-size: 18px;
+}

@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDialogKeys, useRestoreFocus } from "./use-dialog-keys";
 import "./center-dialog.css";
@@ -14,11 +14,13 @@ export interface CenterDialogProps {
   width?: number;
   searchPlaceholder?: string;
   onSearch?: (query: string) => void;
+  onSearchKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  largeSearch?: boolean;
   footer?: ReactNode;
   children: ReactNode;
 }
 
-function DialogPanel({ onClose, title, badge, width = 560, searchPlaceholder, onSearch, footer, children }: Omit<CenterDialogProps, "open">) {
+function DialogPanel({ onClose, title, badge, width = 560, searchPlaceholder, onSearch, onSearchKeyDown, largeSearch, footer, children }: Omit<CenterDialogProps, "open">) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const handleKeyDown = useDialogKeys(dialogRef, onClose);
@@ -50,9 +52,9 @@ function DialogPanel({ onClose, title, badge, width = 560, searchPlaceholder, on
           </header>
         )}
         {onSearch && (
-          <label className="cd-search">
+          <label className={`cd-search${largeSearch ? " cd-search-large" : ""}`}>
             <HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={1.7} />
-            <input autoFocus placeholder={searchPlaceholder ?? "Search"} value={query} onChange={(event) => changeQuery(event.target.value)} />
+            <input autoFocus placeholder={searchPlaceholder ?? "Search"} value={query} onChange={(event) => changeQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
           </label>
         )}
         <div className="cd-body">{children}</div>

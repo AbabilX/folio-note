@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Folder01Icon, Home01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+import { Folder01Icon, Home01Icon, Note01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useMemo, useState } from "react";
+import { CenterDialog, DialogEmpty, DialogList, DialogRow, useListNavigation } from "../../../components/center-dialog";
 import { useTreeStore } from "../../../stores/tree-store";
 import { filterTargets, moveTargets, type MoveTarget } from "../model/move-targets";
 import { useMoveStore } from "./move-store";
@@ -15,61 +16,57 @@ function MovePickerBody({ movingId }: { movingId: number }) {
   const nodes = useTreeStore((state) => state.nodes);
   const close = useMoveStore((state) => state.close);
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
   const targets = useMemo(() => filterTargets(moveTargets(nodes, movingId), query), [nodes, movingId, query]);
   const folderIds = useMemo(() => new Set(nodes.filter((node) => node.kind === "folder").map((node) => node.id)), [nodes]);
   const moving = nodes.find((node) => node.id === movingId);
 
-  function choose(target: MoveTarget | undefined) {
-    if (!target) return;
+  function choose(target: MoveTarget) {
     close();
     const tree = useTreeStore.getState();
     tree.move(movingId, target.id, Number.MAX_SAFE_INTEGER);
     if (target.id !== null && !tree.openFolders.includes(target.id)) tree.toggleFolder(target.id);
   }
 
-  function onKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "Escape") close();
-    if (event.key === "ArrowDown") setActive((index) => Math.min(index + 1, targets.length - 1));
-    if (event.key === "ArrowUp") setActive((index) => Math.max(index - 1, 0));
-    if (event.key === "Enter" && !event.nativeEvent.isComposing) choose(targets[active]);
-    if (["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) event.preventDefault();
+  const { active, setActive, resultsRef, handleSearchKeys } = useListNavigation(targets, choose);
+
+  function changeQuery(value: string) {
+    setQuery(value);
+    setActive(0);
   }
 
   return (
-    <div className="pm-picker-backdrop" onMouseDown={close}>
-      <div className="pm-picker" onMouseDown={(event) => event.stopPropagation()}>
-        <input
-          className="pm-picker-input"
-          autoFocus
-          spellCheck={false}
-          placeholder={`Move “${moving?.title || "Untitled"}” to…`}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(0);
-          }}
-          onKeyDown={onKeyDown}
-        />
-        <div className="pm-picker-list" role="listbox">
-          {targets.length === 0 && <p className="pm-picker-empty">No place matches “{query.trim()}”</p>}
-          {targets.map((target, index) => (
-            <button
-              key={target.id ?? "top"}
-              role="option"
-              aria-selected={index === active}
-              className={`pm-picker-row${index === active ? " pm-picker-row-active" : ""}`}
-              onMouseEnter={() => setActive(index)}
-              onClick={() => choose(target)}
-            >
-              <HugeiconsIcon icon={targetIcon(target, folderIds)} size={15} strokeWidth={1.6} />
-              <span className="pm-picker-title">{target.title}</span>
-              {target.path && <span className="pm-picker-path">{target.path}</span>}
-            </button>
-          ))}
-        </div>
+    <CenterDialog
+      open
+      onClose={close}
+      title={`Move “${moving?.title || "Untitled"}” to…`}
+      searchPlaceholder="Search folders and pages"
+      onSearch={changeQuery}
+      onSearchKeyDown={handleSearchKeys}
+      footer={<span className="cd-footer-note">↑↓ to move · Enter to choose · Esc to cancel</span>}
+    >
+      <div className="cd-results" ref={resultsRef}>
+        {targets.length === 0 ? (
+          <DialogEmpty
+            icon={<HugeiconsIcon icon={Search01Icon} size={28} strokeWidth={1.4} />}
+            title="No place matches"
+            hint={`Nothing is called “${query.trim()}”.`}
+          />
+        ) : (
+          <DialogList>
+            {targets.map((target, index) => (
+              <DialogRow
+                key={target.id ?? "top"}
+                icon={<HugeiconsIcon icon={targetIcon(target, folderIds)} size={15} strokeWidth={1.6} />}
+                title={target.title}
+                trailing={target.path && <span className="pm-picker-path">{target.path}</span>}
+                selected={index === active}
+                onSelect={() => choose(target)}
+              />
+            ))}
+          </DialogList>
+        )}
       </div>
-    </div>
+    </CenterDialog>
   );
 }
 

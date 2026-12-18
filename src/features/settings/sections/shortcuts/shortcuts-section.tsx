@@ -2,6 +2,7 @@ import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
 
 const SHORTCUTS = [
+  { keys: ["⌘", "K"], action: "Quick switcher: jump to any page, folder or file" },
   { keys: ["⌘", "B"], action: "Show or hide the sidebar" },
   { keys: ["⌘", "L"], action: "Show or hide the agent panel" },
   { keys: ["⌘", "\\"], action: "Show or hide the side pane" },
@@ -14,7 +15,6 @@ const SHORTCUTS = [
   { keys: ["⌘", "⌥", "L"], action: "Copy a link to the open page" },
   { keys: ["⌥", "Click"], action: "Open a sidebar item in the side pane" },
   { keys: ["/"], action: "Open the block menu in a page" },
-  { keys: ["⌘", "K"], action: "AI edit (coming later)" },
 ];
 
 export function ShortcutsSection() {
