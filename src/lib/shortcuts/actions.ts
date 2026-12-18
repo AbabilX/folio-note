@@ -1,0 +1,30 @@
+export const SHORTCUT_GROUPS = ["General", "Layout", "Page"] as const;
+
+export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number];
+
+export const SHORTCUT_ACTIONS = [
+  { id: "quick-switcher", label: "Quick switcher: jump to any page, folder or file", group: "General", defaultCombo: "Mod+K" },
+  { id: "open-settings", label: "Open settings", group: "General", defaultCombo: "Mod+," },
+  { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+B" },
+  { id: "toggle-agent-panel", label: "Show or hide the agent panel", group: "Layout", defaultCombo: "Mod+L" },
+  { id: "toggle-side-pane", label: "Show or hide the side pane", group: "Layout", defaultCombo: "Mod+\\" },
+  { id: "close-side-tab", label: "Close the side pane tab (when the side pane has focus)", group: "Layout", defaultCombo: "Mod+W" },
+  { id: "duplicate-page", label: "Duplicate the open page", group: "Page", defaultCombo: "Mod+D" },
+  { id: "rename-page", label: "Rename the open page", group: "Page", defaultCombo: "Mod+Shift+R" },
+  { id: "move-page", label: "Move the open page to…", group: "Page", defaultCombo: "Mod+Shift+P" },
+  { id: "open-page-in-tab", label: "Open the page in a new side tab", group: "Page", defaultCombo: "Mod+Shift+Enter" },
+  { id: "copy-page-link", label: "Copy a link to the open page", group: "Page", defaultCombo: "Mod+Alt+L" },
+] as const;
+
+export type ShortcutActionId = (typeof SHORTCUT_ACTIONS)[number]["id"];
+
+export interface ShortcutAction {
+  id: ShortcutActionId;
+  label: string;
+  group: ShortcutGroup;
+  defaultCombo: string;
+}
+
+export function findAction(id: string): ShortcutAction | undefined {
+  return SHORTCUT_ACTIONS.find((action) => action.id === id);
+}

@@ -1,36 +1,61 @@
+import { useState } from "react";
+import { SHORTCUT_GROUPS } from "../../../../lib/shortcuts/actions";
+import { effectiveBindings } from "../../../../lib/shortcuts/bindings";
+import { filterActions } from "../../../../lib/shortcuts/filter-actions";
+import { IS_MAC } from "../../../../lib/shortcuts/platform";
+import { useShortcutsStore } from "../../../../stores/shortcuts-store";
 import { Group } from "../../rows/group";
-import { Row } from "../../rows/row";
-
-const SHORTCUTS = [
-  { keys: ["⌘", "K"], action: "Quick switcher: jump to any page, folder or file" },
-  { keys: ["⌘", "B"], action: "Show or hide the sidebar" },
-  { keys: ["⌘", "L"], action: "Show or hide the agent panel" },
-  { keys: ["⌘", "\\"], action: "Show or hide the side pane" },
-  { keys: ["⌘", "W"], action: "Close the side pane tab (when the side pane has focus)" },
-  { keys: ["⌘", ","], action: "Open settings" },
-  { keys: ["⌘", "D"], action: "Duplicate the open page" },
-  { keys: ["⌘", "⇧", "R"], action: "Rename the open page" },
-  { keys: ["⌘", "⇧", "P"], action: "Move the open page to…" },
-  { keys: ["⌘", "⇧", "↵"], action: "Open the page in a new side tab" },
-  { keys: ["⌘", "⌥", "L"], action: "Copy a link to the open page" },
-  { keys: ["⌥", "Click"], action: "Open a sidebar item in the side pane" },
-  { keys: ["/"], action: "Open the block menu in a page" },
-];
+import { ShortcutRow } from "./shortcut-row";
+import { useShortcutEditor } from "./use-shortcut-editor";
+import "./shortcuts.css";
 
 export function ShortcutsSection() {
+  const [query, setQuery] = useState("");
+  const overrides = useShortcutsStore((state) => state.overrides);
+  const resetOne = useShortcutsStore((state) => state.resetOne);
+  const resetAll = useShortcutsStore((state) => state.resetAll);
+  const editor = useShortcutEditor();
+  const bindings = effectiveBindings(overrides);
+  const matches = filterActions(query, bindings, IS_MAC);
+
   return (
-    <Group>
-      {SHORTCUTS.map((shortcut) => (
-        <Row key={shortcut.action} label={shortcut.action}>
-          <span className="st-keys">
-            {shortcut.keys.map((key) => (
-              <kbd key={key} className="st-key">
-                {key}
-              </kbd>
+    <>
+      <input
+        className="st-search sc-search"
+        placeholder="Search shortcuts"
+        spellCheck={false}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      {matches.length === 0 && <p className="sc-empty">No shortcuts match “{query.trim()}”.</p>}
+      {SHORTCUT_GROUPS.map((group) => {
+        const actions = matches.filter((action) => action.group === group);
+        if (actions.length === 0) return null;
+        return (
+          <Group key={group} title={group}>
+            {actions.map((action) => (
+              <ShortcutRow
+                key={action.id}
+                action={action}
+                combo={bindings[action.id]}
+                changed={action.id in overrides}
+                editing={editor.editingId === action.id}
+                notice={editor.notice?.id === action.id ? editor.notice : null}
+                onStart={() => editor.start(action.id)}
+                onCancel={editor.cancel}
+                onReset={() => resetOne(action.id)}
+                onReplace={editor.replace}
+              />
             ))}
-          </span>
-        </Row>
-      ))}
-    </Group>
+          </Group>
+        );
+      })}
+      <p className="st-group-note">Alt-click a sidebar item to open it in the side pane. Type / in a page for the block menu.</p>
+      <div className="sc-footer">
+        <button className="st-button" disabled={Object.keys(overrides).length === 0} onClick={resetAll}>
+          Reset all to defaults
+        </button>
+      </div>
+    </>
   );
 }

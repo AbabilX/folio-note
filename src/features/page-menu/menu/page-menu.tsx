@@ -9,6 +9,7 @@ import { filterMenu, menuItems, pickable, type MenuEntry, type MenuVariant } fro
 import { MenuFrame, type MenuPoint } from "./menu-frame";
 import { MENU_ICONS } from "./menu-icons";
 import { MenuLine, MenuRow } from "./menu-row";
+import { MENU_SHORTCUT_IDS } from "../model/menu-shortcut-ids";
 import { menuKeyHandler } from "./use-menu-keys";
 
 interface PageMenuProps {
@@ -88,6 +89,7 @@ export function PageMenu({ node, at, onClose, onRename, editor, variant = "row",
               icon={MENU_ICONS[line.action]}
               label={line.label}
               shortcut={line.shortcut}
+              shortcutId={MENU_SHORTCUT_IDS[line.action]}
               danger={line.danger}
               checked={line.checked}
               submenu={Boolean(line.children)}

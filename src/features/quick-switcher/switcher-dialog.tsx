@@ -2,6 +2,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { useMemo, useState } from "react";
 import { CenterDialog, DialogEmpty, DialogList, DialogRow, useListNavigation } from "../../components/center-dialog";
+import { formatComboText } from "../../lib/shortcuts/format";
+import { IS_MAC } from "../../lib/shortcuts/platform";
 import { useTreeStore } from "../../stores/tree-store";
 import { NodeIcon } from "../sidebar/icons";
 import { rowIcon } from "../sidebar/tree-row/row-icon";
@@ -56,7 +58,7 @@ export function SwitcherDialog({ onClose }: { onClose: () => void }) {
       searchPlaceholder="Search pages, folders and files…"
       onSearch={changeQuery}
       onSearchKeyDown={handleSearchKeys}
-      footer={<span className="cd-footer-note">↑↓ to move · Enter to open · ⌘Enter to open beside</span>}
+      footer={<span className="cd-footer-note">↑↓ to move · Enter to open · {formatComboText("Mod+Enter", IS_MAC)} to open beside</span>}
     >
       <div className="cd-results" ref={resultsRef}>
         {items.length > 0 && <div className="cd-section">{searching ? "Best matches" : "Recent"}</div>}
