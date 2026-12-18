@@ -23,8 +23,9 @@ impl Store {
     pub fn get_page(&self, id: i64) -> Result<Page> {
         self.require_page(id)?;
         self.conn
+            .prepare_cached("SELECT id, title, content FROM nodes WHERE id = ?1")
+            .map_err(db_err)?
             .query_row(
-                "SELECT id, title, content FROM nodes WHERE id = ?1",
                 [id],
                 |row| {
                     Ok(Page {

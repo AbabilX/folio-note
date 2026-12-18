@@ -17,7 +17,7 @@ pub fn mime_for(name: &str) -> &'static str {
         "pdf" => "application/pdf",
         "csv" => "text/csv",
         "txt" => "text/plain",
-        "md" => "text/markdown",
+        "md" | "markdown" => "text/markdown",
         "json" => "application/json",
         "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "xls" => "application/vnd.ms-excel",

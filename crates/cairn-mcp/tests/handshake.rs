@@ -31,8 +31,10 @@ fn lists_every_tool_with_a_schema() {
     let mut names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
     names.sort();
     let expected = [
-        "append_to_page", "attach_file", "create_folder", "create_page", "edit_page", "list_spaces",
-        "list_tree", "move_node", "read_page", "rename_node", "search", "update_page",
+        "append_to_page", "attach_file", "batch", "create_file", "create_folder", "create_page", "delete_lines",
+        "edit_lines", "edit_page", "edit_table_cell", "grep", "insert_lines", "list_spaces", "list_tree",
+        "move_node", "page_outline", "read_file", "read_page", "rename_node", "replace_section", "search",
+        "set_task", "trash_node", "update_page", "write_file",
     ];
     assert_eq!(names, expected);
     for tool in tools {

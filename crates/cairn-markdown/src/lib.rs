@@ -1,8 +1,13 @@
+mod lines;
 mod mark;
 mod node;
+mod splice;
 mod text;
 mod to_doc;
 mod to_markdown;
+
+pub use lines::{BlockLines, block_lines};
+pub use splice::{LineEdit, replace_lines};
 
 use serde_json::Value;
 

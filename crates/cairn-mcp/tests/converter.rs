@@ -12,7 +12,7 @@ fn page_with(cairn: &mut Cairn, title: &str, markdown: &str) -> i64 {
 fn create_read_update_append() {
     let mut cairn = Cairn::started();
     let page = page_with(&mut cairn, "Notes", "Hello **world**");
-    assert_eq!(cairn.ok("read_page", json!({"page_id": page})), "# Notes\n\nHello **world**\n");
+    assert!(cairn.ok("read_page", json!({"page_id": page})).ends_with("     1\tHello **world**\n"));
     cairn.ok("update_page", json!({"page_id": page, "markdown": "Replaced"}));
     cairn.ok("append_to_page", json!({"page_id": page, "markdown": "- one\n- two"}));
     let text = cairn.ok("read_page", json!({"page_id": page}));

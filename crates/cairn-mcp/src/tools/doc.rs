@@ -27,19 +27,20 @@ pub fn to_text(content: &str) -> Result<String, String> {
     Ok(doc_to_text(&parse(content)?))
 }
 
+pub fn attachment_info(context: &Context, reference: &str) -> Option<AttachmentInfo> {
+    let id = reference.strip_prefix("attachment:").unwrap_or(reference);
+    let attachment = context.store.get_attachment(id, context.files_dir).ok()?;
+    Some(AttachmentInfo {
+        id: attachment.id,
+        name: attachment.name,
+        kind: attachment.kind,
+        mime: attachment.mime,
+        size: attachment.size,
+    })
+}
+
 pub fn from_markdown(context: &Context, markdown: &str) -> Value {
-    let find_attachment = |reference: &str| {
-        let id = reference.strip_prefix("attachment:").unwrap_or(reference);
-        let attachment = context.store.get_attachment(id, context.files_dir).ok()?;
-        Some(AttachmentInfo {
-            id: attachment.id,
-            name: attachment.name,
-            kind: attachment.kind,
-            mime: attachment.mime,
-            size: attachment.size,
-        })
-    };
-    markdown_to_doc(markdown, &find_attachment)
+    markdown_to_doc(markdown, &|reference| attachment_info(context, reference))
 }
 
 fn blocks(doc: &Value) -> Vec<Value> {

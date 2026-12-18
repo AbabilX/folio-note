@@ -32,3 +32,12 @@ pub fn optional_text<'a>(arguments: &'a Value, key: &str) -> Result<Option<&'a s
         _ => Err(format!("{key} must be a string")),
     }
 }
+
+pub fn optional_bool(arguments: &Value, key: &str) -> Result<Option<bool>, String> {
+    match &arguments[key] {
+        Value::Null => Ok(None),
+        Value::Bool(flag) => Ok(Some(*flag)),
+        Value::String(text) if text == "true" || text == "false" => Ok(Some(text == "true")),
+        _ => Err(format!("{key} must be true or false")),
+    }
+}

@@ -39,20 +39,13 @@ pub fn read_tools() -> Vec<Value> {
         ),
         tool(
             "search",
-            "Find pages, folders and files whose title or page text contains the query (case-insensitive). Returns each match with its id, kind, space and a short snippet. Use it to find a page before read_page.",
+            "Find pages, folders and files whose title or page text contains the query (case-insensitive). Returns each match with its id, kind, space and a short snippet. To find exact lines (with line numbers) inside pages and text files, use grep instead.",
             json!({
                 "query": text_field("Word or phrase to look for."),
                 "space_id": id_field("Optional: only search this space."),
                 "limit": { "type": "integer", "description": "Most results to return (default 20, max 100).", "minimum": 1, "maximum": 100 }
             }),
             &["query"],
-            true,
-        ),
-        tool(
-            "read_page",
-            "Read one page as markdown: `# Title`, a blank line, then the body. Always read a page before editing it; edit_page needs text copied exactly from here (without the title line).",
-            json!({ "page_id": id_field("Page id from list_tree or search.") }),
-            &["page_id"],
             true,
         ),
     ]

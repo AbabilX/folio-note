@@ -21,7 +21,8 @@ fn folder_page_tree_search_move_rename() {
     let tree = cairn.ok("list_tree", json!({"space_id": space}));
     assert_eq!(tree, format!("- [folder {folder}] Projects\n  - [page {page}] Roadmap"));
 
-    assert_eq!(cairn.ok("read_page", json!({"page_id": page})), "# Roadmap\n");
+    let read = cairn.ok("read_page", json!({"page_id": page}));
+    assert!(read.starts_with(&format!("# Roadmap\npage {page} · 0 lines · revision ")), "{read}");
 
     let found = cairn.ok("search", json!({"query": "roadm"}));
     assert!(found.contains(&format!("[page {page}] Roadmap")), "{found}");

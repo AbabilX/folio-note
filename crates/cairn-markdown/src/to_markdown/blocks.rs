@@ -4,17 +4,28 @@ use super::{lists, tables};
 use crate::node;
 use serde_json::Value;
 
-pub fn render_blocks(nodes: &[Value], tight_lists: bool) -> String {
-    let mut out = String::new();
+pub fn rendered_pieces(nodes: &[Value]) -> Vec<(usize, String)> {
+    let mut pieces = Vec::new();
     let mut previous: Option<&Value> = None;
     let mut alternate = false;
-    for block in nodes {
+    for (index, block) in nodes.iter().enumerate() {
         let family = lists::family(block);
         alternate = family.is_some() && previous.and_then(lists::family) == family && !alternate;
         let rendered = render_block(block, alternate);
         if rendered.is_empty() {
             continue;
         }
+        pieces.push((index, rendered));
+        previous = Some(block);
+    }
+    pieces
+}
+
+pub fn render_blocks(nodes: &[Value], tight_lists: bool) -> String {
+    let mut out = String::new();
+    let mut previous: Option<&Value> = None;
+    for (index, rendered) in rendered_pieces(nodes) {
+        let block = &nodes[index];
         if let Some(before) = previous {
             out.push_str(if tight_lists && lists::can_follow_tightly(before, block) { "\n" } else { "\n\n" });
         }

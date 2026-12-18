@@ -110,7 +110,7 @@ fn a_locked_page_refuses_every_agent_write() {
     assert!(cairn.refused("attach_file", json!({"page_id": page, "path": "/etc/hosts"})).contains(locked));
     assert!(cairn.refused("rename_node", json!({"node_id": page, "title": "x"})).contains(locked));
     assert!(cairn.refused("move_node", json!({"node_id": page, "parent_id": null, "index": 0})).contains(locked));
-    assert_eq!(cairn.ok("read_page", json!({"page_id": page})), "# Signed\n\nFinal text\n");
+    assert!(cairn.ok("read_page", json!({"page_id": page})).ends_with("     1\tFinal text\n"));
 }
 
 #[test]

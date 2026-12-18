@@ -3,11 +3,14 @@ use serde_json::{Value, json};
 const KNOWN_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const LATEST_VERSION: &str = "2025-06-18";
 
-const INSTRUCTIONS: &str = "Cairn is the user's offline note app. Notes live in spaces; each space holds a tree of folders, pages and files. \
-Start with list_spaces, then list_tree to see ids. Every id is an integer taken from those lists or from search. \
-Read a page with read_page before you change it. Write page bodies as markdown (headings, lists, - [ ] to-dos, tables, code blocks). \
-Use edit_page for small exact changes, append_to_page to add at the end, update_page only to rewrite a whole page. \
-attach_file copies a local file into Cairn and adds it to a page. There is no delete tool; ask the user to delete in the app.";
+const INSTRUCTIONS: &str = "Cairn is the user's offline note app. Notes live in spaces; each space holds a tree of folders, pages and files (.md/.txt files can be edited as text). \
+Never invent ids: take them from list_spaces, list_tree, search or grep. \
+Fast path for edits: page_outline to find the section, read_page with start_line/end_line to read only that part (lines come numbered, plus a revision), \
+then edit_lines / insert_lines / delete_lines with if_revision set to that revision. Every edit answers with the changed lines, their new numbers and the new revision, so read again only when told the page changed. \
+Line numbers are not part of the text. Also: edit_page for exact find/replace (one or several edits, all or nothing), replace_section, set_task, edit_table_cell. \
+grep finds exact lines across all pages and text files; search finds titles and pages. Use batch to run up to 50 calls in one request. \
+Write page bodies as markdown (headings, lists, - [ ] to-dos, tables, code blocks). Locked pages refuse every change. \
+trash_node moves an item to Trash; nothing is ever deleted, the user can restore it for 30 days.";
 
 pub fn initialize_result(params: &Value) -> Value {
     let asked = params["protocolVersion"].as_str().unwrap_or_default();

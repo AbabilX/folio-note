@@ -63,7 +63,9 @@ impl Store {
     pub(super) fn get_node_even_trashed(&self, id: i64) -> Result<Node> {
         let sql = format!("SELECT {NODE_COLUMNS} FROM nodes WHERE id = ?1");
         self.conn
-            .query_row(&sql, [id], node_from_row)
+            .prepare_cached(&sql)
+            .map_err(db_err)?
+            .query_row([id], node_from_row)
             .optional()
             .map_err(db_err)?
             .ok_or_else(|| "item not found".to_string())

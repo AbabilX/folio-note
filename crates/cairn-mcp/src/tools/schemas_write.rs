@@ -44,17 +44,6 @@ pub fn write_tools() -> Vec<Value> {
             false,
         ),
         tool(
-            "edit_page",
-            "Change one exact piece of a page's markdown. `find` must appear exactly once in the body from read_page; otherwise nothing changes and you are told how many times it matched.",
-            json!({
-                "page_id": id_field("Page id."),
-                "find": text_field("Exact text copied from read_page (without the # title line)."),
-                "replace": text_field("Text to put in its place (markdown). Empty string removes it.")
-            }),
-            &["page_id", "find", "replace"],
-            false,
-        ),
-        tool(
             "rename_node",
             "Rename a page, folder or file, and optionally set its icon (an emoji).",
             json!({
