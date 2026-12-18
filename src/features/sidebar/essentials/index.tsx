@@ -1,4 +1,4 @@
-import { useEffect, type DragEvent } from "react";
+import { useEffect, useState, type DragEvent } from "react";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useLiveSyncStore } from "../../live-sync/live-sync-store";
@@ -37,6 +37,19 @@ function EssentialsGrid({ pins }: { pins: TreeNode[] }) {
   );
 }
 
+function useShownAfterDragStart(dragging: boolean) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!dragging) {
+      setShown(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShown(true), 60);
+    return () => window.clearTimeout(timer);
+  }, [dragging]);
+  return shown;
+}
+
 export function Essentials() {
   const pins = useEssentialsStore((state) => state.pins);
   const rowDragging = useDragStore((state) => state.draggedId !== null);
@@ -47,12 +60,12 @@ export function Essentials() {
     useEssentialsStore.getState().load();
   }, [nodes, liveTick]);
 
-  if (pins.length === 0 && !rowDragging) return null;
+  const showZone = useShownAfterDragStart(rowDragging);
 
   return (
-    <div className="es" role="group" aria-label="Essentials">
+    <div className={pins.length > 0 ? "es" : "es es-empty"} role="group" aria-label="Essentials">
       {pins.length > 0 && <EssentialsGrid pins={pins} />}
-      {rowDragging && <PinDropZone pinCount={pins.length} />}
+      {showZone && <PinDropZone pinCount={pins.length} />}
     </div>
   );
 }
