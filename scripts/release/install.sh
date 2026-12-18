@@ -3,7 +3,8 @@ set -euo pipefail
 
 BASE_URL="${FOLIO_NOTE_BASE_URL:-https://assetsbox.ababilx.com}"
 RELEASE_URL="$BASE_URL/folio-note"
-APP_NAME="Folio Note.app"
+APP_NAME_PATTERN="^Folio Note(-[A-Za-z0-9.]+)?\.app$"
+VERSION_PATTERN="^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$"
 BUNDLE_ID="com.lazyhumans.folionote"
 
 say() { printf '%s\n' "$*"; }
@@ -40,7 +41,7 @@ install_folio_note() {
   ARCHIVE_NAME="$(json_field "$WORK_DIR/latest.json" "platforms.$PLATFORM.url_archive")"
   ARCHIVE_NAME="${ARCHIVE_NAME##*/}"
   EXPECTED_SHA="$(json_field "$WORK_DIR/latest.json" "platforms.$PLATFORM.sha256_archive")"
-  [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || stop "latest.json has no valid version"
+  [[ "$VERSION" =~ $VERSION_PATTERN ]] || stop "latest.json has no valid version"
   [ -n "$ARCHIVE_NAME" ] || stop "no build for $PLATFORM yet"
   [[ "$ARCHIVE_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || stop "unexpected file name $ARCHIVE_NAME"
   case "$ARCHIVE_NAME" in
@@ -62,8 +63,16 @@ install_folio_note() {
     *.zip) /usr/bin/ditto -x -k "$ARCHIVE_FILE" "$WORK_DIR/unpacked" ;;
     *) /usr/bin/tar -xzf "$ARCHIVE_FILE" -C "$WORK_DIR/unpacked" ;;
   esac
-  NEW_APP="$WORK_DIR/unpacked/$APP_NAME"
-  [ -d "$NEW_APP/Contents/MacOS" ] || stop "the download does not contain $APP_NAME"
+  APP_COUNT=0
+  for candidate in "$WORK_DIR"/unpacked/*.app; do
+    [ -d "$candidate" ] || continue
+    NEW_APP="$candidate"
+    APP_COUNT=$((APP_COUNT + 1))
+  done
+  [ "$APP_COUNT" -eq 1 ] || stop "the download must contain exactly one app"
+  APP_NAME="${NEW_APP##*/}"
+  [[ "$APP_NAME" =~ $APP_NAME_PATTERN ]] || stop "unexpected app name $APP_NAME"
+  [ -d "$NEW_APP/Contents/MacOS" ] || stop "the download does not contain a valid $APP_NAME"
 
   if [ -w "/Applications" ]; then
     INSTALL_DIR="/Applications"

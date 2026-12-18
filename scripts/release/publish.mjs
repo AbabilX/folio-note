@@ -1,13 +1,14 @@
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { envValue } from "./env.mjs";
 import { mergeManifest, versionProblems } from "./manifest.mjs";
 import { DEFAULT_PUBLIC_BASE, publicUrl, rootKey, versionedKey } from "./r2-layout.mjs";
+import { buildUploadPlan } from "./upload-plan.mjs";
 import { RELEASE_DIR, ROOT, fail, packageVersion, sha256Of } from "./paths.mjs";
 import { readPublicJson, uploadFile } from "./r2-client.mjs";
 import { readLocalManifest } from "./release-folder.mjs";
 
-const INSTALL_SCRIPTS = ["install.sh", "install.ps1"];
 const dryRun = process.argv.includes("--dry-run");
 const base = envValue("R2_CUSTOM_URL") || DEFAULT_PUBLIC_BASE;
 const version = packageVersion();
@@ -40,22 +41,21 @@ checkPlatformFiles(releaseFiles);
 
 const manifest = mergeManifest(readPublicJson(base, rootKey("latest.json")), local);
 const versionManifest = mergeManifest(readPublicJson(base, versionedKey(version, "release.json")), local);
-const steps = [
-  ...releaseFiles.map((name) => ({ key: versionedKey(version, name), path: join(RELEASE_DIR, name), name })),
-  { key: versionedKey(version, "release.json"), json: versionManifest, name: "release.json" },
-  ...INSTALL_SCRIPTS.map((name) => ({ key: rootKey(name), path: join(ROOT, "scripts/release", name), name })),
-  { key: rootKey("release.json"), json: manifest, name: "release.json" },
-  { key: rootKey("latest.json"), json: manifest, name: "latest.json" },
-];
+const steps = buildUploadPlan({ version, releaseFiles, releaseDir: RELEASE_DIR, scriptsDir: join(ROOT, "scripts/release"), manifest, versionManifest });
+const scratch = mkdtempSync(join(tmpdir(), "folio-publish-"));
 
-for (const step of steps) {
-  if (dryRun) {
-    console.log(`would upload ${step.key}`, step.json ? JSON.stringify(step.json, null, 2) : "");
-    continue;
+try {
+  for (const step of steps) {
+    if (dryRun) {
+      console.log(`would upload ${step.key}`, step.json ? JSON.stringify(step.json, null, 2) : "");
+      continue;
+    }
+    const path = step.path ?? join(scratch, step.name);
+    if (step.json) writeFileSync(path, `${JSON.stringify(step.json, null, 2)}\n`);
+    uploadFile(step.key, path, step.name);
+    console.log(`✔ ${step.key}`);
   }
-  const path = step.path ?? join(RELEASE_DIR, `.upload-${step.name}`);
-  if (step.json) writeFileSync(path, `${JSON.stringify(step.json, null, 2)}\n`);
-  uploadFile(step.key, path, step.name);
-  console.log(`✔ ${step.key}`);
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
 }
 if (!dryRun) console.log(`✔ live: ${publicUrl(base, rootKey("latest.json"))}`);

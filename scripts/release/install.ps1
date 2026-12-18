@@ -12,7 +12,7 @@ try {
     $Latest = Invoke-RestMethod -UseBasicParsing -Uri "$ReleaseUrl/latest.json?t=$Stamp"
     $Entry = $Latest.platforms."windows-x86_64"
     if (-not $Entry) { throw "no Windows build for $($Latest.version) yet" }
-    if ($Latest.version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw "latest.json has no valid version" }
+    if ($Latest.version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$') { throw "latest.json has no valid version" }
     $InstallerName = ($Entry.url_installer -split "/")[-1]
     if ($InstallerName -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*\.exe$' -or $InstallerName.Contains("..")) { throw "unexpected file name $InstallerName" }
     $InstallerUrl = "$ReleaseUrl/v$($Latest.version)/$InstallerName"

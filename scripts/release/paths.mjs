@@ -23,3 +23,7 @@ export function fail(message) {
   console.error(`✘ ${message}`);
   process.exit(1);
 }
+
+export function productName() {
+  return JSON.parse(readFileSync(join(ROOT, "src-tauri/tauri.conf.json"), "utf8")).productName;
+}

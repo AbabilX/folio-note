@@ -5,10 +5,9 @@ import { envValue } from "./env.mjs";
 import { macEntry, stableName } from "./manifest.mjs";
 import { BUNDLE_CONFIG, buildMcpSidecar } from "./build-mcp.mjs";
 import { DEFAULT_PUBLIC_BASE } from "./r2-layout.mjs";
-import { RELEASE_DIR, ROOT, fail, packageVersion, sha256Of, sizeOf } from "./paths.mjs";
+import { RELEASE_DIR, ROOT, fail, packageVersion, productName, sha256Of, sizeOf } from "./paths.mjs";
 import { addPlatforms, prepareReleaseFolder } from "./release-folder.mjs";
 
-const APP_NAME = "Folio Note.app";
 const TRIPLES = { "darwin-aarch64": "aarch64-apple-darwin", "darwin-x86_64": "x86_64-apple-darwin" };
 const skipBuild = process.argv.includes("--skip-build");
 const bothArches = process.argv.includes("--both");
@@ -38,10 +37,11 @@ function collectPlatform(version, platform) {
     buildMcpSidecar(TRIPLES[platform]);
     run("bun", ["tauri", "build", "--bundles", "app,dmg", "--target", TRIPLES[platform], "--config", BUNDLE_CONFIG]);
   }
-  const appPath = join(bundleDir, "macos", APP_NAME);
+  const appName = `${productName()}.app`;
+  const appPath = join(bundleDir, "macos", appName);
   const dmgDir = join(bundleDir, "dmg");
   const dmg = existsSync(dmgDir) && readdirSync(dmgDir).find((name) => name.endsWith(".dmg") && name.includes(version));
-  if (!existsSync(appPath)) fail(`no ${APP_NAME} in ${bundleDir}/macos`);
+  if (!existsSync(appPath)) fail(`no ${appName} in ${bundleDir}/macos`);
   if (!dmg) fail(`no ${version} .dmg in ${dmgDir}`);
   const archive = stableName(version, platform, ".app.zip");
   const dmgName = stableName(version, platform, ".dmg");
