@@ -133,11 +133,12 @@ impl Store {
 
     pub fn rename_node(&self, id: i64, title: &str, icon: &str) -> Result<Node> {
         self.check_unlocked(id)?;
+        let icon = rules::node_icon(icon)?;
         let changed = self
             .conn
             .execute(
                 "UPDATE nodes SET title = ?1, icon = ?2, updated_at = ?3 WHERE id = ?4 AND trashed_at IS NULL",
-                params![rules::title(title), rules::icon(icon), now_millis(), id],
+                params![rules::title(title), icon, now_millis(), id],
             )
             .map_err(db_err)?;
         if changed == 0 {

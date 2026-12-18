@@ -5,6 +5,7 @@ mod depth;
 mod duplicate;
 mod favorites;
 pub mod files;
+pub mod icon_gallery;
 mod node_moves;
 mod nodes;
 mod page_settings;

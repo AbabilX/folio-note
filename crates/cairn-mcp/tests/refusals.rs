@@ -122,3 +122,12 @@ fn an_agent_write_leaves_versions_to_go_back_to() {
     let sources: Vec<String> = cairn.store().list_versions(page).unwrap().into_iter().map(|version| version.source).collect();
     assert_eq!(sources, vec!["agent", "agent"]);
 }
+
+#[test]
+fn gallery_icons_must_come_from_the_list() {
+    let mut cairn = Cairn::started();
+    let space = cairn.home_space();
+    let page = first_number(&cairn.ok("create_page", json!({"space_id": space, "title": "P"})));
+    assert!(cairn.refused("rename_node", json!({"node_id": page, "title": "P", "icon": "hi:Nope:blue"})).contains("gallery"));
+    cairn.ok("rename_node", json!({"node_id": page, "title": "P", "icon": "hi:Rocket01:blue"}));
+}

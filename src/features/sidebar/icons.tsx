@@ -9,7 +9,6 @@ import {
   SidebarLeftIcon,
   SquareLock01Icon,
 } from "@hugeicons/core-free-icons";
-import type { RowIcon } from "./tree-row/row-icon";
 
 const ICONS = {
   plus: Add01Icon,
@@ -28,7 +27,4 @@ export function Icon({ name, size = 14 }: { name: IconName; size?: number }) {
   return <HugeiconsIcon icon={ICONS[name]} size={size} strokeWidth={name === "more" ? 2 : 1.5} />;
 }
 
-export function NodeIcon({ icon }: { icon: RowIcon }) {
-  if ("emoji" in icon) return <span className="sb-row-emoji">{icon.emoji}</span>;
-  return <HugeiconsIcon icon={icon.icon} size={17} strokeWidth={1.5} />;
-}
+export { NodeIcon } from "../node-icon";

@@ -45,11 +45,11 @@ pub fn write_tools() -> Vec<Value> {
         ),
         tool(
             "rename_node",
-            "Rename a page, folder or file, and optionally set its icon (an emoji).",
+            "Rename a page, folder or file, and optionally set its icon (an emoji or a gallery icon).",
             json!({
                 "node_id": id_field("Id of the page, folder or file."),
                 "title": text_field("New title."),
-                "icon": text_field("Optional emoji icon. Leave out to keep the current one; \"\" removes it.")
+                "icon": text_field("Optional icon: an emoji, or a gallery icon written hi:<Name>:<color> (for example hi:Rocket01:blue; colors: gray, red, orange, yellow, green, teal, blue, purple, pink, brown). Unknown gallery names are refused. Leave out to keep the current one; \"\" removes it.")
             }),
             &["node_id", "title"],
             false,

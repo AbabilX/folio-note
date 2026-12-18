@@ -30,6 +30,11 @@ export function usePageTitle(pageId: number) {
 
   useEffect(() => flush, []);
 
+  const savedIcon = node?.icon ?? "";
+  useEffect(() => {
+    if (!pending.current) setIcon(savedIcon);
+  }, [savedIcon]);
+
   return {
     title,
     icon,

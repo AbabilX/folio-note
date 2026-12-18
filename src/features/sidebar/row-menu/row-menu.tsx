@@ -1,4 +1,4 @@
-import { Add01Icon, FolderAddIcon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, FolderAddIcon, SmileIcon, Upload04Icon } from "@hugeicons/core-free-icons";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { MenuLine, MenuRow, PageMenu, type MenuPoint } from "../../page-menu";
@@ -9,6 +9,7 @@ interface RowMenuProps {
   node: TreeNode;
   at: MenuPoint;
   onRename: () => void;
+  onChangeIcon: () => void;
   onClose: () => void;
 }
 
@@ -36,8 +37,22 @@ function NewInside({ node, onClose }: { node: TreeNode; onClose: () => void }) {
   );
 }
 
-export function RowMenu({ node, at, onRename, onClose }: RowMenuProps) {
+function ChangeIcon({ onChangeIcon, onClose }: { onChangeIcon: () => void; onClose: () => void }) {
+  function pick() {
+    onClose();
+    onChangeIcon();
+  }
+  return <MenuRow icon={SmileIcon} label="Change icon" onPick={pick} />;
+}
+
+export function RowMenu({ node, at, onRename, onChangeIcon, onClose }: RowMenuProps) {
   const roomInside = useTreeStore((state) => node.kind !== "file" && fitsUnder(state.nodes, node.id, null));
-  const extra = roomInside ? <NewInside node={node} onClose={onClose} /> : null;
+  const canChangeIcon = node.kind !== "file" && !node.locked;
+  const extra = (
+    <>
+      {canChangeIcon && <ChangeIcon onChangeIcon={onChangeIcon} onClose={onClose} />}
+      {roomInside ? <NewInside node={node} onClose={onClose} /> : canChangeIcon && <MenuLine />}
+    </>
+  );
   return <PageMenu node={node} at={at} onClose={onClose} onRename={onRename} extra={extra} />;
 }

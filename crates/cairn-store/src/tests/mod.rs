@@ -8,6 +8,7 @@ mod files;
 mod lock;
 mod migration;
 mod moves;
+mod node_icons;
 mod nodes;
 mod open;
 mod pages;

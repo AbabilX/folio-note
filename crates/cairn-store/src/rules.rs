@@ -1,3 +1,5 @@
+use crate::icon_gallery;
+
 pub fn text(value: &str, max: usize, what: &str) -> Result<String, String> {
     let trimmed: String = value.trim().chars().take(max).collect();
     if trimmed.is_empty() {
@@ -8,6 +10,17 @@ pub fn text(value: &str, max: usize, what: &str) -> Result<String, String> {
 
 pub fn icon(value: &str) -> String {
     value.trim().chars().take(16).collect()
+}
+
+pub fn node_icon(value: &str) -> Result<String, String> {
+    let trimmed = value.trim();
+    if !trimmed.starts_with(icon_gallery::PREFIX) {
+        return Ok(icon(trimmed));
+    }
+    if icon_gallery::is_gallery_icon(trimmed) {
+        return Ok(trimmed.to_string());
+    }
+    Err("unknown gallery icon".to_string())
 }
 
 pub fn title(value: &str) -> String {

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type MouseEvent } from "react";
+import { IconPicker } from "../../node-icon";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useViewerStore } from "../../../stores/viewer-store";
@@ -23,6 +24,7 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
   const roomInside = node.kind !== "file" && roomBelow(depth + 1);
   const renaming = renamingHere || renamingFromMenu;
   const [menuAt, setMenuAt] = useState<MenuPoint | null>(null);
+  const [pickingIcon, setPickingIcon] = useState(false);
   const selected = useTreeStore((state) => state.selectedId === node.id);
   const { select, toggleFolder, create, rename } = useTreeStore.getState();
   const { hover, dragProps } = useRowDrop(node);
@@ -40,60 +42,70 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
     if (title) rename(node.id, title, node.icon);
   }
 
+  function changeIcon(icon: string) {
+    setPickingIcon(false);
+    rename(node.id, node.title, icon);
+  }
+
   const classes = ["sb-row", selected && "sb-row-selected", menuAt && "sb-row-menu-open", hover && `sb-drop-${hover}`];
 
   return (
-    <div
-      className={classes.filter(Boolean).join(" ")}
-      style={{ "--depth": indentDepth(depth) } as CSSProperties}
-      onClick={open}
-      onDoubleClick={() => node.kind !== "file" && setRenaming(true)}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        setMenuAt({ x: event.clientX, y: event.clientY });
-      }}
-      {...dragProps}
-      draggable={!renaming}
-    >
-      <span className={`sb-row-icon${hasChildren ? " sb-row-icon-folds" : ""}`}>
-        <span className="sb-row-glyph"><NodeIcon icon={rowIcon(node, isOpen)} /></span>
-        {hasChildren && (
-          <button
-            className={`sb-chevron${isOpen ? " sb-chevron-open" : ""}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              toggleFolder(node.id);
-            }}
-            aria-label={isOpen ? "Collapse" : "Expand"}
-          >
-            <Icon name="chevron" size={13} />
-          </button>
-        )}
-      </span>
-      {renaming ? (
-        <RenameInput initial={node.title} onDone={finishRename} />
-      ) : (
-        <span className="sb-row-title">{node.title || "Untitled"}</span>
-      )}
-      {node.locked && !renaming && (
-        <span className="sb-row-lock" title="Locked">
-          <Icon name="lock" size={12} />
+    <>
+      <div
+        className={classes.filter(Boolean).join(" ")}
+        style={{ "--depth": indentDepth(depth) } as CSSProperties}
+        onClick={open}
+        onDoubleClick={() => node.kind !== "file" && setRenaming(true)}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          setMenuAt({ x: event.clientX, y: event.clientY });
+        }}
+        {...dragProps}
+        draggable={!renaming}
+      >
+        <span className={`sb-row-icon${hasChildren ? " sb-row-icon-folds" : ""}`}>
+          <span className="sb-row-glyph"><NodeIcon icon={rowIcon(node, isOpen)} /></span>
+          {hasChildren && (
+            <button
+              className={`sb-chevron${isOpen ? " sb-chevron-open" : ""}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                toggleFolder(node.id);
+              }}
+              aria-label={isOpen ? "Collapse" : "Expand"}
+            >
+              <Icon name="chevron" size={13} />
+            </button>
+          )}
         </span>
-      )}
-      <span className="sb-row-actions" onClick={(event) => event.stopPropagation()}>
-        {roomInside && (
-          <button className="sb-icon-button" title="New page inside" onClick={() => create(node.id, "page", "Untitled")}>
-            <Icon name="plus" size={15} />
-          </button>
+        {renaming ? (
+          <RenameInput initial={node.title} onDone={finishRename} />
+        ) : (
+          <span className="sb-row-title">{node.title || "Untitled"}</span>
         )}
-        <button className="sb-icon-button" title="More" onClick={(event) => {
-          const box = event.currentTarget.getBoundingClientRect();
-          setMenuAt({ x: box.left, y: box.bottom + 4 });
-        }}>
-          <Icon name="more" size={15} />
-        </button>
-      </span>
-      {menuAt && <RowMenu node={node} at={menuAt} onRename={() => setRenaming(true)} onClose={() => setMenuAt(null)} />}
-    </div>
+        {node.locked && !renaming && (
+          <span className="sb-row-lock" title="Locked">
+            <Icon name="lock" size={12} />
+          </span>
+        )}
+        <span className="sb-row-actions" onClick={(event) => event.stopPropagation()}>
+          {roomInside && (
+            <button className="sb-icon-button" title="New page inside" onClick={() => create(node.id, "page", "Untitled")}>
+              <Icon name="plus" size={15} />
+            </button>
+          )}
+          <button className="sb-icon-button" title="More" onClick={(event) => {
+            const box = event.currentTarget.getBoundingClientRect();
+            setMenuAt({ x: box.left, y: box.bottom + 4 });
+          }}>
+            <Icon name="more" size={15} />
+          </button>
+        </span>
+        {menuAt && (
+          <RowMenu node={node} at={menuAt} onRename={() => setRenaming(true)} onChangeIcon={() => setPickingIcon(true)} onClose={() => setMenuAt(null)} />
+        )}
+      </div>
+      {pickingIcon && <IconPicker value={node.icon} onPick={changeIcon} onRemove={() => changeIcon("")} onClose={() => setPickingIcon(false)} />}
+    </>
   );
 }
