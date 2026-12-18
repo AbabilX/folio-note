@@ -1,4 +1,5 @@
 import type { TreeNode } from "../../../lib/types";
+import { fitsUnder } from "../tree/depth-limit";
 
 export type DropZone = "above" | "below" | "inside";
 
@@ -46,4 +47,8 @@ export function resolveDrop(nodes: TreeNode[], draggedId: number, targetId: numb
 
 export function rootEnd(nodes: TreeNode[], draggedId: number): DropPlace {
   return { parentId: null, index: siblingsWithout(nodes, null, draggedId).length };
+}
+
+export function dropTooDeep(nodes: TreeNode[], draggedId: number, place: DropPlace): boolean {
+  return !fitsUnder(nodes, place.parentId, draggedId);
 }

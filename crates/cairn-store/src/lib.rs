@@ -1,13 +1,19 @@
 mod agent_changes;
 mod attachments;
+mod depth;
+mod duplicate;
+mod favorites;
 pub mod files;
 mod node_moves;
 mod nodes;
+mod page_settings;
 mod pages;
 mod rules;
 mod schema;
 mod search;
 mod spaces;
+mod trash;
+mod versions;
 
 #[cfg(test)]
 mod tests;
@@ -18,6 +24,7 @@ pub use nodes::Node;
 pub use pages::Page;
 pub use search::SearchCandidate;
 pub use spaces::Space;
+pub use versions::{PageVersion, PageVersionBody};
 
 use rusqlite::Connection;
 use std::path::Path;

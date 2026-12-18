@@ -34,6 +34,10 @@ mod tests {
             position: 0,
             attachment_id: None,
             updated_at: 0,
+            favorite_at: None,
+            trashed_at: None,
+            locked: false,
+            layout: String::new(),
         }
     }
 

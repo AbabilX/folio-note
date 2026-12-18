@@ -21,7 +21,7 @@ pub fn create_page(context: &Context, arguments: &Value) -> Result<String, Strin
         _ => String::new(),
     };
     let page = context.store.create_node(space_id, parent_id, "page", title, None)?;
-    if let Err(message) = context.store.save_page(page.id, &content) {
+    if let Err(message) = context.store.save_page_by_agent(page.id, &content) {
         let _ = context.store.delete_node(page.id);
         return Err(message);
     }
@@ -32,7 +32,7 @@ pub fn create_page(context: &Context, arguments: &Value) -> Result<String, Strin
 
 pub fn save_body(context: &Context, page_id: i64, tool: &str, before: &str, new_doc: &Value) -> Result<(), String> {
     let after = doc::to_content(new_doc);
-    context.store.save_page(page_id, &after)?;
+    context.store.save_page_by_agent(page_id, &after)?;
     context.store.record_agent_change(page_id, tool, before, &after)
 }
 

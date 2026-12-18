@@ -29,7 +29,11 @@ CREATE TABLE IF NOT EXISTS nodes (
     position INTEGER NOT NULL,
     attachment_id TEXT REFERENCES attachments(id),
     content TEXT NOT NULL DEFAULT '',
-    updated_at INTEGER NOT NULL
+    updated_at INTEGER NOT NULL,
+    favorite_at INTEGER,
+    trashed_at INTEGER,
+    locked INTEGER NOT NULL DEFAULT 0,
+    layout TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS nodes_by_parent ON nodes (space_id, parent_id, position);
@@ -45,8 +49,44 @@ CREATE TABLE IF NOT EXISTS agent_changes (
 );
 
 CREATE INDEX IF NOT EXISTS agent_changes_by_node ON agent_changes (node_id, id);
+
+CREATE TABLE IF NOT EXISTS page_versions (
+    id INTEGER PRIMARY KEY,
+    page_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    source TEXT NOT NULL CHECK (source IN ('you', 'agent')),
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS page_versions_by_page ON page_versions (page_id, created_at);
 ";
 
+const ADDED_NODE_COLUMNS: [(&str, &str); 4] = [
+    ("favorite_at", "INTEGER"),
+    ("trashed_at", "INTEGER"),
+    ("locked", "INTEGER NOT NULL DEFAULT 0"),
+    ("layout", "TEXT NOT NULL DEFAULT ''"),
+];
+
+fn has_column(conn: &Connection, table: &str, column: &str) -> Result<bool> {
+    let mut statement = conn
+        .prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = ?1"))
+        .map_err(db_err)?;
+    statement.exists([column]).map_err(db_err)
+}
+
+fn add_missing_node_columns(conn: &Connection) -> Result<()> {
+    for (column, definition) in ADDED_NODE_COLUMNS {
+        if !has_column(conn, "nodes", column)? {
+            conn.execute_batch(&format!("ALTER TABLE nodes ADD COLUMN {column} {definition}"))
+                .map_err(db_err)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn create_tables(conn: &Connection) -> Result<()> {
-    conn.execute_batch(TABLES).map_err(db_err)
+    conn.execute_batch(TABLES).map_err(db_err)?;
+    add_missing_node_columns(conn)
 }

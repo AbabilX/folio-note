@@ -57,6 +57,7 @@ fn read_local_file(path: &str) -> Result<(String, Vec<u8>), String> {
 pub fn attach_file(context: &Context, arguments: &Value) -> Result<String, String> {
     let page_id = args::id(arguments, "page_id")?;
     let path = args::text(arguments, "path")?;
+    context.store.check_unlocked(page_id)?;
     let page = context.store.get_page(page_id)?;
     let current = doc::parse(&page.content)?;
     let (name, bytes) = read_local_file(path)?;

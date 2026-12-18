@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useSpacesStore } from "../../stores/spaces-store";
 import { useToastStore } from "../../stores/toast-store";
 import { useTreeStore } from "../../stores/tree-store";
+import { TrashButton } from "../page-menu";
 import { SpaceHeader } from "./space-header/space-header";
 import { SpaceSwitcher } from "./space-switcher/space-switcher";
 import { SearchBox } from "./search/search-box";
@@ -39,6 +40,7 @@ export function Sidebar() {
         <SpaceHeader space={activeSpace} />
         <TreeView />
       </div>
+      <TrashButton />
       <SpaceSwitcher />
     </aside>
   );

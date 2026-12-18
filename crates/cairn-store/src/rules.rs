@@ -26,3 +26,13 @@ pub fn node_kind(value: &str) -> Result<&'static str, String> {
         _ => Err(format!("unknown node kind: {value}")),
     }
 }
+
+pub const MAX_DEPTH: i64 = 8;
+
+pub fn too_deep_message() -> String {
+    format!("Pages can be nested {MAX_DEPTH} levels deep at most")
+}
+
+pub const LOCKED_MESSAGE: &str = "This page is locked in Cairn";
+
+pub const MAX_LAYOUT_CHARS: usize = 500;

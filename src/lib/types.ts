@@ -17,6 +17,10 @@ export interface TreeNode {
   position: number;
   attachment_id: string | null;
   updated_at: number;
+  favorite_at: number | null;
+  trashed_at: number | null;
+  locked: boolean;
+  layout: string;
 }
 
 export interface Page {
@@ -34,4 +38,19 @@ export interface Attachment {
   size: number;
   kind: AttachmentKind;
   path: string;
+}
+
+export interface PageVersion {
+  id: number;
+  page_id: number;
+  title: string;
+  source: "you" | "agent";
+  created_at: number;
+}
+
+export interface PageVersionBody {
+  id: number;
+  page_id: number;
+  title: string;
+  content: string;
 }

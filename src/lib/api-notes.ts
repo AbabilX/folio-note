@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { Attachment, NodeKind, Page, Space, TreeNode } from "./types";
+import type { Attachment, NodeKind, Page, PageVersion, PageVersionBody, Space, TreeNode } from "./types";
 
 export const notes = {
   listSpaces: () => invoke<Space[]>("list_spaces"),
@@ -21,6 +21,16 @@ export const notes = {
   moveNode: (id: number, parentId: number | null, index: number) =>
     invoke<void>("move_node", { id, parentId, index }),
   deleteNode: (id: number) => invoke<void>("delete_node", { id }),
+  setFavorite: (id: number, favorite: boolean) => invoke<TreeNode>("set_favorite", { id, favorite }),
+  duplicateNode: (id: number) => invoke<TreeNode>("duplicate_node", { id }),
+  trashNode: (id: number) => invoke<void>("trash_node", { id }),
+  restoreNode: (id: number) => invoke<TreeNode>("restore_node", { id }),
+  listTrash: (spaceId: number) => invoke<TreeNode[]>("list_trash", { spaceId }),
+  setLocked: (id: number, locked: boolean) => invoke<TreeNode>("set_locked", { id, locked }),
+  setLayout: (id: number, layout: string) => invoke<TreeNode>("set_layout", { id, layout }),
+  listVersions: (pageId: number) => invoke<PageVersion[]>("list_versions", { pageId }),
+  getVersion: (id: number) => invoke<PageVersionBody>("get_version", { id }),
+  restoreVersion: (id: number) => invoke<Page>("restore_version", { id }),
 
   getPage: (id: number) => invoke<Page>("get_page", { id }),
   savePage: (id: number, content: string) => invoke<void>("save_page", { id, content }),

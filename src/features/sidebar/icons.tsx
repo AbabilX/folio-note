@@ -6,6 +6,7 @@ import {
   FolderAddIcon,
   MoreHorizontalIcon,
   Search01Icon,
+  SquareLock01Icon,
 } from "@hugeicons/core-free-icons";
 import type { RowIcon } from "./tree-row/row-icon";
 
@@ -16,6 +17,7 @@ const ICONS = {
   more: MoreHorizontalIcon,
   search: Search01Icon,
   close: Cancel01Icon,
+  lock: SquareLock01Icon,
 } satisfies Record<string, IconSvgElement>;
 
 export type IconName = keyof typeof ICONS;

@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { Add01Icon, FolderAddIcon, Upload04Icon } from "@hugeicons/core-free-icons";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
-import { ConfirmDelete } from "./confirm-delete";
+import { MenuLine, MenuRow, PageMenu, type MenuPoint } from "../../page-menu";
+import { fitsUnder } from "../tree/depth-limit";
 import { pickFiles } from "./pick-files";
-import { MenuItem, PopupMenu, type MenuPoint } from "./popup-menu";
 
 interface RowMenuProps {
   node: TreeNode;
@@ -12,11 +12,8 @@ interface RowMenuProps {
   onClose: () => void;
 }
 
-export function RowMenu({ node, at, onRename, onClose }: RowMenuProps) {
-  const [confirming, setConfirming] = useState(false);
+function NewInside({ node, onClose }: { node: TreeNode; onClose: () => void }) {
   const tree = useTreeStore.getState();
-  const hasInside = useTreeStore((state) => state.nodes.some((item) => item.parent_id === node.id));
-  const canHold = node.kind !== "file";
 
   function run(action: () => void) {
     onClose();
@@ -30,24 +27,17 @@ export function RowMenu({ node, at, onRename, onClose }: RowMenuProps) {
   }
 
   return (
-    <PopupMenu at={at} onClose={onClose}>
-      {confirming ? (
-        <ConfirmDelete
-          title={node.title}
-          hasInside={hasInside}
-          onCancel={() => setConfirming(false)}
-          onConfirm={() => run(() => tree.remove(node.id))}
-        />
-      ) : (
-        <>
-          {canHold && <MenuItem label="New page" onPick={() => run(() => tree.create(node.id, "page", "Untitled"))} />}
-          {canHold && <MenuItem label="New folder" onPick={() => run(() => tree.create(node.id, "folder", "New folder"))} />}
-          {canHold && <MenuItem label="Upload files…" onPick={upload} />}
-          {canHold && <div className="sb-menu-line" />}
-          <MenuItem label="Rename" onPick={() => run(onRename)} />
-          <MenuItem label="Delete…" danger onPick={() => setConfirming(true)} />
-        </>
-      )}
-    </PopupMenu>
+    <>
+      <MenuRow icon={Add01Icon} label="New page inside" onPick={() => run(() => tree.create(node.id, "page", "Untitled"))} />
+      <MenuRow icon={FolderAddIcon} label="New folder inside" onPick={() => run(() => tree.create(node.id, "folder", "New folder"))} />
+      <MenuRow icon={Upload04Icon} label="Upload files…" onPick={upload} />
+      <MenuLine />
+    </>
   );
+}
+
+export function RowMenu({ node, at, onRename, onClose }: RowMenuProps) {
+  const roomInside = useTreeStore((state) => node.kind !== "file" && fitsUnder(state.nodes, node.id, null));
+  const extra = roomInside ? <NewInside node={node} onClose={onClose} /> : null;
+  return <PageMenu node={node} at={at} onClose={onClose} onRename={onRename} extra={extra} />;
 }

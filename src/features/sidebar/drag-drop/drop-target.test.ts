@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { makeNode } from "../tree/test-nodes";
-import { dropZone, resolveDrop } from "./drop-target";
+import { dropTooDeep, dropZone, resolveDrop } from "./drop-target";
 
 const nodes = [
   makeNode(1, null, 0, { kind: "folder" }),
@@ -57,5 +57,16 @@ describe("resolveDrop", () => {
 
   test("moving into a nested folder", () => {
     expect(resolveDrop(nodes, 3, 6, "above")).toEqual({ parentId: 4, index: 0 });
+  });
+});
+
+describe("dropTooDeep", () => {
+  const deep = Array.from({ length: 8 }, (_, index) => makeNode(40 + index, index === 0 ? null : 39 + index, 0));
+  const all = [...deep, makeNode(60, null, 1)];
+
+  test("refuses a place past the nesting limit", () => {
+    expect(dropTooDeep(all, 60, { parentId: 47, index: 0 })).toBe(true);
+    expect(dropTooDeep(all, 60, { parentId: 46, index: 0 })).toBe(false);
+    expect(dropTooDeep(all, 60, { parentId: null, index: 0 })).toBe(false);
   });
 });

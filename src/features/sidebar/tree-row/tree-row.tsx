@@ -1,11 +1,12 @@
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type MouseEvent } from "react";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useViewerStore } from "../../../stores/viewer-store";
 import { useRowDrop } from "../drag-drop/use-row-drop";
 import { Icon, NodeIcon } from "../icons";
-import type { MenuPoint } from "../row-menu/popup-menu";
+import { openBeside, type MenuPoint } from "../../page-menu";
 import { RowMenu } from "../row-menu/row-menu";
+import { indentDepth, roomBelow } from "../tree/depth-limit";
 import { RenameInput } from "./rename-input";
 import { rowIcon } from "./row-icon";
 
@@ -17,13 +18,17 @@ interface TreeRowProps {
 }
 
 export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
-  const [renaming, setRenaming] = useState(false);
+  const [renamingHere, setRenaming] = useState(false);
+  const renamingFromMenu = useTreeStore((state) => state.renamingId === node.id);
+  const roomInside = node.kind !== "file" && roomBelow(depth + 1);
+  const renaming = renamingHere || renamingFromMenu;
   const [menuAt, setMenuAt] = useState<MenuPoint | null>(null);
   const selected = useTreeStore((state) => state.selectedId === node.id);
   const { select, toggleFolder, create, rename } = useTreeStore.getState();
   const { hover, dragProps } = useRowDrop(node);
 
-  function open() {
+  function open(event: MouseEvent) {
+    if (event.altKey && node.kind !== "folder") return openBeside(node);
     if (node.kind === "page") select(node.id);
     if (node.kind === "folder") toggleFolder(node.id);
     if (node.kind === "file" && node.attachment_id) useViewerStore.getState().openById(node.attachment_id);
@@ -31,6 +36,7 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
 
   function finishRename(title: string | null) {
     setRenaming(false);
+    useTreeStore.getState().setRenaming(null);
     if (title) rename(node.id, title, node.icon);
   }
 
@@ -39,7 +45,7 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
   return (
     <div
       className={classes.filter(Boolean).join(" ")}
-      style={{ "--depth": depth } as CSSProperties}
+      style={{ "--depth": indentDepth(depth) } as CSSProperties}
       onClick={open}
       onDoubleClick={() => node.kind !== "file" && setRenaming(true)}
       onContextMenu={(event) => {
@@ -66,8 +72,13 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
       ) : (
         <span className="sb-row-title">{node.title || "Untitled"}</span>
       )}
+      {node.locked && !renaming && (
+        <span className="sb-row-lock" title="Locked">
+          <Icon name="lock" size={12} />
+        </span>
+      )}
       <span className="sb-row-actions" onClick={(event) => event.stopPropagation()}>
-        {node.kind !== "file" && (
+        {roomInside && (
           <button className="sb-icon-button" title="New page inside" onClick={() => create(node.id, "page", "Untitled")}>
             <Icon name="plus" size={13} />
           </button>

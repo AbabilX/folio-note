@@ -1,8 +1,11 @@
 import { EditorContent } from "@tiptap/react";
-import { useRef } from "react";
+import { useMemo, useRef, type CSSProperties } from "react";
+import { usePageReloadStore } from "../../stores/page-reload-store";
+import { useTreeStore } from "../../stores/tree-store";
+import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
 import { usePageEditor } from "./hooks/use-page-editor";
-import { PageActions } from "./page-actions/page-actions";
+import { PageHeader } from "./page-header";
 import { PageTitle } from "./page-title/page-title";
 import { SlashMenu } from "./slash-menu/slash-menu";
 import { insertFiles } from "./upload/insert-files";
@@ -11,17 +14,25 @@ import "./editor.css";
 import "./editor-content.css";
 import "./editor-menus.css";
 
+function usePageLook(pageId: number) {
+  const layout = useTreeStore((state) => state.nodes.find((node) => node.id === pageId)?.layout ?? "");
+  const locked = useTreeStore((state) => state.nodes.find((node) => node.id === pageId)?.locked ?? false);
+  const style = useMemo(() => layoutVariables(parseLayout(layout)) as CSSProperties, [layout]);
+  return { style, locked };
+}
+
 function PageEditorBody({ pageId }: { pageId: number }) {
   const pickFileRef = useRef<(accept: string) => void>(() => {});
-  const { editor, status } = usePageEditor(pageId, (accept) => pickFileRef.current(accept));
+  const { style, locked } = usePageLook(pageId);
+  const { editor, status } = usePageEditor(pageId, locked, (accept) => pickFileRef.current(accept));
   const { pickFile, inputProps } = useFilePicker((files) => insertFiles(editor, files));
   pickFileRef.current = pickFile;
 
   return (
-    <div className="page-editor">
-      <PageActions editor={editor} pageId={pageId} status={status} />
+    <div className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style}>
+      <PageHeader editor={editor} pageId={pageId} status={status} />
       <div className="page-column">
-        <PageTitle pageId={pageId} onEnter={() => editor.chain().focus("start").run()} />
+        <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />
       </div>
       <TextBubbleMenu editor={editor} />
@@ -32,5 +43,6 @@ function PageEditorBody({ pageId }: { pageId: number }) {
 }
 
 export function PageEditor({ pageId }: { pageId: number }) {
-  return <PageEditorBody key={pageId} pageId={pageId} />;
+  const revision = usePageReloadStore((state) => state.revisions[pageId] ?? 0);
+  return <PageEditorBody key={`${pageId}:${revision}`} pageId={pageId} />;
 }

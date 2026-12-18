@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useRootDrop } from "../drag-drop/use-root-drop";
+import { FavoritesSection } from "../favorites/favorites-section";
 import { visibleIds } from "../search/filter-tree";
 import { useSearchStore } from "../search/search-store";
 import { buildTree } from "./build-tree";
@@ -16,6 +17,7 @@ export function TreeView() {
 
   return (
     <div className={`sb-tree${active ? " sb-tree-drop" : ""}`} {...rootDropProps}>
+      {visible === null && <FavoritesSection />}
       {nodes.length === 0 && <EmptySpace />}
       <TreeBranch items={tree} depth={0} visible={visible} />
       {visible?.size === 0 && <p className="sb-note">No pages match “{query.trim()}”</p>}

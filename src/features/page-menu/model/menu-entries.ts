@@ -1,0 +1,60 @@
+export type MenuAction =
+  | "favorite"
+  | "unfavorite"
+  | "copy-link"
+  | "copy-contents"
+  | "duplicate"
+  | "rename"
+  | "move"
+  | "history"
+  | "appearance"
+  | "font-default"
+  | "font-serif"
+  | "font-mono"
+  | "small-text"
+  | "full-width"
+  | "ai"
+  | "send-to-agent"
+  | "copy-for-ai"
+  | "lock"
+  | "trash"
+  | "more"
+  | "export-md"
+  | "open-tab"
+  | "open-window"
+  | "open-side"
+  | "open-full";
+
+export interface MenuEntry {
+  action: MenuAction;
+  label: string;
+  shortcut?: string;
+  danger?: boolean;
+  checked?: boolean;
+  children?: MenuEntry[];
+}
+
+export type MenuLine = MenuEntry | "line";
+
+export const COPY_LINK: MenuEntry = { action: "copy-link", label: "Copy link", shortcut: "⌘⌥L" };
+export const COPY_CONTENTS: MenuEntry = { action: "copy-contents", label: "Copy page contents" };
+export const DUPLICATE: MenuEntry = { action: "duplicate", label: "Duplicate", shortcut: "⌘D" };
+export const RENAME: MenuEntry = { action: "rename", label: "Rename", shortcut: "⌘⇧R" };
+export const MOVE: MenuEntry = { action: "move", label: "Move to", shortcut: "⌘⇧P" };
+export const HISTORY: MenuEntry = { action: "history", label: "Version history" };
+export const TRASH: MenuEntry = { action: "trash", label: "Move to Trash", danger: true };
+export const OPEN_TAB: MenuEntry = { action: "open-tab", label: "Open in new tab", shortcut: "⌘⇧↵" };
+export const OPEN_WINDOW: MenuEntry = { action: "open-window", label: "Open in new window" };
+export const OPEN_PEEK: MenuEntry = { action: "open-side", label: "Open in side peek", shortcut: "⌥Click" };
+export const OPEN_FILE: MenuEntry = { action: "open-side", label: "Open" };
+export const OPEN_FULL: MenuEntry = { action: "open-full", label: "Open in full window" };
+export const EXPORT_MD: MenuEntry = { action: "export-md", label: "Export as Markdown" };
+export const AI: MenuEntry = {
+  action: "ai",
+  label: "Use with AI",
+  children: [
+    { action: "send-to-agent", label: "Send to agent panel" },
+    { action: "copy-for-ai", label: "Copy for AI" },
+  ],
+};
+export const MORE: MenuEntry = { action: "more", label: "More", children: [EXPORT_MD, OPEN_WINDOW, OPEN_PEEK] };

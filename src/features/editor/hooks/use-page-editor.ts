@@ -8,7 +8,7 @@ import { createSaveScheduler, type SaveStatus } from "./save-scheduler";
 
 const SAVE_DELAY = 500;
 
-export function usePageEditor(pageId: number, pickFile: (accept: string) => void) {
+export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept: string) => void) {
   const [status, setStatus] = useState<SaveStatus>("idle");
   const scheduler = useMemo(
     () => createSaveScheduler({ delay: SAVE_DELAY, save: (content) => notes.savePage(pageId, content), onStatus: setStatus }),
@@ -16,6 +16,7 @@ export function usePageEditor(pageId: number, pickFile: (accept: string) => void
   );
 
   const [extensions] = useState(() => buildExtensions(pickFile));
+  const [loaded, setLoaded] = useState(false);
   const editor = useEditor({
     extensions,
     editable: false,
@@ -29,13 +30,17 @@ export function usePageEditor(pageId: number, pickFile: (accept: string) => void
       .then((page) => {
         if (cancelled || editor.isDestroyed) return;
         editor.commands.setContent(parsePageContent(page.content) ?? "", { emitUpdate: false });
-        editor.setEditable(true);
+        setLoaded(true);
       })
       .catch((error) => useToastStore.getState().show(`Could not open page: ${String(error)}`));
     return () => {
       cancelled = true;
     };
   }, [editor, pageId]);
+
+  useEffect(() => {
+    if (loaded && !editor.isDestroyed) editor.setEditable(!locked);
+  }, [editor, loaded, locked]);
 
   useEffect(() => {
     const saveNow = () => void scheduler.flush();

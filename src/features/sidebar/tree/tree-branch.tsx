@@ -1,5 +1,7 @@
 import { useTreeStore } from "../../../stores/tree-store";
+import type { CSSProperties } from "react";
 import { TreeRow } from "../tree-row/tree-row";
+import { indentDepth } from "./depth-limit";
 import type { TreeItem } from "./build-tree";
 
 interface TreeBranchProps {
@@ -20,7 +22,14 @@ export function TreeBranch({ items, depth, visible }: TreeBranchProps) {
         return (
           <div key={item.node.id} role="treeitem" aria-expanded={hasChildren ? isOpen : undefined}>
             <TreeRow node={item.node} depth={depth} hasChildren={hasChildren} isOpen={isOpen} />
-            {isOpen && <TreeBranch items={item.children} depth={depth + 1} visible={visible} />}
+            {isOpen && (
+              <div
+                className={indentDepth(depth + 1) > depth ? "sb-children sb-children-guided" : "sb-children"}
+                style={{ "--depth": indentDepth(depth) } as CSSProperties}
+              >
+                <TreeBranch items={item.children} depth={depth + 1} visible={visible} />
+              </div>
+            )}
           </div>
         );
       })}

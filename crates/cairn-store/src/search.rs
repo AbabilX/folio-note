@@ -1,4 +1,4 @@
-use super::nodes::{NODE_COLUMNS, node_from_row};
+use super::nodes::{NODE_COLUMN_COUNT, NODE_COLUMNS, node_from_row};
 use super::{Node, Result, Store, db_err};
 use rusqlite::params;
 
@@ -24,7 +24,7 @@ impl Store {
     pub fn search_nodes(&self, query: &str, space_id: Option<i64>) -> Result<Vec<SearchCandidate>> {
         let sql = format!(
             "SELECT {NODE_COLUMNS}, content FROM nodes
-             WHERE (?3 IS NULL OR space_id = ?3)
+             WHERE trashed_at IS NULL AND (?3 IS NULL OR space_id = ?3)
                AND (title LIKE ?1 ESCAPE '\\' OR content LIKE ?2 ESCAPE '\\')
              ORDER BY updated_at DESC, id"
         );
@@ -35,7 +35,7 @@ impl Store {
             .query_map(params![title_pattern, content_pattern, space_id], |row| {
                 Ok(SearchCandidate {
                     node: node_from_row(row)?,
-                    content: row.get(9)?,
+                    content: row.get(NODE_COLUMN_COUNT)?,
                 })
             })
             .map_err(db_err)?;

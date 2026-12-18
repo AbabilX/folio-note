@@ -1,0 +1,37 @@
+import { useEffect } from "react";
+import { PageEditor } from "../../features/editor";
+import { PageMenuLayer } from "../../features/page-menu";
+import { useApplySettings } from "../../features/settings/apply/use-apply-settings";
+import { SplitView } from "../../features/split-view";
+import { AttachmentViewer } from "../../features/viewers";
+import { useToastStore } from "../../stores/toast-store";
+import { useTreeStore } from "../../stores/tree-store";
+import { Toast } from "../toast";
+import type { PageWindowParams } from "./page-window-params";
+import "./page-window.css";
+
+export function PageWindow({ pageId, spaceId }: PageWindowParams) {
+  const found = useTreeStore((state) => state.nodes.some((node) => node.id === pageId && node.kind === "page"));
+  const loaded = useTreeStore((state) => state.spaceId === spaceId);
+  useApplySettings();
+
+  useEffect(() => {
+    useTreeStore
+      .getState()
+      .load(spaceId)
+      .then(() => useTreeStore.getState().select(pageId))
+      .catch((error) => useToastStore.getState().show(String(error)));
+  }, [pageId, spaceId]);
+
+  const body = found ? <PageEditor pageId={pageId} /> : <p className="pw-missing">{loaded ? "This page is gone." : ""}</p>;
+
+  return (
+    <div className="pw">
+      <div className="pw-drag" data-tauri-drag-region />
+      <SplitView main={body} />
+      <AttachmentViewer />
+      <PageMenuLayer />
+      <Toast />
+    </div>
+  );
+}

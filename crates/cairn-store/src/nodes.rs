@@ -13,10 +13,16 @@ pub struct Node {
     pub position: i64,
     pub attachment_id: Option<String>,
     pub updated_at: i64,
+    pub favorite_at: Option<i64>,
+    pub trashed_at: Option<i64>,
+    pub locked: bool,
+    pub layout: String,
 }
 
 pub(super) const NODE_COLUMNS: &str =
-    "id, space_id, parent_id, kind, title, icon, position, attachment_id, updated_at";
+    "id, space_id, parent_id, kind, title, icon, position, attachment_id, updated_at, favorite_at, trashed_at, locked, layout";
+
+pub(super) const NODE_COLUMN_COUNT: usize = 13;
 
 pub(super) fn node_from_row(row: &Row) -> rusqlite::Result<Node> {
     Ok(Node {
@@ -29,13 +35,17 @@ pub(super) fn node_from_row(row: &Row) -> rusqlite::Result<Node> {
         position: row.get(6)?,
         attachment_id: row.get(7)?,
         updated_at: row.get(8)?,
+        favorite_at: row.get(9)?,
+        trashed_at: row.get(10)?,
+        locked: row.get(11)?,
+        layout: row.get(12)?,
     })
 }
 
 impl Store {
     pub fn list_nodes(&self, space_id: i64) -> Result<Vec<Node>> {
         let sql = format!(
-            "SELECT {NODE_COLUMNS} FROM nodes WHERE space_id = ?1 ORDER BY position, id"
+            "SELECT {NODE_COLUMNS} FROM nodes WHERE space_id = ?1 AND trashed_at IS NULL ORDER BY position, id"
         );
         let mut statement = self.conn.prepare(&sql).map_err(db_err)?;
         let rows = statement.query_map([space_id], node_from_row).map_err(db_err)?;
@@ -43,6 +53,14 @@ impl Store {
     }
 
     pub fn get_node(&self, id: i64) -> Result<Node> {
+        let node = self.get_node_even_trashed(id)?;
+        if node.trashed_at.is_some() {
+            return Err("item not found".to_string());
+        }
+        Ok(node)
+    }
+
+    pub(super) fn get_node_even_trashed(&self, id: i64) -> Result<Node> {
         let sql = format!("SELECT {NODE_COLUMNS} FROM nodes WHERE id = ?1");
         self.conn
             .query_row(&sql, [id], node_from_row)
@@ -99,6 +117,7 @@ impl Store {
         self.get_space(space_id)?;
         self.check_parent(space_id, parent_id)?;
         self.check_attachment(kind, attachment_id)?;
+        self.check_room(parent_id, None)?;
         let position = self.next_position(space_id, parent_id)?;
         self.conn
             .execute(
@@ -111,10 +130,11 @@ impl Store {
     }
 
     pub fn rename_node(&self, id: i64, title: &str, icon: &str) -> Result<Node> {
+        self.check_unlocked(id)?;
         let changed = self
             .conn
             .execute(
-                "UPDATE nodes SET title = ?1, icon = ?2, updated_at = ?3 WHERE id = ?4",
+                "UPDATE nodes SET title = ?1, icon = ?2, updated_at = ?3 WHERE id = ?4 AND trashed_at IS NULL",
                 params![rules::title(title), rules::icon(icon), now_millis(), id],
             )
             .map_err(db_err)?;

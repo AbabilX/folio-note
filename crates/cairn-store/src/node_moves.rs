@@ -21,7 +21,7 @@ impl Store {
         let mut statement = self
             .conn
             .prepare(
-                "SELECT id FROM nodes WHERE space_id = ?1 AND parent_id IS ?2 AND id != ?3
+                "SELECT id FROM nodes WHERE space_id = ?1 AND parent_id IS ?2 AND id != ?3 AND trashed_at IS NULL
                  ORDER BY position, id",
             )
             .map_err(db_err)?;
@@ -51,6 +51,7 @@ impl Store {
         {
             return Err("an item cannot move inside itself".to_string());
         }
+        self.check_room(parent_id, Some(id))?;
 
         let transaction = self.conn.unchecked_transaction().map_err(db_err)?;
         let mut new_siblings = self.sibling_ids(node.space_id, parent_id, id)?;

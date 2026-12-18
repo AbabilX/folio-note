@@ -9,6 +9,7 @@ import { AttachmentNode } from "./attachment-node/attachment-node";
 import { CalloutNode } from "./callout-node/callout-node";
 import { FileDrop } from "./upload/file-drop-extension";
 import { MarkdownPaste } from "./markdown/markdown-paste-extension";
+import { PageLinkClick } from "./page-link/page-link-click";
 import { SlashCommand } from "./slash-menu/slash-extension";
 
 function placeholderText({ node }: { node: { type: { name: string }; attrs: Record<string, unknown> } }) {
@@ -19,7 +20,7 @@ function placeholderText({ node }: { node: { type: { name: string }; attrs: Reco
 
 export function buildExtensions(pickFile: (accept: string) => void) {
   return [
-    StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
+    StarterKit.configure({ link: { openOnClick: false, autolink: true, protocols: ["cairn"] } }),
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: { resizable: false } }),
@@ -30,6 +31,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     CalloutNode,
     FileDrop,
     MarkdownPaste,
+    PageLinkClick,
     SlashCommand.configure({ pickFile }),
   ];
 }

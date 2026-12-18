@@ -38,10 +38,23 @@ impl Store {
     }
 
     pub fn save_page(&self, id: i64, content: &str) -> Result<()> {
+        self.write_page_body(id, content)?;
+        self.record_version_if_due(id)
+    }
+
+    pub fn save_page_by_agent(&self, id: i64, content: &str) -> Result<()> {
+        self.check_unlocked(id)?;
+        self.record_version(id, "you")?;
+        self.write_page_body(id, content)?;
+        self.record_version(id, "agent")
+    }
+
+    pub(super) fn write_page_body(&self, id: i64, content: &str) -> Result<()> {
         if content.len() > MAX_PAGE_BYTES {
             return Err("this page is too big (max 5 MB)".to_string());
         }
         self.require_page(id)?;
+        self.check_unlocked(id)?;
         self.conn
             .execute(
                 "UPDATE nodes SET content = ?1, updated_at = ?2 WHERE id = ?3",

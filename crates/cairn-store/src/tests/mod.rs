@@ -1,12 +1,19 @@
 mod agent_changes;
 mod attachments;
+mod depth;
+mod duplicate;
+mod favorites;
 mod files;
+mod lock;
+mod migration;
 mod moves;
 mod nodes;
 mod open;
 mod pages;
 mod search;
 mod spaces;
+mod trash;
+mod versions;
 
 use super::Store;
 use std::path::PathBuf;

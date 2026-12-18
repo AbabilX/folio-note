@@ -4,6 +4,8 @@ mod headers;
 pub mod nodes;
 pub mod pages;
 pub mod spaces;
+pub mod trash;
+pub mod versions;
 
 use cairn_store::Store;
 use std::path::PathBuf;

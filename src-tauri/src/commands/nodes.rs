@@ -33,3 +33,13 @@ pub fn move_node(db: State<Db>, id: i64, parent_id: Option<i64>, index: i64) -> 
 pub fn delete_node(db: State<Db>, id: i64) -> Result<(), String> {
     lock(&db)?.delete_node(id)
 }
+
+#[tauri::command]
+pub fn set_favorite(db: State<Db>, id: i64, favorite: bool) -> Result<Node, String> {
+    lock(&db)?.set_favorite(id, favorite)
+}
+
+#[tauri::command]
+pub fn duplicate_node(db: State<Db>, id: i64) -> Result<Node, String> {
+    lock(&db)?.duplicate_node(id)
+}

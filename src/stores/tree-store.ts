@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { notes } from "../lib/api-notes";
 import type { NodeKind, TreeNode } from "../lib/types";
+import { usePanesStore } from "./panes-store";
 import { useToastStore } from "./toast-store";
 
 interface TreeState {
@@ -14,8 +15,18 @@ interface TreeState {
   create: (parentId: number | null, kind: NodeKind, title: string) => Promise<TreeNode | null>;
   rename: (id: number, title: string, icon: string) => Promise<void>;
   move: (id: number, parentId: number | null, index: number) => Promise<void>;
-  remove: (id: number) => Promise<void>;
+  trash: (id: number) => Promise<void>;
+  setFavorite: (id: number, favorite: boolean) => Promise<void>;
+  duplicate: (id: number) => Promise<void>;
+  renamingId: number | null;
+  setRenaming: (id: number | null) => void;
+  replace: (node: TreeNode) => void;
   uploadFiles: (parentId: number | null, files: File[]) => Promise<void>;
+}
+
+function subtreeIds(nodes: TreeNode[], rootId: number): number[] {
+  const children = nodes.filter((node) => node.parent_id === rootId);
+  return [rootId, ...children.flatMap((child) => subtreeIds(nodes, child.id))];
 }
 
 function report(error: unknown) {
@@ -27,6 +38,7 @@ export const useTreeStore = create<TreeState>((set, get) => ({
   nodes: [],
   selectedId: null,
   openFolders: [],
+  renamingId: null,
 
   load: async (spaceId) => {
     const nodes = await notes.listNodes(spaceId);
@@ -76,17 +88,43 @@ export const useTreeStore = create<TreeState>((set, get) => ({
     await get().load(spaceId);
   },
 
-  remove: async (id) => {
+  trash: async (id) => {
     const spaceId = get().spaceId;
     if (spaceId === null) return;
+    const gone = subtreeIds(get().nodes, id);
     try {
-      await notes.deleteNode(id);
-      if (get().selectedId === id) set({ selectedId: null });
+      await notes.trashNode(id);
+      for (const nodeId of gone) usePanesStore.getState().closePage(nodeId);
+      if (gone.includes(get().selectedId ?? -1)) set({ selectedId: null });
       await get().load(spaceId);
     } catch (error) {
       report(error);
     }
   },
+
+  setFavorite: async (id, favorite) => {
+    try {
+      get().replace(await notes.setFavorite(id, favorite));
+    } catch (error) {
+      report(error);
+    }
+  },
+
+  duplicate: async (id) => {
+    const spaceId = get().spaceId;
+    if (spaceId === null) return;
+    try {
+      const copy = await notes.duplicateNode(id);
+      await get().load(spaceId);
+      if (copy.kind === "page") set({ selectedId: copy.id });
+    } catch (error) {
+      report(error);
+    }
+  },
+
+  setRenaming: (id) => set({ renamingId: id }),
+
+  replace: (node) => set({ nodes: get().nodes.map((item) => (item.id === node.id ? node : item)) }),
 
   uploadFiles: async (parentId, files) => {
     const spaceId = get().spaceId;

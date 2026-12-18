@@ -15,6 +15,7 @@ pub fn move_node(context: &Context, arguments: &Value) -> Result<String, String>
     let node_id = args::id(arguments, "node_id")?;
     let parent_id = args::optional_integer(arguments, "parent_id")?;
     let index = args::optional_integer(arguments, "index")?.unwrap_or(i64::MAX);
+    context.store.check_unlocked(node_id)?;
     let before = context.store.get_node(node_id)?;
     context.store.move_node(node_id, parent_id, index)?;
     let after = context.store.get_node(node_id)?;

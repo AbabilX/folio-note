@@ -1,0 +1,62 @@
+import type { TreeNode } from "../../../lib/types";
+import {
+  AI, COPY_CONTENTS, COPY_LINK, DUPLICATE, HISTORY, MORE, MOVE, OPEN_FILE, OPEN_FULL,
+  OPEN_PEEK, OPEN_TAB, OPEN_WINDOW, RENAME, TRASH, type MenuEntry, type MenuLine,
+} from "./menu-entries";
+import { parseLayout } from "./page-layout";
+
+export type { MenuAction, MenuEntry, MenuLine } from "./menu-entries";
+
+export type MenuNode = Pick<TreeNode, "kind" | "favorite_at" | "locked" | "layout">;
+export type MenuVariant = "row" | "header";
+
+function favoriteEntry(favorite: boolean): MenuEntry {
+  return favorite
+    ? { action: "unfavorite", label: "Remove from Favorites" }
+    : { action: "favorite", label: "Add to Favorites" };
+}
+
+function appearanceEntry(layout: string): MenuEntry {
+  const { font, small, full } = parseLayout(layout);
+  return {
+    action: "appearance",
+    label: "Appearance & layout",
+    children: [
+      { action: "font-default", label: "Default font", checked: font === "default" },
+      { action: "font-serif", label: "Serif font", checked: font === "serif" },
+      { action: "font-mono", label: "Mono font", checked: font === "mono" },
+      { action: "small-text", label: "Small text", checked: small },
+      { action: "full-width", label: "Full width", checked: full },
+    ],
+  };
+}
+
+function headerItems(node: MenuNode): MenuLine[] {
+  const lock: MenuEntry = { action: "lock", label: "Lock page", checked: node.locked };
+  return [
+    COPY_LINK, COPY_CONTENTS, DUPLICATE, MOVE, HISTORY, "line",
+    appearanceEntry(node.layout), AI, lock, "line", TRASH, "line", MORE,
+  ];
+}
+
+export function menuItems(node: MenuNode, variant: MenuVariant = "row"): MenuLine[] {
+  if (variant === "header" && node.kind === "page") return headerItems(node);
+  const star = favoriteEntry(node.favorite_at !== null);
+  if (node.kind === "folder") return [star, "line", DUPLICATE, RENAME, MOVE, TRASH];
+  if (node.kind === "file") return [star, "line", RENAME, MOVE, TRASH, "line", OPEN_FILE, OPEN_FULL];
+  return [star, "line", COPY_LINK, DUPLICATE, RENAME, MOVE, TRASH, "line", OPEN_TAB, OPEN_WINDOW, OPEN_PEEK];
+}
+
+function leaves(lines: MenuLine[]): MenuEntry[] {
+  return lines.flatMap((line) => (line === "line" ? [] : line.children ? leaves(line.children) : [line]));
+}
+
+export function filterMenu(lines: MenuLine[], query: string): MenuLine[] {
+  const wanted = query.trim().toLowerCase();
+  if (!wanted) return lines;
+  return leaves(lines).filter((entry) => entry.label.toLowerCase().includes(wanted));
+}
+
+export function pickable(lines: MenuLine[]): MenuEntry[] {
+  return lines.filter((line): line is MenuEntry => line !== "line");
+}

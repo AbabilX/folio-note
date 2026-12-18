@@ -3,7 +3,7 @@ import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { carriesFiles, carriesNode, droppedFiles, putNodeId } from "./drag-data";
 import { useDragStore } from "./drag-store";
-import { dropZone, resolveDrop } from "./drop-target";
+import { dropTooDeep, dropZone, resolveDrop } from "./drop-target";
 
 function zoneFor(event: DragEvent, node: TreeNode) {
   const box = event.currentTarget.getBoundingClientRect();
@@ -12,6 +12,13 @@ function zoneFor(event: DragEvent, node: TreeNode) {
 
 function uploadParentFor(node: TreeNode) {
   return node.kind === "file" ? node.parent_id : node.id;
+}
+
+function blockDrop(event: DragEvent) {
+  event.preventDefault();
+  event.stopPropagation();
+  event.dataTransfer.dropEffect = "none";
+  useDragStore.getState().setHover(null);
 }
 
 export function useRowDrop(node: TreeNode) {
@@ -33,8 +40,14 @@ export function useRowDrop(node: TreeNode) {
     if (!carriesNode(event)) return;
     const draggedId = useDragStore.getState().draggedId;
     const zone = zoneFor(event, node);
-    if (draggedId === null || !resolveDrop(useTreeStore.getState().nodes, draggedId, node.id, zone)) {
+    const nodes = useTreeStore.getState().nodes;
+    const place = draggedId === null ? null : resolveDrop(nodes, draggedId, node.id, zone);
+    if (draggedId === null || !place) {
       setHover(null);
+      return;
+    }
+    if (dropTooDeep(nodes, draggedId, place)) {
+      blockDrop(event);
       return;
     }
     event.preventDefault();
@@ -54,7 +67,7 @@ export function useRowDrop(node: TreeNode) {
     }
     if (draggedId === null) return;
     const place = resolveDrop(tree.nodes, draggedId, node.id, zoneFor(event, node));
-    if (!place) return;
+    if (!place || dropTooDeep(tree.nodes, draggedId, place)) return;
     if (place.parentId !== null && !tree.openFolders.includes(place.parentId)) tree.toggleFolder(place.parentId);
     tree.move(draggedId, place.parentId, place.index);
   }

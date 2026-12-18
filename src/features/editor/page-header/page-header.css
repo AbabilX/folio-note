@@ -1,0 +1,97 @@
+.ph {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px 0 16px;
+  background: var(--surface);
+}
+
+.ph-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.ph-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 200px;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+}
+
+.ph-crumb:last-child {
+  color: var(--text);
+}
+
+.ph-crumb:hover {
+  background: var(--surface-2);
+}
+
+.ph-crumb-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+
+.ph-crumb-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-crumb-slash,
+.ph-crumb-gap {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.ph-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ph-edited {
+  margin-right: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.ph-edited[data-status="error"] {
+  color: var(--danger);
+}
+
+.ph-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.ph-star-on {
+  color: #e8a400;
+}
+
+.ph-star-on svg {
+  fill: currentColor;
+}

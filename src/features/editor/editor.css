@@ -6,33 +6,17 @@
   color: var(--text);
 }
 
-.page-actions {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 10px 16px;
-  background: var(--surface);
-}
-
-.save-status {
-  margin-right: auto;
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.save-status[data-status="error"] {
-  color: var(--danger);
-}
-
 .page-action {
   padding: 5px 10px;
   border-radius: var(--radius-sm);
   font-size: 13px;
   color: var(--text-2);
+}
+
+.page-action-icon {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px 6px;
 }
 
 .page-action:hover {

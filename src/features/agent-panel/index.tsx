@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
 import { useLayoutStore } from "../../stores/layout-store";
+import { AttachedPages } from "./attached-pages";
 import "./agent-panel.css";
 
 export function AgentPanel() {
@@ -14,6 +15,7 @@ export function AgentPanel() {
           <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={1.8} />
         </button>
       </header>
+      <AttachedPages />
       <div className="agent-panel-empty">
         <div className="agent-panel-mark">
           <HugeiconsIcon icon={SparklesIcon} size={26} strokeWidth={1.5} />

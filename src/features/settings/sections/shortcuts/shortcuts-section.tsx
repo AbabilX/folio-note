@@ -7,6 +7,12 @@ const SHORTCUTS = [
   { keys: ["⌘", "\\"], action: "Show or hide the side pane" },
   { keys: ["⌘", "W"], action: "Close the side pane tab (when the side pane has focus)" },
   { keys: ["⌘", ","], action: "Open settings" },
+  { keys: ["⌘", "D"], action: "Duplicate the open page" },
+  { keys: ["⌘", "⇧", "R"], action: "Rename the open page" },
+  { keys: ["⌘", "⇧", "P"], action: "Move the open page to…" },
+  { keys: ["⌘", "⇧", "↵"], action: "Open the page in a new side tab" },
+  { keys: ["⌘", "⌥", "L"], action: "Copy a link to the open page" },
+  { keys: ["⌥", "Click"], action: "Open a sidebar item in the side pane" },
   { keys: ["/"], action: "Open the block menu in a page" },
   { keys: ["⌘", "K"], action: "AI edit (coming later)" },
 ];

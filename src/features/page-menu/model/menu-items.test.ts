@@ -1,0 +1,56 @@
+import { describe, expect, test } from "bun:test";
+import { filterMenu, menuItems, type MenuNode } from "./menu-items";
+
+const page: MenuNode = { kind: "page", favorite_at: null, locked: false, layout: "" };
+const actions = (lines: ReturnType<typeof menuItems>) =>
+  lines.map((line) => (line === "line" ? "line" : line.action));
+
+describe("menuItems", () => {
+  test("a sidebar page gets the row menu", () => {
+    expect(actions(menuItems(page))).toEqual([
+      "favorite", "line", "copy-link", "duplicate", "rename", "move", "trash",
+      "line", "open-tab", "open-window", "open-side",
+    ]);
+  });
+
+  test("a favorite page offers to remove it", () => {
+    const first = menuItems({ ...page, favorite_at: 5 })[0];
+    expect(first !== "line" && first.label).toBe("Remove from Favorites");
+  });
+
+  test("a folder gets the folder subset", () => {
+    expect(actions(menuItems({ ...page, kind: "folder" }))).toEqual(["favorite", "line", "duplicate", "rename", "move", "trash"]);
+  });
+
+  test("a file can be opened beside or in full window", () => {
+    expect(actions(menuItems({ ...page, kind: "file" }))).toEqual([
+      "favorite", "line", "rename", "move", "trash", "line", "open-side", "open-full",
+    ]);
+  });
+
+  test("the page header gets the full menu with submenus", () => {
+    expect(actions(menuItems(page, "header"))).toEqual([
+      "copy-link", "copy-contents", "duplicate", "move", "history", "line",
+      "appearance", "ai", "lock", "line", "trash", "line", "more",
+    ]);
+  });
+
+  test("toggles show what is on", () => {
+    const lines = menuItems({ ...page, locked: true, layout: '{"font":"serif","full":true}' }, "header");
+    const checked = filterMenu(lines, " ").flatMap((line) =>
+      line === "line" ? [] : [line, ...(line.children ?? [])].filter((entry) => entry.checked).map((entry) => entry.action),
+    );
+    expect(checked).toEqual(["font-serif", "full-width", "lock"]);
+  });
+});
+
+describe("filterMenu", () => {
+  test("search finds actions inside submenus too", () => {
+    const found = filterMenu(menuItems(page, "header"), "WINDOW");
+    expect(actions(found)).toEqual(["open-window"]);
+  });
+
+  test("search drops separators", () => {
+    expect(actions(filterMenu(menuItems(page, "header"), "copy"))).toEqual(["copy-link", "copy-contents", "copy-for-ai"]);
+  });
+});
