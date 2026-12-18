@@ -1,0 +1,140 @@
+.og-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  opacity: 1;
+  transition: opacity 0.32s ease-out;
+  cursor: pointer;
+}
+
+@starting-style {
+  .og-overlay {
+    opacity: 0;
+  }
+}
+
+.og-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.og-breeze {
+  position: absolute;
+  width: min(640px, 90vw);
+  height: auto;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.og-breeze-path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 26%, var(--text-3));
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.og-breeze-2 {
+  stroke-width: 1.5;
+  stroke: color-mix(in srgb, var(--text-3) 34%, transparent);
+}
+
+.og-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease-out;
+}
+
+.og-closing .og-stage {
+  transform: translateY(-8px) scale(0.97);
+  opacity: 0;
+}
+
+.og-mark {
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.16));
+}
+
+.og-wordmark {
+  margin-top: 18px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.og-sub {
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+@keyframes og-mark-in {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes og-text-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes og-breeze-sweep {
+  0% {
+    opacity: 0;
+    stroke-dasharray: 220 720;
+    stroke-dashoffset: 300;
+    transform: translateX(-36px);
+  }
+  35% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    stroke-dasharray: 220 720;
+    stroke-dashoffset: -460;
+    transform: translateX(36px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .og-mark {
+    animation: og-mark-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .og-wordmark {
+    animation: og-text-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  }
+  .og-sub {
+    animation: og-text-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+  }
+  .og-breeze-1 {
+    animation: og-breeze-sweep 0.92s cubic-bezier(0.25, 0.8, 0.35, 1) 0.02s both;
+  }
+  .og-breeze-2 {
+    animation: og-breeze-sweep 0.96s cubic-bezier(0.25, 0.8, 0.35, 1) 0.1s both;
+  }
+}
+
+html.reduce-motion .og-overlay,
+html.reduce-motion .og-overlay * {
+  animation: none;
+}

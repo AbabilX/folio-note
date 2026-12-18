@@ -38,7 +38,6 @@
   min-width: 0;
   height: 28px;
   padding: 0 6px;
-  margin-left: -6px;
   border-radius: var(--radius-sm);
   font-weight: 600;
   font-size: 14px;
@@ -150,4 +149,8 @@
   color: var(--text-3);
   font-size: 13px;
   text-align: center;
+}
+
+.ap-empty-mascot {
+  margin-bottom: 6px;
 }

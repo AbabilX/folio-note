@@ -96,6 +96,10 @@ export function changedLines(output: string | undefined): { summary: string; lin
   return { summary: match[1], lines: match[2].replace(/\n+$/, "") };
 }
 
+export function isNotesWriteTool(tool: ToolCard): boolean {
+  return WRITE_TOOLS.includes(tool.folio_tool ?? "") || tool.kind === "edit";
+}
+
 export function isNotesWriteDone(tool: ToolCard): boolean {
   return tool.status === "completed" && WRITE_TOOLS.includes(tool.folio_tool ?? "");
 }

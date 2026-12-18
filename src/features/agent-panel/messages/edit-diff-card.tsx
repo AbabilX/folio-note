@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { File01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+import { PeachMascot } from "../../../components/peach-mascot";
 import { useTreeStore } from "../../../stores/tree-store";
 import type { ToolCard } from "../model/agent-types";
 import type { EditCardModel } from "../model/edit-card";
@@ -17,7 +18,11 @@ export function EditDiffCard({ tool, card }: EditDiffCardProps) {
   return (
     <div className={`ap-diff${running ? " ap-diff-busy" : ""}`}>
       <div className="ap-diff-head">
-        <HugeiconsIcon className="ap-diff-icon" icon={card.kind === "file" ? File01Icon : Note01Icon} size={13} strokeWidth={1.8} />
+        {running ? (
+          <PeachMascot mood="writing" size={18} />
+        ) : (
+          <HugeiconsIcon className="ap-diff-icon" icon={card.kind === "file" ? File01Icon : Note01Icon} size={13} strokeWidth={1.8} />
+        )}
         {card.pageId !== null ? (
           <button type="button" className="ap-diff-title" onClick={() => select(card.pageId!)}>
             {card.title}

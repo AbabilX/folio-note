@@ -24,6 +24,7 @@
   list-style: none;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   padding: 2px 4px;
   margin-left: -4px;
   border-radius: var(--radius-sm);

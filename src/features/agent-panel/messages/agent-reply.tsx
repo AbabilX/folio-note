@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Alert02Icon, ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { PeachMascot } from "../../../components/peach-mascot";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useTreeStore } from "../../../stores/tree-store";
+import { deriveReplyMood, moodLabel } from "../model/agent-mood";
 import { editCardFor } from "../model/edit-card";
 import { endLabel } from "../model/steps";
 import type { AgentReply as AgentReplyData, ReplyPart } from "../model/types";
@@ -45,6 +47,7 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
   const text = replyText(reply);
   const end = endLabel(reply.end);
   const usage = usageLabel(reply.usage);
+  const replyMood = deriveReplyMood(reply);
 
   function renderPart(part: ReplyPart, index: number) {
     if (part.type === "text") return <MarkdownView key={`text-${part.itemId}-${index}`} text={part.text} />;
@@ -102,8 +105,8 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
       })}
       {reply.running ? (
         <div className="ap-working">
-          <span className="ap-dots" aria-hidden="true"><i /><i /><i /></span>
-          Working
+          <PeachMascot mood={replyMood} size={20} />
+          <span>{moodLabel(replyMood)}</span>
         </div>
       ) : (
         <div className="ap-reply-foot">

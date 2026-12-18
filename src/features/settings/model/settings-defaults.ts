@@ -20,6 +20,8 @@ export type AgentId = Choices["agent"][number];
 
 export type Settings = { [Key in keyof Choices]: Choices[Key][number] } & {
   reduceMotion: boolean;
+  openingGlance: boolean;
+  startupSound: boolean;
   spellCheck: boolean;
   showSavedLabel: boolean;
   smartPaste: boolean;
@@ -41,6 +43,8 @@ export const DEFAULT_SETTINGS: Settings = {
   foldersOnStart: "collapsed",
   agent: "claude",
   reduceMotion: false,
+  openingGlance: true,
+  startupSound: true,
   spellCheck: true,
   showSavedLabel: true,
   smartPaste: true,

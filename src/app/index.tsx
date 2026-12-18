@@ -14,6 +14,7 @@ import { useSpacesStore } from "../stores/spaces-store";
 import { useToastStore } from "../stores/toast-store";
 import { useTreeStore } from "../stores/tree-store";
 import { EmptyPage } from "./empty-page";
+import { OpeningGlance } from "./opening-glance/opening-glance";
 import { useNoSideScroll } from "./panel-motion/use-no-side-scroll";
 import { useRightPanel } from "./panel-motion/use-right-panel";
 import { rightSlotWidth } from "./panel-motion/slot-width";
@@ -84,6 +85,7 @@ export function App() {
       <QuickSwitcher />
       <ThemePickerPopover />
       <Toast />
+      <OpeningGlance />
     </div>
   );
 }

@@ -32,5 +32,16 @@ describe("cleanSettings", () => {
     expect(DEFAULT_SETTINGS.theme).toBe("system");
     expect(DEFAULT_SETTINGS.swipeEnabled).toBe(true);
     expect(DEFAULT_SETTINGS.smartPaste).toBe(true);
+    expect(DEFAULT_SETTINGS.openingGlance).toBe(true);
+    expect(DEFAULT_SETTINGS.startupSound).toBe(true);
+  });
+
+  test("keeps valid startup presentation toggles and rejects bad ones", () => {
+    const kept = cleanSettings({ openingGlance: false, startupSound: false });
+    expect(kept.openingGlance).toBe(false);
+    expect(kept.startupSound).toBe(false);
+    const bad = cleanSettings({ openingGlance: "no", startupSound: 1 });
+    expect(bad.openingGlance).toBe(true);
+    expect(bad.startupSound).toBe(true);
   });
 });

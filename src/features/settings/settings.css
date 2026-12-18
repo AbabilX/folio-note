@@ -143,6 +143,12 @@
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16));
 }
 
+.st-button-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .st-about-name {
   margin: 14px 0 4px;
   font-size: 24px;

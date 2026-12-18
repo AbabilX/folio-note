@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
 import { Add01Icon, ArrowExpand01Icon, ArrowShrink01Icon, Cancel01Icon, Clock01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
+import { PeachMascot } from "../../../components/peach-mascot";
 import { useShortcutLabel } from "../../../lib/shortcuts/use-shortcut-label";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useLayoutStore } from "../../../stores/layout-store";
+import { derivePanelMood, moodLabel } from "../model/agent-mood";
 import { agentName } from "../model/setup";
 import { IconButton } from "../shared/icon-button";
 import { useDismiss } from "../shared/use-dismiss";
@@ -12,6 +14,8 @@ import { ThreadTitle } from "./thread-title";
 
 export function AgentHeader() {
   const running = useAgentStore((state) => state.running);
+  const starting = useAgentStore((state) => state.starting);
+  const messages = useAgentStore((state) => state.thread.messages);
   const wide = useAgentStore((state) => state.wide);
   const newThread = useAgentStore((state) => state.newThread);
   const toggleWide = useAgentStore((state) => state.toggleWide);
@@ -24,9 +28,11 @@ export function AgentHeader() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyRef = useRef<HTMLDivElement>(null);
   useDismiss(historyRef, historyOpen, () => setHistoryOpen(false));
+  const mood = derivePanelMood(messages, running, starting);
 
   return (
     <header className="ap-head">
+      <PeachMascot mood={mood} size={22} label={moodLabel(mood)} />
       <ThreadTitle />
       {runsOn && <span className="ap-head-agent" title={`This thread runs on ${runsOn}`}>{runsOn}</span>}
       <div className="ap-head-actions" ref={historyRef}>

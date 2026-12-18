@@ -1,5 +1,4 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { SparklesIcon } from "@hugeicons/core-free-icons";
+import { PeachMascot } from "../../../components/peach-mascot";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { agentName, setupFor } from "../model/setup";
@@ -46,9 +45,7 @@ export function EmptyThread() {
 
   return (
     <div className="ap-empty">
-      <span className="ap-empty-mark">
-        <HugeiconsIcon icon={SparklesIcon} size={24} strokeWidth={1.5} />
-      </span>
+      <PeachMascot mood={starting ? "thinking" : "idle"} size={56} className="ap-empty-mascot" />
       <p className="ap-empty-lead">Ask {name} about your notes</p>
       <p>It can search, read and write pages here. Type @ or drag a page in to give it context.</p>
       {starting && <p className="ap-empty-status">Starting {name}…</p>}

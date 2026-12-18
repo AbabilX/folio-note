@@ -1,6 +1,7 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import { PeachMascot } from "../../../../components/peach-mascot";
 
 export function AboutSection() {
   const [version, setVersion] = useState("");
@@ -15,7 +16,7 @@ export function AboutSection() {
   return (
     <div className="st-about">
       <div className="st-about-mark">
-        <img className="st-about-icon" src="/app-icon.png" alt="Folio Note" width={88} height={88} />
+        <PeachMascot mood="idle" size={88} label="Folio Note" />
       </div>
       <h2 className="st-about-name">Folio Note</h2>
       {version && <div className="st-about-version">Version {version}</div>}

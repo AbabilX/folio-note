@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SquareLock01Icon } from "@hugeicons/core-free-icons";
+import { PeachMascot } from "../../../components/peach-mascot";
 import { useTreeStore } from "../../../stores/tree-store";
 import type { PermissionRequest } from "../model/agent-types";
 import { permissionCard } from "../model/permission";
@@ -28,7 +29,11 @@ export function PermissionCard({ replyId, request, answer }: PermissionCardProps
   return (
     <div className="ap-perm" role="group" aria-label={card.title}>
       <div className="ap-perm-head">
-        <HugeiconsIcon icon={SquareLock01Icon} size={14} strokeWidth={1.8} />
+        {card.buttons.length > 0 ? (
+          <PeachMascot mood="permission" size={22} />
+        ) : (
+          <HugeiconsIcon icon={SquareLock01Icon} size={14} strokeWidth={1.8} />
+        )}
         <span className="ap-perm-title">{card.title}</span>
       </div>
       {card.preview && <div className="ap-perm-preview">{card.preview}</div>}

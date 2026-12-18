@@ -1,3 +1,5 @@
+import { useOpeningGlanceStore } from "../../../../app/opening-glance/opening-glance-store";
+import { playBreezeSound } from "../../../../lib/sound/breeze-sound";
 import { useSettingsStore } from "../../../../stores/settings-store";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
@@ -7,7 +9,10 @@ import { useAutostart } from "./use-autostart";
 
 export function GeneralSection() {
   const startIn = useSettingsStore((state) => state.startIn);
+  const openingGlance = useSettingsStore((state) => state.openingGlance);
+  const startupSound = useSettingsStore((state) => state.startupSound);
   const update = useSettingsStore((state) => state.update);
+  const replayOpening = useOpeningGlanceStore((state) => state.replay);
   const autostart = useAutostart();
 
   return (
@@ -30,6 +35,28 @@ export function GeneralSection() {
           ]}
           onChange={(value) => update("startIn", value)}
         />
+        <SwitchRow
+          label="Opening glance"
+          description="Show a brief animated welcome when Folio Note opens."
+          checked={openingGlance}
+          onChange={(value) => update("openingGlance", value)}
+        />
+        <SwitchRow
+          label="Startup breeze sound"
+          description="Play a soft natural wind breeze when Folio Note opens."
+          checked={startupSound}
+          onChange={(value) => update("startupSound", value)}
+        />
+        <Row label="Preview opening" description="Watch the animated opening glance and hear the breeze.">
+          <div className="st-button-row">
+            <button type="button" className="st-button" onClick={() => void playBreezeSound()}>
+              Sound
+            </button>
+            <button type="button" className="st-button" onClick={replayOpening}>
+              Replay
+            </button>
+          </div>
+        </Row>
       </Group>
       <Group title="Language">
         <Row label="App language" description="English for now. Bangla notes are fully supported.">
