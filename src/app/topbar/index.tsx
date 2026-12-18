@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SidebarLeftIcon, SidebarRightIcon } from "@hugeicons/core-free-icons";
-import { SplitToggleButton } from "../../features/split-view";
+import { SplitToggleButton, useSplitHeader } from "../../features/split-view";
 import { useShortcutLabel } from "../../lib/shortcuts/use-shortcut-label";
 import { useLayoutStore } from "../../stores/layout-store";
 import "./topbar.css";
@@ -39,6 +39,9 @@ export function PanelToggles() {
 }
 
 export function EmptyHeader() {
+  const { split } = useSplitHeader();
+  if (split) return null;
+
   return (
     <div className="topbar" data-tauri-drag-region>
       <SidebarToggleWhenHidden />

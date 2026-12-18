@@ -1,0 +1,36 @@
+.sv-header {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sv-header-slot {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sv-file-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 6px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.sv-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sv-file-size {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}

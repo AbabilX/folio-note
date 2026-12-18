@@ -123,3 +123,12 @@
   border-radius: 1px;
   background: var(--accent);
 }
+
+.sv-pane:not(.sv-pane-focused) .sv-tab-active,
+.sv-pane:not(.sv-pane-focused) .sv-tab-active:hover {
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.sv-pane:not(.sv-pane-focused) .sv-tab-active .sv-tab-icon {
+  color: var(--text-3);
+}

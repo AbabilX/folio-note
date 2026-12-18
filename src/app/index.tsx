@@ -60,7 +60,11 @@ export function App() {
       </div>
       <main className="app-main">
         <div className="app-center">
-          <SplitView main={selected ? <MainPage pageId={selected.id} /> : <EmptyMain />} />
+          <SplitView
+            main={selected ? <MainPage pageId={selected.id} /> : <EmptyMain />}
+            leading={<SidebarToggleWhenHidden />}
+            trailing={<PanelToggles />}
+          />
         </div>
       </main>
       <div
