@@ -7,13 +7,22 @@ import { PdfToolbar } from "./pdf-toolbar";
 import { usePdfDocument } from "./use-pdf-document";
 import { useFitWidth } from "./use-fit-width";
 import { zoomIn, zoomOut } from "./zoom";
+import { useZoomKeys } from "../lightbox/use-zoom-keys";
+import type { ZoomAction } from "../lightbox/zoom-keys";
 
-export function PdfViewer({ attachment }: { attachment: Attachment }) {
+export function PdfViewer({ attachment, zoomKeys = false }: { attachment: Attachment; zoomKeys?: boolean }) {
   const file = useFileBytes(attachment);
   const { pdf, pageSize, error } = usePdfDocument(file.bytes);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { scale, zoomTo, fitWidth } = useFitWidth(scrollerRef, pageSize?.width ?? null);
   const [page, setPage] = useState(1);
+  useZoomKeys(zoomByKey, zoomKeys);
+
+  function zoomByKey(action: ZoomAction) {
+    if (scale === null) return;
+    if (action === "fit") fitWidth();
+    else zoomTo(action === "in" ? zoomIn(scale) : zoomOut(scale));
+  }
 
   function goTo(pageNumber: number) {
     const target = scrollerRef.current?.querySelector(`[data-page="${pageNumber}"]`);

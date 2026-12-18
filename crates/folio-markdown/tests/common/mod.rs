@@ -5,13 +5,15 @@ use serde_json::Value;
 use std::path::PathBuf;
 
 pub fn find_test_attachment(id: &str) -> Option<AttachmentInfo> {
-    (id == "abc123").then(|| AttachmentInfo {
-        id: "abc123".into(),
-        name: "report.pdf".into(),
-        kind: "pdf".into(),
-        mime: "application/pdf".into(),
-        size: 2048,
-    })
+    match id {
+        "abc123" => Some(test_attachment("abc123", "report.pdf", "pdf", "application/pdf", 2048)),
+        "img456" => Some(test_attachment("img456", "photo.png", "image", "image/png", 4096)),
+        _ => None,
+    }
+}
+
+fn test_attachment(id: &str, name: &str, kind: &str, mime: &str, size: i64) -> AttachmentInfo {
+    AttachmentInfo { id: id.into(), name: name.into(), kind: kind.into(), mime: mime.into(), size }
 }
 
 pub fn parse(markdown: &str) -> Value {

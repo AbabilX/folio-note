@@ -1,0 +1,79 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Photos"
+        }
+      ]
+    },
+    {
+      "type": "attachment",
+      "attrs": {
+        "id": "img456",
+        "name": "photo.png",
+        "kind": "image",
+        "mime": "image/png",
+        "size": 4096,
+        "width": null,
+        "align": null,
+        "caption": null
+      }
+    },
+    {
+      "type": "attachment",
+      "attrs": {
+        "id": "img456",
+        "name": "photo.png",
+        "kind": "image",
+        "mime": "image/png",
+        "size": 4096,
+        "width": 420,
+        "align": "center",
+        "caption": "Sunset at the beach"
+      }
+    },
+    {
+      "type": "attachment",
+      "attrs": {
+        "id": "img456",
+        "name": "photo.png",
+        "kind": "image",
+        "mime": "image/png",
+        "size": 4096,
+        "width": null,
+        "align": "right",
+        "caption": "আমার \"প্রিয়\" ছবি"
+      }
+    },
+    {
+      "type": "attachment",
+      "attrs": {
+        "id": "img456",
+        "name": "photo.png",
+        "kind": "image",
+        "mime": "image/png",
+        "size": 4096,
+        "width": null,
+        "align": null,
+        "caption": null
+      }
+    },
+    {
+      "type": "attachment",
+      "attrs": {
+        "id": "abc123",
+        "name": "report.pdf",
+        "kind": "pdf",
+        "mime": "application/pdf",
+        "size": 2048,
+        "width": 300,
+        "align": null,
+        "caption": null
+      }
+    }
+  ]
+}

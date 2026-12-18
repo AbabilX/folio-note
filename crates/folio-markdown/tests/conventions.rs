@@ -13,7 +13,7 @@ fn empty_markdown_is_one_empty_paragraph() {
 #[test]
 fn known_attachment_becomes_an_attachment_node() {
     let doc = parse("[📎 old name](attachment:abc123)");
-    let expected = json!({"type": "attachment", "attrs": {"id": "abc123", "name": "report.pdf", "kind": "pdf", "mime": "application/pdf", "size": 2048}});
+    let expected = json!({"type": "attachment", "attrs": {"id": "abc123", "name": "report.pdf", "kind": "pdf", "mime": "application/pdf", "size": 2048, "width": null, "align": null, "caption": null}});
     assert_eq!(doc["content"][0], expected);
     assert_eq!(doc_to_markdown(&doc), "[📎 report.pdf](attachment:abc123)\n");
 }

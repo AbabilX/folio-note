@@ -3,7 +3,7 @@ mod commands;
 mod old_data;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachments, essentials, export, nodes, notes_version, pages, spaces, trash, versions, web_link};
+use commands::{Db, FilesDir, app_info, attachment_copy, attachments, essentials, export, nodes, notes_version, pages, spaces, trash, versions, web_link};
 use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -61,6 +61,7 @@ pub fn run() {
             attachments::save_attachment,
             attachments::get_attachment,
             export::export_save,
+            attachment_copy::save_attachment_copy,
             web_link::open_web_link,
             app_info::data_dir,
             agents::mcp_path::folio_mcp_path,

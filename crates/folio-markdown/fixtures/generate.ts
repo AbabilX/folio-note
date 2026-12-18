@@ -9,13 +9,15 @@ import { TaskItem } from "@tiptap/extension-task-item";
 import { TableKit } from "@tiptap/extension-table";
 import { Highlight } from "@tiptap/extension-highlight";
 import { Node } from "@tiptap/core";
+import { cleanCaption, readAttachmentHref } from "../../../src/features/editor/attachment-node/attachment-markdown";
 
 const AttachmentNode = Node.create({
   name: "attachment",
   group: "block",
   atom: true,
   addAttributes() {
-    return { id: { default: null }, name: { default: null }, kind: { default: null }, mime: { default: null }, size: { default: null } };
+    const names = ["id", "name", "kind", "mime", "size", "width", "align", "caption"];
+    return Object.fromEntries(names.map((name) => [name, { default: null }]));
   },
 });
 
@@ -23,6 +25,7 @@ const CalloutNode = Node.create({ name: "callout", group: "block", content: "inl
 
 const knownAttachments: Record<string, JSONContent["attrs"]> = {
   abc123: { id: "abc123", name: "report.pdf", kind: "pdf", mime: "application/pdf", size: 2048 },
+  img456: { id: "img456", name: "photo.png", kind: "image", mime: "image/png", size: 4096 },
 };
 
 const extensions = [
@@ -41,12 +44,13 @@ const schema = getSchema(extensions);
 function attachmentFromParagraph(node: JSONContent): JSONContent | null {
   const parts = node.content ?? [];
   if (parts.length === 0) return null;
-  const hrefs = parts.map((part) => part.marks?.find((mark) => mark.type === "link")?.attrs?.href);
-  const href = hrefs[0];
-  if (typeof href !== "string" || !href.startsWith("attachment:")) return null;
-  if (hrefs.some((other) => other !== href)) return null;
-  const info = knownAttachments[href.slice("attachment:".length)];
-  return info ? { type: "attachment", attrs: info } : null;
+  const links = parts.map((part) => part.marks?.find((mark) => mark.type === "link")?.attrs);
+  const href = links[0]?.href;
+  if (typeof href !== "string" || links.some((other) => other?.href !== href)) return null;
+  const link = readAttachmentHref(href);
+  const info = link && knownAttachments[link.id];
+  if (!link || !info) return null;
+  return { type: "attachment", attrs: { ...info, width: link.width, align: link.align, caption: cleanCaption(links[0]?.title) } };
 }
 
 function calloutFromBlockquote(node: JSONContent): JSONContent[] | null {

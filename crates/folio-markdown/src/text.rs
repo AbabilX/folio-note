@@ -1,3 +1,4 @@
+use crate::image_layout;
 use crate::node;
 use serde_json::Value;
 
@@ -11,7 +12,7 @@ fn collect(block: &Value, lines: &mut Vec<String>) {
     let text = match node::kind(block) {
         "paragraph" | "heading" | "callout" | "codeBlock" => inline_text(node::children(block)),
         "text" => node::text_value(block).to_string(),
-        "attachment" => node::attr_str(block, "name").unwrap_or("").to_string(),
+        "attachment" => attachment_text(block),
         _ => {
             node::children(block).iter().for_each(|child| collect(child, lines));
             return;
@@ -30,4 +31,12 @@ fn inline_text(nodes: &[Value]) -> String {
             _ => node::text_value(inline),
         })
         .collect()
+}
+
+fn attachment_text(block: &Value) -> String {
+    let name = node::attr_str(block, "name").unwrap_or("");
+    match image_layout::block_caption(block) {
+        Some(caption) => format!("{name} — {caption}"),
+        None => name.to_string(),
+    }
 }

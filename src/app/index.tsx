@@ -8,7 +8,7 @@ import { Settings } from "../features/settings";
 import { Sidebar } from "../features/sidebar";
 import { ThemePickerPopover, useChromeStyle } from "../features/space-theme";
 import { SplitView } from "../features/split-view";
-import { AttachmentViewer } from "../features/viewers";
+import { AttachmentLightbox, AttachmentViewer } from "../features/viewers";
 import { useLayoutStore } from "../stores/layout-store";
 import { useSpacesStore } from "../stores/spaces-store";
 import { useToastStore } from "../stores/toast-store";
@@ -78,6 +78,7 @@ export function App() {
         {rightOpen && <PanelHandle side="right" label="Resize agent panel" panels={panels} />}
       </div>
       <AttachmentViewer />
+      <AttachmentLightbox />
       <Settings />
       <PageMenuLayer />
       <QuickSwitcher />

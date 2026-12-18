@@ -1,28 +1,28 @@
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
-import { fileUrl } from "../../../lib/api-notes";
 import { useViewerStore } from "../../../stores/viewer-store";
-import type { AttachmentAttrs } from "./attachment-attrs";
+import { saveAttachmentCopy } from "../../viewers/lightbox/save-attachment-copy";
 import { KindIcon } from "../../viewers/file-info/kind-icon";
+import { AttachmentMenu } from "../attachment-menu";
+import { useMenuPoint } from "../attachment-menu/use-menu-point";
+import { ImageBlock } from "../image-block";
+import type { AttachmentAttrs } from "./attachment-attrs";
 import { formatFileSize, kindLabel } from "./file-meta";
 import { useAttachment } from "./use-attachment";
 
-export function AttachmentView({ node, selected }: ReactNodeViewProps) {
+export function AttachmentView(props: ReactNodeViewProps) {
+  const { node, selected, editor, getPos, deleteNode } = props;
   const attrs = node.attrs as AttachmentAttrs;
   const { attachment, missing } = useAttachment(attrs.id);
-  const openViewer = () => attachment && useViewerStore.getState().open(attachment);
-  const className = `attachment-block${selected ? " is-selected" : ""}`;
+  const menu = useMenuPoint(editor, getPos);
+  const openLightbox = () => attachment && useViewerStore.getState().openLightbox(attachment);
 
   if (attrs.kind === "image" && attachment) {
-    return (
-      <NodeViewWrapper className={className} data-drag-handle>
-        <img className="attachment-image" src={fileUrl(attachment)} alt={attrs.name} onClick={openViewer} draggable={false} />
-      </NodeViewWrapper>
-    );
+    return <ImageBlock {...props} attachment={attachment} onOpen={openLightbox} />;
   }
 
   return (
-    <NodeViewWrapper className={className} data-drag-handle>
-      <button className="attachment-card" onClick={openViewer} disabled={!attachment} contentEditable={false}>
+    <NodeViewWrapper className={`attachment-block${selected ? " is-selected" : ""}`} data-drag-handle>
+      <button className="attachment-card" onClick={openLightbox} onContextMenu={menu.openMenu} disabled={!attachment} contentEditable={false}>
         <span className="attachment-card-icon">
           <KindIcon kind={attrs.kind} size={22} />
         </span>
@@ -33,6 +33,15 @@ export function AttachmentView({ node, selected }: ReactNodeViewProps) {
           </span>
         </span>
       </button>
+      {menu.point && attachment && (
+        <AttachmentMenu
+          at={menu.point}
+          onOpen={openLightbox}
+          onSave={() => saveAttachmentCopy(attachment.id)}
+          onDelete={editor.isEditable ? deleteNode : undefined}
+          onClose={menu.closeMenu}
+        />
+      )}
     </NodeViewWrapper>
   );
 }

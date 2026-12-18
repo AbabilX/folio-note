@@ -49,6 +49,33 @@
     break-inside: avoid;
   }
 
+  #folio-print-root .print-figure {
+    width: fit-content;
+    max-width: 100%;
+    margin: 8pt 0;
+    break-inside: avoid;
+  }
+
+  #folio-print-root .print-figure img {
+    display: block;
+    width: 100%;
+  }
+
+  #folio-print-root .print-align-center {
+    margin-inline: auto;
+  }
+
+  #folio-print-root .print-align-right {
+    margin-left: auto;
+  }
+
+  #folio-print-root .print-figure figcaption {
+    margin-top: 4pt;
+    color: #555;
+    font-size: 9pt;
+    text-align: center;
+  }
+
   #folio-print-root pre,
   #folio-print-root code {
     font-family: "SF Mono", Menlo, "Noto Sans Bengali", monospace;

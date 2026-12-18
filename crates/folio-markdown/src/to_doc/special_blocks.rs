@@ -1,29 +1,39 @@
 use crate::AttachmentInfo;
+use crate::image_layout;
 use crate::node;
 use serde_json::{Value, json};
 
 const BULB: &str = "💡";
 
 pub fn paragraph(content: Vec<Value>, find_attachment: &dyn Fn(&str) -> Option<AttachmentInfo>) -> Value {
-    if let Some(attachment) = attachment_id(&content).and_then(find_attachment) {
-        let attrs = json!({"id": attachment.id, "name": attachment.name, "kind": attachment.kind, "mime": attachment.mime, "size": attachment.size});
-        return node::block_with_attrs("attachment", attrs, vec![]);
+    if let Some(attachment) = attachment_block(&content, find_attachment) {
+        return attachment;
     }
     let is_nbsp_only = content.len() == 1 && content[0] == node::text("\u{a0}", &[]);
     node::block("paragraph", if is_nbsp_only { vec![] } else { content })
 }
 
-fn attachment_id(content: &[Value]) -> Option<&str> {
-    let hrefs: Vec<Option<&str>> = content.iter().map(link_href).collect();
-    let first = (*hrefs.first()?)?;
-    let id = first.strip_prefix("attachment:")?.trim();
-    (hrefs.iter().all(|href| *href == Some(first)) && !id.is_empty()).then_some(id)
+fn attachment_block(content: &[Value], find_attachment: &dyn Fn(&str) -> Option<AttachmentInfo>) -> Option<Value> {
+    let (href, title) = shared_link(content)?;
+    let link = image_layout::read_href(href)?;
+    let attachment = find_attachment(link.id)?;
+    let mut attrs = json!({"id": attachment.id, "name": attachment.name, "kind": attachment.kind, "mime": attachment.mime, "size": attachment.size});
+    for (name, value) in image_layout::layout_attrs(&link, title) {
+        attrs[name] = value;
+    }
+    Some(node::block_with_attrs("attachment", attrs, vec![]))
 }
 
-fn link_href(inline: &Value) -> Option<&str> {
+fn shared_link(content: &[Value]) -> Option<(&str, Option<&str>)> {
+    let links: Vec<Option<(&str, Option<&str>)>> = content.iter().map(link_of).collect();
+    let first = (*links.first()?)?;
+    links.iter().all(|link| link.map(|(href, _)| href) == Some(first.0)).then_some(first)
+}
+
+fn link_of(inline: &Value) -> Option<(&str, Option<&str>)> {
     let marks = inline.get("marks")?.as_array()?;
     let link = marks.iter().find(|mark| node::kind(mark) == "link")?;
-    node::attr_str(link, "href")
+    Some((node::attr_str(link, "href")?, node::attr_str(link, "title")))
 }
 
 pub fn quote(mut children: Vec<Value>) -> Vec<Value> {

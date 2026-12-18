@@ -1,0 +1,66 @@
+.image-figure {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+}
+
+.image-align-center .image-figure {
+  margin-inline: auto;
+}
+
+.image-align-right .image-figure {
+  margin-left: auto;
+}
+
+.image-figure.has-width .attachment-image {
+  width: 100%;
+}
+
+.image-figure.is-resizing {
+  user-select: none;
+}
+
+.image-frame {
+  position: relative;
+}
+
+.image-handle {
+  position: absolute;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  touch-action: none;
+}
+
+.image-handle-top-left { top: -6px; left: -6px; cursor: nwse-resize; }
+.image-handle-top-right { top: -6px; right: -6px; cursor: nesw-resize; }
+.image-handle-bottom-left { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.image-handle-bottom-right { bottom: -6px; right: -6px; cursor: nwse-resize; }
+
+.image-caption {
+  contain: inline-size;
+  margin-top: 6px;
+}
+
+.image-caption input {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+}
+
+.image-caption input::placeholder {
+  color: var(--text-3);
+}

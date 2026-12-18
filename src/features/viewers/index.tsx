@@ -6,6 +6,7 @@ import "./viewers-docs.css";
 
 export { ViewerBody } from "./viewer-body";
 export { KindIcon } from "./file-info/kind-icon";
+export { AttachmentLightbox } from "./lightbox";
 
 export function AttachmentViewer() {
   const attachment = useViewerStore((state) => state.attachment);

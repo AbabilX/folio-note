@@ -1,4 +1,5 @@
 import { mergeAttributes, Node, ReactNodeViewRenderer } from "@tiptap/react";
+import { attachmentMarkdown, cleanCaption, validAlign, validWidth } from "./attachment-markdown";
 import { AttachmentView } from "./attachment-view";
 
 function dataAttribute(name: string, parse: (value: string) => unknown = (value) => value) {
@@ -23,6 +24,9 @@ export const AttachmentNode = Node.create({
       kind: dataAttribute("kind"),
       mime: dataAttribute("mime"),
       size: dataAttribute("size", Number),
+      width: dataAttribute("width", (value) => validWidth(Number(value))),
+      align: dataAttribute("align", validAlign),
+      caption: dataAttribute("caption", cleanCaption),
     };
   },
 
@@ -35,8 +39,14 @@ export const AttachmentNode = Node.create({
   },
 
   renderMarkdown(node) {
-    const name = String(node.attrs?.name ?? "file").replace(/[[\]]/g, "");
-    return `[📎 ${name}](attachment:${node.attrs?.id ?? ""})`;
+    const attrs = node.attrs ?? {};
+    return attachmentMarkdown({
+      id: String(attrs.id ?? ""),
+      name: String(attrs.name ?? "file"),
+      width: attrs.width ?? null,
+      align: attrs.align ?? null,
+      caption: attrs.caption ?? null,
+    });
   },
 
   addNodeView() {

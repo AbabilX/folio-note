@@ -17,7 +17,10 @@
         "name": "report.pdf",
         "kind": "pdf",
         "mime": "application/pdf",
-        "size": 2048
+        "size": 2048,
+        "width": null,
+        "align": null,
+        "caption": null
       }
     },
     {

@@ -1,4 +1,5 @@
 pub mod app_info;
+pub mod attachment_copy;
 pub mod attachments;
 pub mod essentials;
 pub mod export;

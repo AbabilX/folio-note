@@ -1,6 +1,7 @@
-use super::escape::{Escaper, link_destination, longest_run};
+use super::escape::{Escaper, link_destination, link_title, longest_run};
 use super::inline::{Context, render_inline};
 use super::{lists, tables};
+use crate::image_layout;
 use crate::node;
 use serde_json::Value;
 
@@ -84,7 +85,9 @@ fn attachment(block: &Value) -> String {
     let id = node::attr_str(block, "id").unwrap_or("");
     let mut escaped_name = String::new();
     Escaper { single_line: true, at_line_start: false }.escape(&name, &mut escaped_name);
-    format!("[📎 {escaped_name}]({})", link_destination(&format!("attachment:{id}")))
+    let destination = link_destination(&image_layout::write_href(block, id));
+    let title = image_layout::block_caption(block).map(|caption| link_title(&caption)).unwrap_or_default();
+    format!("[📎 {escaped_name}]({destination}{title})")
 }
 
 pub fn prefix_lines(text: &str, first: &str, rest: &str, blank: &str) -> String {
