@@ -2,7 +2,7 @@ mod agents;
 mod commands;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachments, export, nodes, notes_version, pages, spaces, trash, versions};
+use commands::{Db, FilesDir, app_info, attachments, export, nodes, notes_version, pages, spaces, trash, versions, web_link};
 use std::sync::Mutex;
 use tauri::Manager;
 use tauri_plugin_autostart::MacosLauncher;
@@ -54,6 +54,7 @@ pub fn run() {
             attachments::save_attachment,
             attachments::get_attachment,
             export::export_save,
+            web_link::open_web_link,
             app_info::data_dir,
             agents::mcp_path::cairn_mcp_path,
             agents::commands_setup::list_agents,
