@@ -1,6 +1,6 @@
 import type { TreeNode } from "../../../lib/types";
 import {
-  AI, COPY_CONTENTS, COPY_LINK, DUPLICATE, HISTORY, MORE, MOVE, OPEN_FILE, OPEN_FULL,
+  AI, COPY_CONTENTS, COPY_LINK, DUPLICATE, EXPORT, HISTORY, MORE, MOVE, OPEN_FILE, OPEN_FULL,
   OPEN_PEEK, OPEN_TAB, OPEN_WINDOW, RENAME, TRASH, type MenuEntry, type MenuLine,
 } from "./menu-entries";
 import { parseLayout } from "./page-layout";
@@ -35,7 +35,7 @@ function headerItems(node: MenuNode): MenuLine[] {
   const lock: MenuEntry = { action: "lock", label: "Lock page", checked: node.locked };
   return [
     COPY_LINK, COPY_CONTENTS, DUPLICATE, MOVE, HISTORY, "line",
-    appearanceEntry(node.layout), AI, lock, "line", TRASH, "line", MORE,
+    appearanceEntry(node.layout), AI, EXPORT, lock, "line", TRASH, "line", MORE,
   ];
 }
 

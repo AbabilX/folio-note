@@ -31,7 +31,15 @@ describe("menuItems", () => {
   test("the page header gets the full menu with submenus", () => {
     expect(actions(menuItems(page, "header"))).toEqual([
       "copy-link", "copy-contents", "duplicate", "move", "history", "line",
-      "appearance", "ai", "lock", "line", "trash", "line", "more",
+      "appearance", "ai", "export", "lock", "line", "trash", "line", "more",
+    ]);
+  });
+
+  test("export offers Markdown, Word and PDF", () => {
+    const lines = menuItems(page, "header");
+    const exportEntry = lines.find((line) => line !== "line" && line.action === "export");
+    expect(exportEntry !== "line" && exportEntry?.children?.map((entry) => entry.action)).toEqual([
+      "export-md", "export-docx", "export-pdf",
     ]);
   });
 

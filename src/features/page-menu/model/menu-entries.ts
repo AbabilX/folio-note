@@ -19,7 +19,10 @@ export type MenuAction =
   | "lock"
   | "trash"
   | "more"
+  | "export"
   | "export-md"
+  | "export-docx"
+  | "export-pdf"
   | "open-tab"
   | "open-window"
   | "open-side"
@@ -48,7 +51,15 @@ export const OPEN_WINDOW: MenuEntry = { action: "open-window", label: "Open in n
 export const OPEN_PEEK: MenuEntry = { action: "open-side", label: "Open in side peek", shortcut: "⌥Click" };
 export const OPEN_FILE: MenuEntry = { action: "open-side", label: "Open" };
 export const OPEN_FULL: MenuEntry = { action: "open-full", label: "Open in full window" };
-export const EXPORT_MD: MenuEntry = { action: "export-md", label: "Export as Markdown" };
+export const EXPORT: MenuEntry = {
+  action: "export",
+  label: "Export",
+  children: [
+    { action: "export-md", label: "Export as Markdown" },
+    { action: "export-docx", label: "Export as Word" },
+    { action: "export-pdf", label: "Export as PDF" },
+  ],
+};
 export const AI: MenuEntry = {
   action: "ai",
   label: "Use with AI",
@@ -57,4 +68,4 @@ export const AI: MenuEntry = {
     { action: "copy-for-ai", label: "Copy for AI" },
   ],
 };
-export const MORE: MenuEntry = { action: "more", label: "More", children: [EXPORT_MD, OPEN_WINDOW, OPEN_PEEK] };
+export const MORE: MenuEntry = { action: "more", label: "More", children: [OPEN_WINDOW, OPEN_PEEK] };

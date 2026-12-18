@@ -1,0 +1,48 @@
+import type { Editor } from "@tiptap/react";
+import { fillAttachments } from "./print-attachments";
+import "./print.css";
+
+const PRINT_ROOT_ID = "cairn-print-root";
+
+let restoreTitle: string | null = null;
+
+function removePrintView() {
+  document.getElementById(PRINT_ROOT_ID)?.remove();
+  if (restoreTitle !== null) document.title = restoreTitle;
+  restoreTitle = null;
+}
+
+function buildPrintView(editor: Editor, title: string): HTMLElement {
+  const root = document.createElement("article");
+  root.id = PRINT_ROOT_ID;
+  const heading = document.createElement("h1");
+  heading.className = "print-title";
+  heading.textContent = title;
+  const body = document.createElement("div");
+  body.className = "print-body";
+  body.innerHTML = editor.getHTML();
+  body.querySelectorAll("input").forEach((input) => input.setAttribute("disabled", ""));
+  root.append(heading, body);
+  return root;
+}
+
+function cleanUpAfterNextInteraction() {
+  const cleanUp = () => {
+    removePrintView();
+    window.removeEventListener("pointerdown", cleanUp, true);
+    window.removeEventListener("keydown", cleanUp, true);
+  };
+  window.addEventListener("pointerdown", cleanUp, true);
+  window.addEventListener("keydown", cleanUp, true);
+}
+
+export async function printPage(editor: Editor, title: string, fileName: string) {
+  removePrintView();
+  const root = buildPrintView(editor, title.trim() || "Untitled");
+  document.body.append(root);
+  await fillAttachments(root);
+  restoreTitle = document.title;
+  document.title = fileName;
+  await window.print();
+  cleanUpAfterNextInteraction();
+}

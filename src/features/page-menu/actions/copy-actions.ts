@@ -38,11 +38,3 @@ export function copyForAi(node: TreeNode, editor?: Editor) {
   if (!editor) return toast("Open the page to copy it for AI");
   return copyText(aiText(pageMarkdown(editor, node.title), node.id), "Copied for AI");
 }
-
-export function exportMarkdown(node: TreeNode, editor?: Editor) {
-  if (!editor) return toast("Open the page to export it");
-  return copyText(
-    pageMarkdown(editor, node.title),
-    "Markdown copied. Cairn has no save dialog yet, so paste it into a .md file.",
-  );
-}
