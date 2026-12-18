@@ -5,6 +5,8 @@ use std::time::Duration;
 pub struct Stats {
     timings: BTreeMap<String, Vec<Duration>>,
     pub errors: Vec<String>,
+    pub pages_created: usize,
+    pub pages_trashed: usize,
 }
 
 impl Stats {
@@ -17,6 +19,8 @@ impl Stats {
             self.timings.entry(tool).or_default().extend(list);
         }
         self.errors.extend(other.errors);
+        self.pages_created += other.pages_created;
+        self.pages_trashed += other.pages_trashed;
     }
 
     pub fn total_calls(&self) -> usize {

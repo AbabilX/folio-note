@@ -49,7 +49,7 @@ impl Agent<'_> {
         for index in 0..pages {
             self.one_page(space, folder, index);
         }
-        Some(())
+        self.organize(space, folder)
     }
 
     fn one_page(&mut self, space: i64, folder: i64, index: usize) -> Option<()> {
@@ -60,6 +60,7 @@ impl Agent<'_> {
             "title": format!("{} page {index}", self.name), "markdown": sample_markdown(&token)
         }))?;
         let page = first_number(&created.text)?;
+        self.stats.pages_created += 1;
         self.call("read_page", json!({ "page_id": page }))?;
         self.call("edit_page", json!({ "page_id": page, "find": token, "replace": done.clone() }))?;
         self.call("append_to_page", json!({ "page_id": page, "markdown": format!("Appended by {}", self.name) }))?;
@@ -71,7 +72,7 @@ impl Agent<'_> {
         if !read.text.contains(&done) || !read.text.contains("Appended by") || !read.text.contains("বাংলা") {
             return self.fail(format!("page {page} lost content: {}", read.text));
         }
-        Some(())
+        self.line_tools(page, &format!("{}END", token.replace("TOKEN", "MARK")))
     }
 }
 

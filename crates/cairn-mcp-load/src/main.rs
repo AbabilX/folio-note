@@ -1,6 +1,7 @@
 mod big_page;
 mod client;
 mod scenario;
+mod scenario_lines;
 mod stats;
 
 use client::McpClient;
@@ -73,7 +74,7 @@ fn main() {
     println!("{}", stats.report());
     println!("{} calls in {:.1} s = {:.0} calls/s", stats.total_calls(), seconds, stats.total_calls() as f64 / seconds);
     let mut problems = stats.errors.clone();
-    problems.extend(big_page::check(&options.binary, &data_dir, options.agents * options.pages));
+    problems.extend(big_page::check(&options.binary, &data_dir, stats.pages_created - stats.pages_trashed));
     for problem in problems.iter().take(20) {
         println!("ERROR {problem}");
     }
