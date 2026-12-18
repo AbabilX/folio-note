@@ -1,0 +1,60 @@
+.page-body .ProseMirror .link-card-source {
+  display: none;
+}
+
+.page-body .ProseMirror .link-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: min(260px, 100%);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.page-body .ProseMirror .link-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.page-body .ProseMirror .link-card-globe,
+.page-body .ProseMirror .link-card-arrow {
+  flex: none;
+  color: var(--text-3);
+}
+
+.page-body .ProseMirror .link-card:hover .link-card-arrow {
+  color: var(--accent);
+}
+
+.page-body .ProseMirror .link-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.page-body .ProseMirror .link-card-title,
+.page-body .ProseMirror .link-card-domain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-body .ProseMirror .link-card-title {
+  font-weight: 500;
+}
+
+.page-body .ProseMirror .link-card-domain {
+  font-size: 0.82em;
+  color: var(--text-3);
+}

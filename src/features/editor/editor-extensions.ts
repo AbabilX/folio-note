@@ -7,6 +7,7 @@ import { Highlight } from "@tiptap/extension-highlight";
 import { Markdown } from "@tiptap/markdown";
 import { AttachmentNode } from "./attachment-node/attachment-node";
 import { CalloutNode } from "./callout-node/callout-node";
+import { LinkCard } from "./link-card/link-card-extension";
 import { FileDrop } from "./upload/file-drop-extension";
 import { MarkdownPaste } from "./markdown/markdown-paste-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
@@ -33,6 +34,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     FileDrop,
     MarkdownPaste,
     PageLinkClick,
+    LinkCard,
     PageMention,
     SlashCommand.configure({ pickFile }),
   ];
