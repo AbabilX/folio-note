@@ -1,25 +1,31 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
-import type { AgentEvent, AgentKind, AgentThread, FoundAgent, ThreadSummary } from "./types";
+import type { AgentEvent, AgentStatus, SessionInfo } from "./agent-types";
+import type { AgentThread, ThreadSummary } from "./types";
 
-export interface RunRequest {
-  threadId: string;
-  agent: AgentKind;
-  prompt: string;
-  model: string;
-  effort: string;
-  allowWrites: boolean;
-  sessionId: string;
+type EventHandler = (event: AgentEvent) => void;
+
+function channelFor(onEvent: EventHandler): Channel<AgentEvent> {
+  const events = new Channel<AgentEvent>();
+  events.onmessage = onEvent;
+  return events;
 }
 
 export const agentApi = {
-  detect: () => invoke<FoundAgent[]>("detect_agents"),
+  listAgents: () => invoke<AgentStatus[]>("list_agents"),
+  saveSecret: (name: string, value: string) => invoke<void>("save_agent_secret", { name, value }),
+  clearSecret: (name: string) => invoke<void>("clear_agent_secret", { name }),
+  startSession: (agent: string, threadId: string, allowWrites: boolean, onEvent: EventHandler) =>
+    invoke<SessionInfo>("start_session", { agent, threadId, allowWrites, events: channelFor(onEvent) }),
+  sendPrompt: (threadId: string, text: string, onEvent: EventHandler) =>
+    invoke<void>("send_prompt", { threadId, text, events: channelFor(onEvent) }),
+  cancel: (threadId: string) => invoke<void>("cancel", { threadId }),
+  setOption: (threadId: string, optionId: string, value: string) => invoke<SessionInfo>("set_option", { threadId, optionId, value }),
+  setNotesWrites: (threadId: string, allow: boolean) => invoke<void>("set_notes_writes", { threadId, allow }),
+  respondPermission: (threadId: string, requestId: string, optionId: string) =>
+    invoke<void>("respond_permission", { threadId, requestId, optionId }),
+  authenticate: (threadId: string, methodId: string) => invoke<SessionInfo>("authenticate", { threadId, methodId }),
+  closeSession: (threadId: string) => invoke<void>("close_session", { threadId }),
   mcpPath: () => invoke<string>("cairn_mcp_path"),
-  run: (request: RunRequest, onEvent: (event: AgentEvent) => void) => {
-    const events = new Channel<AgentEvent>();
-    events.onmessage = onEvent;
-    return invoke<void>("run_agent", { request, events });
-  },
-  stop: (threadId: string) => invoke<void>("stop_agent", { threadId }),
   listThreads: () => invoke<ThreadSummary[]>("list_agent_threads"),
   getThread: (id: string) => invoke<AgentThread>("get_agent_thread", { id }),
   saveThread: (thread: AgentThread) => invoke<void>("save_agent_thread", { thread }),

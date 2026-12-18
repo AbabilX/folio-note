@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Delete02Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useAgentStore } from "../../../stores/agent-store";
-import { agentOption } from "../model/agents";
+import { agentName } from "../model/setup";
 import { whenLabel } from "../model/when";
 import "./thread-list.css";
 
 export function ThreadList({ close }: { close: () => void }) {
   const summaries = useAgentStore((state) => state.summaries);
+  const agents = useAgentStore((state) => state.agents);
   const currentId = useAgentStore((state) => state.thread.id);
   const running = useAgentStore((state) => state.running);
   const loadSummaries = useAgentStore((state) => state.loadSummaries);
@@ -31,6 +32,7 @@ export function ThreadList({ close }: { close: () => void }) {
         {shown.map((item) => (
           <div key={item.id} className={`ap-thread-row${item.id === currentId ? " ap-thread-row-on" : ""}`}>
             <button
+              type="button"
               className="ap-thread-open"
               disabled={running}
               onClick={() => {
@@ -40,10 +42,10 @@ export function ThreadList({ close }: { close: () => void }) {
             >
               <span className="ap-thread-title">{item.title}</span>
               <span className="ap-thread-meta">
-                {agentOption(item.agent).name} · {whenLabel(item.updated_at, Date.now())}
+                {agentName(agents, item.agent)} · {whenLabel(item.updated_at, Date.now())}
               </span>
             </button>
-            <button className="ap-thread-delete" title="Delete thread" onClick={() => void remove(item.id)}>
+            <button type="button" className="ap-thread-delete" title="Delete thread" aria-label="Delete thread" onClick={() => void remove(item.id)}>
               <HugeiconsIcon icon={Delete02Icon} size={14} strokeWidth={1.7} />
             </button>
           </div>

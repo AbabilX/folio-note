@@ -64,10 +64,20 @@
   overflow-wrap: anywhere;
 }
 
-.mp-keys {
-  margin-top: 6px;
-  padding-top: 8px;
+.mp-foot {
+  padding: 4px;
   border-top: 1px solid var(--border);
+}
+
+.mp-foot-btn {
+  width: 100%;
+  color: var(--text-2);
+  text-align: left;
+}
+
+.mp-foot-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .mp-empty {

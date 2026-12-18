@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
-import { EFFORTS } from "../model/agents";
-import { effortFor } from "../model/effort";
-import { buildRows, moveInList, stepIndex, type PickerRow } from "./picker-rows";
+import { applyOption, resetAgentOptions, toggleWrites } from "../model/session-actions";
+import { switchAgent } from "../model/session-lifecycle";
+import { buildRows, stepIndex, type PickerRow } from "./picker-rows";
+import { buildSideRows, hasSideOptions } from "./side-rows";
 
 export interface EditAnchor {
   x: number;
@@ -12,30 +13,49 @@ export interface EditAnchor {
   height: number;
 }
 
-type ModelRow = Extract<PickerRow, { kind: "model" }>;
+type ValueRow = Extract<PickerRow, { kind: "value" }>;
+type AgentRow = Extract<PickerRow, { kind: "agent" }>;
+
+const SIDE_SELECTABLE = ["value", "writes"];
 
 export function usePickerState(close: () => void) {
-  const prefs = useAgentPrefsStore();
-  const found = useAgentStore((state) => state.found);
+  const agentId = useAgentPrefsStore((state) => state.agent);
+  const allowWrites = useAgentPrefsStore((state) => state.allowWrites);
+  const agents = useAgentStore((state) => state.agents);
+  const session = useAgentStore((state) => state.session);
+  const exited = useAgentStore((state) => state.exited);
+  const running = useAgentStore((state) => state.running);
   const [query, setQuery] = useState("");
-  const rows = useMemo(() => buildRows({ found, query, prefs }), [found, query, prefs]);
-  const selectedIndex = rows.findIndex((row) => row.kind === "model" && row.selected);
-  const [active, setActive] = useState(selectedIndex);
+  const rows = useMemo(() => buildRows({ agents, agentId, session, query, exited }), [agents, agentId, session, query, exited]);
+  const sideRows = useMemo(() => buildSideRows(session, allowWrites), [session, allowWrites]);
+  const selectedIndex = rows.findIndex((row) => row.kind === "value" && row.selected);
+  const [active, setActive] = useState(selectedIndex >= 0 ? selectedIndex : stepIndex(rows, -1, 1));
   const [editAnchor, setEditAnchor] = useState<EditAnchor | null>(null);
-  const [sideIndex, setSideIndex] = useState(0);
+  const [sideIndex, setSideIndex] = useState(() => stepIndex(sideRows, -1, 1, SIDE_SELECTABLE));
   const listRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<Record<number, HTMLElement | null>>({});
 
-  const activeRow = rows[active]?.kind === "model" ? (rows[active] as ModelRow) : null;
-  const sideCount = EFFORTS.length + 1;
+  const activeRow = rows[active] ?? null;
+  const canReset = hasSideOptions(session);
 
   function changeQuery(value: string) {
     setQuery(value);
-    setActive(stepIndex(buildRows({ found, query: value, prefs }), -1, 1));
+    const next = buildRows({ agents, agentId, session, query: value, exited });
+    setActive(stepIndex(next, -1, 1));
   }
 
-  function choose(row: ModelRow) {
-    prefs.selectModel(row.agentId, row.modelId);
+  function chooseValue(row: ValueRow) {
+    if (row.optionId && !row.selected) void applyOption(row.optionId, row.valueId);
+    close();
+  }
+
+  function chooseAgent(row: AgentRow) {
+    if (running) return;
+    const status = agents.find((agent) => agent.id === row.agentId);
+    void switchAgent(row.agentId);
+    if (status && !status.ready && useAgentStore.getState().thread.messages.length > 0) {
+      useAgentStore.getState().setSetupOpen(true);
+    }
     close();
   }
 
@@ -43,31 +63,35 @@ export function usePickerState(close: () => void) {
     const row = rows[index];
     const rowElement = rowRefs.current[index];
     const listElement = listRef.current;
-    if (row?.kind !== "model" || !row.editable || !rowElement || !listElement) return;
+    if (row?.kind !== "value" || !row.editable || !rowElement || !listElement) return;
     const rowRect = rowElement.getBoundingClientRect();
     const listRect = listElement.getBoundingClientRect();
-    const current = EFFORTS.findIndex((effort) => effort.id === effortFor(prefs, row.agentId, row.modelId));
+    const current = sideRows.findIndex((item) => item.kind === "value" && item.selected);
     setActive(index);
-    setSideIndex(Math.max(0, current));
+    setSideIndex(current >= 0 ? current : stepIndex(sideRows, -1, 1, SIDE_SELECTABLE));
     setEditAnchor({ x: listRect.left, y: rowRect.top, width: listRect.width, height: rowRect.height });
   }
 
   function applySide(index: number) {
-    if (index < EFFORTS.length && activeRow) {
-      prefs.setModelEffort(activeRow.agentId, activeRow.modelId, EFFORTS[index].id);
-      return;
-    }
-    prefs.setAllowWrites(!prefs.allowWrites);
+    const row = sideRows[index];
+    if (!row) return;
+    if (row.kind === "value") void applyOption(row.optionId, row.valueId);
+    else if (row.kind === "writes") void toggleWrites(!row.on);
   }
 
-  function resetRow(row: ModelRow) {
-    prefs.setModelEffort(row.agentId, row.modelId, "medium");
+  function resetRow() {
+    void resetAgentOptions();
+  }
+
+  function openSetup() {
+    close();
+    useAgentStore.getState().setSetupOpen(true);
   }
 
   function keyInSide(event: KeyboardEvent) {
     if (event.key === "Escape" || event.key === "ArrowLeft") setEditAnchor(null);
-    else if (event.key === "ArrowDown") setSideIndex(moveInList(sideCount, sideIndex, 1));
-    else if (event.key === "ArrowUp") setSideIndex(moveInList(sideCount, sideIndex, -1));
+    else if (event.key === "ArrowDown") setSideIndex(stepIndex(sideRows, sideIndex, 1, SIDE_SELECTABLE));
+    else if (event.key === "ArrowUp") setSideIndex(stepIndex(sideRows, sideIndex, -1, SIDE_SELECTABLE));
     else if (event.key === "Enter") applySide(sideIndex);
     else return;
     event.preventDefault();
@@ -77,19 +101,21 @@ export function usePickerState(close: () => void) {
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (editAnchor) return keyInSide(event);
     const input = event.target as HTMLInputElement;
-    const wantsEdit = event.key === "ArrowRight" ? input.selectionStart === input.value.length : (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "e";
+    const atEnd = typeof input.selectionStart === "number" ? input.selectionStart === input.value.length : true;
+    const wantsEdit = event.key === "ArrowRight" ? atEnd : (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "e";
     if (event.key === "Escape") close();
     else if (event.key === "ArrowDown") setActive(stepIndex(rows, active, 1));
     else if (event.key === "ArrowUp") setActive(stepIndex(rows, active, -1));
-    else if (event.key === "Enter" && activeRow) choose(activeRow);
+    else if (event.key === "Enter" && activeRow?.kind === "value") chooseValue(activeRow);
+    else if (event.key === "Enter" && activeRow?.kind === "agent") chooseAgent(activeRow);
     else if (wantsEdit) openEdit(active);
     else return;
     event.preventDefault();
   }
 
   return {
-    prefs, rows, query, active, activeRow, editAnchor, sideIndex, listRef, rowRefs,
-    changeQuery, setActive, choose, openEdit, resetRow, applySide, setSideIndex,
-    closeEdit: () => setEditAnchor(null), onKeyDown,
+    rows, sideRows, query, active, canReset, editAnchor, sideIndex, listRef, rowRefs,
+    changeQuery, setActive, chooseValue, chooseAgent, openEdit, resetRow, applySide, setSideIndex,
+    openSetup, onKeyDown,
   };
 }

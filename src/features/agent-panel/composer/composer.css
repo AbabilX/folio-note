@@ -163,13 +163,13 @@
   font-size: 14px;
 }
 
-.ap-empty-install {
-  max-width: 100%;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  font-family: var(--font-mono);
+.ap-empty-cards {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.ap-empty-status {
+  margin-top: 4px;
   font-size: 12px;
-  overflow-wrap: anywhere;
-  user-select: all;
+  color: var(--text-3);
 }

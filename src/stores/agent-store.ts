@@ -1,18 +1,32 @@
 import { create } from "zustand";
 import { agentApi } from "../features/agent-panel/model/agent-api";
-import type { AgentThread, FoundAgent, ThreadSummary } from "../features/agent-panel/model/types";
+import type { AgentStatus, SessionInfo, SetupIssue } from "../features/agent-panel/model/agent-types";
+import { normalizeMessages } from "../features/agent-panel/model/legacy";
+import { pickAgent } from "../features/agent-panel/model/setup";
+import type { AgentThread, ThreadSummary } from "../features/agent-panel/model/types";
+import { useAgentPrefsStore } from "./agent-prefs-store";
 import { useToastStore } from "./toast-store";
 
 interface AgentState {
   thread: AgentThread;
   summaries: ThreadSummary[];
-  found: FoundAgent[];
-  detected: boolean;
+  agents: AgentStatus[];
+  loaded: boolean;
+  session: SessionInfo | null;
+  setupIssue: SetupIssue | null;
+  starting: boolean;
+  exited: string | null;
   running: boolean;
   wide: boolean;
+  setupOpen: boolean;
   setThread: (thread: AgentThread) => void;
+  setSession: (session: SessionInfo | null) => void;
+  setSetupIssue: (issue: SetupIssue | null) => void;
+  setStarting: (starting: boolean) => void;
+  setExited: (exited: string | null) => void;
   setRunning: (running: boolean) => void;
-  detect: () => Promise<FoundAgent[]>;
+  setSetupOpen: (open: boolean) => void;
+  loadAgents: () => Promise<AgentStatus[]>;
   loadSummaries: () => Promise<void>;
   newThread: () => void;
   openThread: (id: string) => Promise<void>;
@@ -29,32 +43,58 @@ function report(error: unknown) {
   useToastStore.getState().show(String(error));
 }
 
+function closePrevious(threadId: string) {
+  agentApi.closeSession(threadId).catch(() => undefined);
+}
+
 export const useAgentStore = create<AgentState>((set, get) => ({
   thread: blankThread(),
   summaries: [],
-  found: [],
-  detected: false,
+  agents: [],
+  loaded: false,
+  session: null,
+  setupIssue: null,
+  starting: false,
+  exited: null,
   running: false,
   wide: false,
+  setupOpen: false,
   setThread: (thread) => set({ thread }),
+  setSession: (session) => set({ session }),
+  setSetupIssue: (setupIssue) => set({ setupIssue }),
+  setStarting: (starting) => set({ starting }),
+  setExited: (exited) => set({ exited }),
   setRunning: (running) => set({ running }),
-  detect: async () => {
-    const found = await agentApi.detect().catch(() => [] as FoundAgent[]);
-    set({ found, detected: true });
-    return found;
+  setSetupOpen: (setupOpen) => set({ setupOpen }),
+  loadAgents: async () => {
+    const agents = await agentApi.listAgents().catch(() => [] as AgentStatus[]);
+    const prefs = useAgentPrefsStore.getState();
+    const chosen = pickAgent(agents, prefs.agent);
+    if (chosen !== prefs.agent) prefs.setAgent(chosen);
+    set({ agents, loaded: true });
+    return agents;
   },
   loadSummaries: async () => {
     const summaries = await agentApi.listThreads().catch(() => [] as ThreadSummary[]);
     set({ summaries });
   },
   newThread: () => {
-    if (get().running) return;
-    set({ thread: blankThread() });
+    const current = get();
+    if (current.running) return;
+    closePrevious(current.thread.id);
+    set({ thread: blankThread(), session: null, setupIssue: null, starting: false, exited: null });
   },
   openThread: async (id) => {
-    if (get().running) return;
+    const current = get();
+    if (current.running) return;
     try {
-      set({ thread: await agentApi.getThread(id) });
+      const loaded = await agentApi.getThread(id);
+      const thread: AgentThread = { ...loaded, messages: normalizeMessages(loaded.messages) };
+      if (current.thread.id !== id) closePrevious(current.thread.id);
+      if (thread.agent && current.agents.some((agent) => agent.id === thread.agent)) {
+        useAgentPrefsStore.getState().setAgent(thread.agent);
+      }
+      set({ thread, session: null, setupIssue: null, starting: false, exited: null });
     } catch (error) {
       report(error);
     }
@@ -68,7 +108,9 @@ export const useAgentStore = create<AgentState>((set, get) => ({
   },
   remove: async (id) => {
     await agentApi.deleteThread(id).catch(report);
-    if (get().thread.id === id) set({ thread: blankThread(), running: false });
+    if (get().thread.id === id) {
+      set({ thread: blankThread(), session: null, setupIssue: null, starting: false, exited: null, running: false });
+    }
     await get().loadSummaries();
   },
   toggleWide: () => set({ wide: !get().wide }),

@@ -1,32 +1,44 @@
 import { type DragEvent, useEffect, useState } from "react";
 import { useAgentPrefsStore } from "../../stores/agent-prefs-store";
 import { useAgentStore } from "../../stores/agent-store";
+import { useLayoutStore } from "../../stores/layout-store";
 import { Composer } from "./composer/composer";
 import { attachNode, carriesCairnNode, droppedNodeId } from "./context-chips/attach-node";
 import { AgentHeader } from "./header/agent-header";
+import { ExitedBanner } from "./messages/exited-banner";
 import { MessageList } from "./messages/message-list";
-import { pickAgent } from "./model/pick-agent";
+import { startThreadSession } from "./model/session-lifecycle";
+import { SetupDialog } from "./setup/setup-dialog";
 import "./agent-panel.css";
 import "./agent-panel-parts.css";
 import "./agent-picker.css";
 
-function useDetectAgents() {
-  const detect = useAgentStore((state) => state.detect);
+function useAgentPanelSession() {
+  const rightOpen = useLayoutStore((state) => state.rightOpen);
+  const loaded = useAgentStore((state) => state.loaded);
+  const threadId = useAgentStore((state) => state.thread.id);
+  const loadAgents = useAgentStore((state) => state.loadAgents);
   const loadSummaries = useAgentStore((state) => state.loadSummaries);
+  const agent = useAgentPrefsStore((state) => state.agent);
 
   useEffect(() => {
-    detect().then((found) => {
-      const prefs = useAgentPrefsStore.getState();
-      prefs.setAgent(pickAgent(prefs.agent, found));
-    });
+    if (!rightOpen || loaded) return;
+    void loadAgents();
     void loadSummaries();
-  }, [detect, loadSummaries]);
+  }, [rightOpen, loaded, loadAgents, loadSummaries]);
+
+  useEffect(() => {
+    if (!rightOpen || !loaded) return;
+    const state = useAgentStore.getState();
+    if (state.session?.agent === agent && !state.exited) return;
+    void startThreadSession(agent, threadId);
+  }, [rightOpen, loaded, threadId, agent]);
 }
 
 export function AgentPanel() {
   const wide = useAgentStore((state) => state.wide);
   const [dropping, setDropping] = useState(false);
-  useDetectAgents();
+  useAgentPanelSession();
 
   function onDragOver(event: DragEvent) {
     if (!carriesCairnNode(event.dataTransfer.types)) return;
@@ -52,7 +64,9 @@ export function AgentPanel() {
     >
       <AgentHeader />
       <MessageList />
+      <ExitedBanner />
       <Composer />
+      <SetupDialog />
     </aside>
   );
 }

@@ -3,13 +3,18 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import type { PopupAnchor } from "../../../lib/popup-position/place-popup";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
-import { chipParts } from "./picker-rows";
+import { useAgentStore } from "../../../stores/agent-store";
+import { chipParts } from "../model/options";
+import { agentName } from "../model/setup";
 import { ModelPicker } from "./model-picker";
 
 export function ModelChip() {
-  const prefs = useAgentPrefsStore();
+  const agent = useAgentPrefsStore((state) => state.agent);
+  const allowWrites = useAgentPrefsStore((state) => state.allowWrites);
+  const agents = useAgentStore((state) => state.agents);
+  const session = useAgentStore((state) => state.session);
   const [anchor, setAnchor] = useState<PopupAnchor | null>(null);
-  const { name, variant } = chipParts(prefs);
+  const { name, variant } = chipParts(session, agentName(agents, agent), allowWrites);
 
   function toggle(button: HTMLButtonElement) {
     if (anchor) return setAnchor(null);
@@ -20,6 +25,7 @@ export function ModelChip() {
   return (
     <div className="ap-chip-holder">
       <button
+        type="button"
         data-model-picker
         className={`ap-model-chip${anchor ? " ap-model-chip-on" : ""}`}
         onClick={(event) => toggle(event.currentTarget)}

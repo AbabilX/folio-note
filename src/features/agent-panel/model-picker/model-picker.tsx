@@ -1,12 +1,11 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Search01Icon } from "@hugeicons/core-free-icons";
+import { Search01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
 import type { PopupAnchor } from "../../../lib/popup-position/place-popup";
-import { effortFor } from "../model/effort";
 import { PickerList } from "./picker-list";
-import { ReasoningPopover } from "./reasoning-popover";
+import { SidePopover } from "./side-popover";
 import { usePickerState } from "./use-picker-state";
 import "./model-picker.css";
 
@@ -27,8 +26,6 @@ export function ModelPicker({ anchor, close }: ModelPickerProps) {
     return () => window.removeEventListener("pointerdown", onPointer, true);
   }, [close]);
 
-  const editing = state.editAnchor && state.activeRow;
-
   return createPortal(
     <div onKeyDown={state.onKeyDown}>
       <div className="mp-popover mp-main" data-model-picker ref={popupRef} style={hiddenStyle}>
@@ -44,19 +41,26 @@ export function ModelPicker({ anchor, close }: ModelPickerProps) {
         <PickerList
           rows={state.rows}
           active={state.active}
+          canReset={state.canReset}
           listRef={state.listRef}
           rowRefs={state.rowRefs}
           hover={state.setActive}
-          choose={state.choose}
+          chooseValue={state.chooseValue}
+          chooseAgent={state.chooseAgent}
           edit={state.openEdit}
           reset={state.resetRow}
         />
+        <div className="mp-foot">
+          <button type="button" className="mp-row mp-foot-btn" onClick={state.openSetup}>
+            <HugeiconsIcon icon={Settings01Icon} size={13} strokeWidth={1.8} />
+            <span className="mp-row-name">Agent setup & keys</span>
+          </button>
+        </div>
       </div>
-      {editing && state.editAnchor && state.activeRow && (
-        <ReasoningPopover
+      {state.editAnchor && (
+        <SidePopover
           anchor={state.editAnchor}
-          effort={effortFor(state.prefs, state.activeRow.agentId, state.activeRow.modelId)}
-          allowWrites={state.prefs.allowWrites}
+          rows={state.sideRows}
           activeIndex={state.sideIndex}
           hover={state.setSideIndex}
           apply={state.applySide}

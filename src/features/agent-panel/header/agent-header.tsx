@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Add01Icon, ArrowExpand01Icon, ArrowShrink01Icon, Cancel01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, ArrowExpand01Icon, ArrowShrink01Icon, Cancel01Icon, Clock01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { useShortcutLabel } from "../../../lib/shortcuts/use-shortcut-label";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useLayoutStore } from "../../../stores/layout-store";
@@ -13,6 +13,7 @@ export function AgentHeader() {
   const wide = useAgentStore((state) => state.wide);
   const newThread = useAgentStore((state) => state.newThread);
   const toggleWide = useAgentStore((state) => state.toggleWide);
+  const setSetupOpen = useAgentStore((state) => state.setSetupOpen);
   const toggle = useLayoutStore((state) => state.toggle);
   const hideKeys = useShortcutLabel("toggle-agent-panel");
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -23,6 +24,7 @@ export function AgentHeader() {
     <header className="ap-head">
       <ThreadTitle />
       <div className="ap-head-actions" ref={historyRef}>
+        <IconButton icon={Settings01Icon} title="Agent setup" onClick={() => setSetupOpen(true)} />
         <IconButton icon={Clock01Icon} title="Past threads" active={historyOpen} onClick={() => setHistoryOpen(!historyOpen)} />
         <IconButton icon={Add01Icon} title="New thread" disabled={running} onClick={newThread} />
         <IconButton icon={wide ? ArrowShrink01Icon : ArrowExpand01Icon} title={wide ? "Make narrow" : "Make wide"} onClick={toggleWide} />

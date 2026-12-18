@@ -6,7 +6,7 @@ import { useTreeStore } from "../../../stores/tree-store";
 import { ContextChips } from "../context-chips/context-chips";
 import { attachNode } from "../context-chips/attach-node";
 import { ModelChip } from "../model-picker/model-chip";
-import { sendMessage, stopRun } from "../model/send-message";
+import { cancelTurn, sendMessage } from "../model/send-message";
 import { PagePicker } from "./page-picker";
 import { useMentionPicker } from "./use-mention-picker";
 import "./composer.css";
@@ -65,11 +65,11 @@ export function Composer() {
           </button>
           <ModelChip />
           {running ? (
-            <button className="ap-send ap-send-stop" title="Stop" aria-label="Stop" onClick={stopRun}>
+            <button type="button" className="ap-send ap-send-stop" title="Cancel" aria-label="Cancel" onClick={cancelTurn}>
               <HugeiconsIcon icon={StopIcon} size={14} strokeWidth={2} />
             </button>
           ) : (
-            <button className="ap-send" title="Send" aria-label="Send" disabled={!text.trim()} onClick={send}>
+            <button type="button" className="ap-send" title="Send" aria-label="Send" disabled={!text.trim()} onClick={send}>
               <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={2} />
             </button>
           )}

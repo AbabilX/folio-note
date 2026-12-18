@@ -1,41 +1,78 @@
-import type { AgentEvent, AgentReply, ReplyPart } from "./types";
+import type { AgentEvent, ToolCard, TurnEnd } from "./agent-types";
+import type { AgentReply, ReplyPart } from "./types";
 
 export function emptyReply(id: string): AgentReply {
   return { role: "agent", id, parts: [], running: true };
 }
 
-function addText(parts: ReplyPart[], text: string, delta: boolean): ReplyPart[] {
-  const last = parts[parts.length - 1];
-  if (last?.type !== "text") return [...parts, { type: "text", text }];
-  const joined = delta ? last.text + text : `${last.text}\n\n${text}`;
-  return [...parts.slice(0, -1), { type: "text", text: joined }];
+function addDelta(parts: ReplyPart[], type: "text" | "thought", itemId: string, text: string): ReplyPart[] {
+  const index = parts.findIndex((part) => part.type === type && part.itemId === itemId);
+  if (index === -1) return [...parts, { type, itemId, text }];
+  return parts.map((part, at) => (at === index && part.type === type ? { ...part, text: part.text + text } : part));
 }
 
-function finishStep(parts: ReplyPart[], id: string, output: string, isError: boolean): ReplyPart[] {
-  return parts.map((part) =>
-    part.type === "tool" && part.id === id ? { ...part, output, isError, finished: true } : part,
-  );
+function upsertTool(parts: ReplyPart[], tool: ToolCard): ReplyPart[] {
+  const index = parts.findIndex((part) => part.type === "tool" && part.tool.id === tool.id);
+  if (index === -1) return [...parts, { type: "tool", tool }];
+  return parts.map((part, at) => {
+    if (at !== index || part.type !== "tool") return part;
+    return { type: "tool", tool: { ...part.tool, ...tool, input: tool.input ?? part.tool.input } };
+  });
 }
 
-function finishAll(parts: ReplyPart[]): ReplyPart[] {
-  return parts.map((part) => (part.type === "tool" ? { ...part, finished: true } : part));
+function replacePlan(parts: ReplyPart[], plan: ReplyPart): ReplyPart[] {
+  const index = parts.findIndex((part) => part.type === "plan");
+  if (index === -1) return [...parts, plan];
+  return parts.map((part, at) => (at === index ? plan : part));
+}
+
+function settlePart(part: ReplyPart, cancelled: boolean): ReplyPart {
+  if (part.type === "permission" && part.answer === "") return { ...part, answer: "withdrawn" };
+  if (part.type !== "tool") return part;
+  if (part.tool.status !== "running" && part.tool.status !== "pending") return part;
+  return { type: "tool", tool: { ...part.tool, status: cancelled ? "declined" : "failed" } };
+}
+
+function endReply(reply: AgentReply, end: TurnEnd): AgentReply {
+  const parts = reply.parts.map((part) => settlePart(part, end.status === "cancelled"));
+  const failed = end.status === "failed" && end.message;
+  return { ...reply, parts: failed ? [...parts, { type: "error", message: end.message ?? "" }] : parts, running: false, end };
 }
 
 export function applyEvent(reply: AgentReply, event: AgentEvent): AgentReply {
-  switch (event.kind) {
-    case "text":
-      return { ...reply, parts: addText(reply.parts, event.text, event.delta) };
-    case "tool_use": {
-      const step: ReplyPart = { type: "tool", id: event.id, name: event.name, input: event.input, output: "", isError: false, finished: false };
-      return { ...reply, parts: [...reply.parts, step] };
-    }
-    case "tool_result":
-      return { ...reply, parts: finishStep(reply.parts, event.id, event.text, event.is_error) };
-    case "error":
-      return { ...reply, parts: [...reply.parts, { type: "error", message: event.message }] };
-    case "done":
-      return { ...reply, parts: finishAll(reply.parts), running: false, seconds: event.seconds, steps: event.steps, stopped: event.stopped };
-    case "started":
+  const parts = reply.parts;
+  switch (event.type) {
+    case "message_delta":
+      return { ...reply, parts: addDelta(parts, "text", event.item_id, event.text) };
+    case "thought_delta":
+      return { ...reply, parts: addDelta(parts, "thought", event.item_id, event.text) };
+    case "tool":
+      return { ...reply, parts: upsertTool(parts, event.tool) };
+    case "plan":
+      return { ...reply, parts: replacePlan(parts, { type: "plan", steps: event.steps }) };
+    case "usage":
+      return { ...reply, usage: { ...reply.usage, ...event.usage } };
+    case "permission_requested":
+      return { ...reply, parts: [...parts, { type: "permission", request: event.request, answer: "" }] };
+    case "permission_auto_denied":
+      return { ...reply, parts: [...parts, { type: "blocked", tool: event.tool, reason: event.reason }] };
+    case "notice":
+      return { ...reply, parts: [...parts, { type: "notice", text: event.text }] };
+    case "setup_needed":
+      return { ...reply, parts: [...parts, { type: "setup", issue: event.issue }] };
+    case "turn_ended":
+      return endReply(reply, event.end);
+    case "exited":
+      if (!reply.running) return reply;
+      return endReply(reply, { status: "failed", message: event.reason ?? "The agent stopped.", seconds: 0, steps: 0 });
+    default:
       return reply;
   }
+}
+
+export function answerPermission(reply: AgentReply, requestId: string, optionId: string): AgentReply {
+  const parts = reply.parts.map((part) =>
+    part.type === "permission" && part.request.request_id === requestId ? { ...part, answer: optionId } : part,
+  );
+  return { ...reply, parts };
 }

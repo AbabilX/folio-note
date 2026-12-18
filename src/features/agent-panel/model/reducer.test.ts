@@ -1,58 +1,106 @@
 import { describe, expect, test } from "bun:test";
-import { applyEvent, emptyReply } from "./reducer";
-import type { AgentEvent } from "./types";
+import type { AgentEvent, ToolCard } from "./agent-types";
+import { answerPermission, applyEvent, emptyReply } from "./reducer";
+import type { AgentReply } from "./types";
 
-function run(events: AgentEvent[]) {
+function run(events: AgentEvent[]): AgentReply {
   return events.reduce(applyEvent, emptyReply("r1"));
 }
 
+const readTool: ToolCard = { id: "t1", title: "read page", kind: "read", status: "running", input: { page_id: 4 }, cairn_tool: "read_page" };
+
 describe("applyEvent", () => {
-  test("deltas join into one text part", () => {
+  test("joins deltas of the same item and starts a new bubble for a new item", () => {
     const reply = run([
-      { kind: "text", text: "Hel", delta: true },
-      { kind: "text", text: "lo", delta: true },
+      { type: "message_delta", item_id: "a", text: "Hel" },
+      { type: "message_delta", item_id: "a", text: "lo" },
+      { type: "message_delta", item_id: "b", text: "Next" },
     ]);
-    expect(reply.parts).toEqual([{ type: "text", text: "Hello" }]);
+    expect(reply.parts).toEqual([
+      { type: "text", itemId: "a", text: "Hello" },
+      { type: "text", itemId: "b", text: "Next" },
+    ]);
   });
 
-  test("whole text blocks become paragraphs of the same part", () => {
+  test("thoughts are kept apart from text", () => {
     const reply = run([
-      { kind: "text", text: "One.", delta: false },
-      { kind: "text", text: "Two.", delta: false },
+      { type: "thought_delta", item_id: "a", text: "Think" },
+      { type: "message_delta", item_id: "a", text: "Say" },
+      { type: "thought_delta", item_id: "a", text: "ing" },
     ]);
-    expect(reply.parts).toEqual([{ type: "text", text: "One.\n\nTwo." }]);
+    expect(reply.parts[0]).toEqual({ type: "thought", itemId: "a", text: "Thinking" });
+    expect(reply.parts[1]).toEqual({ type: "text", itemId: "a", text: "Say" });
   });
 
-  test("a tool step sits between texts and gets its result", () => {
+  test("a tool with the same id is updated in place and keeps its input", () => {
     const reply = run([
-      { kind: "text", text: "Looking.", delta: false },
-      { kind: "tool_use", id: "t1", name: "search", input: '{"query":"x"}' },
-      { kind: "tool_result", id: "t1", text: "found", is_error: false },
-      { kind: "text", text: "Done.", delta: false },
+      { type: "tool", tool: readTool },
+      { type: "tool", tool: { id: "t1", title: "read page", kind: "read", status: "completed", output: "# Page" } },
     ]);
-    expect(reply.parts.map((part) => part.type)).toEqual(["text", "tool", "text"]);
-    expect(reply.parts[1]).toMatchObject({ output: "found", finished: true, isError: false });
+    expect(reply.parts).toHaveLength(1);
+    expect(reply.parts[0]).toMatchObject({ type: "tool", tool: { status: "completed", output: "# Page", input: { page_id: 4 } } });
   });
 
-  test("a result for an unknown step is ignored", () => {
-    const reply = run([{ kind: "tool_result", id: "nope", text: "x", is_error: false }]);
-    expect(reply.parts).toEqual([]);
+  test("a new plan replaces the old one", () => {
+    const reply = run([
+      { type: "plan", steps: [{ text: "One", status: "in_progress" }] },
+      { type: "message_delta", item_id: "a", text: "x" },
+      { type: "plan", steps: [{ text: "One", status: "completed" }] },
+    ]);
+    expect(reply.parts.filter((part) => part.type === "plan")).toHaveLength(1);
+    expect(reply.parts[0]).toMatchObject({ steps: [{ status: "completed" }] });
   });
 
-  test("errors are their own part and done stops the run", () => {
+  test("permissions, blocked writes, notices and setup issues become parts", () => {
     const reply = run([
-      { kind: "error", message: "Not logged in" },
-      { kind: "done", seconds: 21, steps: 4, session_id: "s", stopped: false },
+      { type: "permission_requested", request: { request_id: "p1", tool: readTool, options: [] } },
+      { type: "permission_auto_denied", tool: readTool, reason: "off" },
+      { type: "notice", text: "Hi" },
+      { type: "setup_needed", issue: { kind: "sign_in", message: "Sign in" } },
     ]);
-    expect(reply.parts).toEqual([{ type: "error", message: "Not logged in" }]);
-    expect(reply).toMatchObject({ running: false, seconds: 21, steps: 4, stopped: false });
+    expect(reply.parts.map((part) => part.type)).toEqual(["permission", "blocked", "notice", "setup"]);
+    expect(reply.parts[0]).toMatchObject({ answer: "" });
   });
 
-  test("done marks unfinished steps finished", () => {
+  test("usage is kept on the reply", () => {
+    expect(run([{ type: "usage", usage: { output_tokens: 9 } }]).usage).toEqual({ output_tokens: 9 });
+  });
+
+  test("turn end stops the reply, withdraws open permissions and settles open tools", () => {
     const reply = run([
-      { kind: "tool_use", id: "t1", name: "read_page", input: "{}" },
-      { kind: "done", seconds: 1, steps: 1, session_id: "", stopped: true },
+      { type: "tool", tool: readTool },
+      { type: "permission_requested", request: { request_id: "p1", tool: readTool, options: [] } },
+      { type: "turn_ended", end: { status: "cancelled", seconds: 4, steps: 1 } },
     ]);
-    expect(reply.parts[0]).toMatchObject({ finished: true });
+    expect(reply.running).toBe(false);
+    expect(reply.end).toEqual({ status: "cancelled", seconds: 4, steps: 1 });
+    expect(reply.parts[0]).toMatchObject({ tool: { status: "declined" } });
+    expect(reply.parts[1]).toMatchObject({ answer: "withdrawn" });
+  });
+
+  test("a failed turn with a message adds an error", () => {
+    const reply = run([{ type: "turn_ended", end: { status: "failed", message: "Boom", seconds: 1, steps: 0 } }]);
+    expect(reply.parts).toEqual([{ type: "error", message: "Boom" }]);
+    expect(reply.parts.length).toBe(1);
+  });
+
+  test("the agent exiting mid turn ends the reply as failed", () => {
+    const reply = run([{ type: "exited", reason: "crashed" }]);
+    expect(reply.running).toBe(false);
+    expect(reply.end?.status).toBe("failed");
+    expect(reply.parts).toEqual([{ type: "error", message: "crashed" }]);
+  });
+
+  test("session events do not touch the reply", () => {
+    const start = emptyReply("r1");
+    expect(applyEvent(start, { type: "session_started", session_id: "s" })).toBe(start);
+    expect(applyEvent(start, { type: "turn_started" })).toBe(start);
+  });
+});
+
+describe("answerPermission", () => {
+  test("records the chosen option", () => {
+    const reply = run([{ type: "permission_requested", request: { request_id: "p1", tool: readTool, options: [] } }]);
+    expect(answerPermission(reply, "p1", "allow")).toMatchObject({ parts: [{ answer: "allow" }] });
   });
 });

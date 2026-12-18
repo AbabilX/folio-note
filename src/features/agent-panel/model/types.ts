@@ -1,16 +1,14 @@
-export type AgentKind = "claude" | "gemini";
-
-export type AgentEvent =
-  | { kind: "started"; session_id: string }
-  | { kind: "text"; text: string; delta: boolean }
-  | { kind: "tool_use"; id: string; name: string; input: string }
-  | { kind: "tool_result"; id: string; text: string; is_error: boolean }
-  | { kind: "error"; message: string }
-  | { kind: "done"; seconds: number; steps: number; session_id: string; stopped: boolean };
+import type { PermissionRequest, PlanStep, SetupIssue, ToolCard, TurnEnd, Usage } from "./agent-types";
 
 export type ReplyPart =
-  | { type: "text"; text: string }
-  | { type: "tool"; id: string; name: string; input: string; output: string; isError: boolean; finished: boolean }
+  | { type: "text"; itemId: string; text: string }
+  | { type: "thought"; itemId: string; text: string }
+  | { type: "tool"; tool: ToolCard }
+  | { type: "permission"; request: PermissionRequest; answer: string }
+  | { type: "blocked"; tool: ToolCard; reason: string }
+  | { type: "plan"; steps: PlanStep[] }
+  | { type: "notice"; text: string }
+  | { type: "setup"; issue: SetupIssue }
   | { type: "error"; message: string };
 
 export interface ContextItem {
@@ -31,9 +29,8 @@ export interface AgentReply {
   id: string;
   parts: ReplyPart[];
   running: boolean;
-  seconds?: number;
-  steps?: number;
-  stopped?: boolean;
+  end?: TurnEnd;
+  usage?: Usage;
 }
 
 export type ThreadMessage = UserMessage | AgentReply;
@@ -53,10 +50,4 @@ export interface ThreadSummary {
   title: string;
   agent: string;
   updated_at: number;
-}
-
-export interface FoundAgent {
-  name: string;
-  path: string;
-  found: boolean;
 }

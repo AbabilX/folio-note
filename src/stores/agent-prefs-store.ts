@@ -1,49 +1,60 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { modelFor } from "../features/agent-panel/model/agents";
-import { DEFAULT_EFFORT, effortKey } from "../features/agent-panel/model/effort";
 
 interface AgentPrefsState {
   agent: string;
-  models: Record<string, string>;
-  effort: string;
-  efforts: Record<string, string>;
+  options: Record<string, Record<string, string>>;
   allowWrites: boolean;
   setAgent: (agent: string) => void;
-  setModel: (agent: string, model: string) => void;
-  selectModel: (agent: string, model: string) => void;
-  setModelEffort: (agent: string, model: string, effort: string) => void;
-  setEffort: (effort: string) => void;
+  setOption: (agent: string, optionId: string, value: string) => void;
+  clearOption: (agent: string, optionId: string) => void;
   setAllowWrites: (allowWrites: boolean) => void;
+}
+
+function cleanOptions(value: unknown): Record<string, Record<string, string>> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const result: Record<string, Record<string, string>> = {};
+  for (const [agentId, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+    const cleaned: Record<string, string> = {};
+    for (const [key, choice] of Object.entries(entry as Record<string, unknown>)) {
+      if (typeof choice === "string") cleaned[key] = choice;
+    }
+    result[agentId] = cleaned;
+  }
+  return result;
 }
 
 export const useAgentPrefsStore = create<AgentPrefsState>()(
   persist(
     (set, get) => ({
       agent: "claude",
-      models: {},
-      effort: DEFAULT_EFFORT,
-      efforts: {},
+      options: {},
       allowWrites: false,
       setAgent: (agent) => set({ agent }),
-      setModel: (agent, model) => set({ models: { ...get().models, [agent]: model } }),
-      selectModel: (agent, model) =>
-        set({
-          agent,
-          models: { ...get().models, [agent]: model },
-          effort: get().efforts[effortKey(agent, model)] ?? DEFAULT_EFFORT,
-        }),
-      setModelEffort: (agent, model, effort) => {
-        const state = get();
-        const isActive = state.agent === agent && modelFor(agent, state.models) === model;
-        set({
-          efforts: { ...state.efforts, [effortKey(agent, model)]: effort },
-          effort: isActive ? effort : state.effort,
-        });
+      setOption: (agent, optionId, value) => {
+        const current = get().options[agent] ?? {};
+        set({ options: { ...get().options, [agent]: { ...current, [optionId]: value } } });
       },
-      setEffort: (effort) => set({ effort }),
+      clearOption: (agent, optionId) => {
+        const current = get().options[agent];
+        if (!current || !(optionId in current)) return;
+        const { [optionId]: _removed, ...rest } = current;
+        set({ options: { ...get().options, [agent]: rest } });
+      },
       setAllowWrites: (allowWrites) => set({ allowWrites }),
     }),
-    { name: "cairn-agent-prefs" },
+    {
+      name: "cairn-agent-prefs",
+      merge: (saved, current) => {
+        const stored = (saved ?? {}) as Record<string, unknown>;
+        return {
+          ...current,
+          agent: typeof stored.agent === "string" && stored.agent ? stored.agent : current.agent,
+          options: cleanOptions(stored.options),
+          allowWrites: typeof stored.allowWrites === "boolean" ? stored.allowWrites : current.allowWrites,
+        };
+      },
+    },
   ),
 );

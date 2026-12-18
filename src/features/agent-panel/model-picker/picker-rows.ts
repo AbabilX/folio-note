@@ -1,72 +1,74 @@
-import { AGENT_OPTIONS, EFFORTS, agentOption, modelFor } from "../model/agents";
-import { effortFor, type EffortPrefs } from "../model/effort";
-import { isInstalled } from "../model/pick-agent";
-import type { FoundAgent } from "../model/types";
-
-export interface PickerPrefs extends EffortPrefs {
-  allowWrites: boolean;
-}
+import type { AgentStatus, SessionInfo } from "../model/agent-types";
+import { currentName, firstOption } from "../model/options";
 
 export type PickerRow =
   | { kind: "header"; key: string; name: string }
   | { kind: "note"; key: string; text: string }
-  | { kind: "model"; key: string; agentId: string; modelId: string; name: string; variant: string; selected: boolean; editable: boolean }
-  | { kind: "keys"; key: string; text: string };
+  | { kind: "value"; key: string; optionId: string; valueId: string; name: string; variant: string; selected: boolean; editable: boolean }
+  | { kind: "agent"; key: string; agentId: string; name: string; note: string };
 
 interface BuildInput {
-  found: FoundAgent[];
+  agents: AgentStatus[];
+  agentId: string;
+  session: SessionInfo | null;
   query: string;
-  prefs: PickerPrefs;
+  exited?: string | null;
 }
 
-function effortName(effortId: string): string {
-  return EFFORTS.find((effort) => effort.id === effortId)?.name ?? "";
+function matches(text: string, query: string): boolean {
+  return text.toLowerCase().includes(query);
 }
 
-function agentRows(agentId: string, input: BuildInput, searching: boolean): PickerRow[] {
-  const agent = agentOption(agentId);
-  const query = input.query.trim().toLowerCase();
+function effortVariant(session: SessionInfo): string {
+  const effort = firstOption(session, "thought_level");
+  return effort && effort.current !== "default" ? currentName(effort) : "";
+}
+
+function currentNote(agent: AgentStatus, session: SessionInfo | null, exited: string | null | undefined): string | null {
+  if (!agent.found) return "Not installed";
+  if (!agent.ready) return agent.problem ?? "Needs setup";
+  if (session?.agent === agent.id && session.needs_sign_in) return "Sign in required";
+  if (exited) return "Stopped";
+  if (!session || session.agent !== agent.id) return `Starting ${agent.name}…`;
+  return null;
+}
+
+function modelRows(agent: AgentStatus, input: BuildInput, query: string): PickerRow[] {
+  const note = currentNote(agent, input.session, input.exited);
+  if (note) return query ? [] : [{ kind: "note", key: "status", text: note }];
+  const session = input.session!;
+  const model = firstOption(session, "model");
+  const variant = effortVariant(session);
+  if (!model) {
+    if (query && !matches(agent.name, query)) return [];
+    return [{ kind: "value", key: "only", optionId: "", valueId: "", name: agent.name, variant, selected: true, editable: true }];
+  }
+  const agentMatches = matches(agent.name, query);
+  return model.values
+    .filter((value) => agentMatches || matches(value.name, query))
+    .map((value): PickerRow => {
+      const selected = value.id === model.current;
+      return { kind: "value", key: `model-${value.id}`, optionId: model.id, valueId: value.id, name: value.name, variant: selected ? variant : "", selected, editable: selected };
+    });
+}
+
+function otherAgentRow(agent: AgentStatus): PickerRow {
+  const note = !agent.found ? "Not installed" : agent.ready ? "" : "Needs setup";
+  return { kind: "agent", key: `agent-${agent.id}`, agentId: agent.id, name: `Use ${agent.name}`, note };
+}
+
+function agentRows(agent: AgentStatus, input: BuildInput, query: string): PickerRow[] {
   const header: PickerRow = { kind: "header", key: `header-${agent.id}`, name: agent.name };
-
-  if (!isInstalled(agent.id, input.found)) {
-    if (searching) return [];
-    return [header, { kind: "note", key: `note-${agent.id}`, text: `Not installed — ${agent.install}` }];
-  }
-  if (!agent.supported) {
-    return searching ? [] : [header, { kind: "note", key: `note-${agent.id}`, text: agent.note }];
-  }
-
-  const agentMatches = agent.name.toLowerCase().includes(query);
-  const selectedModel = modelFor(agent.id, input.prefs.models);
-  const models = agent.models
-    .filter((model) => agentMatches || model.name.toLowerCase().includes(query))
-    .map((model): PickerRow => ({
-      kind: "model",
-      key: `${agent.id}-${model.id}`,
-      agentId: agent.id,
-      modelId: model.id,
-      name: model.name,
-      variant: agent.effort ? effortName(effortFor(input.prefs, agent.id, model.id)) : "",
-      selected: input.prefs.agent === agent.id && selectedModel === model.id,
-      editable: agent.effort,
-    }));
-  return models.length === 0 ? [] : [header, ...models];
+  const rows = agent.id === input.agentId ? modelRows(agent, input, query) : [otherAgentRow(agent)];
+  const shown = agent.id === input.agentId || !query || matches(agent.name, query) ? rows : [];
+  return shown.length === 0 ? [] : [header, ...shown];
 }
 
 export function buildRows(input: BuildInput): PickerRow[] {
-  const searching = input.query.trim() !== "";
-  const rows = AGENT_OPTIONS.flatMap((agent) => agentRows(agent.id, input, searching));
-  if (searching) return rows;
-  return [...rows, { kind: "keys", key: "keys", text: "Your API keys — coming soon" }];
-}
-
-export function chipParts(prefs: PickerPrefs): { name: string; variant: string } {
-  const agent = agentOption(prefs.agent);
-  const modelId = modelFor(agent.id, prefs.models);
-  const model = agent.models.find((item) => item.id === modelId);
-  const name = !model || model.id === "default" ? agent.name : model.name;
-  const effort = agent.effort ? effortName(prefs.effort) : "";
-  return { name, variant: prefs.allowWrites ? effort : "Read only" };
+  const query = input.query.trim().toLowerCase();
+  const current = input.agents.filter((agent) => agent.id === input.agentId);
+  const others = input.agents.filter((agent) => agent.id !== input.agentId);
+  return [...current, ...others].flatMap((agent) => agentRows(agent, input, query));
 }
 
 export function moveInList(count: number, from: number, delta: number): number {
@@ -74,10 +76,10 @@ export function moveInList(count: number, from: number, delta: number): number {
   return (from + delta + count) % count;
 }
 
-export function stepIndex(rows: PickerRow[], from: number, delta: number): number {
-  const selectable = rows.flatMap((row, index) => (row.kind === "model" ? [index] : []));
-  if (selectable.length === 0) return -1;
-  const position = selectable.indexOf(from);
-  if (position === -1) return delta > 0 ? selectable[0] : selectable[selectable.length - 1];
-  return selectable[moveInList(selectable.length, position, delta)];
+export function stepIndex(rows: { kind: string }[], from: number, delta: number, selectable = ["value", "agent"]): number {
+  const indexes = rows.flatMap((row, index) => (selectable.includes(row.kind) ? [index] : []));
+  if (indexes.length === 0) return -1;
+  const position = indexes.indexOf(from);
+  if (position === -1) return delta > 0 ? indexes[0] : indexes[indexes.length - 1];
+  return indexes[moveInList(indexes.length, position, delta)];
 }

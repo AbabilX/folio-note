@@ -2,10 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { buildPrompt, threadTitle } from "./prompt";
 
 describe("buildPrompt", () => {
-  test("plain message gets the short Cairn note", () => {
-    const prompt = buildPrompt("Summarize my week", []);
-    expect(prompt).toContain("Cairn");
-    expect(prompt.endsWith("Summarize my week")).toBe(true);
+  test("a plain message is sent as typed, the agent already has Cairn's prompt", () => {
+    expect(buildPrompt("  Summarize my week ", [])).toBe("Summarize my week");
   });
 
   test("attached pages are listed by id so the agent can read them", () => {
