@@ -13,7 +13,7 @@
   top: 8px;
   bottom: 8px;
   left: 8px;
-  width: 264px;
+  width: var(--sidebar-width);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   transform: translateX(calc(-100% - 16px));

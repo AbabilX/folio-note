@@ -4,6 +4,7 @@
 }
 
 .app-side {
+  position: relative;
   flex-shrink: 0;
   overflow: hidden;
   transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -11,11 +12,11 @@
 }
 
 .app-side-left.app-side-open {
-  width: 264px;
+  width: var(--sidebar-width);
 }
 
-.app-side-left > * {
-  width: 264px;
+.app-side-left > .sb {
+  width: var(--sidebar-width);
   height: 100%;
 }
 
@@ -24,12 +25,12 @@
 }
 
 .app-side-right.app-side-open {
-  width: 348px;
+  width: calc(var(--agent-width) + 8px);
   padding-right: 8px;
 }
 
 .app-card {
-  width: 340px;
+  width: var(--agent-width);
   height: 100%;
   overflow: hidden;
   color: var(--text);

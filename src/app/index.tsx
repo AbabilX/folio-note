@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { AgentPanel } from "../features/agent-panel";
 import { PageEditor } from "../features/editor";
 import { PageMenuLayer } from "../features/page-menu";
@@ -13,6 +13,9 @@ import { useSpacesStore } from "../stores/spaces-store";
 import { useToastStore } from "../stores/toast-store";
 import { useTreeStore } from "../stores/tree-store";
 import { EmptyPage } from "./empty-page";
+import { AGENT_CARD_PADDING, type PanelSide } from "./resize/panel-limits";
+import { ResizeHandle } from "./resize/resize-handle";
+import { usePanelWidths } from "./resize/use-panel-widths";
 import { useLayoutShortcuts } from "./shortcuts/use-layout-shortcuts";
 import { useSidebarPeek } from "./sidebar-peek/use-sidebar-peek";
 import { useWindowButtons } from "./sidebar-peek/use-window-buttons";
@@ -30,6 +33,8 @@ export function App() {
   const rightOpen = useLayoutStore((state) => state.rightOpen);
   const selected = nodes.find((node) => node.id === selectedId && node.kind === "page");
   const chromeStyle = useChromeStyle();
+  const panels = usePanelWidths();
+  const sizeStyle = { "--sidebar-width": `${panels.widths.left}px`, "--agent-width": `${panels.widths.right}px` } as CSSProperties;
   const peek = useSidebarPeek(leftOpen);
   useWindowButtons(leftOpen || peek.shown);
   useLayoutShortcuts();
@@ -39,20 +44,25 @@ export function App() {
   }, [loadSpaces]);
 
   return (
-    <div className={`app ${leftOpen ? "" : "app-left-closed"}`} style={chromeStyle}>
+    <div className={`app ${leftOpen ? "" : "app-left-closed"}${panels.resizing ? " app-resizing" : ""}`} style={{ ...chromeStyle, ...sizeStyle }}>
       {!leftOpen && <div className="app-peek-edge" {...peek.edgeProps} />}
       <div className={`app-side app-side-left ${sideClass(leftOpen, peek.shown)}`} {...(leftOpen ? {} : peek.sideProps)}>
         <Sidebar />
+        {leftOpen && <PanelHandle side="left" label="Resize sidebar" panels={panels} />}
       </div>
       <main className="app-main">
         <div className="app-center">
           <SplitView main={selected ? <MainPage pageId={selected.id} /> : <EmptyMain />} />
         </div>
       </main>
-      <div className={`app-side app-side-right ${rightOpen ? "app-side-open" : ""}`}>
-        <div className="app-card">
+      <div
+        className={`app-side app-side-right ${rightOpen ? "app-side-open" : ""}`}
+        style={rightOpen ? { width: panels.widths.right + AGENT_CARD_PADDING } : undefined}
+      >
+        <div className="app-card" style={{ width: panels.widths.right }}>
           <AgentPanel />
         </div>
+        {rightOpen && <PanelHandle side="right" label="Resize agent panel" panels={panels} />}
       </div>
       <AttachmentViewer />
       <Settings />
@@ -61,6 +71,21 @@ export function App() {
       <ThemePickerPopover />
       <Toast />
     </div>
+  );
+}
+
+function PanelHandle({ side, label, panels }: { side: PanelSide; label: string; panels: ReturnType<typeof usePanelWidths> }) {
+  return (
+    <ResizeHandle
+      side={side}
+      label={label}
+      width={panels.widths[side]}
+      limits={panels.limitsFor(side)}
+      onChange={(width) => panels.change(side, width)}
+      onDragStart={() => panels.startDrag(side)}
+      onDragEnd={panels.endDrag}
+      onReset={() => panels.reset(side)}
+    />
   );
 }
 
