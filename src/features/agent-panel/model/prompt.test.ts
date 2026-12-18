@@ -20,6 +20,12 @@ describe("buildPrompt", () => {
     expect(prompt).toContain("প্রথম লাইন\nsecond line");
   });
 
+  test("tells the agent the user's name when there is one", () => {
+    const prompt = buildPrompt("Hi", [], { spaceId: 1, spaceName: "Home", userName: "মুরাদ" });
+    expect(prompt).toContain("The user's name is মুরাদ.");
+    expect(buildPrompt("Hi", [], { spaceId: 1, spaceName: "Home" })).not.toContain("user's name");
+  });
+
   test("includes active space and open page when provided", () => {
     const prompt = buildPrompt("Create a folder called Work", [], {
       spaceId: 2,

@@ -6,11 +6,15 @@ import { AppearanceSection } from "../sections/appearance/appearance-section";
 import { DataSection } from "../sections/data/data-section";
 import { EditorSection } from "../sections/editor/editor-section";
 import { GeneralSection } from "../sections/general/general-section";
+import { PrivacySection } from "../sections/privacy/privacy-section";
+import { ProfileSection } from "../sections/profile/profile-section";
 import { ShortcutsSection } from "../sections/shortcuts/shortcuts-section";
 import { SidebarSection } from "../sections/sidebar/sidebar-section";
 
 const VIEWS: Record<SectionId, () => ReactNode> = {
   general: GeneralSection,
+  profile: ProfileSection,
+  privacy: PrivacySection,
   appearance: AppearanceSection,
   editor: EditorSection,
   sidebar: SidebarSection,

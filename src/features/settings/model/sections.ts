@@ -1,5 +1,7 @@
 export type SectionId =
   | "general"
+  | "profile"
+  | "privacy"
   | "appearance"
   | "editor"
   | "sidebar"
@@ -16,6 +18,8 @@ export interface SectionInfo {
 
 export const SECTIONS: SectionInfo[] = [
   { id: "general", name: "General", words: "open at login startup start in language" },
+  { id: "profile", name: "Profile", words: "name picture photo avatar you me" },
+  { id: "privacy", name: "Privacy", words: "lock pin password security touch id" },
   { id: "appearance", name: "Appearance", words: "theme dark light black paper nord rose accent color sidebar motion size" },
   { id: "editor", name: "Editor", words: "font serif mono text size line spacing page width spell check saved paste markdown" },
   { id: "sidebar", name: "Sidebar & spaces", words: "swipe sensitivity space dots folders" },

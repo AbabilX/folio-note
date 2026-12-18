@@ -66,6 +66,22 @@ CREATE TABLE IF NOT EXISTS essentials (
     node_id INTEGER PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE,
     position INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS profile (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    name TEXT NOT NULL,
+    avatar_attachment TEXT,
+    onboarded_at INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS app_lock (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    salt BLOB NOT NULL,
+    hash BLOB NOT NULL,
+    rounds INTEGER NOT NULL,
+    failed_attempts INTEGER NOT NULL DEFAULT 0,
+    locked_until INTEGER NOT NULL DEFAULT 0
+);
 ";
 
 const ADDED_NODE_COLUMNS: [(&str, &str); 4] = [

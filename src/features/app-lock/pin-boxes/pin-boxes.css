@@ -1,0 +1,59 @@
+.pin-boxes {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  cursor: text;
+}
+
+.pin-boxes-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  caret-color: transparent;
+  cursor: text;
+}
+
+.pin-box {
+  position: relative;
+  width: 48px;
+  height: 56px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: box-shadow 0.15s ease;
+}
+
+.pin-boxes-input:focus ~ .pin-box-next {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.pin-box-filled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.pin-boxes-shake {
+  animation: pin-shake 0.36s ease;
+}
+
+@keyframes pin-shake {
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-boxes-shake {
+    animation: none;
+  }
+}

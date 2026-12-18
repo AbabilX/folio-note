@@ -102,3 +102,8 @@
 .sb-empty-actions button:hover {
   background: var(--sidebar-line-strong);
 }
+
+.sb-profile-avatar.profile-avatar-letter {
+  background: var(--sidebar-fill-strong);
+  color: var(--sidebar-text);
+}

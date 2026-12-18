@@ -4,6 +4,7 @@ export interface WorkspaceContext {
   spaceId: number;
   spaceName: string;
   openNode?: { id: number; kind: string; title: string } | null;
+  userName?: string;
 }
 
 export function buildPrompt(text: string, context: ContextItem[], workspace?: WorkspaceContext | null): string {
@@ -17,6 +18,7 @@ export function buildPrompt(text: string, context: ContextItem[], workspace?: Wo
       const node = workspace.openNode;
       lines.push(`- Open ${node.kind}: ${node.title || "Untitled"} (${node.kind} id ${node.id})`);
     }
+    if (workspace.userName) lines.push(`- The user's name is ${workspace.userName}.`);
   }
   if (context.length > 0) {
     if (lines.length > 0) lines.push("");

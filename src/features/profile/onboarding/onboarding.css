@@ -1,0 +1,67 @@
+.onboarding {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.onboarding-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(360px, 90vw);
+  text-align: center;
+}
+
+.onboarding-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+}
+
+.onboarding-hint {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.onboarding-name {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-size: 15px;
+  text-align: center;
+  outline: none;
+}
+
+.onboarding-name:focus {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.onboarding-problem {
+  margin: -8px 0 0;
+  font-size: 12.5px;
+  color: var(--danger);
+}
+
+.onboarding-continue {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.onboarding-continue:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

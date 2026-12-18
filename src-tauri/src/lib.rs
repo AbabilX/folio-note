@@ -1,10 +1,12 @@
 mod agents;
+mod app_lock;
+mod app_menu;
 mod commands;
 mod old_data;
 mod updates;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachment_copy, attachments, essentials, export, nodes, notes_version, pages, spaces, trash, versions, web_link};
+use commands::{Db, FilesDir, app_info, attachment_copy, attachments, essentials, export, nodes, notes_version, pages, profile, spaces, trash, versions, web_link};
 use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -26,7 +28,16 @@ pub fn run() {
             app.manage(notes_version::open_probe(&dir.join(DATABASE_FILE))?);
             app.manage(FilesDir(files_dir));
             app.manage(agents::sessions::AgentSessions::default());
+            app.manage(app_lock::OwnerCheck::default());
+            #[cfg(target_os = "macos")]
+            app.set_menu(app_menu::build(app.handle())?)?;
             Ok(())
+        })
+        .on_menu_event(|app, event| {
+            #[cfg(target_os = "macos")]
+            app_menu::on_menu_event(app, event);
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app, event);
         })
         .invoke_handler(tauri::generate_handler![
             spaces::list_spaces,
@@ -65,6 +76,13 @@ pub fn run() {
             attachment_copy::save_attachment_copy,
             web_link::open_web_link,
             app_info::data_dir,
+            profile::get_profile,
+            profile::save_profile,
+            app_lock::commands::lock_status,
+            app_lock::commands::verify_pin,
+            app_lock::commands::set_pin,
+            app_lock::commands::disable_lock,
+            app_lock::commands::unlock_with_device_owner,
             updates::commands::check_for_update,
             updates::commands::install_update,
             updates::commands::restart_to_update,

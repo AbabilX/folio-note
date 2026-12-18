@@ -2,6 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Settings01Icon } from "@hugeicons/core-free-icons";
 import { useApplySettings } from "./apply/use-apply-settings";
 import { useStartPage } from "./apply/use-start-page";
+import { useSettingsMenuEvent } from "./shortcuts/use-settings-menu-event";
 import { useSettingsShortcut } from "./shortcuts/use-settings-shortcut";
 import { SettingsWindow } from "./settings-window/settings-window";
 import { useSettingsWindow } from "./settings-window/window-store";
@@ -12,6 +13,7 @@ export function Settings() {
   useApplySettings();
   useStartPage();
   useSettingsShortcut();
+  useSettingsMenuEvent();
   return <SettingsWindow />;
 }
 
@@ -20,3 +22,5 @@ export function SettingsGearIcon({ size = 16 }: { size?: number }) {
 }
 
 export const openSettings = () => useSettingsWindow.getState().show();
+
+export const openProfileSettings = () => useSettingsWindow.getState().show("profile");

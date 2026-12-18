@@ -3,6 +3,7 @@ import { AgentPanel } from "../features/agent-panel";
 import { PageEditor } from "../features/editor";
 import { useLiveSync } from "../features/live-sync";
 import { PageMenuLayer } from "../features/page-menu";
+import { Onboarding } from "../features/profile";
 import { QuickSwitcher } from "../features/quick-switcher";
 import { Settings } from "../features/settings";
 import { Sidebar } from "../features/sidebar";
@@ -86,6 +87,7 @@ export function App() {
       <PageMenuLayer />
       <QuickSwitcher />
       <ThemePickerPopover />
+      <Onboarding />
       <Toast />
       <OpeningGlance />
     </div>

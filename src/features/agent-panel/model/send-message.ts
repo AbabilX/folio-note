@@ -2,6 +2,7 @@ import { useAgentAttachmentsStore } from "../../../stores/agent-attachments-stor
 import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
+import { useProfileStore } from "../../profile/profile-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
 import { useToastStore } from "../../../stores/toast-store";
 import { useTreeStore } from "../../../stores/tree-store";
@@ -26,6 +27,7 @@ function currentWorkspace(): WorkspaceContext | null {
     spaceId: activeSpaceId,
     spaceName: space?.name ?? "",
     openNode: open ? { id: open.id, kind: open.kind, title: open.title } : null,
+    userName: useProfileStore.getState().profile?.name,
   };
 }
 

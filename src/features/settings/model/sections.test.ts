@@ -17,6 +17,11 @@ describe("filterSections", () => {
     expect(filterSections(SECTIONS, "claude").map((section) => section.id)).toContain("agents");
   });
 
+  test("finds the profile and privacy sections", () => {
+    expect(filterSections(SECTIONS, "avatar").map((section) => section.id)).toContain("profile");
+    expect(filterSections(SECTIONS, "pin").map((section) => section.id)).toContain("privacy");
+  });
+
   test("no match gives nothing", () => {
     expect(filterSections(SECTIONS, "zzzz")).toEqual([]);
   });
