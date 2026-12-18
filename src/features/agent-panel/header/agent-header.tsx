@@ -8,6 +8,7 @@ import { derivePanelMood, moodLabel } from "../model/agent-mood";
 import { useDismiss } from "../shared/use-dismiss";
 import { ThreadList } from "../thread-list/thread-list";
 import { MoreMenu } from "./more-menu";
+import { canStartNewThread, newThreadHint } from "./new-thread-rule";
 import type { MoreMenuId } from "./more-menu-items";
 import { ThreadTitle } from "./thread-title";
 
@@ -24,6 +25,7 @@ export function AgentHeader() {
   const [menuAt, setMenuAt] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   useDismiss(historyRef, historyOpen, () => setHistoryOpen(false));
+  const threadState = { running, messageCount: messages.length };
   const mood = derivePanelMood(messages, running, starting);
 
   function openMenu(button: HTMLButtonElement) {
@@ -41,7 +43,7 @@ export function AgentHeader() {
 
   return (
     <header className="ap-head">
-      <button className="ap-capsule ap-capsule-icon" title="New thread" aria-label="New thread" disabled={running} onClick={newThread}>
+      <button className="ap-capsule ap-capsule-icon" title={newThreadHint(threadState)} aria-label="New thread" disabled={!canStartNewThread(threadState)} onClick={newThread}>
         <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.7} />
       </button>
       <div className="ap-capsule ap-head-center">

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { agentApi } from "../features/agent-panel/model/agent-api";
 import type { AgentStatus, SessionInfo, SetupIssue } from "../features/agent-panel/model/agent-types";
 import { normalizeMessages } from "../features/agent-panel/model/legacy";
+import { canStartNewThread } from "../features/agent-panel/header/new-thread-rule";
 import { pickAgent } from "../features/agent-panel/model/setup";
 import type { AgentThread, ThreadSummary } from "../features/agent-panel/model/types";
 import { useAgentPrefsStore } from "./agent-prefs-store";
@@ -80,7 +81,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
   },
   newThread: () => {
     const current = get();
-    if (current.running) return;
+    if (!canStartNewThread({ running: current.running, messageCount: current.thread.messages.length })) return;
     closePrevious(current.thread.id);
     set({ thread: blankThread(), session: null, setupIssue: null, starting: false, exited: null });
   },
