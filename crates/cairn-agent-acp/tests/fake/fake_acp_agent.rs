@@ -105,6 +105,30 @@ impl Fake {
                 ask_permission("trash_node", "trash_node");
                 self.waiting_for = Some("permission");
             }
+            "mcp_read" => {
+                let call = json!({
+                    "toolCallId": "call-mcp-read",
+                    "title": "MCP Tool list_spaces",
+                    "kind": "execute",
+                    "status": "pending",
+                    "rawInput": { "ServerName": "cairn", "ToolName": "list_spaces", "Arguments": {} }
+                });
+                let options = json!([{ "optionId": "yes", "name": "Allow", "kind": "allow_once" }, { "optionId": "no", "name": "Reject", "kind": "reject_once" }]);
+                send(json!({ "jsonrpc": "2.0", "id": 901, "method": "session/request_permission", "params": { "sessionId": "fake-1", "toolCall": call, "options": options } }));
+                self.waiting_for = Some("permission");
+            }
+            "mcp_write" => {
+                let call = json!({
+                    "toolCallId": "call-mcp-write",
+                    "title": "MCP Tool create_page",
+                    "kind": "execute",
+                    "status": "pending",
+                    "rawInput": { "ServerName": "cairn", "ToolName": "create_page", "Arguments": { "space_id": 1, "title": "X" } }
+                });
+                let options = json!([{ "optionId": "yes", "name": "Allow", "kind": "allow_once" }, { "optionId": "no", "name": "Reject", "kind": "reject_once" }]);
+                send(json!({ "jsonrpc": "2.0", "id": 902, "method": "session/request_permission", "params": { "sessionId": "fake-1", "toolCall": call, "options": options } }));
+                self.waiting_for = Some("permission");
+            }
             "shell" => {
                 ask_permission("Run ls", "shell");
                 self.waiting_for = Some("permission");

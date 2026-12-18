@@ -11,6 +11,9 @@ pub fn run(shared: Arc<Shared>, incoming: mpsc::Receiver<Incoming>) {
         match message {
             Incoming::Notification { method, params } => notification(&shared, &method, &params),
             Incoming::Request { id, method, params } => request(&shared, id, &method, &params),
+            Incoming::Flush(done) => {
+                let _ = done.send(());
+            }
             Incoming::Closed(reason) => {
                 let reason = Some(reason).filter(|text| !text.is_empty());
                 shared.emit(vec![AgentEvent::Exited { reason }]);

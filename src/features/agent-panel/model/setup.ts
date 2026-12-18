@@ -77,20 +77,13 @@ export interface AuthMethodView {
 
 export function orderAuthMethods(agentId: string, methods: AuthMethod[]): AuthMethod[] {
   if (agentId !== "gemini") return methods;
-  return [...methods].sort((a, b) => {
-    const score = (id: string) => (id === "gemini-api-key" ? 0 : id === "oauth-personal" ? 1 : 2);
-    return score(a.id) - score(b.id);
-  });
+  const google = methods.filter((method) => method.id === "oauth-personal");
+  return google.length > 0 ? google : methods;
 }
 
-export function authMethodView(agentId: string, method: AuthMethod, secrets: AgentStatus["secrets"]): AuthMethodView {
-  if (agentId !== "gemini") return { id: method.id, label: method.name, primary: true };
-  if (method.id === "gemini-api-key") {
-    const hasKey = secrets.some((secret) => secret.name === "GEMINI_API_KEY" && secret.set);
-    return { id: method.id, label: "Use Gemini API key", primary: true, needsSecret: hasKey ? undefined : "GEMINI_API_KEY" };
+export function authMethodView(agentId: string, method: AuthMethod, _secrets: AgentStatus["secrets"]): AuthMethodView {
+  if (agentId === "gemini" && method.id === "oauth-personal") {
+    return { id: method.id, label: "Continue with Google", primary: true };
   }
-  if (method.id === "oauth-personal") {
-    return { id: method.id, label: "Google Cloud / Enterprise", primary: false };
-  }
-  return { id: method.id, label: method.name, primary: false };
+  return { id: method.id, label: method.name, primary: true };
 }

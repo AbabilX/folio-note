@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 fn only_claude_and_gemini_are_listed_for_now() {
     let ids: Vec<&str> = CATALOG.iter().map(|spec| spec.id).collect();
     assert_eq!(ids, ["claude", "gemini"]);
-    assert_eq!(find_spec("gemini").unwrap().acp_args, ["--acp"]);
+    assert_eq!(find_spec("gemini").unwrap().program, "agy");
+    assert_eq!(find_spec("gemini").unwrap().acp_args, ["acp"]);
+    assert!(find_spec("gemini").unwrap().env_secrets.is_empty());
     assert_eq!(find_spec("claude").unwrap().transport, Transport::ClaudeSdk);
     assert!(find_spec("cursor").is_none());
     for spec in CATALOG {
@@ -82,17 +84,11 @@ fn acp_sessions_get_cairn_mcp_and_the_prompt() {
         resume: Some("s9".into()),
         notes_access: cairn_agent_protocol::NotesAccess::new(false),
     };
-    let config = acp_config(find_spec("gemini").unwrap(), &request, "/bin/gemini".into(), vec![]);
-    assert_eq!(config.launch.args, ["--acp"]);
+    let config = acp_config(find_spec("gemini").unwrap(), &request, "/bin/agy".into(), vec![]);
+    assert_eq!(config.launch.args, ["acp"]);
+    assert_eq!(config.auth_method, None);
     assert_eq!(config.mcp_servers[0], cairn_mcp_server(Path::new("/bin/cairn-mcp"), Path::new("/data")));
     assert!(config.system_prompt.contains("Cairn"));
     assert_eq!(config.resume.as_deref(), Some("s9"));
-    let with_key = acp_config(
-        find_spec("gemini").unwrap(),
-        &request,
-        "/bin/gemini".into(),
-        vec![("GEMINI_API_KEY".into(), "secret".into())],
-    );
-    assert_eq!(with_key.auth_method.as_deref(), Some("gemini-api-key"));
     assert!(start_session(&SessionRequest { agent_id: "nope".into(), ..request }, std::sync::Arc::new(|_| {})).is_err());
 }

@@ -51,20 +51,19 @@ const CLAUDE: AgentSpec = AgentSpec {
 
 const GEMINI: AgentSpec = AgentSpec {
     id: "gemini",
-    name: "Gemini CLI",
-    description: "Gemini CLI over the Agent Client Protocol, with a Gemini API key or a Code Assist Enterprise account",
-    program: "gemini",
+    name: "Google Gemini",
+    description: "Your installed Antigravity CLI with your own Google sign-in, subscription, settings and newest Gemini models",
+    program: "agy",
     transport: Transport::Acp,
-    acp_args: &["--acp"],
+    acp_args: &["acp"],
     version_args: &["--version"],
     install: &[
-        InstallHint { label: "npm", command: "npm install -g @google/gemini-cli", recommended: true },
-        InstallHint { label: "Homebrew", command: "brew install gemini-cli", recommended: false },
+        InstallHint { label: "Install script", command: "curl -fsSL https://antigravity.google/cli/install.sh | bash", recommended: true },
     ],
-    login_command: "gemini",
-    setup: "Install Gemini CLI, then save a Gemini API key (GEMINI_API_KEY) in Cairn. Google Cloud / Enterprise accounts can save GOOGLE_CLOUD_PROJECT and log in with Google.",
-    docs_url: "https://geminicli.com/docs/",
-    env_secrets: &["GEMINI_API_KEY", "GOOGLE_CLOUD_PROJECT"],
+    login_command: "agy login",
+    setup: "Install Antigravity CLI, run `agy login` once in Terminal and sign in with your Google account. Cairn then uses that sign-in.",
+    docs_url: "https://antigravity.google/docs",
+    env_secrets: &[],
 };
 
 pub const CATALOG: [AgentSpec; 2] = [CLAUDE, GEMINI];

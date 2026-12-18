@@ -48,7 +48,6 @@ export function AgentSetupCard({ agent, session, active, issue, onSelect }: Agen
     setAuthBusy(null);
     if (!result.ok && result.error) {
       setAuthError(result.error);
-      if (agent.id === "gemini") openSecret("GEMINI_API_KEY");
     }
   }
 

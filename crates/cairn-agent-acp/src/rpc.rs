@@ -20,6 +20,7 @@ impl RpcError {
 pub enum Incoming {
     Notification { method: String, params: Value },
     Request { id: Value, method: String, params: Value },
+    Flush(mpsc::Sender<()>),
     Closed(String),
 }
 
@@ -35,6 +36,7 @@ pub struct RpcProcess {
     process: ChildProcess,
     next_id: AtomicU64,
     pending: Pending,
+    incoming_tx: mpsc::Sender<Incoming>,
 }
 
 impl RpcProcess {
@@ -42,7 +44,7 @@ impl RpcProcess {
         let (process, lines) = ChildProcess::spawn(spec)?;
         let pending: Pending = Arc::default();
         let (sender, receiver) = mpsc::channel();
-        let rpc = Arc::new(Self { process, next_id: AtomicU64::new(1), pending: pending.clone() });
+        let rpc = Arc::new(Self { process, next_id: AtomicU64::new(1), pending: pending.clone(), incoming_tx: sender.clone() });
         let tail = rpc.process.stderr_tail();
         std::thread::spawn(move || {
             for line in lines {
@@ -101,6 +103,13 @@ impl RpcProcess {
 
     pub fn stop(&self) {
         self.process.kill();
+    }
+
+    pub fn drain_incoming(&self) {
+        let (done_tx, done_rx) = mpsc::channel();
+        if self.incoming_tx.send(Incoming::Flush(done_tx)).is_ok() {
+            let _ = done_rx.recv_timeout(Duration::from_secs(2));
+        }
     }
 
     fn forget(&self, id: u64) {

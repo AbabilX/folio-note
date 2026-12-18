@@ -30,17 +30,7 @@ pub fn start_session(request: &SessionRequest, sink: EventSink) -> Result<Box<dy
     }
 }
 
-fn default_auth_method(spec: &AgentSpec, env: &[(String, String)]) -> Option<String> {
-    if spec.id != "gemini" {
-        return None;
-    }
-    let has_key = env.iter().any(|(key, value)| key == "GEMINI_API_KEY" && !value.is_empty())
-        || std::env::var_os("GEMINI_API_KEY").is_some_and(|value| !value.is_empty());
-    has_key.then(|| "gemini-api-key".to_string())
-}
-
 pub fn acp_config(spec: &AgentSpec, request: &SessionRequest, program: PathBuf, env: Vec<(String, String)>) -> AcpConfig {
-    let auth_method = default_auth_method(spec, &env);
     AcpConfig {
         agent_id: spec.id.into(),
         name: spec.name.into(),
@@ -50,7 +40,7 @@ pub fn acp_config(spec: &AgentSpec, request: &SessionRequest, program: PathBuf, 
             cwd: request.work_dir.clone(),
             env,
         },
-        auth_method,
+        auth_method: None,
         setup_hint: spec.setup.into(),
         mcp_servers: vec![cairn_mcp_server(&request.mcp_path, &request.data_dir)],
         system_prompt: CAIRN_SYSTEM_PROMPT.into(),

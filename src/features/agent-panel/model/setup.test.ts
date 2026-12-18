@@ -52,35 +52,25 @@ describe("agentName", () => {
 });
 
 describe("Gemini sign-in helpers", () => {
-  test("orders gemini-api-key first for Gemini", () => {
+  test("keeps only Continue with Google for Gemini when available", () => {
     const methods = [
-      { id: "oauth-personal", name: "Log in with Google" },
+      { id: "oauth-personal", name: "Continue with Google" },
       { id: "gemini-api-key", name: "Gemini API key" },
-      { id: "vertex-ai", name: "Vertex AI" },
+      { id: "agent-platform", name: "Enterprise" },
     ];
-    expect(orderAuthMethods("gemini", methods).map((m) => m.id)).toEqual(["gemini-api-key", "oauth-personal", "vertex-ai"]);
-    expect(orderAuthMethods("claude", methods).map((m) => m.id)).toEqual(["oauth-personal", "gemini-api-key", "vertex-ai"]);
+    expect(orderAuthMethods("gemini", methods).map((m) => m.id)).toEqual(["oauth-personal"]);
+    expect(orderAuthMethods("claude", methods).map((m) => m.id)).toEqual(["oauth-personal", "gemini-api-key", "agent-platform"]);
   });
 
-  test("maps Gemini auth methods and required secrets", () => {
-    const unset = [{ name: "GEMINI_API_KEY", set: false }];
-    const saved = [{ name: "GEMINI_API_KEY", set: true }];
-    expect(authMethodView("gemini", { id: "gemini-api-key", name: "Gemini API key" }, unset)).toMatchObject({
+  test("maps Gemini Google sign-in as primary without API key prompts", () => {
+    expect(authMethodView("gemini", { id: "oauth-personal", name: "Continue with Google" }, [])).toEqual({
+      id: "oauth-personal",
+      label: "Continue with Google",
       primary: true,
-      needsSecret: "GEMINI_API_KEY",
-    });
-    expect(authMethodView("gemini", { id: "gemini-api-key", name: "Gemini API key" }, saved)).toMatchObject({
-      primary: true,
-      needsSecret: undefined,
-    });
-    expect(authMethodView("gemini", { id: "oauth-personal", name: "Log in with Google" }, unset)).toMatchObject({
-      label: "Google Cloud / Enterprise",
-      primary: false,
     });
   });
 
-  test("describes secret vs non-secret env fields", () => {
-    expect(secretFieldMeta("GEMINI_API_KEY")).toMatchObject({ sensitive: true, defaultOpenWhenSignIn: true });
-    expect(secretFieldMeta("GOOGLE_CLOUD_PROJECT")).toMatchObject({ sensitive: false, defaultOpenWhenSignIn: false });
+  test("describes secret env fields cleanly", () => {
+    expect(secretFieldMeta("API_KEY")).toMatchObject({ sensitive: true, defaultOpenWhenSignIn: false });
   });
 });

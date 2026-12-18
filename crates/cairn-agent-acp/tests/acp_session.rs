@@ -88,6 +88,21 @@ fn auto_mode_approves_safe_cairn_writes_but_still_asks_before_trash() {
 }
 
 #[test]
+fn wrapped_agy_mcp_reads_auto_allow_and_writes_stay_blocked_when_read_only() {
+    let harness = start(false, vec![]);
+    harness.client.prompt("mcp_read").unwrap();
+    let read_events = harness.turn();
+    assert!(!read_events.iter().any(|e| matches!(e, AgentEvent::PermissionRequested { .. })));
+    assert!(text_of(&read_events).contains("permission:yes"));
+
+    harness.client.prompt("mcp_write").unwrap();
+    let write_events = harness.turn();
+    assert!(!write_events.iter().any(|e| matches!(e, AgentEvent::PermissionRequested { .. })));
+    assert!(write_events.iter().any(|e| matches!(e, AgentEvent::PermissionAutoDenied { tool, .. } if tool.cairn_tool.as_deref() == Some("create_page"))));
+    assert!(text_of(&write_events).contains("permission:no"));
+}
+
+#[test]
 fn cancel_ends_the_turn_and_withdraws_permissions() {
     let harness = start(true, vec![]);
     harness.client.prompt("wait").unwrap();

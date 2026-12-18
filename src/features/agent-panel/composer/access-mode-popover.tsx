@@ -40,7 +40,8 @@ export function AccessModePopover({ anchor, close }: AccessModePopoverProps) {
   }
 
   function pickMode(optionId: string, valueId: string) {
-    if (valueId === "acceptEdits" && !allowWrites) void toggleWrites(true);
+    const auto = valueId === "acceptEdits" || valueId === "accept-edits" || valueId === "auto" || valueId === "autoEdit";
+    if (auto && !allowWrites) void toggleWrites(true);
     void applyOption(optionId, valueId);
   }
 

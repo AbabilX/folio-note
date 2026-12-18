@@ -43,6 +43,7 @@ impl Shared {
         let shared = self.clone();
         std::thread::spawn(move || {
             let answer = shared.rpc.wait(pending, None);
+            shared.rpc.drain_incoming();
             shared.finish_turn(&key, answer);
         });
         Ok(())

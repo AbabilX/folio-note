@@ -1,7 +1,7 @@
 use crate::state::{PendingPermission, State};
 use crate::tool_map::{merge, names_of};
 use cairn_agent_protocol::{
-    AgentEvent, NotesAccess, OptionCategory, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolStatus,
+    AgentEvent, CAIRN_READ_TOOLS, NotesAccess, OptionCategory, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolStatus,
     is_auto_safe_cairn_call,
 };
 use serde_json::{Value, json};
@@ -43,7 +43,10 @@ pub fn decide(state: &mut State, access: &NotesAccess, rpc_id: Value, params: &V
         let event = AgentEvent::PermissionAutoDenied { tool, reason: reason.to_string() };
         return PermissionStep::Deny { reply: reject(&options), event };
     }
-    if access.allows_writes() && is_auto_mode(state) && is_auto_safe_cairn_call(tool.cairn_tool.as_deref(), tool.input.as_ref()) {
+    let is_cairn_read = tool.cairn_tool.as_deref().is_some_and(|name| CAIRN_READ_TOOLS.contains(&name));
+    if is_cairn_read
+        || (access.allows_writes() && is_auto_mode(state) && is_auto_safe_cairn_call(tool.cairn_tool.as_deref(), tool.input.as_ref()))
+    {
         if let Some(reply) = allow_once(&options) {
             return PermissionStep::Reply(reply);
         }
