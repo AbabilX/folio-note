@@ -1,10 +1,27 @@
 import { NodeViewContent, NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
+import { useState } from "react";
+import { MermaidPreview } from "../mermaid/mermaid-preview";
 import { languageChoices } from "./code-languages";
 
 export function CodeBlockView({ node, updateAttributes, editor }: ReactNodeViewProps) {
   const language = (node.attrs.language as string | null) || "";
+  const isDiagram = language === "mermaid";
+  const source = node.textContent;
+  const [editingSource, setEditingSource] = useState(() => !source.trim());
+  const showDiagram = isDiagram && !editingSource && source.trim() !== "";
   return (
-    <NodeViewWrapper className="code-block">
+    <NodeViewWrapper className="code-block" data-diagram={showDiagram ? "shown" : undefined}>
+      {isDiagram && (
+        <button
+          type="button"
+          className="mermaid-toggle"
+          contentEditable={false}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => setEditingSource(!editingSource)}
+        >
+          {editingSource ? "Show diagram" : "Edit source"}
+        </button>
+      )}
       <select
         className="code-block-language"
         contentEditable={false}
@@ -20,6 +37,7 @@ export function CodeBlockView({ node, updateAttributes, editor }: ReactNodeViewP
           </option>
         ))}
       </select>
+      {isDiagram && source.trim() !== "" && <MermaidPreview source={source} onEdit={() => setEditingSource(true)} />}
       <pre>
         <NodeViewContent<"code"> as="code" className={language ? `language-${language}` : undefined} />
       </pre>

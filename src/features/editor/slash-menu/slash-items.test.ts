@@ -39,4 +39,11 @@ describe("filterSlashItems", () => {
     expect(filterSlashItems("contents").map((item) => item.id)).toContain("toc");
     expect(filterSlashItems("outline").map((item) => item.id)).toContain("toc");
   });
+
+  test("finds the new blocks by their common names", () => {
+    expect(filterSlashItems("toggle").map((item) => item.id)).toContain("toggle");
+    expect(filterSlashItems("latex").map((item) => item.id)).toEqual(["mathBlock", "mathInline"]);
+    expect(filterSlashItems("mermaid").map((item) => item.id)).toEqual(["mermaid"]);
+    expect(filterSlashItems("columns").map((item) => item.id)).toEqual(["columns2", "columns3"]);
+  });
 });

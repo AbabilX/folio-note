@@ -7,9 +7,12 @@ import StarterKit from "@tiptap/starter-kit";
 import { TaskList } from "@tiptap/extension-task-list";
 import { TaskItem } from "@tiptap/extension-task-item";
 import { TableKit } from "@tiptap/extension-table";
-import { Highlight } from "@tiptap/extension-highlight";
 import { Node } from "@tiptap/core";
 import { cleanCaption, readAttachmentHref } from "../../../src/features/editor/attachment-node/attachment-markdown";
+import { ColumnNode, ColumnsNode, FolioDocument } from "../../../src/features/editor/columns/columns-schema";
+import { MathBlockNode, MathInlineNode } from "../../../src/features/editor/math/math-schema";
+import { ColorHighlight, TextColorMark } from "../../../src/features/editor/text-color/color-marks";
+import { ToggleNode, ToggleSummaryNode } from "../../../src/features/editor/toggle-block/toggle-schema";
 
 const AttachmentNode = Node.create({
   name: "attachment",
@@ -29,13 +32,21 @@ const knownAttachments: Record<string, JSONContent["attrs"]> = {
 };
 
 const extensions = [
-  StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
+  StarterKit.configure({ document: false, link: { openOnClick: false, autolink: true } }),
+  FolioDocument,
   TaskList,
   TaskItem.configure({ nested: true }),
   TableKit.configure({ table: { resizable: false } }),
-  Highlight,
+  ColorHighlight,
+  TextColorMark,
   AttachmentNode,
   CalloutNode,
+  ToggleNode,
+  ToggleSummaryNode,
+  MathInlineNode,
+  MathBlockNode,
+  ColumnsNode,
+  ColumnNode,
 ];
 
 const manager = new MarkdownManager({ extensions });

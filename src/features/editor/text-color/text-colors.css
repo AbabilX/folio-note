@@ -1,0 +1,104 @@
+:root {
+  --swatch-gray: #787774;
+  --swatch-brown: #9f6b53;
+  --swatch-orange: #d9730d;
+  --swatch-yellow: #cb912f;
+  --swatch-green: #448361;
+  --swatch-blue: #337ea9;
+  --swatch-purple: #9065b0;
+  --swatch-red: #d44c47;
+}
+
+.text-color[data-color="gray"] { --picked: var(--swatch-gray); }
+.text-color[data-color="brown"] { --picked: var(--swatch-brown); }
+.text-color[data-color="orange"] { --picked: var(--swatch-orange); }
+.text-color[data-color="yellow"] { --picked: var(--swatch-yellow); }
+.text-color[data-color="green"] { --picked: var(--swatch-green); }
+.text-color[data-color="blue"] { --picked: var(--swatch-blue); }
+.text-color[data-color="purple"] { --picked: var(--swatch-purple); }
+.text-color[data-color="red"] { --picked: var(--swatch-red); }
+
+.text-color[data-color] {
+  color: color-mix(in srgb, var(--picked) 80%, var(--text));
+}
+
+mark[data-color="gray"] { --picked: var(--swatch-gray); }
+mark[data-color="brown"] { --picked: var(--swatch-brown); }
+mark[data-color="orange"] { --picked: var(--swatch-orange); }
+mark[data-color="yellow"] { --picked: var(--swatch-yellow); }
+mark[data-color="green"] { --picked: var(--swatch-green); }
+mark[data-color="blue"] { --picked: var(--swatch-blue); }
+mark[data-color="purple"] { --picked: var(--swatch-purple); }
+mark[data-color="red"] { --picked: var(--swatch-red); }
+
+.page-body .ProseMirror mark[data-color],
+#folio-print-root mark[data-color] {
+  background: color-mix(in srgb, var(--picked) 24%, transparent);
+  color: inherit;
+}
+
+.color-picker {
+  position: relative;
+  display: inline-flex;
+}
+
+.color-palette {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 40;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.color-row-label {
+  width: 78px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.color-swatch[data-color="gray"] { --picked: var(--swatch-gray); }
+.color-swatch[data-color="brown"] { --picked: var(--swatch-brown); }
+.color-swatch[data-color="orange"] { --picked: var(--swatch-orange); }
+.color-swatch[data-color="yellow"] { --picked: var(--swatch-yellow); }
+.color-swatch[data-color="green"] { --picked: var(--swatch-green); }
+.color-swatch[data-color="blue"] { --picked: var(--swatch-blue); }
+.color-swatch[data-color="purple"] { --picked: var(--swatch-purple); }
+.color-swatch[data-color="red"] { --picked: var(--swatch-red); }
+
+.color-swatch-textColor {
+  background: color-mix(in srgb, var(--picked) 80%, var(--text));
+}
+
+.color-swatch-highlight {
+  background: color-mix(in srgb, var(--picked) 24%, var(--surface));
+}
+
+.color-swatch-none {
+  background: linear-gradient(135deg, var(--surface) 45%, var(--danger) 47%, var(--danger) 53%, var(--surface) 55%);
+}
+
+.color-swatch[data-active="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

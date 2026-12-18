@@ -1,0 +1,55 @@
+.toggle-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 4px 0;
+}
+
+.toggle-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.toggle-button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.toggle-button svg {
+  transition: transform 0.15s ease;
+}
+
+.toggle-block[data-open] > .toggle-button svg {
+  transform: rotate(90deg);
+}
+
+.toggle-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle-summary {
+  display: block;
+  font-weight: 600;
+}
+
+.toggle-summary:has(> br:only-child)::before {
+  content: "Toggle";
+  float: left;
+  height: 0;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.toggle-block:not([data-open]) > .toggle-content > :not(:first-child) {
+  display: none;
+}

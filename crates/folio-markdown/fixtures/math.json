@@ -1,0 +1,49 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Inline "
+        },
+        {
+          "type": "mathInline",
+          "attrs": {
+            "latex": "x^2 + y^2"
+          }
+        },
+        {
+          "type": "text",
+          "text": " and money $5 or $10."
+        }
+      ]
+    },
+    {
+      "type": "mathBlock",
+      "attrs": {
+        "latex": "\\int_0^1 x\\,dx"
+      }
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Display "
+        },
+        {
+          "type": "mathInline",
+          "attrs": {
+            "latex": "a+b"
+          }
+        },
+        {
+          "type": "text",
+          "text": " inside text."
+        }
+      ]
+    }
+  ]
+}

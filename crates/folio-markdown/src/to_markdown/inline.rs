@@ -14,7 +14,7 @@ pub enum Context {
 struct Writer {
     out: String,
     open_marks: Vec<Mark>,
-    opened_with: Vec<&'static str>,
+    opened_with: Vec<String>,
     escaper: Escaper,
     context: Context,
 }
@@ -26,6 +26,7 @@ pub fn render_inline(nodes: &[Value], context: Context) -> String {
     for index in 0..items.len() {
         match &items[index] {
             Item::Break => writer.write_break(),
+            Item::Math(latex) => writer.write_math(latex),
             Item::Text { text, marks, code } => writer.write_text(&items, index, text, marks, *code),
         }
     }
@@ -51,6 +52,18 @@ impl Writer {
         } else {
             self.out.push(' ');
         }
+    }
+
+    fn write_math(&mut self, latex: &str) {
+        if latex.is_empty() {
+            return;
+        }
+        self.close_until(0);
+        let latex = if matches!(self.context, Context::Normal) { latex.to_string() } else { latex.replace(['\n', '\r'], " ") };
+        self.out.push('$');
+        self.out.push_str(&latex);
+        self.out.push('$');
+        self.escaper.at_line_start = false;
     }
 
     fn write_text(&mut self, items: &[Item], index: usize, text: &str, marks: &[Mark], code: bool) {
@@ -79,7 +92,7 @@ impl Writer {
         opening_now.sort_by_key(|mark| (std::cmp::Reverse(run_length(items, index, mark)), mark.rank()));
         for mark in opening_now {
             let delimiter = opening(mark, self.out.chars().next_back());
-            self.out.push_str(delimiter);
+            self.out.push_str(&delimiter);
             self.opened_with.push(delimiter);
             self.escaper.at_line_start = false;
             self.open_marks.push(mark.clone());
@@ -94,7 +107,7 @@ impl Writer {
         while self.open_marks.len() > keep {
             let mark = self.open_marks.pop().unwrap();
             let delimiter = self.opened_with.pop().unwrap_or_default();
-            self.out.push_str(&closing(&mark, delimiter));
+            self.out.push_str(&closing(&mark, &delimiter));
         }
     }
 

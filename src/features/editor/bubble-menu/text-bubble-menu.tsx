@@ -14,6 +14,7 @@ import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useLayoutStore } from "../../../stores/layout-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { trimExcerpt } from "../../agent-panel/model/selection-context";
+import { ColorPaletteButton } from "../text-color/color-palette";
 
 type MarkName = "bold" | "italic" | "strike" | "code" | "highlight";
 
@@ -77,6 +78,7 @@ export function TextBubbleMenu({ editor, pageId }: { editor: Editor; pageId: num
             <HugeiconsIcon icon={button.icon} size={16} strokeWidth={1.8} />
           </button>
         ))}
+      {state.canFormat && <ColorPaletteButton editor={editor} />}
       {state.canFormat && showAgent && <span className="bubble-divider" aria-hidden="true" />}
       {showAgent && (
         <button

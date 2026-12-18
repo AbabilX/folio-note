@@ -1,6 +1,6 @@
 use super::escape::{Escaper, link_destination, link_title, longest_run};
 use super::inline::{Context, render_inline};
-use super::{lists, tables};
+use super::{layout_blocks, lists, tables};
 use crate::image_layout;
 use crate::node;
 use serde_json::Value;
@@ -47,6 +47,9 @@ fn render_block(block: &Value, alternate: bool) -> String {
         "horizontalRule" => "---".into(),
         "table" => tables::render_table(block),
         "attachment" => attachment(block),
+        "details" => layout_blocks::toggle(block),
+        "mathBlock" => layout_blocks::math_block(block),
+        "columns" => layout_blocks::columns(block),
         "text" | "hardBreak" => render_inline(std::slice::from_ref(block), Context::Normal),
         _ => render_blocks(node::children(block), false),
     }

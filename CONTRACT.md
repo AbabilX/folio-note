@@ -22,6 +22,12 @@ Shared by every part of the app. Change it only together with both sides.
 - Page version: `{ id, page_id, title, source: "you"|"agent", created_at }` (body via get_version). Saved on a page save when the newest version is 10+ minutes old, always before and after an MCP write, and before a restore. Empty bodies and unchanged bodies are not saved. Newest 100 per page are kept.
 - Page links: `folio://page/<id>`; clicking one inside a page opens that page.
 - Page body: TipTap JSON, stored as a string, max 5 MB. `{ id, title, content: string }` ("" = empty page).
+- Page markdown (what agents read and write; TipTap `@tiptap/markdown` and `crates/folio-markdown` agree, checked by the golden fixtures):
+  - Toggle (`details` = `detailsSummary` + blocks): `<details><summary>Title</summary>`, blank line, content, blank line, `</details>`. Summary is plain text (`&amp; &lt; &gt;` escaped). Open/closed is view-only; toggles nest and may sit in lists and quotes.
+  - Math: inline `$x^2$` (`mathInline`, attr `latex`), block `$$` on its own lines (`mathBlock`). A paragraph that is only `$$…$$` is a block. A literal dollar is written `\$`. Rendered with KaTeX (`trust: false`); bad TeX shows its source in red.
+  - Diagram: a ```` ```mermaid ```` code block. Drawn by Mermaid (lazy loaded, `securityLevel: "strict"`), source behind "Edit source".
+  - Columns (`columns` = 2–3 `column`, each blocks; top level only): `::::columns`, then per column `:::column` … `:::`, then `::::`. Other counts or an unclosed layout stay plain text. Text lines starting `:::` are written `\:::`.
+  - Colours: `<span data-color="red">text</span>` (`textColor` mark) and `<mark data-color="yellow">text</mark>` (`highlight` with `color`; plain `==text==` has `color: null`). Colours: gray, brown, orange, yellow, green, blue, purple, red. Any other tag, colour or attribute is plain text, never HTML.
 - Attachment: `{ id: string (sha256 hex), name, mime, size, kind: "image"|"pdf"|"sheet"|"other", path: string (absolute file path) }`
   - Stored once at `<app data>/files/<sha256>.<ext>`, same bytes = same id. Max 200 MB.
   - Shown in the webview with `convertFileSrc(path)` (asset protocol, scope = that folder only).

@@ -35,7 +35,7 @@ fn push_part(result: &mut Vec<Piece>, piece: &Piece, start: usize, end: usize, i
     }
     let mut part = piece.with_text(&piece.text[start..end]);
     if inside {
-        part.marks.push(Mark::Highlight);
+        part.marks.push(Mark::Highlight { color: None });
     }
     result.push(part);
 }

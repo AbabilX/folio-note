@@ -4,6 +4,7 @@ use serde_json::Value;
 
 pub enum Item {
     Text { text: String, marks: Vec<Mark>, code: bool },
+    Math(String),
     Break,
 }
 
@@ -11,6 +12,7 @@ impl Item {
     pub fn marks(&self) -> Option<&[Mark]> {
         match self {
             Item::Text { marks, .. } => Some(marks),
+            Item::Math(_) => Some(&[]),
             Item::Break => None,
         }
     }
@@ -19,8 +21,12 @@ impl Item {
 pub fn collect_items(nodes: &[Value]) -> Vec<Item> {
     let mut items: Vec<Item> = Vec::new();
     for inline in nodes {
-        if node::kind(inline) == "hardBreak" {
-            items.push(Item::Break);
+        match node::kind(inline) {
+            "hardBreak" => items.push(Item::Break),
+            "mathInline" => items.push(Item::Math(node::attr_str(inline, "latex").unwrap_or("").trim().to_string())),
+            _ => {}
+        }
+        if node::kind(inline) != "text" {
             continue;
         }
         let text = node::text_value(inline);

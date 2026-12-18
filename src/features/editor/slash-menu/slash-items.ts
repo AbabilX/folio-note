@@ -1,16 +1,22 @@
 import {
+  ArrowRight01Icon,
   Attachment01Icon,
   BulbIcon,
   CheckListIcon,
+  FlowchartIcon,
+  FunctionIcon,
   Heading01Icon,
   Heading02Icon,
   Heading03Icon,
   Image01Icon,
+  Layout3ColumnIcon,
+  LayoutTwoColumnIcon,
   LeftToRightListBulletIcon,
   LeftToRightListNumberIcon,
   MinusSignIcon,
   QuoteDownIcon,
   SourceCodeIcon,
+  SquareRootSquareIcon,
   Table01Icon,
   TableOfContentsIcon,
   TextIcon,
@@ -32,7 +38,13 @@ export type SlashItemId =
   | "callout"
   | "image"
   | "file"
-  | "toc";
+  | "toc"
+  | "toggle"
+  | "mathBlock"
+  | "mathInline"
+  | "mermaid"
+  | "columns2"
+  | "columns3";
 
 export interface SlashItem {
   id: SlashItemId;
@@ -70,6 +82,12 @@ export const SLASH_ITEMS: SlashItem[] = [
     icon: TableOfContentsIcon,
     keywords: ["toc", "contents", "outline", "index"],
   },
+  { id: "toggle", title: "Toggle", hint: "Content you can fold away", icon: ArrowRight01Icon, keywords: ["collapse", "details", "fold", "dropdown"] },
+  { id: "mathBlock", title: "Math equation", hint: "A formula on its own line", icon: SquareRootSquareIcon, keywords: ["latex", "katex", "formula", "tex"] },
+  { id: "mathInline", title: "Inline math", hint: "A formula inside the text", icon: FunctionIcon, keywords: ["latex", "katex", "formula", "tex"] },
+  { id: "mermaid", title: "Diagram", hint: "Mermaid flowchart or chart", icon: FlowchartIcon, keywords: ["mermaid", "flowchart", "chart", "graph"] },
+  { id: "columns2", title: "2 columns", hint: "Side by side blocks", icon: LayoutTwoColumnIcon, keywords: ["columns", "layout", "side"] },
+  { id: "columns3", title: "3 columns", hint: "Three side by side", icon: Layout3ColumnIcon, keywords: ["columns", "layout", "side"] },
 ];
 
 function matches(item: SlashItem, query: string): boolean {

@@ -3,9 +3,11 @@ mod common;
 use folio_markdown::{doc_to_markdown, doc_to_text};
 use common::parse;
 
-const PIECES: [&str; 32] = [
+const PIECES: [&str; 40] = [
     "*", "**", "_", "~~", "==", "`", "```", "[", "]", "(", ")", "![", "<u>", "</u>", "<div>", "|", "\\", "#", "> ", "- ", "1. ",
     "- [ ] ", "\n", "\n\n", "  ", "\t", "https://x.io", "www.a.b", "💡 ", "বাংলা", "&nbsp;", "word",
+    "$", "$$", "<details><summary>s</summary>\n\n", "</details>\n\n", "::::columns\n", ":::column\n", ":::\n",
+    "<span data-color=\"red\">",
 ];
 
 fn random_markdown(seed: &mut u64) -> String {

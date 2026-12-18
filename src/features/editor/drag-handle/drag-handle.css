@@ -1,0 +1,44 @@
+.page-body {
+  position: relative;
+}
+
+.block-handle {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-3);
+  cursor: grab;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.block-handle[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.block-handle:hover {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.block-handle:active {
+  cursor: grabbing;
+}
+
+.block-menu {
+  min-width: 200px;
+}
+
+.block-menu-label {
+  padding: 6px 10px 2px;
+  color: var(--text-3);
+  font-size: 12px;
+}

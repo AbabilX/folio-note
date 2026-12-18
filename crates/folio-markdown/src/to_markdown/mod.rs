@@ -2,6 +2,7 @@ mod blocks;
 mod escape;
 mod inline;
 mod inline_items;
+mod layout_blocks;
 mod lists;
 mod marks;
 mod tables;

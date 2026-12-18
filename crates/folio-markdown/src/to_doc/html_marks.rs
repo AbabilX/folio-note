@@ -1,40 +1,68 @@
 use super::pieces::{Piece, PieceKind};
+use crate::colors::is_color_name;
 use crate::mark::Mark;
 
-pub fn resolve(pieces: Vec<Piece>) -> Vec<Piece> {
-    let mut open_positions: Vec<usize> = Vec::new();
-    let mut pairs: Vec<(usize, usize)> = Vec::new();
+pub fn tag_piece(html: &str) -> Option<PieceKind> {
+    let lower = html.to_ascii_lowercase();
+    match lower.as_str() {
+        "<u>" => return Some(PieceKind::TagOpen(Mark::Underline)),
+        "</u>" => return Some(PieceKind::TagClose("u")),
+        "</span>" if html == lower => return Some(PieceKind::TagClose("span")),
+        "</mark>" if html == lower => return Some(PieceKind::TagClose("mark")),
+        _ => {}
+    }
+    if let Some(color) = colored_tag(html, "<span data-color=\"") {
+        return Some(PieceKind::TagOpen(Mark::TextColor { color }));
+    }
+    colored_tag(html, "<mark data-color=\"").map(|color| PieceKind::TagOpen(Mark::Highlight { color: Some(color) }))
+}
+
+fn colored_tag(html: &str, prefix: &str) -> Option<String> {
+    let color = html.strip_prefix(prefix)?.strip_suffix("\">")?;
+    is_color_name(color).then(|| color.to_string())
+}
+
+fn matched_pairs(pieces: &[Piece]) -> Vec<(usize, usize)> {
+    let mut open: Vec<(usize, &str)> = Vec::new();
+    let mut pairs = Vec::new();
     for (index, piece) in pieces.iter().enumerate() {
-        match piece.kind {
-            PieceKind::UnderlineOpen => open_positions.push(index),
-            PieceKind::UnderlineClose => {
-                if let Some(open) = open_positions.pop() {
-                    pairs.push((open, index));
+        match &piece.kind {
+            PieceKind::TagOpen(mark) => open.push((index, mark.html_tag().unwrap_or(""))),
+            PieceKind::TagClose(tag) => {
+                if let Some(position) = open.iter().rposition(|(_, open_tag)| open_tag == tag) {
+                    pairs.push((open.remove(position).0, index));
                 }
             }
             _ => {}
         }
     }
-    let mut depth_change = vec![0i32; pieces.len() + 1];
-    let mut matched = vec![false; pieces.len()];
+    pairs
+}
+
+pub fn resolve(pieces: Vec<Piece>) -> Vec<Piece> {
+    let pairs = matched_pairs(&pieces);
+    let mut closes_at: Vec<Option<usize>> = vec![None; pieces.len()];
+    let mut is_close = vec![false; pieces.len()];
     for (open, close) in pairs {
-        depth_change[open] += 1;
-        depth_change[close] -= 1;
-        matched[open] = true;
-        matched[close] = true;
+        closes_at[open] = Some(close);
+        is_close[close] = true;
     }
-    let mut depth = 0;
+    let mut active: Vec<(Mark, usize)> = Vec::new();
     let mut result = Vec::with_capacity(pieces.len());
     for (index, mut piece) in pieces.into_iter().enumerate() {
-        depth += depth_change[index];
-        if matched[index] {
+        active.retain(|(_, close)| *close != index);
+        if let (Some(close), PieceKind::TagOpen(mark)) = (closes_at[index], &piece.kind) {
+            active.push((mark.clone(), close));
             continue;
         }
-        if matches!(piece.kind, PieceKind::UnderlineOpen | PieceKind::UnderlineClose) {
+        if is_close[index] {
+            continue;
+        }
+        if matches!(piece.kind, PieceKind::TagOpen(_) | PieceKind::TagClose(_)) {
             piece.kind = PieceKind::Text;
         }
-        if depth > 0 {
-            piece.marks.push(Mark::Underline);
+        if !matches!(piece.kind, PieceKind::Math { .. }) {
+            piece.marks.extend(active.iter().map(|(mark, _)| mark.clone()));
         }
         result.push(piece);
     }

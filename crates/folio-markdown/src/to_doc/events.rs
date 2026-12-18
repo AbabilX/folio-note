@@ -1,5 +1,5 @@
 use super::builder::{Builder, Frame, TextBlock};
-use super::{lists, special_blocks};
+use super::{lists, special_blocks, toggles};
 use crate::mark::Mark;
 use pulldown_cmark::{CodeBlockKind, Event, LinkType, Tag, TagEnd};
 
@@ -31,9 +31,9 @@ pub fn handle(builder: &mut Builder, event: Event, source_slice: &str, after_bac
                 item.checked = Some(checked);
             }
         }
-        Event::FootnoteReference(text) | Event::InlineMath(text) | Event::DisplayMath(text) => {
-            builder.inline().push_text(&text, false)
-        }
+        Event::InlineMath(latex) => builder.inline().push_math(&latex, false),
+        Event::DisplayMath(latex) => builder.inline().push_math(&latex, true),
+        Event::FootnoteReference(text) => builder.inline().push_text(&text, false),
     }
 }
 
@@ -88,6 +88,7 @@ fn end(builder: &mut Builder, tag: TagEnd) {
         TagEnd::Paragraph | TagEnd::Heading(_) | TagEnd::TableCell => builder.finish_text_block(),
         TagEnd::BlockQuote(_) | TagEnd::List(_) | TagEnd::Item | TagEnd::Table => {
             builder.flush_automatic_paragraph();
+            builder.close_open_toggles();
             close_frame(builder);
         }
         TagEnd::TableHead | TagEnd::TableRow => {
@@ -114,6 +115,7 @@ pub fn close_frame(builder: &mut Builder) {
             _ => item.blocks.into_iter().for_each(|block| builder.append_block(block)),
         },
         Some(Frame::Table(table)) => builder.append_block(table.into_node()),
+        Some(Frame::Toggle(toggle)) => builder.append_block(toggles::toggle_node(toggle)),
         Some(Frame::Doc(blocks)) => builder.frames.push(Frame::Doc(blocks)),
         Some(Frame::Transparent) | None => {}
     }

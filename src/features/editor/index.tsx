@@ -5,6 +5,7 @@ import { useTreeStore } from "../../stores/tree-store";
 import { AgentChangeBanner, ChangedPill, useLivePageSync } from "../live-sync";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
+import { BlockMenu } from "./drag-handle/block-menu";
 import { FindBar } from "./find-replace";
 import { usePageEditor } from "./hooks/use-page-editor";
 import { PageHeader } from "./page-header";
@@ -54,6 +55,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
       </div>
       <TextBubbleMenu editor={editor} pageId={pageId} />
       <SlashMenu editor={editor} />
+      <BlockMenu editor={editor} />
       <MentionMenu editor={editor} />
       <input {...inputProps} />
       {live.changedSpot && <ChangedPill spot={live.changedSpot} onDone={live.clearChangedSpot} />}

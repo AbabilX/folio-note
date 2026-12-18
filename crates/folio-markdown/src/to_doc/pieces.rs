@@ -7,8 +7,9 @@ pub enum PieceKind {
     Text,
     Code,
     Break,
-    UnderlineOpen,
-    UnderlineClose,
+    Math { display: bool },
+    TagOpen(Mark),
+    TagClose(&'static str),
 }
 
 #[derive(Clone, Debug)]
@@ -85,6 +86,11 @@ pub fn into_nodes(pieces: Vec<Piece>) -> Vec<Value> {
             PieceKind::Break => {
                 flush(&mut nodes, &mut result);
                 result.push(json!({"type": "hardBreak"}));
+                continue;
+            }
+            PieceKind::Math { .. } => {
+                flush(&mut nodes, &mut result);
+                result.push(json!({"type": "mathInline", "attrs": {"latex": piece.text}}));
                 continue;
             }
             PieceKind::Code => marks.push(Mark::Code),

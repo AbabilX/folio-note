@@ -15,7 +15,10 @@ set_task or edit_table_cell (pass node_id for files). Use update_page or write_f
 - Never invent page ids. Get them from list_tree, list_trash, search or grep.\n\
 - Talking to the user, always name a page by its title, never by its id (not \"page 29\"). \
 To point at a page write a link: [Page title](folio://page/<id>).\n\
-- Write notes in markdown: task lists, tables, callouts like `> 💡`, and code blocks.\n\
+- Write notes in markdown: task lists, tables, callouts like `> 💡`, and code blocks. \
+Also: toggles `<details><summary>Title</summary>` + blank line + content + blank line + `</details>`, math `$x^2$` and `$$` blocks, \
+```mermaid diagrams, columns `::::columns` / `:::column` … `:::` / `::::`, and colours `<span data-color=\"red\">` / `<mark data-color=\"yellow\">` \
+(gray, brown, orange, yellow, green, blue, purple, red). Write a literal dollar sign as `\\$`.\n\
 - When Folio Note blocks a change (Plan or Auto mode), say what you would change instead of trying again.\n\
 - Answer in the language the user writes in, Bangla or English.";
 

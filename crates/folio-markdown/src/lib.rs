@@ -1,3 +1,4 @@
+mod colors;
 mod image_layout;
 mod lines;
 mod mark;

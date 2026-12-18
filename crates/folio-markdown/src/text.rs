@@ -10,7 +10,8 @@ pub fn convert(doc: &Value) -> String {
 
 fn collect(block: &Value, lines: &mut Vec<String>) {
     let text = match node::kind(block) {
-        "paragraph" | "heading" | "callout" | "codeBlock" => inline_text(node::children(block)),
+        "paragraph" | "heading" | "callout" | "codeBlock" | "detailsSummary" => inline_text(node::children(block)),
+        "mathBlock" => node::attr_str(block, "latex").unwrap_or("").to_string(),
         "text" => node::text_value(block).to_string(),
         "attachment" => attachment_text(block),
         _ => {
@@ -28,6 +29,7 @@ fn inline_text(nodes: &[Value]) -> String {
         .iter()
         .map(|inline| match node::kind(inline) {
             "hardBreak" => "\n",
+            "mathInline" => node::attr_str(inline, "latex").unwrap_or(""),
             _ => node::text_value(inline),
         })
         .collect()

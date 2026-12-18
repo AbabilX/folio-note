@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/react";
+import { renderMathIn } from "../../editor/math/render-latex";
 import { fillAttachments } from "./print-attachments";
 import "./print.css";
 
@@ -40,7 +41,7 @@ export async function printPage(editor: Editor, title: string, fileName: string)
   removePrintView();
   const root = buildPrintView(editor, title.trim() || "Untitled");
   document.body.append(root);
-  await fillAttachments(root);
+  await Promise.all([fillAttachments(root), renderMathIn(root)]);
   restoreTitle = document.title;
   document.title = fileName;
   await window.print();

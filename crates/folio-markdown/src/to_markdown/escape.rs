@@ -1,4 +1,4 @@
-const ALWAYS_ESCAPED: &str = "\\*_[]`~<|";
+const ALWAYS_ESCAPED: &str = "\\*_[]`~<|$";
 const ESCAPED_AT_LINE_START: &str = "#>+-=";
 
 pub struct Escaper {
@@ -54,6 +54,7 @@ fn needs_escape(characters: &[char], index: usize, line_start: bool) -> bool {
         _ if line_start && ESCAPED_AT_LINE_START.contains(character) => true,
         '&' => next.is_some_and(|after| after.is_ascii_alphanumeric() || after == '#'),
         '=' => previous.is_none_or(|before| before == '=') || next.is_none_or(|after| after == '='),
+        ':' if line_start => starts_with(&characters[index + 1..], "::"),
         ':' => ends_with(&characters[..index], "http") && starts_with(&characters[index + 1..], "//"),
         '.' => ends_with(&characters[..index], "www"),
         '#' => characters[index..].iter().all(|rest| *rest == '#') && previous.is_none_or(|before| before == ' '),

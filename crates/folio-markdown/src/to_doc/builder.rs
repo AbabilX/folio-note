@@ -1,5 +1,5 @@
 use super::inline::InlineCollector;
-use super::{lists, special_blocks, tables};
+use super::{lists, special_blocks, tables, toggles};
 use crate::AttachmentInfo;
 use crate::node;
 use pulldown_cmark::Alignment;
@@ -13,6 +13,7 @@ pub enum Frame {
     List(lists::ListFrame),
     Item(lists::ItemFrame),
     Table(tables::TableFrame),
+    Toggle(toggles::ToggleFrame),
     Transparent,
 }
 
@@ -46,6 +47,7 @@ impl<'a> Builder<'a> {
                 Frame::Transparent | Frame::Table(_) => continue,
                 Frame::Doc(blocks) | Frame::Quote(blocks) => return blocks.push(block),
                 Frame::Item(item) => return item.blocks.push(block),
+                Frame::Toggle(toggle) => return toggle.blocks.push(block),
                 Frame::List(list) => return list.items.push(lists::ItemFrame { checked: None, blocks: vec![block] }),
             }
         }
@@ -71,16 +73,19 @@ impl<'a> Builder<'a> {
 
     pub fn finish_text_block(&mut self) {
         let Some((kind, collector)) = self.text_block.take() else { return };
-        let content = collector.finish();
         match kind {
+            TextBlock::Paragraph { automatic: false } if collector.single_display_math().is_some() => {
+                let latex = collector.single_display_math().unwrap_or_default();
+                self.append_block(node::block_with_attrs("mathBlock", json!({"latex": latex}), vec![]));
+            }
             TextBlock::Paragraph { .. } => {
-                let paragraph = special_blocks::paragraph(content, self.find_attachment);
+                let paragraph = special_blocks::paragraph(collector.finish(), self.find_attachment);
                 self.append_block(paragraph);
             }
-            TextBlock::Heading(level) => self.append_block(node::block_with_attrs("heading", json!({"level": level}), content)),
+            TextBlock::Heading(level) => self.append_block(node::block_with_attrs("heading", json!({"level": level}), collector.finish())),
             TextBlock::Cell => {
                 if let Some(Frame::Table(table)) = self.frames.last_mut() {
-                    table.add_cell(node::block("paragraph", content));
+                    table.add_cell(node::block("paragraph", collector.finish()));
                 }
             }
         }
@@ -102,20 +107,38 @@ impl<'a> Builder<'a> {
 
     pub fn finish_html_block(&mut self) {
         let Some(html) = self.html_block.take() else { return };
+        if self.open_or_close_toggle(&html) {
+            return;
+        }
         let html = html.trim_end_matches(['\n', '\r']);
         let content = if html.is_empty() { vec![] } else { vec![node::text(html, &[])] };
         self.append_block(node::block("paragraph", content));
     }
 
-    pub fn finish(mut self) -> Value {
+    fn open_or_close_toggle(&mut self, html: &str) -> bool {
+        if let Some(summary) = toggles::opening_summary(html).filter(|_| self.can_nest()) {
+            self.frames.push(Frame::Toggle(toggles::ToggleFrame { summary, blocks: Vec::new() }));
+            return true;
+        }
+        if toggles::is_closing(html) && matches!(self.frames.last(), Some(Frame::Toggle(_))) {
+            super::events::close_frame(self);
+            return true;
+        }
+        false
+    }
+
+    pub fn close_open_toggles(&mut self) {
+        while matches!(self.frames.last(), Some(Frame::Toggle(_))) {
+            super::events::close_frame(self);
+        }
+    }
+
+    pub fn finish_blocks(mut self) -> Vec<Value> {
         self.flush_automatic_paragraph();
         while self.frames.len() > 1 {
             super::events::close_frame(&mut self);
         }
-        let Some(Frame::Doc(mut blocks)) = self.frames.pop() else { unreachable!() };
-        if blocks.is_empty() {
-            blocks.push(node::block("paragraph", vec![]));
-        }
-        node::block("doc", blocks)
+        let Some(Frame::Doc(blocks)) = self.frames.pop() else { unreachable!() };
+        blocks
     }
 }

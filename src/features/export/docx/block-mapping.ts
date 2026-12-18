@@ -3,7 +3,7 @@ import { BorderStyle, HeadingLevel, Paragraph, TextRun } from "docx";
 import { attachmentBlock } from "./attachment-block";
 import { CODE_FONT } from "./docx-fonts";
 import type { BlockContext, DocxBlock } from "./docx-types";
-import { inlineRuns } from "./inline-runs";
+import { inlineRuns, plainText } from "./inline-runs";
 import { listBlocks } from "./list-blocks";
 import { paragraphStyle } from "./paragraph-style";
 import { tableBlock } from "./table-block";
@@ -29,6 +29,12 @@ function codeParagraph(node: JSONContent, context: BlockContext): Paragraph {
   return new Paragraph({ ...paragraphStyle(context), shading: { fill: "F1F1EF" }, children: lines });
 }
 
+function toggleBlocks(node: JSONContent, context: BlockContext): DocxBlock[] {
+  const [summary, ...body] = node.content ?? [];
+  const title = new Paragraph({ ...paragraphStyle(context), children: [new TextRun({ text: plainText(summary ?? {}), bold: true })] });
+  return [title, ...body.flatMap((child) => blockToDocx(child, context))];
+}
+
 function ruleParagraph(): Paragraph {
   return new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "BBBBBB", space: 1 } } });
 }
@@ -46,6 +52,8 @@ export function blockToDocx(node: JSONContent, context: BlockContext): DocxBlock
     case "heading": return [headingParagraph(node, context)];
     case "callout": return [textParagraph(node, context, "💡 ")];
     case "codeBlock": return [codeParagraph(node, context)];
+    case "mathBlock": return [codeParagraph({ content: [{ type: "text", text: String(node.attrs?.latex ?? "") }] }, context)];
+    case "details": return toggleBlocks(node, context);
     case "horizontalRule": return [ruleParagraph()];
     case "blockquote": return (node.content ?? []).flatMap((child) => blockToDocx(child, { ...context, quoted: true }));
     case "bulletList": case "orderedList": case "taskList": return listBlocks(node, context);

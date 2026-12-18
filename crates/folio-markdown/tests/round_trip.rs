@@ -39,6 +39,12 @@ fn tricky_text_round_trips() {
         "&nbsp;\n\nafter empty",
         "text with \u{a0} nbsp inside",
         "emoji 😀👍🏽 and RTL مرحبا بالعالم and বাংলা",
+        "<details><summary>a &lt;b&gt; &amp; c</summary>\n\n- x\n\n</details>",
+        "<details><summary></summary>\n\n</details>",
+        "money $5, math $x_1$, $$y$$ and \\$z\\$",
+        "$$\nx\n$$\n\n- $$y$$",
+        "::::columns\n:::column\n:::\n:::column\n# B\n:::\n::::",
+        "<span data-color=\"red\">r **b**</span> <mark data-color=\"blue\">m</mark> <span data-color=\"red\">unclosed",
     ];
     for sample in samples {
         assert_round_trip(sample);

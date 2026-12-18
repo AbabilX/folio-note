@@ -1,0 +1,56 @@
+.math-node {
+  cursor: pointer;
+}
+
+.math-inline {
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+
+.math-block {
+  display: block;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  text-align: center;
+  overflow-x: auto;
+}
+
+.math-node:hover,
+.math-node.is-selected {
+  background: var(--surface-2);
+}
+
+.math-empty {
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.math-error {
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.math-source {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: left;
+  resize: vertical;
+}
+
+.math-inline .math-source {
+  display: inline-block;
+  width: auto;
+  min-width: 160px;
+  margin: 0 0 0 6px;
+}

@@ -1,5 +1,5 @@
 use super::pieces::{Piece, PieceKind, into_nodes, merge_literal_text};
-use super::{autolink, highlight, underline};
+use super::{autolink, highlight, html_marks};
 use crate::mark::Mark;
 use serde_json::Value;
 
@@ -33,11 +33,25 @@ impl InlineCollector {
         self.pieces.push(Piece::new(PieceKind::Code, text, &self.active_marks, false));
     }
 
+    pub fn push_math(&mut self, latex: &str, display: bool) {
+        if let Some(image) = &mut self.image {
+            image.alt.push_str(latex);
+            return;
+        }
+        let latex = if display { latex.trim() } else { latex };
+        self.pieces.push(Piece::new(PieceKind::Math { display }, latex, &[], false));
+    }
+
+    pub fn single_display_math(&self) -> Option<&str> {
+        match self.pieces.as_slice() {
+            [piece] if piece.kind == (PieceKind::Math { display: true }) => Some(&piece.text),
+            _ => None,
+        }
+    }
+
     pub fn push_html(&mut self, html: &str) {
-        let kind = match html.to_ascii_lowercase().as_str() {
-            "<u>" => PieceKind::UnderlineOpen,
-            "</u>" => PieceKind::UnderlineClose,
-            _ => return self.push_text(html, false),
+        let Some(kind) = html_marks::tag_piece(html) else {
+            return self.push_text(html, false);
         };
         if self.image.is_none() {
             self.pieces.push(Piece::new(kind, html, &self.active_marks, false));
@@ -86,7 +100,7 @@ impl InlineCollector {
     }
 
     pub fn finish(self) -> Vec<Value> {
-        let pieces = underline::resolve(self.pieces);
+        let pieces = html_marks::resolve(self.pieces);
         let pieces = merge_literal_text(pieces);
         let pieces = highlight::resolve(pieces);
         let pieces = autolink::resolve(pieces);

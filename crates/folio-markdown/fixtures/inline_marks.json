@@ -64,7 +64,10 @@
           "type": "text",
           "marks": [
             {
-              "type": "highlight"
+              "type": "highlight",
+              "attrs": {
+                "color": null
+              }
             }
           ],
           "text": "marked"
@@ -254,7 +257,10 @@
               "type": "bold"
             },
             {
-              "type": "highlight"
+              "type": "highlight",
+              "attrs": {
+                "color": null
+              }
             }
           ],
           "text": "loud"
