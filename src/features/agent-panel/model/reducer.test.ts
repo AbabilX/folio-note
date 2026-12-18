@@ -10,6 +10,10 @@ function run(events: AgentEvent[]): AgentReply {
 const readTool: ToolCard = { id: "t1", title: "read page", kind: "read", status: "running", input: { page_id: 4 }, cairn_tool: "read_page" };
 
 describe("applyEvent", () => {
+  test("a compaction from the agent shows as a divider row", () => {
+    expect(run([{ type: "compacted" }]).parts).toEqual([{ type: "compacted", text: "Conversation compacted" }]);
+  });
+
   test("joins deltas of the same item and starts a new bubble for a new item", () => {
     const reply = run([
       { type: "message_delta", item_id: "a", text: "Hel" },

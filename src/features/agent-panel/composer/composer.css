@@ -130,6 +130,17 @@
   white-space: nowrap;
 }
 
+.ap-command .ap-command-name {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.ap-command .ap-command-about {
+  min-width: 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
 .ap-mention-on {
   background: var(--surface-2);
 }

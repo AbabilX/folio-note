@@ -13,7 +13,7 @@ export function ModelChip() {
   const agents = useAgentStore((state) => state.agents);
   const session = useAgentStore((state) => state.session);
   const [anchor, setAnchor] = useState<PopupAnchor | null>(null);
-  const { name, variant } = chipParts(session, agentName(agents, agent));
+  const { name, variant, agent: agentLabel } = chipParts(session, agentName(agents, agent));
 
   function toggle(button: HTMLButtonElement) {
     if (anchor) return setAnchor(null);
@@ -29,9 +29,11 @@ export function ModelChip() {
         className={`ap-model-chip${anchor ? " ap-model-chip-on" : ""}`}
         onClick={(event) => toggle(event.currentTarget)}
         aria-expanded={anchor !== null}
+        title={agentLabel ? `${name} through ${agentLabel}` : name}
       >
         <span className="ap-model-chip-text">{name}</span>
         {variant && <span className="ap-model-chip-variant">{variant}</span>}
+        {agentLabel && <span className="ap-model-chip-agent">· {agentLabel}</span>}
         <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={2} />
       </button>
       {anchor && <ModelPicker anchor={anchor} close={() => setAnchor(null)} />}

@@ -30,4 +30,17 @@ describe("stream", () => {
     const events = readMessage({ type: "assistant", error: "authentication_failed", message: { content: [] } } as never);
     expect(events[0]).toMatchObject({ type: "setup_needed", issue: { kind: "sign_in" } });
   });
+
+  test("a compaction boundary becomes a compacted event", () => {
+    const events = readMessage({ type: "system", subtype: "compact_boundary", compact_metadata: { trigger: "manual", pre_tokens: 9 } } as never);
+    expect(events).toEqual([{ type: "compacted" }]);
+  });
+
+  test("a new command list replaces the old one and updates the session", () => {
+    state.commands = [{ name: "old", description: "" }];
+    const commands = [{ name: "review", description: "Review", argumentHint: "" }, { name: "model", description: "", argumentHint: "" }, { name: "__hidden", description: "", argumentHint: "" }];
+    const events = readMessage({ type: "system", subtype: "commands_changed", commands } as never);
+    expect(state.commands).toEqual([{ name: "review", description: "Review" }]);
+    expect(events[0]).toMatchObject({ type: "session_updated", session: { commands: [{ name: "review", description: "Review" }] } });
+  });
 });

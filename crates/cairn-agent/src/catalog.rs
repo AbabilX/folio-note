@@ -51,7 +51,7 @@ const CLAUDE: AgentSpec = AgentSpec {
 
 const GEMINI: AgentSpec = AgentSpec {
     id: "gemini",
-    name: "Google Gemini",
+    name: "Antigravity",
     description: "Your installed Antigravity CLI with your own Google sign-in, subscription, settings and newest Gemini models",
     program: "agy",
     transport: Transport::Acp,

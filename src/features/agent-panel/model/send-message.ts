@@ -8,10 +8,12 @@ import { useTreeStore } from "../../../stores/tree-store";
 import { agentApi } from "./agent-api";
 import { ATTACHMENTS_ONLY_ASK, attachmentSummary, sendProblem, toWire, type PromptAttachment } from "./attachments";
 import { autoContextItems } from "./auto-mentions";
+import { continueAfterSummary } from "./compact-thread";
 import { firstOption } from "./options";
 import { buildPrompt, threadTitle, type WorkspaceContext } from "./prompt";
 import { answerPermission, emptyReply } from "./reducer";
 import { attachTurnChannel, ensureSession, updateReply } from "./session-lifecycle";
+import { type CommandChoice, SUMMARY_REQUEST, commandOf, commandsFor, compactSummary, seededPrompt } from "./slash-commands";
 import type { ContextItem, ThreadMessage } from "./types";
 
 function currentWorkspace(): WorkspaceContext | null {
@@ -50,15 +52,28 @@ export function sendMessage(text: string): boolean {
     useToastStore.getState().show(problem);
     return false;
   }
-  void runTurn(trimmed, attachments);
+  const command = commandOf(trimmed, commandsFor(store.session));
+  if (command?.cairn && store.thread.messages.length === 0) {
+    useToastStore.getState().show("Nothing to compact yet.");
+    return false;
+  }
+  void runTurn(trimmed, attachments, command);
   return true;
 }
 
-async function runTurn(trimmed: string, attachments: PromptAttachment[]): Promise<void> {
+function promptText(ask: string, context: ContextItem[], command: CommandChoice | null, waitingSummary: string | null): string {
+  if (command?.cairn) return SUMMARY_REQUEST;
+  if (command) return ask;
+  const prompt = buildPrompt(ask, context, currentWorkspace());
+  return waitingSummary ? seededPrompt(waitingSummary, prompt) : prompt;
+}
+
+async function runTurn(trimmed: string, attachments: PromptAttachment[], command: CommandChoice | null): Promise<void> {
   const store = useAgentStore.getState();
   const prefs = useAgentPrefsStore.getState();
   const { pages, autoIds } = useAgentContextStore.getState();
-  const context: ContextItem[] = [...autoContextItems(autoIds, useTreeStore.getState().nodes), ...pages];
+  const context: ContextItem[] = command ? [] : [...autoContextItems(autoIds, useTreeStore.getState().nodes), ...pages];
+  const waitingSummary = compactSummary(store.thread.messages);
   const sessionId = !store.thread.agent || store.thread.agent === prefs.agent ? store.thread.session_id : "";
   const user: ThreadMessage = { role: "user", id: crypto.randomUUID(), text: trimmed, context };
   if (attachments.length > 0) user.attachments = attachments.map(attachmentSummary);
@@ -76,12 +91,13 @@ async function runTurn(trimmed: string, attachments: PromptAttachment[]): Promis
     messages: [...store.thread.messages, user, reply],
   });
   store.setRunning(true);
-  useAgentContextStore.getState().clear();
+  if (!command) useAgentContextStore.getState().clear();
   useAgentAttachmentsStore.getState().clear();
 
   const session = await ensureSession();
   const activeThread = useAgentStore.getState().thread;
-  const onEvent = attachTurnChannel(activeThread.id, reply.id);
+  const channel = attachTurnChannel(activeThread.id, reply.id);
+  const onEvent = command?.cairn ? continueAfterSummary(reply.id, channel) : channel;
 
   if (!session) {
     const reason = useAgentStore.getState().exited ?? "Could not start the agent.";
@@ -99,7 +115,7 @@ async function runTurn(trimmed: string, attachments: PromptAttachment[]): Promis
   }
 
   try {
-    await agentApi.sendPrompt(activeThread.id, buildPrompt(ask, context, currentWorkspace()), toWire(attachments), onEvent);
+    await agentApi.sendPrompt(activeThread.id, promptText(ask, context, command, waitingSummary), toWire(attachments), onEvent);
   } catch (error) {
     onEvent({ type: "turn_ended", end: { status: "failed", message: String(error), seconds: 0, steps: 0 } });
   }

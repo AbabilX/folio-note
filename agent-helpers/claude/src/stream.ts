@@ -1,4 +1,6 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import { sessionInfo } from "./options";
+import { visibleCommands } from "./slash";
 import { state } from "./state";
 import { resultText, toolCard } from "./tools";
 import type { AgentEvent, TurnStatus } from "./types";
@@ -18,6 +20,11 @@ export function readMessage(message: SDKMessage): AgentEvent[] {
 }
 
 function systemEvents(m: any): AgentEvent[] {
+  if (m.subtype === "compact_boundary") return [{ type: "compacted" }];
+  if (m.subtype === "commands_changed" && Array.isArray(m.commands)) {
+    state.commands = visibleCommands(m.commands);
+    return [{ type: "session_updated", session: sessionInfo(state.models, state.choices, state.sessionId, state.commands) }];
+  }
   if (m.subtype !== "init" || !m.session_id || m.session_id === state.sessionId) return [];
   state.sessionId = String(m.session_id);
   return [{ type: "session_started", session_id: state.sessionId }];

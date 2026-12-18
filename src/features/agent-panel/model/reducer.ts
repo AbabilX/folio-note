@@ -1,4 +1,5 @@
 import type { AgentEvent, ToolCard, TurnEnd } from "./agent-types";
+import { COMPACTED_TEXT } from "./slash-commands";
 import type { AgentReply, ReplyPart } from "./types";
 
 export function emptyReply(id: string): AgentReply {
@@ -58,6 +59,8 @@ export function applyEvent(reply: AgentReply, event: AgentEvent): AgentReply {
       return { ...reply, parts: [...parts, { type: "blocked", tool: event.tool, reason: event.reason }] };
     case "notice":
       return { ...reply, parts: [...parts, { type: "notice", text: event.text }] };
+    case "compacted":
+      return { ...reply, parts: [...parts, { type: "compacted", text: COMPACTED_TEXT }] };
     case "setup_needed":
       return { ...reply, parts: [...parts, { type: "setup", issue: event.issue }] };
     case "turn_ended":

@@ -31,8 +31,9 @@ impl Shared {
             let turn = Turn::new(state.turns_started);
             let key = turn.key.clone();
             state.turn = Some(turn);
-            let system = (!state.prompted).then_some(self.config.system_prompt.as_str());
-            state.prompted = true;
+            let is_command = text.trim_start().starts_with('/');
+            let system = (!state.prompted && !is_command).then_some(self.config.system_prompt.as_str());
+            state.prompted = state.prompted || !is_command;
             (session_id, key, prompt::content(text, system, attachments))
         };
         self.emit(vec![AgentEvent::TurnStarted]);

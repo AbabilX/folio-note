@@ -14,7 +14,7 @@ describe("firstOption and currentName", () => {
 
 describe("chipParts", () => {
   test("shows the agent's model name and its effort", () => {
-    expect(chipParts(sessionInfo(), "Claude Code")).toEqual({ name: "Default (Opus)", variant: "High" });
+    expect(chipParts(sessionInfo(), "Claude Code")).toEqual({ name: "Default (Opus)", variant: "High", agent: "Claude Code" });
   });
 
   test("a default effort is not shown", () => {
@@ -24,8 +24,8 @@ describe("chipParts", () => {
   });
 
   test("without a session or model it shows the agent name", () => {
-    expect(chipParts(null, "Gemini CLI")).toEqual({ name: "Gemini CLI", variant: "" });
-    expect(chipParts(sessionInfo({ options: [] }), "Gemini CLI").name).toBe("Gemini CLI");
+    expect(chipParts(null, "Antigravity")).toEqual({ name: "Antigravity", variant: "", agent: "" });
+    expect(chipParts(sessionInfo({ options: [] }), "Antigravity")).toEqual({ name: "Antigravity", variant: "", agent: "" });
   });
 });
 

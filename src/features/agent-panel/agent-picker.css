@@ -32,3 +32,13 @@
   font-size: 12px;
   color: var(--text-3);
 }
+
+.ap-model-chip-agent {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-3);
+}

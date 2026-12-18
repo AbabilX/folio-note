@@ -2,11 +2,10 @@ import { query, type McpServerConfig, type Options } from "@anthropic-ai/claude-
 import { sessionInfo } from "./options";
 import { canUseTool, rejectAllPending, writeGuard } from "./permissions";
 import { state } from "./state";
+import { visibleCommands } from "./slash";
 import { readMessage } from "./stream";
 import type { HelperStart } from "./types";
 import { emit } from "./wire";
-
-const HIDDEN_COMMANDS = new Set(["model", "effort", "config", "login", "logout", "mcp", "fast", "usage", "color", "focus"]);
 
 export function queryOptions(start: HelperStart, resume: string | null): Options {
   const mcpServers: Record<string, McpServerConfig> = {};
@@ -39,7 +38,7 @@ export async function startQuery(start: HelperStart, resume: string | null): Pro
   } catch {}
   try {
     const commands = await q.supportedCommands();
-    state.commands = commands.filter((c) => !HIDDEN_COMMANDS.has(c.name)).map((c) => ({ name: c.name, description: c.description ?? "" }));
+    state.commands = visibleCommands(commands);
   } catch {}
   if (!state.choices.model && state.models.length) state.choices.model = state.models[0].value;
   emit({ type: "session_ready", session: currentSession() });

@@ -60,6 +60,7 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
     if (part.type === "blocked") return <BlockedRow key={`blocked-${index}`} tool={part.tool} />;
     if (part.type === "plan") return <PlanCard key={`plan-${index}`} steps={part.steps} />;
     if (part.type === "notice") return <div key={`notice-${index}`} className="ap-notice">{part.text}</div>;
+    if (part.type === "compacted") return <div key={`compacted-${index}`} className="ap-compacted" role="separator"><span>{part.text}</span></div>;
     if (part.type === "setup") {
       if (part.issue.kind === "sign_in" && activeAgent) {
         return <AgentSetupCard key={`setup-${index}`} agent={activeAgent} session={session} active issue={part.issue} />;

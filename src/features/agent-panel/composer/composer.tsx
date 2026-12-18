@@ -11,8 +11,10 @@ import { ACCEPTED_FILES, isLargePaste } from "../model/attachments";
 import { ModelChip } from "../model-picker/model-chip";
 import { cancelTurn, sendMessage } from "../model/send-message";
 import { AccessModeChip } from "./access-mode-chip";
+import { CommandPicker } from "./command-picker";
 import { ContextRing } from "./context-ring";
 import { PagePicker } from "./page-picker";
+import { useCommandPicker } from "./use-command-picker";
 import { useMentionPicker } from "./use-mention-picker";
 import "./composer.css";
 
@@ -25,6 +27,7 @@ export function Composer() {
   const filePicker = useRef<HTMLInputElement>(null);
   const canSend = text.trim().length > 0 || hasAttachments;
   const picker = useMentionPicker(text, setText);
+  const commands = useCommandPicker(text, setText);
 
   useEffect(() => {
     if (focusTick === 0) return;
@@ -59,6 +62,7 @@ export function Composer() {
 
   return (
     <div className="ap-composer">
+      {commands.open && <CommandPicker commands={commands.commands} activeIndex={commands.activeIndex} choose={commands.choose} />}
       {picker.open && <PagePicker pages={picker.pages} activeIndex={picker.activeIndex} choose={picker.choose} />}
       <div className="ap-field">
         <ContextChips />
@@ -67,14 +71,15 @@ export function Composer() {
           ref={field}
           rows={1}
           value={text}
-          placeholder="Ask your agent… @ to add a page"
+          placeholder="Ask your agent… @ to add a page, / for commands"
           onPaste={onPaste}
           onChange={(event) => {
             setText(event.target.value);
             picker.track(event.target.value, event.target.selectionStart);
+            commands.track();
           }}
           onKeyDown={(event) => {
-            if (picker.onKeyDown(event)) return;
+            if (commands.onKeyDown(event) || picker.onKeyDown(event)) return;
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               send();

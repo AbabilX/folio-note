@@ -18,6 +18,7 @@ pub enum AgentEvent {
     PermissionRequested { request: PermissionRequest },
     PermissionAutoDenied { tool: ToolCard, reason: String },
     Notice { text: String },
+    Compacted,
     SetupNeeded { issue: SetupIssue },
     TurnEnded { end: TurnEnd },
     Exited { reason: Option<String> },

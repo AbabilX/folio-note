@@ -169,3 +169,12 @@ fn attachments_follow_the_prompt_capabilities() {
     harness.client.prompt_with("blocks", &[png, paste]).unwrap();
     assert!(text_of(&harness.turn()).contains("blocks:text,image,text,text"));
 }
+
+#[test]
+fn slash_commands_go_alone_and_the_system_prompt_waits_for_the_next_message() {
+    let harness = start(false, vec![]);
+    harness.client.prompt("/compact").unwrap();
+    assert!(text_of(&harness.turn()).contains("system:no"), "a slash command must stay the first text the agent sees");
+    harness.client.prompt("hello").unwrap();
+    assert!(text_of(&harness.turn()).contains("system:yes"));
+}

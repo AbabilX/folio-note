@@ -1,5 +1,6 @@
 use crate::state::{PendingPermission, State};
-use crate::tool_map::{merge, names_of};
+use crate::tool_map::merge;
+use crate::tool_names::{is_safe_cairn_lookup, names_of};
 use cairn_agent_protocol::{
     AgentEvent, CAIRN_READ_TOOLS, NotesAccess, OptionCategory, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolStatus,
     is_auto_safe_cairn_call,
@@ -45,6 +46,7 @@ pub fn decide(state: &mut State, access: &NotesAccess, rpc_id: Value, params: &V
     }
     let is_cairn_read = tool.cairn_tool.as_deref().is_some_and(|name| CAIRN_READ_TOOLS.contains(&name));
     if is_cairn_read
+        || is_safe_cairn_lookup(call)
         || (access.allows_writes() && is_auto_mode(state) && is_auto_safe_cairn_call(tool.cairn_tool.as_deref(), tool.input.as_ref()))
     {
         if let Some(reply) = allow_once(&options) {

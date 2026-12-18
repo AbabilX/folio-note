@@ -72,6 +72,8 @@ fn turn_and_setup_events_keep_their_shape() {
     assert_eq!(value["issue"]["kind"], "sign_in");
     round_trip(AgentEvent::Exited { reason: Some("bye".into()) });
     round_trip(AgentEvent::notice("hi"));
+    let value = round_trip(AgentEvent::Compacted);
+    assert_eq!(value, json!({ "type": "compacted" }));
 }
 
 #[test]

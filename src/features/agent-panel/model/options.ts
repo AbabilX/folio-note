@@ -13,11 +13,11 @@ export function currentName(option: AgentOption | undefined): string {
   return option?.values.find((value) => value.id === option.current)?.name ?? "";
 }
 
-export function chipParts(session: SessionInfo | null, agentName: string): { name: string; variant: string } {
-  const name = currentName(firstOption(session, "model")) || agentName;
+export function chipParts(session: SessionInfo | null, agentName: string): { name: string; variant: string; agent: string } {
+  const model = currentName(firstOption(session, "model"));
   const effort = firstOption(session, "thought_level");
   const effortName = effort && effort.current !== "default" ? currentName(effort) : "";
-  return { name, variant: effortName };
+  return { name: model || agentName, variant: effortName, agent: model ? agentName : "" };
 }
 
 function categoryOrder(option: AgentOption): number {

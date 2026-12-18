@@ -9,6 +9,7 @@ export type ReplyPart =
   | { type: "blocked"; tool: ToolCard; reason: string }
   | { type: "plan"; steps: PlanStep[] }
   | { type: "notice"; text: string }
+  | { type: "compacted"; text: string; summary?: string }
   | { type: "setup"; issue: SetupIssue }
   | { type: "error"; message: string };
 

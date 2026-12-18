@@ -12,6 +12,8 @@ mod rpc;
 mod session_ops;
 mod state;
 mod tool_map;
+mod tool_names;
+mod tool_paths;
 mod turn_ops;
 mod updates;
 

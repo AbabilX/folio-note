@@ -31,6 +31,7 @@ export type AgentEvent =
   | { type: "permission_requested"; request: { request_id: string; tool: ToolCard; options: PermissionOption[] } }
   | { type: "permission_auto_denied"; tool: ToolCard; reason: string }
   | { type: "notice"; text: string }
+  | { type: "compacted" }
   | { type: "setup_needed"; issue: { kind: SetupKind; message: string; action?: string } }
   | { type: "turn_ended"; end: { status: TurnStatus; message?: string; seconds: number; steps: number } }
   | { type: "exited"; reason: string | null };

@@ -6,6 +6,8 @@ fn only_claude_and_gemini_are_listed_for_now() {
     let ids: Vec<&str> = CATALOG.iter().map(|spec| spec.id).collect();
     assert_eq!(ids, ["claude", "gemini"]);
     assert_eq!(find_spec("gemini").unwrap().program, "agy");
+    assert_eq!(find_spec("gemini").unwrap().name, "Antigravity");
+    assert_eq!(find_spec("claude").unwrap().name, "Claude Code");
     assert_eq!(find_spec("gemini").unwrap().acp_args, ["acp"]);
     assert!(find_spec("gemini").unwrap().env_secrets.is_empty());
     assert_eq!(find_spec("claude").unwrap().transport, Transport::ClaudeSdk);
