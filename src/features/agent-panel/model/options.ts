@@ -13,11 +13,11 @@ export function currentName(option: AgentOption | undefined): string {
   return option?.values.find((value) => value.id === option.current)?.name ?? "";
 }
 
-export function chipParts(session: SessionInfo | null, agentName: string, allowWrites: boolean): { name: string; variant: string } {
+export function chipParts(session: SessionInfo | null, agentName: string): { name: string; variant: string } {
   const name = currentName(firstOption(session, "model")) || agentName;
   const effort = firstOption(session, "thought_level");
   const effortName = effort && effort.current !== "default" ? currentName(effort) : "";
-  return { name, variant: allowWrites ? effortName : "Read only" };
+  return { name, variant: effortName };
 }
 
 function categoryOrder(option: AgentOption): number {
@@ -37,6 +37,6 @@ export function choicesToApply(session: SessionInfo, saved: Record<string, strin
 export function resetChoices(session: SessionInfo | null): OptionChoice[] {
   if (!session) return [];
   return session.options
-    .filter((option) => option.category !== "model" && option.values.length > 0 && option.current !== option.values[0].id)
+    .filter((option) => option.category !== "model" && option.category !== "mode" && option.values.length > 0 && option.current !== option.values[0].id)
     .map((option) => ({ optionId: option.id, value: option.values[0].id }));
 }

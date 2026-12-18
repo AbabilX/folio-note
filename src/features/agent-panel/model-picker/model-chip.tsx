@@ -10,11 +10,10 @@ import { ModelPicker } from "./model-picker";
 
 export function ModelChip() {
   const agent = useAgentPrefsStore((state) => state.agent);
-  const allowWrites = useAgentPrefsStore((state) => state.allowWrites);
   const agents = useAgentStore((state) => state.agents);
   const session = useAgentStore((state) => state.session);
   const [anchor, setAnchor] = useState<PopupAnchor | null>(null);
-  const { name, variant } = chipParts(session, agentName(agents, agent), allowWrites);
+  const { name, variant } = chipParts(session, agentName(agents, agent));
 
   function toggle(button: HTMLButtonElement) {
     if (anchor) return setAnchor(null);

@@ -42,6 +42,8 @@ describe("changedLines", () => {
   test("splits the summary from the numbered lines", () => {
     const output = 'edit_lines: page 4 "P" lines 2-2 became lines 2-2; now 2 lines; revision r1\n     2\tB\n';
     expect(changedLines(output)).toEqual({ summary: 'page 4 "P" lines 2-2 became lines 2-2; now 2 lines', lines: "     2\tB" });
+    const editPageOut = 'Edited page 4 "P".\nedit_page: page 4 "P" lines 1-1 became lines 1-1; now 2 lines; revision r2\n     1\tA\n';
+    expect(changedLines(editPageOut)).toEqual({ summary: 'page 4 "P" lines 1-1 became lines 1-1; now 2 lines', lines: "     1\tA" });
   });
 
   test("other output has no changed lines", () => {

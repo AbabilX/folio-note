@@ -1,21 +1,31 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { File01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+import { useTreeStore } from "../../../stores/tree-store";
 import type { UserMessage as UserMessageData } from "../model/types";
 
 export function UserMessage({ message }: { message: UserMessageData }) {
+  const select = useTreeStore((state) => state.select);
+
   return (
     <div className="ap-user">
-      {message.context.length > 0 && (
-        <div className="ap-user-context">
-          {message.context.map((item) => (
-            <span key={item.id} className="ap-user-context-item">
-              <HugeiconsIcon icon={item.kind === "file" ? File01Icon : Note01Icon} size={12} strokeWidth={1.7} />
-              {item.title || "Untitled"}
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="ap-user-bubble">{message.text}</div>
+      <div className="ap-user-card">
+        {message.context.length > 0 && (
+          <div className="ap-user-context">
+            {message.context.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="ap-user-context-item"
+                onClick={() => select(item.id)}
+              >
+                <HugeiconsIcon icon={item.kind === "file" ? File01Icon : Note01Icon} size={12} strokeWidth={1.8} />
+                <span>{item.title || "Untitled"}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="ap-user-text">{message.text}</div>
+      </div>
     </div>
   );
 }

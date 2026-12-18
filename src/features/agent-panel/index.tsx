@@ -5,6 +5,7 @@ import { useLayoutStore } from "../../stores/layout-store";
 import { Composer } from "./composer/composer";
 import { attachNode, carriesCairnNode, droppedNodeId } from "./context-chips/attach-node";
 import { AgentHeader } from "./header/agent-header";
+import { ChangesBar } from "./messages/changes-bar";
 import { ExitedBanner } from "./messages/exited-banner";
 import { MessageList } from "./messages/message-list";
 import { startThreadSession } from "./model/session-lifecycle";
@@ -65,6 +66,7 @@ export function AgentPanel() {
       <AgentHeader />
       <MessageList />
       <ExitedBanner />
+      <ChangesBar />
       <Composer />
       <SetupDialog />
     </aside>

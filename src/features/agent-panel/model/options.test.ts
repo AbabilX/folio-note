@@ -14,22 +14,18 @@ describe("firstOption and currentName", () => {
 
 describe("chipParts", () => {
   test("shows the agent's model name and its effort", () => {
-    expect(chipParts(sessionInfo(), "Claude Code", true)).toEqual({ name: "Default (Opus)", variant: "High" });
+    expect(chipParts(sessionInfo(), "Claude Code")).toEqual({ name: "Default (Opus)", variant: "High" });
   });
 
   test("a default effort is not shown", () => {
     const session = sessionInfo();
     session.options[1].current = "default";
-    expect(chipParts(session, "Claude Code", true).variant).toBe("");
-  });
-
-  test("shows Read only while writes are off", () => {
-    expect(chipParts(sessionInfo(), "Claude Code", false).variant).toBe("Read only");
+    expect(chipParts(session, "Claude Code").variant).toBe("");
   });
 
   test("without a session or model it shows the agent name", () => {
-    expect(chipParts(null, "Gemini CLI", true)).toEqual({ name: "Gemini CLI", variant: "" });
-    expect(chipParts(sessionInfo({ options: [] }), "Gemini CLI", true).name).toBe("Gemini CLI");
+    expect(chipParts(null, "Gemini CLI")).toEqual({ name: "Gemini CLI", variant: "" });
+    expect(chipParts(sessionInfo({ options: [] }), "Gemini CLI").name).toBe("Gemini CLI");
   });
 });
 

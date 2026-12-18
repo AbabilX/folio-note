@@ -1,12 +1,14 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, ArrowUp02Icon, StopIcon } from "@hugeicons/core-free-icons";
+import { ArrowUp02Icon, Attachment01Icon, StopIcon } from "@hugeicons/core-free-icons";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { ContextChips } from "../context-chips/context-chips";
 import { attachNode } from "../context-chips/attach-node";
 import { ModelChip } from "../model-picker/model-chip";
 import { cancelTurn, sendMessage } from "../model/send-message";
+import { AccessModeChip } from "./access-mode-chip";
+import { ContextRing } from "./context-ring";
 import { PagePicker } from "./page-picker";
 import { useMentionPicker } from "./use-mention-picker";
 import "./composer.css";
@@ -54,25 +56,30 @@ export function Composer() {
           }}
         />
         <div className="ap-field-bar">
-          <button
-            className="ap-icon-button"
-            title="Attach the open page"
-            aria-label="Attach the open page"
-            disabled={selectedId === null}
-            onClick={() => selectedId !== null && attachNode(selectedId)}
-          >
-            <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.8} />
-          </button>
           <ModelChip />
-          {running ? (
-            <button type="button" className="ap-send ap-send-stop" title="Cancel" aria-label="Cancel" onClick={cancelTurn}>
-              <HugeiconsIcon icon={StopIcon} size={14} strokeWidth={2} />
+          <div className="ap-field-right">
+            <ContextRing />
+            <button
+              type="button"
+              className="ap-icon-button"
+              title="Attach the open page"
+              aria-label="Attach the open page"
+              disabled={selectedId === null}
+              onClick={() => selectedId !== null && attachNode(selectedId)}
+            >
+              <HugeiconsIcon icon={Attachment01Icon} size={15} strokeWidth={1.8} />
             </button>
-          ) : (
-            <button type="button" className="ap-send" title="Send" aria-label="Send" disabled={!text.trim()} onClick={send}>
-              <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={2} />
-            </button>
-          )}
+            <AccessModeChip />
+            {running ? (
+              <button type="button" className="ap-send ap-send-stop" title="Cancel" aria-label="Cancel" onClick={cancelTurn}>
+                <HugeiconsIcon icon={StopIcon} size={14} strokeWidth={2} />
+              </button>
+            ) : (
+              <button type="button" className="ap-send" title="Send" aria-label="Send" disabled={!text.trim()} onClick={send}>
+                <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={2} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

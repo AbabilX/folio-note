@@ -1,5 +1,6 @@
 import type { AgentStatus, SessionInfo } from "../model/agent-types";
 import { currentName, firstOption } from "../model/options";
+import { hasSideOptions } from "./side-rows";
 
 export type PickerRow =
   | { kind: "header"; key: string; name: string }
@@ -39,16 +40,17 @@ function modelRows(agent: AgentStatus, input: BuildInput, query: string): Picker
   const session = input.session!;
   const model = firstOption(session, "model");
   const variant = effortVariant(session);
+  const canEdit = hasSideOptions(session);
   if (!model) {
     if (query && !matches(agent.name, query)) return [];
-    return [{ kind: "value", key: "only", optionId: "", valueId: "", name: agent.name, variant, selected: true, editable: true }];
+    return [{ kind: "value", key: "only", optionId: "", valueId: "", name: agent.name, variant, selected: true, editable: canEdit }];
   }
   const agentMatches = matches(agent.name, query);
   return model.values
     .filter((value) => agentMatches || matches(value.name, query))
     .map((value): PickerRow => {
       const selected = value.id === model.current;
-      return { kind: "value", key: `model-${value.id}`, optionId: model.id, valueId: value.id, name: value.name, variant: selected ? variant : "", selected, editable: selected };
+      return { kind: "value", key: `model-${value.id}`, optionId: model.id, valueId: value.id, name: value.name, variant: selected ? variant : "", selected, editable: selected && canEdit };
     });
 }
 

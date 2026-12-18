@@ -1,0 +1,192 @@
+.ap-diff {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.ap-diff-busy .ap-diff-title {
+  animation: ap-pulse 1.4s ease-in-out infinite;
+}
+
+.ap-diff-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.ap-diff-icon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.ap-diff-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+}
+
+button.ap-diff-title:hover {
+  text-decoration: underline;
+}
+
+.ap-diff-add {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #2ea043;
+}
+
+.ap-diff-del {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.ap-diff-status {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.ap-diff-body {
+  max-height: 190px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.ap-diff-line {
+  display: grid;
+  grid-template-columns: 32px 14px minmax(0, 1fr);
+  padding: 0 10px 0 6px;
+}
+
+.ap-diff-line-add {
+  background: color-mix(in srgb, #2ea043 12%, transparent);
+}
+
+.ap-diff-num {
+  text-align: right;
+  padding-right: 6px;
+  color: var(--text-3);
+  user-select: none;
+}
+
+.ap-diff-sign {
+  color: #2ea043;
+  user-select: none;
+}
+
+.ap-diff-code {
+  white-space: pre;
+  color: var(--text);
+}
+
+.ap-diff-more {
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text-3);
+  border-top: 1px solid var(--border);
+}
+
+.ap-changes-bar {
+  flex-shrink: 0;
+  margin: 0 12px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 12.5px;
+  overflow: hidden;
+}
+
+.ap-changes-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.ap-changes-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  font-weight: 500;
+  margin-right: auto;
+}
+
+.ap-changes-toggle:hover {
+  color: var(--text);
+}
+
+.ap-changes-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ap-changes-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ap-changes-btn:hover:not(:disabled) {
+  background: var(--border);
+  color: var(--text);
+}
+
+.ap-changes-btn-primary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.ap-changes-btn:disabled {
+  opacity: 0.45;
+}
+
+.ap-changes-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  padding: 4px;
+}
+
+.ap-changes-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  color: var(--text);
+}
+
+.ap-changes-row:hover {
+  background: var(--surface);
+}
+
+.ap-changes-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

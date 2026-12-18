@@ -70,7 +70,7 @@ export function toolLabel(tool: ToolCard, titleOf: (id: number) => string | unde
 }
 
 export function changedLines(output: string | undefined): { summary: string; lines: string } | null {
-  const match = output?.match(/^[a-z_]+: (.* became .*?)(?:; revision [^\n]*)?\n([\s\S]*)$/);
+  const match = output?.match(/(?:^|\n)[a-z_]+: (.* became .*?)(?:; revision [^\n]*)?\n([\s\S]*)$/);
   if (!match) return null;
   return { summary: match[1], lines: match[2].replace(/\n+$/, "") };
 }

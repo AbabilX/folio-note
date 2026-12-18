@@ -14,7 +14,9 @@ interface SidePopoverProps {
 }
 
 export function SidePopover({ anchor, rows, activeIndex, hover, apply }: SidePopoverProps) {
-  const { popupRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(anchor, { preferred: "left", maxHeightLimit: 380 });
+  const { popupRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(anchor, { preferred: "left", maxHeightLimit: 360 });
+
+  if (rows.length === 0) return null;
 
   return (
     <div className="mp-popover mp-side" data-model-picker ref={popupRef} style={hiddenStyle}>
@@ -24,29 +26,6 @@ export function SidePopover({ anchor, rows, activeIndex, hover, apply }: SidePop
             <Fragment key={row.key}>
               {index > 0 && <div className="mp-divider" />}
               <div className="mp-header">{row.name}</div>
-            </Fragment>
-          );
-        }
-        if (row.kind === "writes") {
-          return (
-            <Fragment key={row.key}>
-              {index > 0 && <div className="mp-divider" />}
-              <div
-                className={`mp-row${index === activeIndex ? " mp-row-on" : ""}`}
-                onMouseMove={() => hover(index)}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => apply(index)}
-              >
-                <span className="mp-row-name">Let the agent change my notes</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-label="Let the agent change my notes"
-                  aria-checked={row.on}
-                  tabIndex={-1}
-                  className="mp-switch"
-                />
-              </div>
             </Fragment>
           );
         }

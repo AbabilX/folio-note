@@ -41,9 +41,11 @@ describe("buildRows", () => {
     expect(signedOut[1]).toMatchObject({ kind: "note", text: "Sign in required" });
   });
 
-  test("a session without a model option still shows one row to edit", () => {
-    const session = sessionInfo({ options: [{ id: "mode", name: "Mode", category: "mode", current: "a", values: [{ id: "a", name: "A" }] }] });
+  test("a session without a model option still shows one row", () => {
+    const session = sessionInfo({ options: [{ id: "effort", name: "Effort", category: "thought_level", current: "high", values: [{ id: "high", name: "High" }] }] });
     expect(rowsFor("", { session })[1]).toMatchObject({ kind: "value", name: "Claude Code", optionId: "", selected: true, editable: true });
+    const modeOnly = sessionInfo({ options: [{ id: "mode", name: "Mode", category: "mode", current: "a", values: [{ id: "a", name: "A" }] }] });
+    expect(rowsFor("", { session: modeOnly })[1]).toMatchObject({ kind: "value", name: "Claude Code", optionId: "", selected: true, editable: false });
   });
 
   test("other agents say when they need setup", () => {

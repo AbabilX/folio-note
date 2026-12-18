@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
-import { applyOption, resetAgentOptions, toggleWrites } from "../model/session-actions";
+import { applyOption, resetAgentOptions } from "../model/session-actions";
 import { switchAgent } from "../model/session-lifecycle";
 import { buildRows, stepIndex, type PickerRow } from "./picker-rows";
 import { buildSideRows, hasSideOptions } from "./side-rows";
@@ -16,18 +16,17 @@ export interface EditAnchor {
 type ValueRow = Extract<PickerRow, { kind: "value" }>;
 type AgentRow = Extract<PickerRow, { kind: "agent" }>;
 
-const SIDE_SELECTABLE = ["value", "writes"];
+const SIDE_SELECTABLE = ["value"];
 
 export function usePickerState(close: () => void) {
   const agentId = useAgentPrefsStore((state) => state.agent);
-  const allowWrites = useAgentPrefsStore((state) => state.allowWrites);
   const agents = useAgentStore((state) => state.agents);
   const session = useAgentStore((state) => state.session);
   const exited = useAgentStore((state) => state.exited);
   const running = useAgentStore((state) => state.running);
   const [query, setQuery] = useState("");
   const rows = useMemo(() => buildRows({ agents, agentId, session, query, exited }), [agents, agentId, session, query, exited]);
-  const sideRows = useMemo(() => buildSideRows(session, allowWrites), [session, allowWrites]);
+  const sideRows = useMemo(() => buildSideRows(session), [session]);
   const selectedIndex = rows.findIndex((row) => row.kind === "value" && row.selected);
   const [active, setActive] = useState(selectedIndex >= 0 ? selectedIndex : stepIndex(rows, -1, 1));
   const [editAnchor, setEditAnchor] = useState<EditAnchor | null>(null);
@@ -63,7 +62,7 @@ export function usePickerState(close: () => void) {
     const row = rows[index];
     const rowElement = rowRefs.current[index];
     const listElement = listRef.current;
-    if (row?.kind !== "value" || !row.editable || !rowElement || !listElement) return;
+    if (row?.kind !== "value" || !row.editable || sideRows.length === 0 || !rowElement || !listElement) return;
     const rowRect = rowElement.getBoundingClientRect();
     const listRect = listElement.getBoundingClientRect();
     const current = sideRows.findIndex((item) => item.kind === "value" && item.selected);
@@ -74,9 +73,7 @@ export function usePickerState(close: () => void) {
 
   function applySide(index: number) {
     const row = sideRows[index];
-    if (!row) return;
-    if (row.kind === "value") void applyOption(row.optionId, row.valueId);
-    else if (row.kind === "writes") void toggleWrites(!row.on);
+    if (row?.kind === "value") void applyOption(row.optionId, row.valueId);
   }
 
   function resetRow() {
