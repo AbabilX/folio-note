@@ -1,5 +1,6 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
+  AiMagicIcon,
   HighlighterIcon,
   SourceCodeIcon,
   TextBoldIcon,
@@ -8,6 +9,11 @@ import {
 } from "@hugeicons/core-free-icons";
 import { isTextSelection, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
+import { pageWindowParams } from "../../../app/page-window/page-window-params";
+import { useAgentContextStore } from "../../../stores/agent-context-store";
+import { useLayoutStore } from "../../../stores/layout-store";
+import { useTreeStore } from "../../../stores/tree-store";
+import { trimExcerpt } from "../../agent-panel/model/selection-context";
 
 type MarkName = "bold" | "italic" | "strike" | "code" | "highlight";
 
@@ -21,32 +27,69 @@ const BUTTONS: { mark: MarkName; icon: IconSvgElement; title: string }[] = [
 
 const KEEP_INSIDE_WINDOW = { flip: { padding: 8 }, shift: { padding: 8 } };
 
-function shouldShowMenu({ editor }: { editor: Editor }) {
-  const { selection } = editor.state;
-  return !selection.empty && isTextSelection(selection) && !editor.isActive("codeBlock");
+function canShowAgent(): boolean {
+  return pageWindowParams(window.location.search) === null;
 }
 
-export function TextBubbleMenu({ editor }: { editor: Editor }) {
-  const active = useEditorState({
+function shouldShowMenu({ editor }: { editor: Editor }) {
+  const { selection } = editor.state;
+  if (selection.empty || !isTextSelection(selection)) return false;
+  const canFormat = editor.isEditable && !editor.isActive("codeBlock");
+  return canFormat || canShowAgent();
+}
+
+export function TextBubbleMenu({ editor, pageId }: { editor: Editor; pageId: number }) {
+  const showAgent = canShowAgent();
+  const state = useEditorState({
     editor,
-    selector: ({ editor: current }) => BUTTONS.map((button) => current.isActive(button.mark)),
+    selector: ({ editor: current }) => ({
+      marks: BUTTONS.map((button) => current.isActive(button.mark)),
+      canFormat: current.isEditable && !current.isActive("codeBlock"),
+    }),
   });
+
+  function mentionSelection() {
+    const { from, to } = editor.state.selection;
+    const excerpt = trimExcerpt(editor.state.doc.textBetween(from, to, "\n"));
+    if (!excerpt) return;
+    const node = useTreeStore.getState().nodes.find((item) => item.id === pageId);
+    const context = useAgentContextStore.getState();
+    context.attach({ id: pageId, title: node?.title || "Untitled", kind: "page", excerpt });
+    const layout = useLayoutStore.getState();
+    if (!layout.rightOpen) layout.toggle("right");
+    context.requestFocus();
+  }
 
   return (
     <BubbleMenu editor={editor} shouldShow={shouldShowMenu} options={KEEP_INSIDE_WINDOW} className="bubble-menu">
-      {BUTTONS.map((button, index) => (
+      {state.canFormat &&
+        BUTTONS.map((button, index) => (
+          <button
+            key={button.mark}
+            type="button"
+            className="bubble-button"
+            data-active={state.marks[index]}
+            title={button.title}
+            aria-label={button.title}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => editor.chain().focus().toggleMark(button.mark).run()}
+          >
+            <HugeiconsIcon icon={button.icon} size={16} strokeWidth={1.8} />
+          </button>
+        ))}
+      {state.canFormat && showAgent && <span className="bubble-divider" aria-hidden="true" />}
+      {showAgent && (
         <button
-          key={button.mark}
-          className="bubble-button"
-          data-active={active[index]}
-          title={button.title}
-          aria-label={button.title}
+          type="button"
+          className="bubble-button bubble-button-agent"
+          title="Mention in agent"
+          aria-label="Mention in agent"
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => editor.chain().focus().toggleMark(button.mark).run()}
+          onClick={mentionSelection}
         >
-          <HugeiconsIcon icon={button.icon} size={16} strokeWidth={1.8} />
+          <HugeiconsIcon icon={AiMagicIcon} size={16} strokeWidth={1.8} />
         </button>
-      ))}
+      )}
     </BubbleMenu>
   );
 }

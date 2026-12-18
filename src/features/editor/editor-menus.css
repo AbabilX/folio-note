@@ -69,12 +69,20 @@
 
 .bubble-menu {
   display: flex;
+  align-items: center;
   gap: 2px;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
+}
+
+.bubble-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: var(--border);
 }
 
 .bubble-button {
@@ -94,6 +102,15 @@
 }
 
 .bubble-button[data-active="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.bubble-button-agent {
+  color: var(--accent);
+}
+
+.bubble-button-agent:hover {
   background: var(--accent-soft);
   color: var(--accent);
 }

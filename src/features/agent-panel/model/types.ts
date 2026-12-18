@@ -15,6 +15,8 @@ export interface ContextItem {
   id: number;
   title: string;
   kind?: string;
+  excerpt?: string;
+  key?: string;
 }
 
 export interface UserMessage {

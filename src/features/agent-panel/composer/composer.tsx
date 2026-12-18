@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUp02Icon, Attachment01Icon, StopIcon } from "@hugeicons/core-free-icons";
+import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { ContextChips } from "../context-chips/context-chips";
@@ -17,8 +18,15 @@ export function Composer() {
   const [text, setText] = useState("");
   const running = useAgentStore((state) => state.running);
   const selectedId = useTreeStore((state) => state.selectedId);
+  const focusTick = useAgentContextStore((state) => state.focusTick);
   const field = useRef<HTMLTextAreaElement>(null);
   const picker = useMentionPicker(text, setText);
+
+  useEffect(() => {
+    if (focusTick === 0) return;
+    const frame = requestAnimationFrame(() => field.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [focusTick]);
 
   useLayoutEffect(() => {
     const element = field.current;

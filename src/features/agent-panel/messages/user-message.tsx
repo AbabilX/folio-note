@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { File01Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { useTreeStore } from "../../../stores/tree-store";
+import { contextChipLabel, contextKey } from "../model/selection-context";
 import type { UserMessage as UserMessageData } from "../model/types";
 
 export function UserMessage({ message }: { message: UserMessageData }) {
@@ -11,17 +12,21 @@ export function UserMessage({ message }: { message: UserMessageData }) {
       <div className="ap-user-card">
         {message.context.length > 0 && (
           <div className="ap-user-context">
-            {message.context.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="ap-user-context-item"
-                onClick={() => select(item.id)}
-              >
-                <HugeiconsIcon icon={item.kind === "file" ? File01Icon : Note01Icon} size={12} strokeWidth={1.8} />
-                <span>{item.title || "Untitled"}</span>
-              </button>
-            ))}
+            {message.context.map((item) => {
+              const label = contextChipLabel(item);
+              return (
+                <button
+                  key={contextKey(item)}
+                  type="button"
+                  className="ap-user-context-item"
+                  title={item.excerpt || label}
+                  onClick={() => select(item.id)}
+                >
+                  <HugeiconsIcon icon={item.kind === "file" ? File01Icon : Note01Icon} size={12} strokeWidth={1.8} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
           </div>
         )}
         <div className="ap-user-text">{message.text}</div>

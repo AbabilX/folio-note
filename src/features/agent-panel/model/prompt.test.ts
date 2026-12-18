@@ -11,6 +11,14 @@ describe("buildPrompt", () => {
     expect(prompt).toContain("[page 12] Launch");
     expect(prompt).toContain("[file 4] a.pdf");
   });
+
+  test("attached selections include the exact excerpt along with the page id", () => {
+    const prompt = buildPrompt("Translate this", [
+      { id: 7, title: "Inline styles", kind: "page", excerpt: "প্রথম লাইন\nsecond line" },
+    ]);
+    expect(prompt).toContain("[page 7] Inline styles (selected excerpt):");
+    expect(prompt).toContain("প্রথম লাইন\nsecond line");
+  });
 });
 
 describe("threadTitle", () => {

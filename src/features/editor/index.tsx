@@ -44,7 +44,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />
       </div>
-      <TextBubbleMenu editor={editor} />
+      <TextBubbleMenu editor={editor} pageId={pageId} />
       <SlashMenu editor={editor} />
       <input {...inputProps} />
     </div>
