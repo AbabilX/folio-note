@@ -1,3 +1,4 @@
+mod access;
 mod auth;
 mod client;
 mod config;

@@ -31,10 +31,14 @@ describe("chipParts", () => {
 
 describe("choicesToApply", () => {
   test("re-applies saved choices that differ, model first", () => {
-    expect(choicesToApply(sessionInfo(), { mode: "plan", model: "sonnet" })).toEqual([
+    expect(choicesToApply(sessionInfo(), { effort: "default", model: "sonnet" })).toEqual([
       { optionId: "model", value: "sonnet" },
-      { optionId: "mode", value: "plan" },
+      { optionId: "effort", value: "default" },
     ]);
+  });
+
+  test("never re-applies the agent's own mode: the access picker owns it", () => {
+    expect(choicesToApply(sessionInfo(), { mode: "plan" })).toEqual([]);
   });
 
   test("skips values the agent no longer offers and ones already set", () => {

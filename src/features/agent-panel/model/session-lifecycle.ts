@@ -4,7 +4,9 @@ import { useLiveSyncStore } from "../../live-sync";
 import { agentApi } from "./agent-api";
 import type { AgentEvent, SessionInfo } from "./agent-types";
 import { choicesToApply, firstOption } from "./options";
+import { startingAccessMode } from "./bypass-confirm";
 import { applyEvent } from "./reducer";
+import { rememberThreadMode } from "./thread-mode";
 import { isNotesWriteDone } from "./steps";
 import type { AgentReply } from "./types";
 
@@ -63,6 +65,7 @@ function applySessionState(session: SessionInfo) {
   if (!session.needs_sign_in) store.setSetupIssue(null);
   if (session.session_id) saveSessionId(session.session_id, session.agent);
   syncModel(session);
+  rememberThreadMode(session.access_mode);
 }
 
 function clearSessionState() {
@@ -133,9 +136,9 @@ export function startThreadSession(agentId: string, threadId: string): Promise<S
   clearSessionState();
   store.setStarting(true);
 
-  const allowWrites = useAgentPrefsStore.getState().allowWrites;
+  const accessMode = startingAccessMode(store.thread.access_mode, useAgentPrefsStore.getState().accessMode);
   const promise = agentApi
-    .startSession(agentId, threadId, allowWrites, (event) => handleSessionEvent(threadId, generation, event))
+    .startSession(agentId, threadId, accessMode, (event) => handleSessionEvent(threadId, generation, event))
     .then(async (session) => {
       const current = useAgentStore.getState();
       if (generation !== startCounter || current.thread.id !== threadId) {

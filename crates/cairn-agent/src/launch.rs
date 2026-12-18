@@ -5,7 +5,7 @@ use crate::mcp::cairn_mcp_server;
 use crate::secrets::secret_env;
 use crate::system_prompt::CAIRN_SYSTEM_PROMPT;
 use cairn_agent_acp::{AcpClient, AcpConfig, LaunchSpec};
-use cairn_agent_protocol::{Agent, EventSink, NotesAccess};
+use cairn_agent_protocol::{Agent, EventSink, SharedAccess};
 use std::path::PathBuf;
 
 #[derive(Clone, Debug)]
@@ -16,7 +16,7 @@ pub struct SessionRequest {
     pub mcp_path: PathBuf,
     pub secrets_dir: PathBuf,
     pub resume: Option<String>,
-    pub notes_access: NotesAccess,
+    pub access: SharedAccess,
 }
 
 pub fn start_session(request: &SessionRequest, sink: EventSink) -> Result<Box<dyn Agent>, String> {
@@ -45,6 +45,6 @@ pub fn acp_config(spec: &AgentSpec, request: &SessionRequest, program: PathBuf, 
         mcp_servers: vec![cairn_mcp_server(&request.mcp_path, &request.data_dir)],
         system_prompt: CAIRN_SYSTEM_PROMPT.into(),
         resume: request.resume.clone(),
-        notes_access: request.notes_access.clone(),
+        access: request.access.clone(),
     }
 }

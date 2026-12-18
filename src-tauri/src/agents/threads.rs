@@ -1,3 +1,4 @@
+use cairn_agent_protocol::AccessMode;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -13,6 +14,8 @@ pub struct AgentThread {
     pub session_id: String,
     pub updated_at: i64,
     pub messages: Value,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub access_mode: Option<AccessMode>,
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -92,6 +95,7 @@ mod tests {
             session_id: String::new(),
             updated_at,
             messages: json!([{ "role": "user", "text": "hi" }]),
+            access_mode: Some(AccessMode::Plan),
         }
     }
 
@@ -121,6 +125,20 @@ mod tests {
         assert!(delete(&dir, "..").is_err());
         assert!(save(&dir, &thread("x.json", 1)).is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn access_mode_is_kept_and_old_threads_still_load() {
+        let dir = temp_dir("mode");
+        save(&dir, &thread("m1", 1)).unwrap();
+        assert_eq!(load(&dir, "m1").unwrap().access_mode, Some(AccessMode::Plan));
+        let old = json!({ "id": "o1", "title": "t", "agent": "claude", "model": "", "session_id": "", "updated_at": 1, "messages": [] });
+        std::fs::write(dir.join("o1.json"), old.to_string()).unwrap();
+        assert_eq!(load(&dir, "o1").unwrap().access_mode, None);
+        let bad = json!({ "id": "b1", "title": "t", "agent": "claude", "model": "", "session_id": "", "updated_at": 1, "messages": [], "access_mode": "root" });
+        std::fs::write(dir.join("b1.json"), bad.to_string()).unwrap();
+        assert!(load(&dir, "b1").is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

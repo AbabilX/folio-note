@@ -51,6 +51,8 @@ export interface PromptSupport {
   pdfs: boolean;
 }
 
+export type AccessMode = "auto" | "manual" | "accept_edits" | "plan" | "bypass";
+
 export interface SessionInfo {
   agent: string;
   session_id: string | null;
@@ -59,6 +61,8 @@ export interface SessionInfo {
   commands: { name: string; description?: string }[];
   needs_sign_in: boolean;
   prompt_support?: PromptSupport;
+  access_mode: AccessMode;
+  access_modes: AccessMode[];
 }
 
 export type ToolStatus = "pending" | "running" | "completed" | "failed" | "declined";

@@ -33,14 +33,16 @@ fn options(model: &str, mode: &str) -> Value {
         { "id": "model", "name": "Model", "category": "model", "type": "select", "currentValue": model,
           "options": [{ "value": "fast", "name": "Fast" }, { "value": "smart", "name": "Smart" }] },
         { "id": "mode", "name": "Mode", "category": "mode", "type": "select", "currentValue": mode,
-          "options": [{ "group": "g", "name": "Modes", "options": [{ "value": "ask", "name": "Ask" }, { "value": "auto", "name": "Auto" }] }] },
+          "options": [{ "group": "g", "name": "Modes", "options": [
+            { "value": "default", "name": "Default" }, { "value": "accept-edits", "name": "Accept edits" },
+            { "value": "auto", "name": "Auto" }, { "value": "plan", "name": "Plan" }] }] },
     ])
 }
 
-fn ask_permission(title: &str, tool_name: &str) {
+fn ask_permission(title: &str, tool_name: &str, kind: &str) {
     let meta = json!({ "gemini-cli": { "mcp": { "server_name": "cairn", "tool_name": tool_name } } });
-    let call = json!({ "toolCallId": format!("call-{tool_name}"), "title": title, "kind": "edit", "status": "pending", "_meta": meta });
-    update(json!({ "sessionUpdate": "tool_call", "toolCallId": format!("call-{tool_name}"), "title": title, "kind": "edit", "status": "pending" }));
+    let call = json!({ "toolCallId": format!("call-{tool_name}"), "title": title, "kind": kind, "status": "pending", "_meta": meta });
+    update(json!({ "sessionUpdate": "tool_call", "toolCallId": format!("call-{tool_name}"), "title": title, "kind": kind, "status": "pending" }));
     let options = json!([{ "optionId": "yes", "name": "Allow", "kind": "allow_once" }, { "optionId": "no", "name": "Reject", "kind": "reject_once" }]);
     send(json!({ "jsonrpc": "2.0", "id": 900, "method": "session/request_permission", "params": { "sessionId": "fake-1", "toolCall": call, "options": options } }));
 }
@@ -84,7 +86,7 @@ impl Fake {
                     self.model = params["value"].as_str().unwrap_or("fast").to_string();
                 }
                 if params["configId"] == "mode" {
-                    self.mode = params["value"].as_str().unwrap_or("ask").to_string();
+                    self.mode = params["value"].as_str().unwrap_or("default").to_string();
                 }
                 reply(&id, json!({ "configOptions": options(&self.model, &self.mode) }));
             }
@@ -98,11 +100,11 @@ impl Fake {
         self.prompt_id = Some(id.clone());
         match text {
             "write" => {
-                ask_permission("edit_page", "edit_page");
+                ask_permission("edit_page", "edit_page", "edit");
                 self.waiting_for = Some("permission");
             }
             "trash" => {
-                ask_permission("trash_node", "trash_node");
+                ask_permission("trash_node", "trash_node", "delete");
                 self.waiting_for = Some("permission");
             }
             "mcp_read" => {
@@ -130,10 +132,15 @@ impl Fake {
                 self.waiting_for = Some("permission");
             }
             "shell" => {
-                ask_permission("Run ls", "shell");
+                ask_permission("Run ls", "shell", "execute");
                 self.waiting_for = Some("permission");
             }
             "wait" => self.waiting_for = Some("cancel"),
+            "leave_plan" => {
+                self.mode = "default".into();
+                update(json!({ "sessionUpdate": "current_mode_update", "currentModeId": "default" }));
+                self.end("end_turn");
+            }
             "blocks" => {
                 let kinds: Vec<&str> = prompt.as_array().into_iter().flatten().filter_map(|block| block["type"].as_str()).collect();
                 chunk(&format!("blocks:{}", kinds.join(",")));
@@ -166,7 +173,7 @@ impl Fake {
 }
 
 fn main() {
-    let mut fake = Fake { signed_in: false, model: "fast".into(), mode: "ask".into(), prompt_id: None, waiting_for: None, mcp: String::new() };
+    let mut fake = Fake { signed_in: false, model: "fast".into(), mode: "default".into(), prompt_id: None, waiting_for: None, mcp: String::new() };
     for line in std::io::stdin().lock().lines().map_while(Result::ok) {
         let Ok(message) = serde_json::from_str::<Value>(&line) else { continue };
         match (message["method"].as_str(), message.get("id").cloned()) {

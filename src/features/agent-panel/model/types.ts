@@ -1,5 +1,5 @@
 import type { AttachmentSummary } from "./attachments";
-import type { PermissionRequest, PlanStep, SetupIssue, ToolCard, TurnEnd, Usage } from "./agent-types";
+import type { AccessMode, PermissionRequest, PlanStep, SetupIssue, ToolCard, TurnEnd, Usage } from "./agent-types";
 
 export type ReplyPart =
   | { type: "text"; itemId: string; text: string }
@@ -48,6 +48,7 @@ export interface AgentThread {
   session_id: string;
   updated_at: number;
   messages: ThreadMessage[];
+  access_mode?: AccessMode;
 }
 
 export interface ThreadSummary {

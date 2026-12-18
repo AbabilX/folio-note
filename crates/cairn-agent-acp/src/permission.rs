@@ -2,8 +2,7 @@ use crate::state::{PendingPermission, State};
 use crate::tool_map::merge;
 use crate::tool_names::{is_safe_cairn_lookup, names_of};
 use cairn_agent_protocol::{
-    AgentEvent, CAIRN_READ_TOOLS, NotesAccess, OptionCategory, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolStatus,
-    is_auto_safe_cairn_call,
+    AccessMode, AgentEvent, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolDecision, ToolStatus, cairn_tool_name, decide_tool,
 };
 use serde_json::{Value, json};
 
@@ -11,14 +10,6 @@ pub enum PermissionStep {
     Reply(Value),
     Ask(AgentEvent),
     Deny { reply: Value, event: AgentEvent },
-}
-
-fn is_auto_mode(state: &State) -> bool {
-    let Some(mode) = state.session.options.iter().find(|option| option.category == OptionCategory::Mode) else {
-        return false;
-    };
-    let lower = mode.current.to_ascii_lowercase();
-    lower == "acceptedits" || lower == "autoedit" || lower == "auto_edit" || lower == "auto" || lower == "yolo" || lower.contains("accept")
 }
 
 fn allow_once(options: &[Value]) -> Option<Value> {
@@ -29,7 +20,16 @@ fn allow_once(options: &[Value]) -> Option<Value> {
     Some(json!({ "outcome": { "outcome": "selected", "optionId": id } }))
 }
 
-pub fn decide(state: &mut State, access: &NotesAccess, rpc_id: Value, params: &Value) -> PermissionStep {
+fn decision_for(mode: AccessMode, tool: &ToolCard, call: &Value) -> ToolDecision {
+    if is_safe_cairn_lookup(call) {
+        return ToolDecision::Allow;
+    }
+    let named = names_of(call).iter().find_map(|name| cairn_tool_name(name)).map(str::to_string);
+    let cairn_tool = tool.cairn_tool.clone().or(named);
+    decide_tool(mode, &tool.kind, cairn_tool.as_deref(), tool.input.as_ref())
+}
+
+pub fn decide(state: &mut State, mode: AccessMode, rpc_id: Value, params: &Value) -> PermissionStep {
     let call = &params["toolCall"];
     let options = params["options"].as_array().cloned().unwrap_or_default();
     let busy = state.turn.as_ref().is_some_and(|turn| !turn.cancelled);
@@ -38,20 +38,18 @@ pub fn decide(state: &mut State, access: &NotesAccess, rpc_id: Value, params: &V
     }
     let mut tool = known_card(state, call);
     merge(&mut tool, call);
-    let names = names_of(call);
-    if let Some(reason) = access.denial(names.iter().map(String::as_str)) {
-        tool.status = ToolStatus::Declined;
-        let event = AgentEvent::PermissionAutoDenied { tool, reason: reason.to_string() };
-        return PermissionStep::Deny { reply: reject(&options), event };
-    }
-    let is_cairn_read = tool.cairn_tool.as_deref().is_some_and(|name| CAIRN_READ_TOOLS.contains(&name));
-    if is_cairn_read
-        || is_safe_cairn_lookup(call)
-        || (access.allows_writes() && is_auto_mode(state) && is_auto_safe_cairn_call(tool.cairn_tool.as_deref(), tool.input.as_ref()))
-    {
-        if let Some(reply) = allow_once(&options) {
-            return PermissionStep::Reply(reply);
+    match decision_for(mode, &tool, call) {
+        ToolDecision::Deny(reason) => {
+            tool.status = ToolStatus::Declined;
+            let event = AgentEvent::PermissionAutoDenied { tool, reason: reason.to_string() };
+            return PermissionStep::Deny { reply: reject(&options), event };
         }
+        ToolDecision::Allow => {
+            if let Some(reply) = allow_once(&options) {
+                return PermissionStep::Reply(reply);
+            }
+        }
+        ToolDecision::Ask => {}
     }
     let request_id = state.next_permission_id();
     let choices = options.iter().filter_map(option_of).collect();

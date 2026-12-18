@@ -27,6 +27,8 @@ export function sessionInfo(change: Partial<SessionInfo> = {}): SessionInfo {
     auth_methods: [],
     commands: [],
     needs_sign_in: false,
+    access_mode: "manual",
+    access_modes: ["auto", "manual", "accept_edits", "plan", "bypass"],
     options: [
       { id: "model", name: "Model", category: "model", current: "default", values: [{ id: "default", name: "Default (Opus)" }, { id: "sonnet", name: "Sonnet" }] },
       { id: "effort", name: "Effort", category: "thought_level", current: "high", values: [{ id: "default", name: "Default" }, { id: "high", name: "High" }] },

@@ -1,3 +1,4 @@
+use crate::access_mode::AccessMode;
 use crate::attachment::PromptSupport;
 use serde::{Deserialize, Serialize};
 
@@ -61,6 +62,10 @@ pub struct SessionInfo {
     pub needs_sign_in: bool,
     #[serde(default)]
     pub prompt_support: PromptSupport,
+    #[serde(default)]
+    pub access_mode: AccessMode,
+    #[serde(default)]
+    pub access_modes: Vec<AccessMode>,
 }
 
 impl SessionInfo {

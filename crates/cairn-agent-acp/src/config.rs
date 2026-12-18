@@ -1,5 +1,5 @@
 use crate::process::LaunchSpec;
-use cairn_agent_protocol::{McpServer, NotesAccess};
+use cairn_agent_protocol::{McpServer, SharedAccess};
 
 #[derive(Clone, Debug, Default)]
 pub struct AcpConfig {
@@ -11,5 +11,5 @@ pub struct AcpConfig {
     pub mcp_servers: Vec<McpServer>,
     pub system_prompt: String,
     pub resume: Option<String>,
-    pub notes_access: NotesAccess,
+    pub access: SharedAccess,
 }

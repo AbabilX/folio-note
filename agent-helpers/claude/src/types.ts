@@ -1,3 +1,4 @@
+export type AccessMode = "auto" | "manual" | "accept_edits" | "plan" | "bypass";
 export type OptionCategory = "model" | "mode" | "thought_level" | "other";
 export type OptionValue = { id: string; name: string; description?: string };
 export type AgentOption = { id: string; name: string; description?: string; category: OptionCategory; current: string; values: OptionValue[] };
@@ -9,6 +10,7 @@ export type SessionInfo = {
   auth_methods: { id: string; name: string; description?: string }[];
   commands: SlashCommand[];
   needs_sign_in: boolean;
+  access_mode: AccessMode;
 };
 export type ToolStatus = "pending" | "running" | "completed" | "failed" | "declined";
 export type ToolCard = { id: string; title: string; kind: string; status: ToolStatus; input?: unknown; output?: string; cairn_tool?: string };
@@ -45,8 +47,7 @@ export type HelperStart = {
   resume: string | null;
   mcp_servers: McpServer[];
   system_prompt: string;
-  allow_writes: boolean;
-  write_tools: string[];
+  access_mode?: AccessMode;
 };
 
 export type HelperCommand =
@@ -55,5 +56,5 @@ export type HelperCommand =
   | { type: "cancel" }
   | { type: "set_option"; option_id: string; value: string }
   | { type: "answer_permission"; request_id: string; option_id: string }
-  | { type: "set_allow_writes"; allow: boolean }
+  | { type: "set_access_mode"; mode: AccessMode }
   | { type: "shutdown" };

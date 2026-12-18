@@ -1,5 +1,5 @@
 use cairn_agent_acp::{AcpClient, AcpConfig, LaunchSpec};
-use cairn_agent_protocol::{Agent, AgentEvent, NotesAccess};
+use cairn_agent_protocol::{AccessMode, Agent, AgentEvent, SharedAccess};
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
@@ -17,7 +17,7 @@ fn real_agent_answers_a_prompt() {
         name: program.clone(),
         launch: LaunchSpec { program: program.into(), args: words.collect(), cwd, env: vec![("PATH".into(), path)] },
         system_prompt: "Answer briefly.".into(),
-        notes_access: NotesAccess::new(false),
+        access: SharedAccess::new(AccessMode::Manual),
         ..AcpConfig::default()
     };
     let (sender, events) = mpsc::channel();

@@ -2,7 +2,7 @@ use crate::config::AcpConfig;
 use crate::rpc::RpcProcess;
 use crate::state::State;
 use crate::{auth, dispatch, handshake, prompt};
-use cairn_agent_protocol::{Agent, AgentEvent, Attachment, EventSink, SessionInfo, SetupIssue, SetupKind};
+use cairn_agent_protocol::{AccessMode, Agent, AgentEvent, Attachment, EventSink, SessionInfo, SetupIssue, SetupKind};
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
@@ -55,6 +55,7 @@ impl AcpClient {
         } else {
             shared.open().inspect_err(|_| shared.rpc.stop())?;
         }
+        shared.apply_start_mode();
         let reader = shared.clone();
         std::thread::spawn(move || dispatch::run(reader, incoming));
         let session = shared.state().session.clone();
@@ -88,9 +89,8 @@ impl Agent for AcpClient {
         self.shared.authenticate(method_id)
     }
 
-    fn set_notes_writes(&self, allow: bool) -> Result<(), String> {
-        self.shared.config.notes_access.set_allow_writes(allow);
-        Ok(())
+    fn set_access_mode(&self, mode: AccessMode) -> Result<SessionInfo, String> {
+        self.shared.set_access_mode(mode)
     }
 
     fn shutdown(&self) {

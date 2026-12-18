@@ -1,5 +1,5 @@
 use cairn_agent::{SessionRequest, start_session};
-use cairn_agent_protocol::{Agent, AgentEvent, NotesAccess};
+use cairn_agent_protocol::{AccessMode, Agent, AgentEvent, SharedAccess};
 use std::path::PathBuf;
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
@@ -13,8 +13,8 @@ struct Run {
     events: mpsc::Receiver<AgentEvent>,
 }
 
-fn start(agent_id: &str, allow_writes: bool) -> Result<Run, String> {
-    let root = std::env::temp_dir().join(format!("cairn-e2e-{agent_id}-{allow_writes}-{}", std::process::id()));
+fn start(agent_id: &str, mode: AccessMode) -> Result<Run, String> {
+    let root = std::env::temp_dir().join(format!("cairn-e2e-{agent_id}-{mode:?}-{}", std::process::id()));
     let data_dir = root.join("data");
     std::fs::create_dir_all(data_dir.join("files")).unwrap();
     cairn_store::Store::open(&data_dir.join("cairn.db")).unwrap();
@@ -25,7 +25,7 @@ fn start(agent_id: &str, allow_writes: bool) -> Result<Run, String> {
         mcp_path: super::mcp_path::resolve()?,
         secrets_dir: root.join("secrets"),
         resume: None,
-        notes_access: NotesAccess::new(allow_writes),
+        access: SharedAccess::new(mode),
     };
     let (sender, events) = mpsc::channel();
     let agent = start_session(&request, Arc::new(move |event| drop(sender.send(event))))?;
@@ -66,7 +66,7 @@ impl Drop for Run {
 #[test]
 #[ignore = "runs the real Claude Code through the helper; cargo test -p cairn e2e -- --ignored"]
 fn claude_creates_a_page_through_cairn_mcp() {
-    let run = start("claude", true).unwrap();
+    let run = start("claude", AccessMode::AcceptEdits).unwrap();
     let haiku = run.agent.session().option("model").and_then(|option| option.values.iter().find(|value| value.id.contains("haiku")).cloned());
     if let Some(haiku) = haiku {
         run.agent.set_option("model", &haiku.id).unwrap();
@@ -79,8 +79,8 @@ fn claude_creates_a_page_through_cairn_mcp() {
 
 #[test]
 #[ignore = "runs the real Claude Code through the helper"]
-fn claude_read_only_cannot_create_a_page() {
-    let run = start("claude", false).unwrap();
+fn claude_plan_mode_cannot_create_a_page() {
+    let run = start("claude", AccessMode::Plan).unwrap();
     run.agent.prompt(PROMPT).unwrap();
     let events = run.answer_all_and_finish();
     assert!(!run.page_made(), "a read-only run wrote a page: {events:?}");
@@ -90,7 +90,7 @@ fn claude_read_only_cannot_create_a_page() {
 #[test]
 #[ignore = "runs the real Gemini CLI over ACP"]
 fn gemini_starts_over_acp_and_reports_setup() {
-    let run = match start("gemini", true) {
+    let run = match start("gemini", AccessMode::AcceptEdits) {
         Ok(run) => run,
         Err(error) => panic!("gemini did not start: {error}"),
     };

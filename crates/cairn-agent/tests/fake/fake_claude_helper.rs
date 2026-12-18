@@ -11,7 +11,7 @@ fn session(model: &str, start: &HelperStart) -> SessionInfo {
     let values = ["default", "haiku"].iter().map(|id| OptionValue { id: id.to_string(), name: id.to_string(), description: String::new() }).collect();
     let model = AgentOption { id: "model".into(), name: "Model".into(), description: String::new(), category: OptionCategory::Model, current: model.into(), values };
     let mcp = start.mcp_servers.iter().map(|server| SlashCommand { name: server.name.clone(), description: server.args.join(" ") }).collect();
-    SessionInfo { agent: "claude".into(), session_id: start.resume.clone(), options: vec![model], commands: mcp, ..SessionInfo::default() }
+    SessionInfo { agent: "claude".into(), session_id: start.resume.clone(), options: vec![model], commands: mcp, access_mode: start.access_mode, ..SessionInfo::default() }
 }
 
 fn attachment_note(attachments: &[Attachment]) -> String {
@@ -44,11 +44,18 @@ fn main() {
                     ];
                     emit(AgentEvent::PermissionRequested { request: PermissionRequest { request_id: "r1".into(), tool, options } });
                     waiting = true;
+                } else if text == "leave_plan" {
+                    if let Some(params) = start.as_mut() {
+                        params.access_mode = AccessMode::Manual;
+                        emit(AgentEvent::SessionUpdated { session: session("default", params) });
+                    }
+                    end(TurnStatus::Completed);
                 } else if text == "wait" {
                     waiting = true;
                 } else {
-                    let writes = start.as_ref().map(|params| params.allow_writes).unwrap_or_default();
-                    emit(AgentEvent::MessageDelta { item_id: "m1".into(), text: format!("hello writes={writes}{}", attachment_note(&attachments)) });
+                    let mode = start.as_ref().map(|params| params.access_mode).unwrap_or_default();
+                    let mode = serde_json::to_value(mode).unwrap();
+                    emit(AgentEvent::MessageDelta { item_id: "m1".into(), text: format!("hello mode={}{}", mode.as_str().unwrap_or(""), attachment_note(&attachments)) });
                     end(TurnStatus::Completed);
                 }
             }
@@ -66,9 +73,10 @@ fn main() {
                     emit(AgentEvent::SessionUpdated { session: session(&value, params) });
                 }
             }
-            HelperCommand::SetAllowWrites { allow } => {
+            HelperCommand::SetAccessMode { mode } => {
                 if let Some(params) = start.as_mut() {
-                    params.allow_writes = allow;
+                    params.access_mode = mode;
+                    emit(AgentEvent::SessionUpdated { session: session("default", params) });
                 }
             }
             HelperCommand::Shutdown => return,

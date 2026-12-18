@@ -1,23 +1,23 @@
 #![allow(dead_code)]
 use cairn_agent_acp::{AcpClient, AcpConfig, LaunchSpec};
-use cairn_agent_protocol::{AgentEvent, McpServer, NotesAccess};
+use cairn_agent_protocol::{AccessMode, AgentEvent, McpServer, SharedAccess};
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 pub struct Harness {
     pub client: AcpClient,
     pub events: mpsc::Receiver<AgentEvent>,
-    pub access: NotesAccess,
+    pub access: SharedAccess,
 }
 
-pub fn start(allow_writes: bool, env: Vec<(String, String)>) -> Harness {
-    start_with_auth(allow_writes, env, None)
+pub fn start(mode: AccessMode, env: Vec<(String, String)>) -> Harness {
+    start_with_auth(mode, env, None)
 }
 
-pub fn start_with_auth(allow_writes: bool, env: Vec<(String, String)>, auth_method: Option<String>) -> Harness {
+pub fn start_with_auth(mode: AccessMode, env: Vec<(String, String)>, auth_method: Option<String>) -> Harness {
     let cwd = std::env::temp_dir().join(format!("cairn-acp-test-{}", std::process::id()));
     std::fs::create_dir_all(&cwd).unwrap();
-    let access = NotesAccess::new(allow_writes);
+    let access = SharedAccess::new(mode);
     let config = AcpConfig {
         agent_id: "fake".into(),
         name: "Fake agent".into(),
@@ -25,7 +25,7 @@ pub fn start_with_auth(allow_writes: bool, env: Vec<(String, String)>, auth_meth
         auth_method,
         mcp_servers: vec![McpServer { name: "cairn".into(), command: "/bin/cairn-mcp".into(), args: vec![] }],
         system_prompt: "Use cairn tools".into(),
-        notes_access: access.clone(),
+        access: access.clone(),
         ..AcpConfig::default()
     };
     let (sender, events) = mpsc::channel();

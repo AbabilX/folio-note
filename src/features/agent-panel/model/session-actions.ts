@@ -1,9 +1,12 @@
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useToastStore } from "../../../stores/toast-store";
+import { defaultAfterPick } from "./access-mode";
 import { agentApi } from "./agent-api";
+import type { AccessMode } from "./agent-types";
 import { firstOption, resetChoices } from "./options";
 import { restartSession } from "./session-lifecycle";
+import { rememberThreadMode } from "./thread-mode";
 
 function report(error: unknown) {
   useToastStore.getState().show(String(error));
@@ -39,12 +42,15 @@ export async function resetAgentOptions(): Promise<void> {
   }
 }
 
-export async function toggleWrites(allow: boolean): Promise<void> {
-  useAgentPrefsStore.getState().setAllowWrites(allow);
+export async function chooseAccessMode(mode: AccessMode): Promise<void> {
+  const prefs = useAgentPrefsStore.getState();
+  prefs.setAccessMode(defaultAfterPick(mode, prefs.accessMode));
   const store = useAgentStore.getState();
-  if (!store.session || store.exited) return;
+  if (!store.session || store.exited) return rememberThreadMode(mode);
   try {
-    await agentApi.setNotesWrites(store.thread.id, allow);
+    const updated = await agentApi.setAccessMode(store.thread.id, mode);
+    store.setSession(updated);
+    rememberThreadMode(updated.access_mode);
   } catch (error) {
     report(error);
   }

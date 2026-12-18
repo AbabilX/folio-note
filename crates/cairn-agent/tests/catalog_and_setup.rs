@@ -84,7 +84,7 @@ fn acp_sessions_get_cairn_mcp_and_the_prompt() {
         mcp_path: "/bin/cairn-mcp".into(),
         secrets_dir: "/s".into(),
         resume: Some("s9".into()),
-        notes_access: cairn_agent_protocol::NotesAccess::new(false),
+        access: cairn_agent_protocol::SharedAccess::default(),
     };
     let config = acp_config(find_spec("gemini").unwrap(), &request, "/bin/agy".into(), vec![]);
     assert_eq!(config.launch.args, ["acp"]);

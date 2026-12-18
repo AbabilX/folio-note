@@ -1,3 +1,4 @@
+use crate::access_mode::AccessMode;
 use crate::attachment::Attachment;
 use crate::event::AgentEvent;
 use crate::session::SessionInfo;
@@ -15,6 +16,6 @@ pub trait Agent: Send + Sync {
     fn set_option(&self, option_id: &str, value: &str) -> Result<SessionInfo, String>;
     fn answer_permission(&self, request_id: &str, option_id: &str) -> Result<(), String>;
     fn authenticate(&self, method_id: &str) -> Result<SessionInfo, String>;
-    fn set_notes_writes(&self, allow: bool) -> Result<(), String>;
+    fn set_access_mode(&self, mode: AccessMode) -> Result<SessionInfo, String>;
     fn shutdown(&self);
 }

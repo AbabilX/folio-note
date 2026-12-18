@@ -1,3 +1,4 @@
+use crate::access_mode::AccessMode;
 use crate::attachment::Attachment;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -17,8 +18,8 @@ pub struct HelperStart {
     pub resume: Option<String>,
     pub mcp_servers: Vec<McpServer>,
     pub system_prompt: String,
-    pub allow_writes: bool,
-    pub write_tools: Vec<String>,
+    #[serde(default)]
+    pub access_mode: AccessMode,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,6 +34,6 @@ pub enum HelperCommand {
     Cancel,
     SetOption { option_id: String, value: String },
     AnswerPermission { request_id: String, option_id: String },
-    SetAllowWrites { allow: bool },
+    SetAccessMode { mode: AccessMode },
     Shutdown,
 }

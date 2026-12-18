@@ -28,6 +28,7 @@ export function choicesToApply(session: SessionInfo, saved: Record<string, strin
   return [...session.options]
     .sort((first, second) => categoryOrder(first) - categoryOrder(second))
     .filter((option) => {
+      if (option.category === "mode") return false;
       const value = saved[option.id];
       return value !== undefined && value !== option.current && option.values.some((item) => item.id === value);
     })

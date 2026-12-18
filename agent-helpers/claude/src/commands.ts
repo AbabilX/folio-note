@@ -1,3 +1,4 @@
+import { applyAccessMode } from "./mode";
 import { effortsOf, isAllowedChoice } from "./options";
 import { answer, rejectAllPending } from "./permissions";
 import { currentSession, startQuery } from "./session";
@@ -9,8 +10,7 @@ import { emit } from "./wire";
 export async function handle(command: HelperCommand): Promise<void> {
   if (command.type === "start") {
     state.start = command;
-    state.allowWrites = command.allow_writes;
-    state.writeTools = new Set(command.write_tools);
+    state.accessMode = command.access_mode ?? "manual";
     state.sessionId = command.resume;
     return startQuery(command, command.resume);
   }
@@ -18,10 +18,7 @@ export async function handle(command: HelperCommand): Promise<void> {
   if (command.type === "cancel") return cancel();
   if (command.type === "set_option") return setOption(command.option_id, command.value);
   if (command.type === "answer_permission") return answer(command.request_id, command.option_id);
-  if (command.type === "set_allow_writes") {
-    state.allowWrites = command.allow;
-    return;
-  }
+  if (command.type === "set_access_mode") return applyAccessMode(command.mode);
   if (command.type === "shutdown") {
     rejectAllPending();
     state.query?.close();
@@ -60,9 +57,6 @@ async function setOption(optionId: string, value: string): Promise<void> {
       const effort = value === "default" ? undefined : value;
       await state.query?.applyFlagSettings({ effortLevel: effort } as never);
       state.choices.effort = effort ?? "";
-    } else if (optionId === "mode") {
-      await state.query?.setPermissionMode(value as never);
-      state.choices.mode = value;
     }
   } catch (error) {
     emit({ type: "notice", text: `Claude refused that setting: ${String((error as Error)?.message ?? error)}` });

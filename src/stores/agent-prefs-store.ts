@@ -1,14 +1,16 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { AccessMode } from "../features/agent-panel/model/agent-types";
+import { savedAccessMode } from "../features/agent-panel/model/access-mode";
 
 interface AgentPrefsState {
   agent: string;
   options: Record<string, Record<string, string>>;
-  allowWrites: boolean;
+  accessMode: AccessMode;
   setAgent: (agent: string) => void;
   setOption: (agent: string, optionId: string, value: string) => void;
   clearOption: (agent: string, optionId: string) => void;
-  setAllowWrites: (allowWrites: boolean) => void;
+  setAccessMode: (accessMode: AccessMode) => void;
 }
 
 function cleanOptions(value: unknown): Record<string, Record<string, string>> {
@@ -30,7 +32,7 @@ export const useAgentPrefsStore = create<AgentPrefsState>()(
     (set, get) => ({
       agent: "claude",
       options: {},
-      allowWrites: false,
+      accessMode: "manual",
       setAgent: (agent) => set({ agent }),
       setOption: (agent, optionId, value) => {
         const current = get().options[agent] ?? {};
@@ -42,7 +44,7 @@ export const useAgentPrefsStore = create<AgentPrefsState>()(
         const { [optionId]: _removed, ...rest } = current;
         set({ options: { ...get().options, [agent]: rest } });
       },
-      setAllowWrites: (allowWrites) => set({ allowWrites }),
+      setAccessMode: (accessMode) => set({ accessMode }),
     }),
     {
       name: "cairn-agent-prefs",
@@ -52,7 +54,7 @@ export const useAgentPrefsStore = create<AgentPrefsState>()(
           ...current,
           agent: typeof stored.agent === "string" && stored.agent ? stored.agent : current.agent,
           options: cleanOptions(stored.options),
-          allowWrites: typeof stored.allowWrites === "boolean" ? stored.allowWrites : current.allowWrites,
+          accessMode: savedAccessMode(stored),
         };
       },
     },

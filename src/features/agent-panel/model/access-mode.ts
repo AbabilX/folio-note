@@ -1,27 +1,52 @@
-import type { SessionInfo, Usage } from "./agent-types";
-import { currentName, firstOption } from "./options";
+import type { AccessMode, SessionInfo, Usage } from "./agent-types";
 
-export interface AccessChipModel {
-  label: string;
-  canWrite: boolean;
-  modeName: string;
+export interface AccessModeChoice {
+  id: AccessMode;
+  name: string;
+  description: string;
 }
 
-function shortMode(id: string, name: string): string {
-  if (id === "plan" || name.toLowerCase().includes("plan")) return "Plan";
-  if (id === "acceptEdits" || name.toLowerCase().includes("accept")) return "Auto";
-  if (id === "default" || name.toLowerCase().includes("ask")) return "Ask";
-  return name.split(" ")[0] || name;
+export interface AccessRow extends AccessModeChoice {
+  checked: boolean;
+  disabled: boolean;
+  note: string;
 }
 
-export function accessChipModel(session: SessionInfo | null, allowWrites: boolean): AccessChipModel {
-  const mode = firstOption(session, "mode");
-  const modeName = currentName(mode);
-  if (!allowWrites) return { label: "Read only", canWrite: false, modeName };
-  if (!mode || !modeName) return { label: "Read & Write", canWrite: true, modeName: "" };
-  const short = shortMode(mode.current, modeName);
-  if (short === "Plan") return { label: "Plan", canWrite: true, modeName };
-  return { label: `Edit · ${short}`, canWrite: true, modeName };
+export const ACCESS_MODE_CHOICES: AccessModeChoice[] = [
+  { id: "auto", name: "Auto", description: "Runs what it judges lower-risk, blocks the rest, rarely asks" },
+  { id: "manual", name: "Manual", description: "Asks before edits and most commands" },
+  { id: "accept_edits", name: "Accept edits", description: "Edits and deletes notes without asking" },
+  { id: "plan", name: "Plan", description: "Explores and presents a plan before editing" },
+  { id: "bypass", name: "Bypass permissions", description: "Runs even dangerous commands without asking" },
+];
+
+export function isAccessMode(value: unknown): value is AccessMode {
+  return ACCESS_MODE_CHOICES.some((choice) => choice.id === value);
+}
+
+export function accessRows(session: SessionInfo | null, current: AccessMode, agentName: string): AccessRow[] {
+  return ACCESS_MODE_CHOICES.map((choice) => {
+    const supported = !session || session.access_modes.includes(choice.id);
+    return { ...choice, checked: choice.id === current, disabled: !supported, note: supported ? "" : `Not supported by ${agentName}` };
+  });
+}
+
+export function accessChip(mode: AccessMode): { label: string; warning: boolean } {
+  const choice = ACCESS_MODE_CHOICES.find((entry) => entry.id === mode) ?? ACCESS_MODE_CHOICES[1];
+  return { label: choice.name, warning: choice.id === "bypass" };
+}
+
+export function shownAccessMode(session: SessionInfo | null, threadMode: AccessMode | undefined, defaultMode: AccessMode): AccessMode {
+  return session?.access_mode ?? threadMode ?? defaultMode;
+}
+
+export function savedAccessMode(stored: Record<string, unknown>): AccessMode {
+  if (isAccessMode(stored.accessMode)) return stored.accessMode;
+  return stored.allowWrites === true ? "accept_edits" : "manual";
+}
+
+export function defaultAfterPick(picked: AccessMode, previousDefault: AccessMode): AccessMode {
+  return picked === "bypass" ? previousDefault : picked;
 }
 
 export function contextPercent(usage: Usage | undefined): number | null {

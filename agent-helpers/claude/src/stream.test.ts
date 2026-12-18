@@ -19,6 +19,18 @@ describe("stream", () => {
     expect(state.turn).toBeNull();
   });
 
+  test("a mode change made inside Claude Code reaches Cairn", () => {
+    state.accessMode = "plan";
+    const events = readMessage({ type: "system", subtype: "status", status: null, permissionMode: "default" } as never);
+    expect(events).toMatchObject([{ type: "session_updated", session: { access_mode: "manual" } }]);
+    expect(readMessage({ type: "system", subtype: "status", status: null, permissionMode: "default" } as never)).toEqual([]);
+    state.accessMode = "auto";
+    expect(readMessage({ type: "system", subtype: "status", status: null, permissionMode: "default" } as never)).toEqual([]);
+    expect(state.accessMode as string).toBe("auto");
+    state.accessMode = "manual";
+    expect(readMessage({ type: "system", subtype: "status", status: null, permissionMode: "bypassPermissions" } as never)).toEqual([]);
+  });
+
   test("a stopped turn ends as cancelled and subagent chatter is skipped", () => {
     state.turn = { started: Date.now(), steps: 0, interrupted: true };
     expect(readMessage({ type: "assistant", parent_tool_use_id: "x", message: { content: [] } } as never)).toEqual([]);

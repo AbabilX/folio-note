@@ -1,9 +1,9 @@
 use cairn_agent::{ClaudeAgent, SessionRequest};
-use cairn_agent_protocol::{Agent, AgentEvent, NotesAccess, TurnStatus};
+use cairn_agent_protocol::{ACCESS_MODES, AccessMode, Agent, AgentEvent, PLAN_REASON, SharedAccess, TurnStatus};
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
-fn start(allow_writes: bool) -> (ClaudeAgent, mpsc::Receiver<AgentEvent>) {
+fn start(mode: AccessMode) -> (ClaudeAgent, mpsc::Receiver<AgentEvent>) {
     let work_dir = std::env::temp_dir().join(format!("cairn-claude-test-{}", std::process::id()));
     std::fs::create_dir_all(&work_dir).unwrap();
     let request = SessionRequest {
@@ -13,7 +13,7 @@ fn start(allow_writes: bool) -> (ClaudeAgent, mpsc::Receiver<AgentEvent>) {
         mcp_path: "/bin/cairn-mcp".into(),
         secrets_dir: "/nowhere".into(),
         resume: Some("old-session".into()),
-        notes_access: NotesAccess::new(allow_writes),
+        access: SharedAccess::new(mode),
     };
     let (sender, events) = mpsc::channel();
     let program = env!("CARGO_BIN_EXE_cairn-fake-claude-helper").into();
@@ -43,40 +43,52 @@ fn text(events: &[AgentEvent]) -> String {
 
 #[test]
 fn start_hands_over_cairn_mcp_resume_and_options() {
-    let (agent, _events) = start(false);
+    let (agent, _events) = start(AccessMode::Manual);
     let session = agent.session();
     assert_eq!(session.session_id.as_deref(), Some("old-session"));
     assert_eq!(session.commands[0].name, "cairn");
     assert_eq!(session.commands[0].description, "--data-dir /data");
     assert_eq!(agent.set_option("model", "haiku").unwrap().option("model").unwrap().current, "haiku");
     assert!(agent.set_option("model", "gpt").is_err());
+    assert_eq!(session.access_modes, ACCESS_MODES);
+    assert_eq!(session.access_mode, AccessMode::Manual);
 }
 
 #[test]
 fn a_turn_streams_and_records_the_new_session_id() {
-    let (agent, events) = start(false);
+    let (agent, events) = start(AccessMode::Manual);
     agent.prompt("hi").unwrap();
     let seen = until(&events, ended);
-    assert_eq!(text(&seen), "hello writes=false");
+    assert_eq!(text(&seen), "hello mode=manual");
     assert_eq!(agent.session().session_id.as_deref(), Some("claude-session-1"));
-    agent.set_notes_writes(true).unwrap();
+    assert_eq!(agent.set_access_mode(AccessMode::AcceptEdits).unwrap().access_mode, AccessMode::AcceptEdits);
     agent.prompt("hi").unwrap();
-    assert_eq!(text(&until(&events, ended)), "hello writes=true");
+    assert_eq!(text(&until(&events, ended)), "hello mode=accept_edits");
 }
 
 #[test]
-fn cairn_writes_are_denied_while_the_switch_is_off() {
-    let (agent, events) = start(false);
+fn plan_mode_denies_cairn_writes_even_if_the_helper_asks() {
+    let (agent, events) = start(AccessMode::Plan);
     agent.prompt("write").unwrap();
     let seen = until(&events, ended);
-    assert!(seen.iter().any(|event| matches!(event, AgentEvent::PermissionAutoDenied { .. })));
+    assert!(seen.iter().any(|event| matches!(event, AgentEvent::PermissionAutoDenied { reason, .. } if reason == PLAN_REASON)));
     assert!(!seen.iter().any(|event| matches!(event, AgentEvent::PermissionRequested { .. })));
     assert_eq!(text(&seen), "answer:reject_once");
 }
 
 #[test]
-fn with_the_switch_on_the_user_decides() {
-    let (agent, events) = start(true);
+fn the_helper_leaving_plan_mode_moves_cairn_to_manual() {
+    let (agent, events) = start(AccessMode::Plan);
+    agent.prompt("leave_plan").unwrap();
+    until(&events, ended);
+    assert_eq!(agent.session().access_mode, AccessMode::Manual);
+    agent.prompt("write").unwrap();
+    until(&events, |event| matches!(event, AgentEvent::PermissionRequested { .. }));
+}
+
+#[test]
+fn manual_mode_lets_the_user_decide() {
+    let (agent, events) = start(AccessMode::Manual);
     agent.prompt("write").unwrap();
     until(&events, |event| matches!(event, AgentEvent::PermissionRequested { .. }));
     assert!(agent.prompt("again").is_err(), "one turn at a time");
@@ -87,7 +99,7 @@ fn with_the_switch_on_the_user_decides() {
 
 #[test]
 fn cancel_and_shutdown() {
-    let (agent, events) = start(true);
+    let (agent, events) = start(AccessMode::Manual);
     agent.prompt("wait").unwrap();
     until(&events, |event| matches!(event, AgentEvent::TurnStarted));
     agent.cancel().unwrap();
@@ -101,7 +113,7 @@ fn cancel_and_shutdown() {
 #[test]
 fn attachments_reach_the_helper_and_bad_ones_stop_here() {
     use cairn_agent_protocol::{Attachment, AttachmentKind};
-    let (agent, events) = start(false);
+    let (agent, events) = start(AccessMode::Manual);
     assert!(agent.session().prompt_support.images && agent.session().prompt_support.pdfs);
     let png = Attachment { kind: AttachmentKind::Image, name: "a.png".into(), media_type: "image/png".into(), data: "iVBORw0KGgoAAAAN".into() };
     let fake = Attachment { data: "JVBERi0xLjQK".into(), ..png.clone() };

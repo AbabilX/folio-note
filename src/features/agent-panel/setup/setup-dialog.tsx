@@ -34,7 +34,7 @@ export function SetupDialog() {
       width={500}
       footer={
         <div className="ap-setup-dialog-foot">
-          <span className="ap-setup-foot-note">Cairn runs your installed agents with your own sign-in.</span>
+          <span className="ap-setup-foot-note">Folio Note runs your installed agents with your own sign-in.</span>
           <button type="button" className="cd-button" disabled={refreshing} onClick={() => void refresh()}>
             {refreshing ? "Checking…" : "Check again"}
           </button>

@@ -24,6 +24,8 @@ fn sample_session() -> SessionInfo {
         commands: vec![SlashCommand { name: "compact".into(), description: "Compact".into() }],
         needs_sign_in: false,
         prompt_support: PromptSupport { images: true, pdfs: false },
+        access_mode: AccessMode::Plan,
+        access_modes: vec![AccessMode::Manual, AccessMode::Plan],
     }
 }
 
@@ -33,6 +35,11 @@ fn session_events_keep_their_shape() {
     assert_eq!(value["type"], "session_ready");
     assert_eq!(value["session"]["options"][0]["category"], "model");
     assert_eq!(value["session"]["options"][0]["values"][0]["id"], "flash");
+    assert_eq!(value["session"]["access_mode"], "plan");
+    assert_eq!(value["session"]["access_modes"], json!(["manual", "plan"]));
+    let old: SessionInfo = serde_json::from_value(json!({ "agent": "claude" })).unwrap();
+    assert_eq!(old.access_mode, AccessMode::Manual);
+    assert!(old.access_modes.is_empty());
     round_trip(AgentEvent::SessionStarted { session_id: "s2".into() });
     round_trip(AgentEvent::TurnStarted);
 }
@@ -57,7 +64,7 @@ fn streaming_and_tool_events_keep_their_shape() {
     let request = PermissionRequest { request_id: "p1".into(), tool: tool.clone(), options };
     let value = round_trip(AgentEvent::PermissionRequested { request });
     assert_eq!(value["request"]["options"][0]["kind"], "allow_once");
-    round_trip(AgentEvent::PermissionAutoDenied { tool, reason: WRITES_OFF_REASON.into() });
+    round_trip(AgentEvent::PermissionAutoDenied { tool, reason: PLAN_REASON.into() });
     round_trip(AgentEvent::Plan { steps: vec![PlanStep { text: "x".into(), status: PlanStatus::InProgress }] });
 }
 
@@ -92,8 +99,7 @@ fn helper_commands_keep_their_shape() {
         resume: None,
         mcp_servers: vec![McpServer { name: "cairn".into(), command: "/bin/cairn-mcp".into(), args: vec!["--data-dir".into(), "/d".into()] }],
         system_prompt: "be nice".into(),
-        allow_writes: false,
-        write_tools: CAIRN_WRITE_TOOLS.iter().map(|tool| tool.to_string()).collect(),
+        access_mode: AccessMode::AcceptEdits,
     });
     for command in [
         start,
@@ -101,12 +107,14 @@ fn helper_commands_keep_their_shape() {
         HelperCommand::Cancel,
         HelperCommand::SetOption { option_id: "model".into(), value: "haiku".into() },
         HelperCommand::AnswerPermission { request_id: "r".into(), option_id: "allow_once".into() },
-        HelperCommand::SetAllowWrites { allow: true },
+        HelperCommand::SetAccessMode { mode: AccessMode::Bypass },
         HelperCommand::Shutdown,
     ] {
         let text = serde_json::to_string(&command).unwrap();
         assert_eq!(serde_json::from_str::<HelperCommand>(&text).unwrap(), command);
     }
+    let value = serde_json::to_value(HelperCommand::SetAccessMode { mode: AccessMode::AcceptEdits }).unwrap();
+    assert_eq!(value, json!({ "type": "set_access_mode", "mode": "accept_edits" }));
     let value = serde_json::to_value(HelperCommand::Prompt { text: "x".into(), attachments: vec![] }).unwrap();
     assert_eq!(value, json!({ "type": "prompt", "text": "x" }));
 }

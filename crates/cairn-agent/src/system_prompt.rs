@@ -11,7 +11,7 @@ trash_node to soft-delete to Trash, list_trash to inspect Trash, and restore_nod
 - Use grep to find text across pages and files. Deleting moves a page to Trash.\n\
 - Never invent page ids. Get them from list_tree, list_trash, search or grep.\n\
 - Write notes in markdown: task lists, tables, callouts like `> 💡`, and code blocks.\n\
-- When changing notes is turned off, say what you would change instead of trying to change it.\n\
+- When Cairn blocks a change (Plan or Auto mode), say what you would change instead of trying again.\n\
 - Answer in the language the user writes in, Bangla or English.";
 
 #[cfg(test)]

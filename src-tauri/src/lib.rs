@@ -64,7 +64,7 @@ pub fn run() {
             agents::commands_session::send_prompt,
             agents::commands_session::cancel,
             agents::commands_session::set_option,
-            agents::commands_session::set_notes_writes,
+            agents::commands_session::set_access_mode,
             agents::commands_session::respond_permission,
             agents::commands_session::authenticate,
             agents::commands_session::close_session,

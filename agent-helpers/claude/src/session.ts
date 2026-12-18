@@ -1,4 +1,5 @@
 import { query, type McpServerConfig, type Options } from "@anthropic-ai/claude-agent-sdk";
+import { sdkModeOf } from "./access";
 import { sessionInfo } from "./options";
 import { canUseTool, rejectAllPending, writeGuard } from "./permissions";
 import { state } from "./state";
@@ -15,7 +16,8 @@ export function queryOptions(start: HelperStart, resume: string | null): Options
     pathToClaudeCodeExecutable: start.claude_path,
     resume: resume ?? undefined,
     model: state.choices.model || undefined,
-    permissionMode: state.choices.mode as Options["permissionMode"],
+    permissionMode: sdkModeOf(state.accessMode),
+    allowDangerouslySkipPermissions: true,
     includePartialMessages: true,
     canUseTool,
     hooks: { PreToolUse: [{ matcher: "mcp__cairn__.*", hooks: [writeGuard] }] },
@@ -26,7 +28,7 @@ export function queryOptions(start: HelperStart, resume: string | null): Options
 }
 
 export function currentSession() {
-  return sessionInfo(state.models, state.choices, state.sessionId, state.commands);
+  return sessionInfo(state.models, state.choices, state.sessionId, state.commands, state.accessMode);
 }
 
 export async function startQuery(start: HelperStart, resume: string | null): Promise<void> {

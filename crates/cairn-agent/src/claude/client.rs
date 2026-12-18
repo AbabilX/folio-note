@@ -14,7 +14,7 @@ const READY_WAIT: Duration = Duration::from_secs(90);
 struct Inner {
     process: ChildProcess,
     sink: EventSink,
-    access: NotesAccess,
+    access: SharedAccess,
     state: Mutex<ClaudeState>,
 }
 
@@ -50,17 +50,16 @@ impl ClaudeAgent {
     ) -> Result<Self, String> {
         let spec = LaunchSpec { program, args, cwd: request.work_dir.clone(), env };
         let (process, lines) = ChildProcess::spawn(&spec)?;
-        let session = SessionInfo { agent: "claude".into(), prompt_support: CLAUDE_READS, ..SessionInfo::default() };
+        let session = SessionInfo { agent: "claude".into(), prompt_support: CLAUDE_READS, access_mode: request.access.mode(), ..SessionInfo::default() };
         let state = Mutex::new(ClaudeState { session, ..ClaudeState::default() });
-        let inner = Arc::new(Inner { process, sink, access: request.notes_access.clone(), state });
+        let inner = Arc::new(Inner { process, sink, access: request.access.clone(), state });
         inner.send(&HelperCommand::Start(HelperStart {
             cwd: request.work_dir.clone(),
             claude_path: claude.to_path_buf(),
             resume: request.resume.clone(),
             mcp_servers: vec![cairn_mcp_server(&request.mcp_path, &request.data_dir)],
             system_prompt: CAIRN_SYSTEM_PROMPT.into(),
-            allow_writes: request.notes_access.allows_writes(),
-            write_tools: CAIRN_WRITE_TOOLS.iter().map(|tool| format!("mcp__cairn__{tool}")).collect(),
+            access_mode: request.access.mode(),
         }))?;
         let (ready_sender, ready) = mpsc::channel();
         let reader = inner.clone();
@@ -151,9 +150,12 @@ impl Agent for ClaudeAgent {
         Err("Claude Code signs in on its own: run `claude` in Terminal and use /login, then start the chat again.".into())
     }
 
-    fn set_notes_writes(&self, allow: bool) -> Result<(), String> {
-        self.inner.access.set_allow_writes(allow);
-        self.inner.send(&HelperCommand::SetAllowWrites { allow })
+    fn set_access_mode(&self, mode: AccessMode) -> Result<SessionInfo, String> {
+        self.inner.send(&HelperCommand::SetAccessMode { mode })?;
+        self.inner.access.set_mode(mode);
+        let mut state = self.inner.state();
+        state.session.access_mode = mode;
+        Ok(state.session.clone())
     }
 
     fn shutdown(&self) {

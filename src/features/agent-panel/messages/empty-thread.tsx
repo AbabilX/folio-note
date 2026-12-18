@@ -23,7 +23,7 @@ export function EmptyThread() {
     return (
       <div className="ap-empty ap-empty-cards">
         <p className="ap-empty-lead">Set up an agent to start</p>
-        <p>Cairn uses the agent you already have on this computer.</p>
+        <p>Folio Note uses the agent you already have on this computer.</p>
         {agents.map((item) => (
           <AgentSetupCard key={item.id} agent={item} session={session} active={item.id === activeId} />
         ))}

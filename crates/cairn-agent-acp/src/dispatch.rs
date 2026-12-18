@@ -36,7 +36,12 @@ fn notification(shared: &Shared, method: &str, params: &Value) {
         return;
     }
     let events = updates::read_update(&mut shared.state(), &params["update"]);
-    shared.emit(events);
+    let kind = params["update"]["sessionUpdate"].as_str().unwrap_or("");
+    if matches!(kind, "current_mode_update" | "config_option_update") {
+        shared.follow_agent_mode();
+    } else {
+        shared.emit(events);
+    }
 }
 
 fn request(shared: &Shared, id: Value, method: &str, params: &Value) {
@@ -58,7 +63,7 @@ fn request(shared: &Shared, id: Value, method: &str, params: &Value) {
 }
 
 fn permission_request(shared: &Shared, id: Value, params: &Value) {
-    let step = permission::decide(&mut shared.state(), &shared.config.notes_access, id.clone(), params);
+    let step = permission::decide(&mut shared.state(), shared.config.access.mode(), id.clone(), params);
     match step {
         PermissionStep::Reply(reply) => {
             let _ = shared.rpc.respond(&id, reply);

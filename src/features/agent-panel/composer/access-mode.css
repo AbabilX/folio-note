@@ -22,16 +22,16 @@
   border-color: color-mix(in srgb, var(--text-3) 50%, var(--border));
 }
 
-.ap-access-chip-write {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  background: var(--accent-soft);
-  color: var(--accent);
+.ap-access-chip-warning {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
 }
 
-.ap-access-chip-write:hover,
-.ap-access-chip-write.ap-access-chip-on {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+.ap-access-chip-warning:hover,
+.ap-access-chip-warning.ap-access-chip-on {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 65%, var(--border));
 }
 
 .ap-access-chip-label {
@@ -41,7 +41,7 @@
 .ap-access-popover {
   position: fixed;
   z-index: 250;
-  width: 260px;
+  width: 290px;
   padding: 4px;
   overflow: auto;
   overscroll-behavior: contain;
@@ -51,19 +51,6 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
   font-size: 13px;
-}
-
-.ap-access-heading {
-  padding: 6px 8px 3px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-3);
-}
-
-.ap-access-divider {
-  height: 1px;
-  margin: 4px 2px;
-  background: var(--border);
 }
 
 .ap-access-item {
@@ -77,13 +64,24 @@
   color: var(--text);
 }
 
-.ap-access-item:hover {
+.ap-access-item:hover:not(:disabled) {
   background: var(--surface-2);
 }
 
-.ap-access-icon {
-  flex-shrink: 0;
-  color: var(--text-2);
+.ap-access-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ap-access-item-warning .ap-access-name {
+  color: var(--danger);
+}
+
+.ap-bypass-text {
+  margin: 0;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .ap-access-copy {

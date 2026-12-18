@@ -1,6 +1,6 @@
 use crate::client::Shared;
-use crate::{auth, handshake, options, permission, prompt};
-use cairn_agent_protocol::{AgentEvent, SessionInfo, SetupIssue, SetupKind};
+use crate::{access, auth, handshake, options, permission, prompt};
+use cairn_agent_protocol::{AccessMode, AgentEvent, SessionInfo, SetupIssue, SetupKind};
 use serde_json::json;
 use std::time::Duration;
 
@@ -44,17 +44,62 @@ impl Shared {
         };
         let (method, params) = options::set_request(legacy, &session_id, option_id, value);
         let result = self.rpc.call(method, params, Some(SETTING_WAIT)).map_err(|error| error.message)?;
-        let session = {
+        {
             let mut state = self.state();
             if result["configOptions"].is_array() {
                 state.apply_options(options::parse(&result));
             } else {
                 state.session = std::mem::take(&mut state.session).with_current(option_id, value);
             }
+        }
+        Ok(self.follow_agent_mode())
+    }
+
+    pub fn set_access_mode(&self, mode: AccessMode) -> Result<SessionInfo, String> {
+        let target = {
+            let state = self.state();
+            if !access::supported_modes(&state.session).contains(&mode) {
+                return Err(format!("Not supported by {}", self.config.name));
+            }
+            access::agent_value_for(&state.session, mode).filter(|(id, value)| state.session.option(id).is_some_and(|option| option.current != *value))
+        };
+        if let Some((option_id, value)) = target {
+            self.set_option(&option_id, &value)?;
+        }
+        self.config.access.set_mode(mode);
+        Ok(self.publish_access())
+    }
+
+    pub fn apply_start_mode(&self) {
+        let has_session = self.state().session_id().is_some();
+        if has_session && self.set_access_mode(self.config.access.mode()).is_err() {
+            self.config.access.set_mode(AccessMode::Manual);
+            let _ = self.set_access_mode(AccessMode::Manual);
+        }
+        let mut state = self.state();
+        access::refresh(&mut state.session, self.config.access.mode());
+    }
+
+    pub fn follow_agent_mode(&self) -> SessionInfo {
+        let agent_mode = {
+            let state = self.state();
+            let cairn_mode_on_agent = access::agent_value_for(&state.session, self.config.access.mode()).is_some();
+            access::agent_current_mode(&state.session).filter(|_| cairn_mode_on_agent)
+        };
+        if let Some(mode) = agent_mode {
+            self.config.access.set_mode(mode);
+        }
+        self.publish_access()
+    }
+
+    fn publish_access(&self) -> SessionInfo {
+        let session = {
+            let mut state = self.state();
+            access::refresh(&mut state.session, self.config.access.mode());
             state.session.clone()
         };
         self.emit(vec![AgentEvent::SessionUpdated { session: session.clone() }]);
-        Ok(session)
+        session
     }
 
     pub fn authenticate(&self, method_id: &str) -> Result<SessionInfo, String> {
@@ -66,6 +111,7 @@ impl Shared {
         self.rpc.call("authenticate", params, Some(SIGN_IN_WAIT)).map_err(|error| auth::friendly_error(&error.message))?;
         if self.state().session_id().is_none() {
             self.open()?;
+            self.apply_start_mode();
         }
         let session = self.state().session.clone();
         self.emit(vec![AgentEvent::SessionUpdated { session: session.clone() }]);

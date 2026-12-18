@@ -2,7 +2,7 @@ use super::paths::{data_dir, secrets_dir, threads_dir};
 use super::sessions::{AgentSessions, SessionEntry, channel_sink, replace_channel};
 use super::threads::{self, is_thread_id};
 use cairn_agent::{SessionRequest, private_dir, start_session as launch};
-use cairn_agent_protocol::{AgentEvent, Attachment, NotesAccess, SessionInfo};
+use cairn_agent_protocol::{AccessMode, AgentEvent, Attachment, SessionInfo, SharedAccess};
 use std::sync::{Arc, Mutex};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, State};
@@ -20,7 +20,7 @@ pub fn start_session(
     sessions: State<'_, AgentSessions>,
     agent: String,
     thread_id: String,
-    allow_writes: bool,
+    access_mode: AccessMode,
     events: Channel<AgentEvent>,
 ) -> Result<SessionInfo, String> {
     if !is_thread_id(&thread_id) {
@@ -35,7 +35,7 @@ pub fn start_session(
         work_dir: private_dir(&threads_dir.join("work").join(&thread_id))?,
         mcp_path: super::mcp_path::resolve()?,
         secrets_dir: secrets_dir(&app)?,
-        notes_access: NotesAccess::new(allow_writes),
+        access: SharedAccess::new(access_mode),
     };
     let channel = Arc::new(Mutex::new(Some(events)));
     let agent: Arc<dyn cairn_agent_protocol::Agent> = Arc::from(launch(&request, channel_sink(&channel))?);
@@ -70,9 +70,9 @@ pub fn set_option(sessions: State<'_, AgentSessions>, thread_id: String, option_
     sessions.get(&thread_id)?.agent.set_option(&option_id, &value)
 }
 
-#[tauri::command]
-pub fn set_notes_writes(sessions: State<'_, AgentSessions>, thread_id: String, allow: bool) -> Result<(), String> {
-    sessions.get(&thread_id)?.agent.set_notes_writes(allow)
+#[tauri::command(async)]
+pub fn set_access_mode(sessions: State<'_, AgentSessions>, thread_id: String, mode: AccessMode) -> Result<SessionInfo, String> {
+    sessions.get(&thread_id)?.agent.set_access_mode(mode)
 }
 
 #[tauri::command]

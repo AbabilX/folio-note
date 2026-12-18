@@ -1,13 +1,7 @@
 import type { ModelInfo } from "@anthropic-ai/claude-agent-sdk";
-import type { AgentOption, SessionInfo } from "./types";
+import type { AccessMode, AgentOption, SessionInfo } from "./types";
 
-export const MODES = [
-  { id: "default", name: "Ask before changes" },
-  { id: "acceptEdits", name: "Accept file edits" },
-  { id: "plan", name: "Plan only" },
-];
-
-export type Choices = { model: string; effort: string; mode: string };
+export type Choices = { model: string; effort: string };
 
 export function effortsOf(models: ModelInfo[], model: string): string[] {
   const found = models.find((entry) => entry.value === model) ?? models[0];
@@ -35,12 +29,18 @@ export function buildOptions(models: ModelInfo[], choices: Choices): AgentOption
       values: [{ id: "default", name: "Default" }, ...efforts.map((effort) => ({ id: effort, name: effort[0].toUpperCase() + effort.slice(1) }))],
     });
   }
-  options.push({ id: "mode", name: "Permissions", category: "mode", current: choices.mode, values: MODES });
   return options;
 }
 
-export function sessionInfo(models: ModelInfo[], choices: Choices, sessionId: string | null, commands: SessionInfo["commands"]): SessionInfo {
-  return { agent: "claude", session_id: sessionId, options: buildOptions(models, choices), auth_methods: [], commands, needs_sign_in: false };
+export function sessionInfo(
+  models: ModelInfo[],
+  choices: Choices,
+  sessionId: string | null,
+  commands: SessionInfo["commands"],
+  accessMode: AccessMode,
+): SessionInfo {
+  const options = buildOptions(models, choices);
+  return { agent: "claude", session_id: sessionId, options, auth_methods: [], commands, needs_sign_in: false, access_mode: accessMode };
 }
 
 export function isAllowedChoice(options: AgentOption[], optionId: string, value: string): boolean {
