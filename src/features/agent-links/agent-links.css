@@ -1,0 +1,49 @@
+.al-onboarding {
+  z-index: 190;
+}
+
+.al-not-now {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.al-not-now:hover {
+  color: var(--text);
+}
+
+.al-primary,
+.al-primary:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+}
+
+.al-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 18px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.al-dialog-lead,
+.al-dialog-note {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.al-dialog-name {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.al-dialog-changes {
+  margin: 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.cd-footer:has(.al-primary) {
+  justify-content: flex-end;
+}

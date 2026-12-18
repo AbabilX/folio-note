@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { OnboardingAgentsStep } from "../../agent-links";
 import { useToastStore } from "../../../stores/toast-store";
 import { AvatarChooser } from "../avatar/avatar-chooser";
 import { useAvatarPicker } from "../avatar/use-avatar-picker";
@@ -9,16 +10,19 @@ import "./onboarding.css";
 export function Onboarding() {
   const loaded = useProfileStore((state) => state.loaded);
   const profile = useProfileStore((state) => state.profile);
+  const [askAboutAgents, setAskAboutAgents] = useState(false);
+  const finishAgentsStep = useCallback(() => setAskAboutAgents(false), []);
 
   useEffect(() => {
     useProfileStore.getState().load().catch((error) => useToastStore.getState().show(String(error)));
   }, []);
 
+  if (askAboutAgents && profile) return <OnboardingAgentsStep onDone={finishAgentsStep} />;
   if (!loaded || profile) return null;
-  return <WelcomeForm />;
+  return <WelcomeForm onSaved={() => setAskAboutAgents(true)} />;
 }
 
-function WelcomeForm() {
+function WelcomeForm({ onSaved }: { onSaved: () => void }) {
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const picker = useAvatarPicker(null);
@@ -29,6 +33,7 @@ function WelcomeForm() {
     if (problem || saving) return;
     setSaving(true);
     try {
+      onSaved();
       await useProfileStore.getState().save(name, picker.imageId);
     } catch (error) {
       useToastStore.getState().show(String(error));

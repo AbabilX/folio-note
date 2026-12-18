@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useSettingsStore } from "../../../../stores/settings-store";
+import { AgentLinksCard } from "../../../agent-links";
 import { CopyBlock } from "../../rows/copy-block";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
@@ -43,6 +44,7 @@ export function AgentsSection() {
           <CopyBlock text={instructions.text} />
         </div>
       </Group>
+      <AgentLinksCard />
       <Group title="AI model (coming soon)" note="Keys will be stored in the macOS Keychain, never in files.">
         {COMING_MODELS.map((model) => (
           <Row key={model.name} label={model.name} description={model.description} disabled>

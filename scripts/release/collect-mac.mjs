@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { envValue } from "./env.mjs";
 import { macEntry, stableName } from "./manifest.mjs";
+import { BUNDLE_CONFIG, buildMcpSidecar } from "./build-mcp.mjs";
 import { DEFAULT_PUBLIC_BASE } from "./r2-layout.mjs";
 import { RELEASE_DIR, ROOT, fail, packageVersion, sha256Of, sizeOf } from "./paths.mjs";
 import { addPlatforms, prepareReleaseFolder } from "./release-folder.mjs";
@@ -33,7 +34,10 @@ function wantedPlatforms() {
 
 function collectPlatform(version, platform) {
   const bundleDir = join(ROOT, "target", TRIPLES[platform], "release", "bundle");
-  if (!skipBuild) run("bun", ["tauri", "build", "--bundles", "app,dmg", "--target", TRIPLES[platform]]);
+  if (!skipBuild) {
+    buildMcpSidecar(TRIPLES[platform]);
+    run("bun", ["tauri", "build", "--bundles", "app,dmg", "--target", TRIPLES[platform], "--config", BUNDLE_CONFIG]);
+  }
   const appPath = join(bundleDir, "macos", APP_NAME);
   const dmgDir = join(bundleDir, "dmg");
   const dmg = existsSync(dmgDir) && readdirSync(dmgDir).find((name) => name.endsWith(".dmg") && name.includes(version));
