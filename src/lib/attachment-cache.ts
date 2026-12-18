@@ -1,5 +1,5 @@
-import { notes } from "../../../lib/api-notes";
-import type { Attachment } from "../../../lib/types";
+import { notes } from "./api-notes";
+import type { Attachment } from "./types";
 
 const loaded = new Map<string, Promise<Attachment>>();
 

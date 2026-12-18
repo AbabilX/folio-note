@@ -7,8 +7,9 @@ interface SlashState {
   items: SlashItem[];
   selected: number;
   rect: DOMRect | null;
+  owner: unknown;
   choose: (item: SlashItem) => void;
-  show: (items: SlashItem[], rect: DOMRect | null, choose: (item: SlashItem) => void) => void;
+  show: (items: SlashItem[], rect: DOMRect | null, choose: (item: SlashItem) => void, owner: unknown) => void;
   hide: () => void;
   move: (step: number) => void;
   handleKey: (key: string) => boolean;
@@ -19,14 +20,15 @@ export const useSlashStore = create<SlashState>((set, get) => ({
   items: [],
   selected: 0,
   rect: null,
+  owner: null,
   choose: () => {},
 
-  show: (items, rect, choose) => {
+  show: (items, rect, choose, owner) => {
     const sameItems = get().open && get().items.length === items.length;
-    set({ open: true, items, rect, choose, selected: sameItems ? get().selected : 0 });
+    set({ open: true, items, rect, choose, owner, selected: sameItems ? get().selected : 0 });
   },
 
-  hide: () => set({ open: false, items: [], rect: null, selected: 0 }),
+  hide: () => set({ open: false, items: [], rect: null, owner: null, selected: 0 }),
 
   move: (step) => set({ selected: wrapIndex(get().selected, step, get().items.length) }),
 

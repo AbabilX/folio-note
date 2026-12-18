@@ -26,7 +26,8 @@
 }
 
 .vw-header-icon {
-  font-size: 20px;
+  display: inline-flex;
+  color: var(--text-2);
 }
 
 .vw-header-text {
@@ -53,9 +54,9 @@
 .vw-close {
   width: 30px;
   height: 30px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  font-size: 20px;
-  line-height: 1;
   color: var(--text-2);
 }
 
@@ -134,7 +135,8 @@
 }
 
 .vw-other-icon {
-  font-size: 44px;
+  display: inline-flex;
+  color: var(--text-3);
 }
 
 .vw-other-name {

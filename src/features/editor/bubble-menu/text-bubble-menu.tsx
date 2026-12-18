@@ -1,14 +1,22 @@
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import {
+  HighlighterIcon,
+  SourceCodeIcon,
+  TextBoldIcon,
+  TextItalicIcon,
+  TextStrikethroughIcon,
+} from "@hugeicons/core-free-icons";
 import { isTextSelection, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 
 type MarkName = "bold" | "italic" | "strike" | "code" | "highlight";
 
-const BUTTONS: { mark: MarkName; label: string; title: string }[] = [
-  { mark: "bold", label: "B", title: "Bold (⌘B)" },
-  { mark: "italic", label: "i", title: "Italic (⌘I)" },
-  { mark: "strike", label: "S", title: "Strikethrough" },
-  { mark: "code", label: "</>", title: "Inline code (⌘E)" },
-  { mark: "highlight", label: "H", title: "Highlight" },
+const BUTTONS: { mark: MarkName; icon: IconSvgElement; title: string }[] = [
+  { mark: "bold", icon: TextBoldIcon, title: "Bold (⌘B)" },
+  { mark: "italic", icon: TextItalicIcon, title: "Italic (⌘I)" },
+  { mark: "strike", icon: TextStrikethroughIcon, title: "Strikethrough" },
+  { mark: "code", icon: SourceCodeIcon, title: "Inline code (⌘E)" },
+  { mark: "highlight", icon: HighlighterIcon, title: "Highlight" },
 ];
 
 function shouldShowMenu({ editor }: { editor: Editor }) {
@@ -27,13 +35,14 @@ export function TextBubbleMenu({ editor }: { editor: Editor }) {
       {BUTTONS.map((button, index) => (
         <button
           key={button.mark}
-          className={`bubble-button bubble-${button.mark}`}
+          className="bubble-button"
           data-active={active[index]}
           title={button.title}
+          aria-label={button.title}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => editor.chain().focus().toggleMark(button.mark).run()}
         >
-          {button.label}
+          <HugeiconsIcon icon={button.icon} size={16} strokeWidth={1.8} />
         </button>
       ))}
     </BubbleMenu>

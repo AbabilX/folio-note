@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import { StoneIcon } from "@hugeicons/core-free-icons";
 import { useTreeStore } from "../../stores/tree-store";
 import "./empty-page.css";
 
@@ -6,7 +8,9 @@ export function EmptyPage() {
 
   return (
     <div className="empty-page">
-      <div className="empty-page-mark">🪨</div>
+      <div className="empty-page-mark">
+        <HugeiconsIcon icon={StoneIcon} size={30} strokeWidth={1.5} />
+      </div>
       <h1>Nothing open</h1>
       <p>Pick a page on the left, or start a new one.</p>
       <div className="empty-page-actions">

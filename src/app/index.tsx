@@ -3,6 +3,7 @@ import { AgentPanel } from "../features/agent-panel";
 import { PageEditor } from "../features/editor";
 import { Settings } from "../features/settings";
 import { Sidebar } from "../features/sidebar";
+import { SplitView } from "../features/split-view";
 import { AttachmentViewer } from "../features/viewers";
 import { useLayoutStore } from "../stores/layout-store";
 import { useSpacesStore } from "../stores/spaces-store";
@@ -35,9 +36,7 @@ export function App() {
       <main className="app-main">
         <div className="app-center">
           <Topbar />
-          <div className="app-content">
-            {selected ? <PageEditor key={selected.id} pageId={selected.id} /> : <EmptyPage />}
-          </div>
+          <SplitView main={selected ? <PageEditor key={selected.id} pageId={selected.id} /> : <EmptyPage />} />
         </div>
         <div className={`app-side app-side-right ${rightOpen ? "app-side-open" : ""}`}>
           <AgentPanel />

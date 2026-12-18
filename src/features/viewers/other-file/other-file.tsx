@@ -1,5 +1,6 @@
 import type { Attachment } from "../../../lib/types";
-import { extensionOf, formatSize, iconForKind } from "../file-info/file-info";
+import { extensionOf, formatSize } from "../file-info/file-info";
+import { KindIcon } from "../file-info/kind-icon";
 
 export function OtherFile({ attachment }: { attachment: Attachment }) {
   const extension = extensionOf(attachment.name).toUpperCase() || "FILE";
@@ -7,7 +8,7 @@ export function OtherFile({ attachment }: { attachment: Attachment }) {
   return (
     <div className="vw-other">
       <div className="vw-other-card">
-        <span className="vw-other-icon">{iconForKind("other")}</span>
+        <span className="vw-other-icon"><KindIcon kind="other" size={40} /></span>
         <p className="vw-other-name">{attachment.name}</p>
         <p className="vw-other-meta">
           {extension} · {formatSize(attachment.size)} · {attachment.mime || "unknown type"}

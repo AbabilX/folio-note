@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SidebarLeftIcon, SidebarRightIcon } from "@hugeicons/core-free-icons";
 import { SettingsGearIcon, openSettings } from "../../features/settings";
+import { SplitToggleButton } from "../../features/split-view";
 import { useLayoutStore } from "../../stores/layout-store";
 import "./topbar.css";
 
@@ -19,6 +20,7 @@ export function Topbar() {
         <PanelIcon side="left" />
       </button>
       <div className="topbar-space" data-tauri-drag-region />
+      <SplitToggleButton className="topbar-button" />
       <button className="topbar-button" title="Settings (⌘,)" onClick={openSettings}>
         <SettingsGearIcon />
       </button>

@@ -25,7 +25,7 @@ function PageEditorBody({ pageId }: { pageId: number }) {
         <EditorContent editor={editor} className="page-body" />
       </div>
       <TextBubbleMenu editor={editor} />
-      <SlashMenu />
+      <SlashMenu editor={editor} />
       <input {...inputProps} />
     </div>
   );

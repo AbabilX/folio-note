@@ -16,7 +16,9 @@ export function SearchBox() {
         onKeyDown={(event) => event.key === "Escape" && setQuery("")}
       />
       {query && (
-        <button className="sb-search-clear" onClick={() => setQuery("")} aria-label="Clear search">×</button>
+        <button className="sb-search-clear" onClick={() => setQuery("")} aria-label="Clear search">
+          <Icon name="close" size={12} />
+        </button>
       )}
     </label>
   );

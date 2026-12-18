@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import type { Editor } from "@tiptap/react";
 import { useEffect, useRef } from "react";
 import { useSlashStore } from "./slash-store";
 
@@ -9,8 +11,8 @@ function menuPosition(rect: DOMRect) {
   return { bottom: window.innerHeight - rect.top + 6, left: rect.left };
 }
 
-export function SlashMenu() {
-  const { open, items, selected, rect, choose } = useSlashStore();
+export function SlashMenu({ editor }: { editor: Editor }) {
+  const { open, items, selected, rect, choose, owner } = useSlashStore();
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -18,7 +20,7 @@ export function SlashMenu() {
     active?.scrollIntoView({ block: "nearest" });
   }, [selected]);
 
-  if (!open || !rect) return null;
+  if (!open || !rect || owner !== editor) return null;
 
   return (
     <div className="slash-menu" style={menuPosition(rect)} ref={listRef} onMouseDown={(event) => event.preventDefault()}>
@@ -31,7 +33,9 @@ export function SlashMenu() {
           onMouseEnter={() => useSlashStore.setState({ selected: index })}
           onClick={() => choose(item)}
         >
-          <span className="slash-menu-icon">{item.icon}</span>
+          <span className="slash-menu-icon">
+            <HugeiconsIcon icon={item.icon} size={17} strokeWidth={1.6} />
+          </span>
           <span className="slash-menu-text">
             <span className="slash-menu-title">{item.title}</span>
             <span className="slash-menu-hint">{item.hint}</span>

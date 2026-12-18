@@ -3,7 +3,7 @@ import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useViewerStore } from "../../../stores/viewer-store";
 import { useRowDrop } from "../drag-drop/use-row-drop";
-import { Icon } from "../icons";
+import { Icon, NodeIcon } from "../icons";
 import type { MenuPoint } from "../row-menu/popup-menu";
 import { RowMenu } from "../row-menu/row-menu";
 import { RenameInput } from "./rename-input";
@@ -60,7 +60,7 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
       >
         <Icon name="chevron" size={12} />
       </button>
-      <span className="sb-row-icon">{rowIcon(node, isOpen)}</span>
+      <span className="sb-row-icon"><NodeIcon icon={rowIcon(node, isOpen)} /></span>
       {renaming ? (
         <RenameInput initial={node.title} onDone={finishRename} />
       ) : (

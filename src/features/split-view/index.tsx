@@ -1,0 +1,46 @@
+import { useRef, type ReactNode } from "react";
+import { usePanesStore } from "../../stores/panes-store";
+import { Divider } from "./divider/divider";
+import { DropOverlay } from "./drop-overlay/drop-overlay";
+import { useContentDrop } from "./drop-overlay/use-content-drop";
+import { useElementWidth } from "./layout/use-element-width";
+import { usePresence } from "./layout/use-presence";
+import { useUniqueMainPage } from "./layout/use-unique-main-page";
+import { clampRatio } from "./model/ratio";
+import { useSplitShortcuts } from "./shortcuts/use-split-shortcuts";
+import { SidePane } from "./side-pane/side-pane";
+import "./split-view.css";
+import "./divider/divider.css";
+
+export { SplitToggleButton } from "./split-toggle-button";
+
+export function SplitView({ main }: { main: ReactNode }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const width = useElementWidth(containerRef);
+  const sideOpen = usePanesStore((state) => state.sideOpen);
+  const ratio = usePanesStore((state) => state.ratio);
+  const setFocused = usePanesStore((state) => state.setFocused);
+  const { shown, leaving } = usePresence(sideOpen);
+  const { target, dropProps } = useContentDrop(containerRef);
+  useSplitShortcuts();
+  useUniqueMainPage();
+
+  const mainShare = shown && !leaving ? clampRatio(ratio, width) : 1;
+
+  return (
+    <div className="sv" ref={containerRef} {...dropProps}>
+      <section
+        className="sv-pane sv-main"
+        aria-label="Main pane"
+        style={{ flexBasis: `${mainShare * 100}%` }}
+        onPointerDownCapture={() => setFocused("main")}
+        onFocusCapture={() => setFocused("main")}
+      >
+        {main}
+      </section>
+      {shown && <Divider containerRef={containerRef} />}
+      {shown && <SidePane leaving={leaving} />}
+      {target && <DropOverlay target={target} />}
+    </div>
+  );
+}

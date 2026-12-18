@@ -10,8 +10,14 @@
 }
 
 .empty-page-mark {
-  font-size: 40px;
-  margin-bottom: 8px;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  color: var(--accent);
 }
 
 .empty-page h1 {

@@ -1,18 +1,30 @@
-const paths = {
-  plus: "M8 3v10M3 8h10",
-  folderPlus: "M2 4.5h4l1.5 1.5H14v7H2zM8 8v3.5M6.25 9.75h3.5",
-  chevron: "M6 4l4 4-4 4",
-  more: "M3.5 8h.01M8 8h.01M12.5 8h.01",
-  search: "M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM14 14l-3.5-3.5",
-};
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import {
+  Add01Icon,
+  ArrowRight01Icon,
+  Cancel01Icon,
+  FolderAddIcon,
+  MoreHorizontalIcon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
+import type { RowIcon } from "./tree-row/row-icon";
 
-export type IconName = keyof typeof paths;
+const ICONS = {
+  plus: Add01Icon,
+  folderPlus: FolderAddIcon,
+  chevron: ArrowRight01Icon,
+  more: MoreHorizontalIcon,
+  search: Search01Icon,
+  close: Cancel01Icon,
+} satisfies Record<string, IconSvgElement>;
+
+export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, size = 14 }: { name: IconName; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      strokeWidth={name === "more" ? 2.4 : 1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={paths[name]} />
-    </svg>
-  );
+  return <HugeiconsIcon icon={ICONS[name]} size={size} strokeWidth={name === "more" ? 2.2 : 1.7} />;
+}
+
+export function NodeIcon({ icon }: { icon: RowIcon }) {
+  if ("emoji" in icon) return <span className="sb-row-emoji">{icon.emoji}</span>;
+  return <HugeiconsIcon icon={icon.icon} size={15} strokeWidth={1.6} />;
 }

@@ -2,7 +2,8 @@ import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { fileUrl } from "../../../lib/api-notes";
 import { useViewerStore } from "../../../stores/viewer-store";
 import type { AttachmentAttrs } from "./attachment-attrs";
-import { formatFileSize, kindIcon, kindLabel } from "./file-meta";
+import { KindIcon } from "../../viewers/file-info/kind-icon";
+import { formatFileSize, kindLabel } from "./file-meta";
 import { useAttachment } from "./use-attachment";
 
 export function AttachmentView({ node, selected }: ReactNodeViewProps) {
@@ -22,7 +23,9 @@ export function AttachmentView({ node, selected }: ReactNodeViewProps) {
   return (
     <NodeViewWrapper className={className} data-drag-handle>
       <button className="attachment-card" onClick={openViewer} disabled={!attachment} contentEditable={false}>
-        <span className="attachment-card-icon">{kindIcon(attrs.kind)}</span>
+        <span className="attachment-card-icon">
+          <KindIcon kind={attrs.kind} size={22} />
+        </span>
         <span className="attachment-card-text">
           <span className="attachment-card-name">{attrs.name}</span>
           <span className="attachment-card-meta">

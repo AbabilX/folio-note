@@ -1,3 +1,21 @@
+import {
+  Attachment01Icon,
+  BulbIcon,
+  CheckListIcon,
+  Heading01Icon,
+  Heading02Icon,
+  Heading03Icon,
+  Image01Icon,
+  LeftToRightListBulletIcon,
+  LeftToRightListNumberIcon,
+  MinusSignIcon,
+  QuoteDownIcon,
+  SourceCodeIcon,
+  Table01Icon,
+  TextIcon,
+} from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
+
 export type SlashItemId =
   | "text"
   | "heading1"
@@ -18,29 +36,29 @@ export interface SlashItem {
   id: SlashItemId;
   title: string;
   hint: string;
-  icon: string;
+  icon: IconSvgElement;
   keywords: string[];
 }
 
 export const SLASH_ITEMS: SlashItem[] = [
-  { id: "text", title: "Text", hint: "Plain paragraph", icon: "¶", keywords: ["paragraph", "plain"] },
-  { id: "heading1", title: "Heading 1", hint: "Big section title", icon: "H1", keywords: ["h1", "title"] },
-  { id: "heading2", title: "Heading 2", hint: "Medium section title", icon: "H2", keywords: ["h2", "subtitle"] },
-  { id: "heading3", title: "Heading 3", hint: "Small section title", icon: "H3", keywords: ["h3"] },
-  { id: "bullet", title: "Bullet list", hint: "Simple list", icon: "•", keywords: ["ul", "unordered", "list"] },
-  { id: "numbered", title: "Numbered list", hint: "List with numbers", icon: "1.", keywords: ["ol", "ordered", "list"] },
-  { id: "todo", title: "To-do list", hint: "Track tasks", icon: "☑", keywords: ["todo", "task", "checkbox", "check"] },
-  { id: "quote", title: "Quote", hint: "Capture a quote", icon: "❝", keywords: ["blockquote"] },
-  { id: "code", title: "Code block", hint: "Code snippet", icon: "</>", keywords: ["snippet", "pre"] },
-  { id: "divider", title: "Divider", hint: "Separate sections", icon: "—", keywords: ["hr", "line", "rule"] },
-  { id: "table", title: "Table", hint: "Rows and columns", icon: "▦", keywords: ["grid"] },
-  { id: "callout", title: "Callout", hint: "Make text stand out", icon: "💡", keywords: ["note", "info", "tip"] },
-  { id: "image", title: "Image", hint: "Upload a picture", icon: "🖼️", keywords: ["photo", "picture", "png", "jpg"] },
+  { id: "text", title: "Text", hint: "Plain paragraph", icon: TextIcon, keywords: ["paragraph", "plain"] },
+  { id: "heading1", title: "Heading 1", hint: "Big section title", icon: Heading01Icon, keywords: ["h1", "title"] },
+  { id: "heading2", title: "Heading 2", hint: "Medium section title", icon: Heading02Icon, keywords: ["h2", "subtitle"] },
+  { id: "heading3", title: "Heading 3", hint: "Small section title", icon: Heading03Icon, keywords: ["h3"] },
+  { id: "bullet", title: "Bullet list", hint: "Simple list", icon: LeftToRightListBulletIcon, keywords: ["ul", "unordered", "list"] },
+  { id: "numbered", title: "Numbered list", hint: "List with numbers", icon: LeftToRightListNumberIcon, keywords: ["ol", "ordered", "list"] },
+  { id: "todo", title: "To-do list", hint: "Track tasks", icon: CheckListIcon, keywords: ["todo", "task", "checkbox", "check"] },
+  { id: "quote", title: "Quote", hint: "Capture a quote", icon: QuoteDownIcon, keywords: ["blockquote"] },
+  { id: "code", title: "Code block", hint: "Code snippet", icon: SourceCodeIcon, keywords: ["snippet", "pre"] },
+  { id: "divider", title: "Divider", hint: "Separate sections", icon: MinusSignIcon, keywords: ["hr", "line", "rule"] },
+  { id: "table", title: "Table", hint: "Rows and columns", icon: Table01Icon, keywords: ["grid"] },
+  { id: "callout", title: "Callout", hint: "Make text stand out", icon: BulbIcon, keywords: ["note", "info", "tip"] },
+  { id: "image", title: "Image", hint: "Upload a picture", icon: Image01Icon, keywords: ["photo", "picture", "png", "jpg"] },
   {
     id: "file",
     title: "File",
     hint: "PDF, Excel or any file",
-    icon: "📎",
+    icon: Attachment01Icon,
     keywords: ["pdf", "excel", "sheet", "xlsx", "csv", "attachment", "upload"],
   },
 ];

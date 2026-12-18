@@ -26,11 +26,23 @@ html[data-sidebar="plain"] {
   --sidebar-muted: var(--text-2);
   --sidebar-hover: var(--surface-2);
   --sidebar-active: var(--accent-soft);
+  --sidebar-fill: var(--surface-2);
+  --sidebar-fill-strong: var(--border);
+  --sidebar-line: var(--border);
+  --sidebar-line-strong: var(--text-3);
+  --sidebar-drop: var(--accent);
+  --sidebar-scroll: var(--border);
 }
 
-html[data-sidebar="plain"] .sb-search,
-html[data-sidebar="plain"] .sb-space-dot-active {
-  background: var(--surface-2);
+html[data-sidebar="plain"] .sb-search:focus-within {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+html[data-sidebar="plain"] .sb-rename {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 html.reduce-motion *,

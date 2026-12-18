@@ -45,5 +45,6 @@ Errors are plain strings.
 - `src-tauri/**` — backend.
 - `src/features/editor/**` — `<PageEditor pageId />`. Opens files through `useViewerStore`.
 - `src/features/sidebar/**` — `<Sidebar />`, reads the stores.
-- `src/features/viewers/**` — `<AttachmentViewer />`, reads `useViewerStore`.
+- `src/features/viewers/**` — `<AttachmentViewer />` (full-window viewer, `useViewerStore.expand`) and `<ViewerBody />` (renders a file inside any container).
+- `src/features/split-view/**` — `<SplitView main />`: main page plus an optional side pane of page/file tabs, state in `usePanesStore`. `useViewerStore.open` / `openById` open a file as a side tab.
 - The window has `dragDropEnabled: false`, so files dropped from Finder reach the page as normal HTML drops.

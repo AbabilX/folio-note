@@ -14,23 +14,12 @@ export function formatFileSize(bytes: number): string {
   return `${rounded} ${UNITS[unitIndex]}`;
 }
 
-const ICONS: Record<AttachmentKind, string> = {
-  image: "🖼️",
-  pdf: "📕",
-  sheet: "📊",
-  other: "📄",
-};
-
 const LABELS: Record<AttachmentKind, string> = {
   image: "Image",
   pdf: "PDF",
   sheet: "Spreadsheet",
   other: "File",
 };
-
-export function kindIcon(kind: AttachmentKind): string {
-  return ICONS[kind] ?? ICONS.other;
-}
 
 export function kindLabel(kind: AttachmentKind): string {
   return LABELS[kind] ?? LABELS.other;

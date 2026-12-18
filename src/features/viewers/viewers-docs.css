@@ -13,9 +13,11 @@
   min-width: 28px;
   height: 28px;
   padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
   border-radius: var(--radius-sm);
-  font-size: 16px;
   color: var(--text-2);
+  flex-shrink: 0;
 }
 
 .vw-toolbar button:hover:not(:disabled) {
@@ -46,10 +48,22 @@
 }
 
 .vw-pdf {
+  container-type: inline-size;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+@container (max-width: 380px) {
+  .vw-toolbar {
+    padding: 0 6px;
+    gap: 0;
+  }
+
+  .vw-toolbar-label {
+    min-width: 44px;
+  }
 }
 
 .vw-pdf-scroll {

@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Note01Icon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 import { EmojiPicker } from "./emoji-picker";
 import { usePageTitle } from "./use-page-title";
@@ -24,7 +26,7 @@ export function PageTitle({ pageId, onEnter }: PageTitleProps) {
           onClick={() => setPickerOpen(!pickerOpen)}
           title="Change icon"
         >
-          {icon || "📄"}
+          {icon || <HugeiconsIcon icon={Note01Icon} size={46} strokeWidth={1.3} />}
         </button>
         {pickerOpen && <EmojiPicker onPick={pick} onRemove={() => pick("")} onClose={() => setPickerOpen(false)} />}
       </div>

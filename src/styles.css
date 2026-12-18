@@ -15,6 +15,12 @@
   --sidebar-muted: rgba(238, 240, 255, 0.58);
   --sidebar-hover: rgba(255, 255, 255, 0.08);
   --sidebar-active: rgba(12, 16, 44, 0.32);
+  --sidebar-fill: rgba(255, 255, 255, 0.1);
+  --sidebar-fill-strong: rgba(255, 255, 255, 0.18);
+  --sidebar-line: rgba(255, 255, 255, 0.08);
+  --sidebar-line-strong: rgba(255, 255, 255, 0.22);
+  --sidebar-drop: rgba(255, 255, 255, 0.85);
+  --sidebar-scroll: rgba(255, 255, 255, 0.18);
 
   --bg: #f6f6f8;
   --surface: #ffffff;

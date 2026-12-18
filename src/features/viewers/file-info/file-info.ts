@@ -1,3 +1,5 @@
+import { Attachment01Icon, Image01Icon, Pdf01Icon, Xls01Icon } from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
 import type { AttachmentKind } from "../../../lib/types";
 
 const KIND_BY_EXTENSION: Record<string, AttachmentKind> = {
@@ -6,11 +8,11 @@ const KIND_BY_EXTENSION: Record<string, AttachmentKind> = {
   xlsx: "sheet", xls: "sheet", csv: "sheet", ods: "sheet",
 };
 
-const ICON_BY_KIND: Record<AttachmentKind, string> = {
-  image: "🖼️",
-  pdf: "📕",
-  sheet: "📊",
-  other: "📎",
+const ICON_BY_KIND: Record<AttachmentKind, IconSvgElement> = {
+  image: Image01Icon,
+  pdf: Pdf01Icon,
+  sheet: Xls01Icon,
+  other: Attachment01Icon,
 };
 
 export function extensionOf(name: string): string {
@@ -22,8 +24,8 @@ export function kindFromName(name: string): AttachmentKind {
   return KIND_BY_EXTENSION[extensionOf(name)] ?? "other";
 }
 
-export function iconForKind(kind: AttachmentKind): string {
-  return ICON_BY_KIND[kind];
+export function iconForKind(kind: AttachmentKind): IconSvgElement {
+  return ICON_BY_KIND[kind] ?? ICON_BY_KIND.other;
 }
 
 export function formatSize(bytes: number): string {

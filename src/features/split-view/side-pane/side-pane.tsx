@@ -1,0 +1,31 @@
+import { usePanesStore } from "../../../stores/panes-store";
+import { tabKey } from "../model/pane-tabs";
+import { PaneTabs } from "../pane-tabs/pane-tabs";
+import { SideEmpty } from "./side-empty";
+import { TabBody } from "./tab-body";
+import "./side-pane.css";
+
+export function SidePane({ leaving }: { leaving: boolean }) {
+  const tabs = usePanesStore((state) => state.tabs);
+  const activeKey = usePanesStore((state) => state.activeKey);
+  const setFocused = usePanesStore((state) => state.setFocused);
+
+  return (
+    <section
+      className={`sv-pane sv-side${leaving ? " sv-side-leaving" : ""}`}
+      aria-label="Side pane"
+      onPointerDownCapture={() => setFocused("side")}
+      onFocusCapture={() => setFocused("side")}
+    >
+      <PaneTabs />
+      <div className="sv-side-body">
+        {tabs.length === 0 && <SideEmpty />}
+        {tabs.map((tab) => (
+          <div key={tabKey(tab)} className="sv-tab-panel" role="tabpanel" hidden={tabKey(tab) !== activeKey}>
+            <TabBody tab={tab} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

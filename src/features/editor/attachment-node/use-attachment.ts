@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Attachment } from "../../../lib/types";
-import { loadAttachment } from "./attachment-cache";
+import { loadAttachment } from "../../../lib/attachment-cache";
 
 export function useAttachment(id: string) {
   const [attachment, setAttachment] = useState<Attachment | null>(null);

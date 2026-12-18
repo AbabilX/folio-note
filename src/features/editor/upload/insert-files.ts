@@ -2,7 +2,7 @@ import type { Editor } from "@tiptap/react";
 import { notes } from "../../../lib/api-notes";
 import { useToastStore } from "../../../stores/toast-store";
 import { attachmentAttrs } from "../attachment-node/attachment-attrs";
-import { rememberAttachment } from "../attachment-node/attachment-cache";
+import { rememberAttachment } from "../../../lib/attachment-cache";
 
 function uploadingMessage(files: File[]) {
   return files.length === 1 ? `Uploading ${files[0].name}…` : `Uploading ${files.length} files…`;
