@@ -53,7 +53,7 @@ export function PinSetup({ onChosen, onCancel }: PinSetupProps) {
         disabled={busy}
         shakeCount={shakeCount}
       />
-      <p className="pin-setup-message" role="alert">{message}</p>
+      <p className="pin-setup-message" role="alert">{busy ? "Saving…" : message}</p>
       {onCancel && (
         <button type="button" className="st-button" onClick={onCancel}>
           Cancel

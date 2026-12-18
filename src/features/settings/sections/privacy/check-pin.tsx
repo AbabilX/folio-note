@@ -36,7 +36,7 @@ export function CheckPin({ title, onTyped, onCancel }: CheckPinProps) {
     <div className="pin-setup">
       <p className="pin-setup-title">{title}</p>
       <PinBoxes label={title} value={pin} onChange={setPin} onComplete={(value) => void typed(value)} disabled={busy || millisLeft > 0} shakeCount={shakeCount} />
-      <p className="pin-setup-message" role="alert">{millisLeft > 0 ? waitText(millisLeft) : message}</p>
+      <p className="pin-setup-message" role="alert">{busy ? "Checking…" : millisLeft > 0 ? waitText(millisLeft) : message}</p>
       <button type="button" className="st-button" onClick={onCancel}>
         Cancel
       </button>

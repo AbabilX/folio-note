@@ -53,7 +53,7 @@ export function LockScreen() {
           <>
             <p className="lock-hint">Type your PIN to open your notes.</p>
             <PinBoxes label="PIN" value={pin} onChange={setPin} onComplete={(typed) => void check(typed)} disabled={busy || waiting} shakeCount={shakeCount} />
-            <p className="lock-message" role="alert">{waiting ? waitText(millisLeft) : message}</p>
+            <p className="lock-message" role="alert">{busy ? "Checking…" : waiting ? waitText(millisLeft) : message}</p>
             <button type="button" className="lock-link" onClick={() => setForgot(true)}>
               Forgot PIN?
             </button>
