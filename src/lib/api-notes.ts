@@ -33,6 +33,8 @@ export const notes = {
   getVersion: (id: number) => invoke<PageVersionBody>("get_version", { id }),
   restoreVersion: (id: number) => invoke<Page>("restore_version", { id }),
 
+  notesVersion: () => invoke<number>("notes_version"),
+
   getPage: (id: number) => invoke<Page>("get_page", { id }),
   savePage: (id: number, content: string) => invoke<void>("save_page", { id, content }),
 

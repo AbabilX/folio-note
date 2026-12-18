@@ -2,6 +2,7 @@ import { EditorContent } from "@tiptap/react";
 import { useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { usePageReloadStore } from "../../stores/page-reload-store";
 import { useTreeStore } from "../../stores/tree-store";
+import { AgentChangeBanner, useLivePageSync } from "../live-sync";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
 import { usePageEditor } from "./hooks/use-page-editor";
@@ -30,13 +31,15 @@ interface PageEditorProps {
 function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
   const pickFileRef = useRef<(accept: string) => void>(() => {});
   const { style, locked } = usePageLook(pageId);
-  const { editor, status } = usePageEditor(pageId, locked, (accept) => pickFileRef.current(accept));
+  const { editor, status, loaded, syncedContent } = usePageEditor(pageId, locked, (accept) => pickFileRef.current(accept));
   const { pickFile, inputProps } = useFilePicker((files) => insertFiles(editor, files));
   pickFileRef.current = pickFile;
+  const live = useLivePageSync({ editor, pageId, status, loaded, syncedContent });
 
   return (
     <div className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style}>
       <PageHeader editor={editor} pageId={pageId} status={status} leading={leading} trailing={trailing} />
+      {live.hasConflict && <AgentChangeBanner onReload={live.reload} onKeepMine={live.keepMine} />}
       <div className="page-column">
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />

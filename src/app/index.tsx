@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { AgentPanel } from "../features/agent-panel";
 import { PageEditor } from "../features/editor";
+import { useLiveSync } from "../features/live-sync";
 import { PageMenuLayer } from "../features/page-menu";
 import { QuickSwitcher } from "../features/quick-switcher";
 import { Settings } from "../features/settings";
@@ -38,6 +39,7 @@ export function App() {
   const peek = useSidebarPeek(leftOpen);
   useWindowButtons(leftOpen || peek.shown);
   useLayoutShortcuts();
+  useLiveSync();
 
   useEffect(() => {
     loadSpaces().catch((error) => useToastStore.getState().show(String(error)));

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useEditor } from "@tiptap/react";
 import { notes } from "../../../lib/api-notes";
 import { useToastStore } from "../../../stores/toast-store";
@@ -10,10 +10,22 @@ const SAVE_DELAY = 500;
 
 export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept: string) => void) {
   const [status, setStatus] = useState<SaveStatus>("idle");
+  const syncedContent = useRef("");
   const scheduler = useMemo(
-    () => createSaveScheduler({ delay: SAVE_DELAY, save: (content) => notes.savePage(pageId, content), onStatus: setStatus }),
+    () => createSaveScheduler({ delay: SAVE_DELAY, save: (content) => saveKeepingSynced(content), onStatus: setStatus }),
     [pageId],
   );
+
+  async function saveKeepingSynced(content: string) {
+    const previous = syncedContent.current;
+    syncedContent.current = content;
+    try {
+      await notes.savePage(pageId, content);
+    } catch (error) {
+      syncedContent.current = previous;
+      throw error;
+    }
+  }
 
   const [extensions] = useState(() => buildExtensions(pickFile));
   const [loaded, setLoaded] = useState(false);
@@ -30,6 +42,7 @@ export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept
       .then((page) => {
         if (cancelled || editor.isDestroyed) return;
         editor.commands.setContent(parsePageContent(page.content) ?? "", { emitUpdate: false });
+        syncedContent.current = page.content;
         setLoaded(true);
       })
       .catch((error) => useToastStore.getState().show(`Could not open page: ${String(error)}`));
@@ -55,5 +68,5 @@ export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept
     if (status === "error") useToastStore.getState().show("Could not save this page");
   }, [status]);
 
-  return { editor, status };
+  return { editor, status, loaded, syncedContent };
 }

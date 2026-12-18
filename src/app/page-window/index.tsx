@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { PageEditor } from "../../features/editor";
+import { useLiveSync } from "../../features/live-sync";
 import { PageMenuLayer } from "../../features/page-menu";
 import { useApplySettings } from "../../features/settings/apply/use-apply-settings";
 import { SplitView } from "../../features/split-view";
@@ -14,6 +15,7 @@ export function PageWindow({ pageId, spaceId }: PageWindowParams) {
   const found = useTreeStore((state) => state.nodes.some((node) => node.id === pageId && node.kind === "page"));
   const loaded = useTreeStore((state) => state.spaceId === spaceId);
   useApplySettings();
+  useLiveSync();
 
   useEffect(() => {
     useTreeStore
