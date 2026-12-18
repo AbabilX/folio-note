@@ -1,0 +1,90 @@
+use super::write::save_body;
+use super::{Context, args, doc};
+use serde_json::{Value, json};
+use std::path::PathBuf;
+
+const MAX_FILE_BYTES: u64 = 200 * 1024 * 1024;
+
+pub fn mime_for(name: &str) -> &'static str {
+    let ext = name.rsplit_once('.').map(|(_, ext)| ext.to_ascii_lowercase()).unwrap_or_default();
+    match ext.as_str() {
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "svg" => "image/svg+xml",
+        "pdf" => "application/pdf",
+        "csv" => "text/csv",
+        "txt" => "text/plain",
+        "md" => "text/markdown",
+        "json" => "application/json",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "xls" => "application/vnd.ms-excel",
+        "ods" => "application/vnd.oasis.opendocument.spreadsheet",
+        _ => "application/octet-stream",
+    }
+}
+
+fn expand_home(path: &str) -> PathBuf {
+    match (path.strip_prefix("~/"), std::env::var_os("HOME")) {
+        (Some(rest), Some(home)) => PathBuf::from(home).join(rest),
+        _ => PathBuf::from(path),
+    }
+}
+
+fn read_local_file(path: &str) -> Result<(String, Vec<u8>), String> {
+    let full_path = expand_home(path);
+    let metadata = std::fs::metadata(&full_path).map_err(|_| format!("no file at {path}"))?;
+    if metadata.is_dir() {
+        return Err(format!("{path} is a folder; attach_file takes one file"));
+    }
+    if !metadata.is_file() {
+        return Err(format!("{path} is not a regular file"));
+    }
+    if metadata.len() > MAX_FILE_BYTES {
+        return Err(format!("{path} is too big (max 200 MB)"));
+    }
+    let bytes = std::fs::read(&full_path).map_err(|e| format!("cannot read {path}: {e}"))?;
+    let name = full_path
+        .file_name()
+        .map(|name| name.to_string_lossy().to_string())
+        .unwrap_or_else(|| "file".to_string());
+    Ok((name, bytes))
+}
+
+pub fn attach_file(context: &Context, arguments: &Value) -> Result<String, String> {
+    let page_id = args::id(arguments, "page_id")?;
+    let path = args::text(arguments, "path")?;
+    let page = context.store.get_page(page_id)?;
+    let current = doc::parse(&page.content)?;
+    let (name, bytes) = read_local_file(path)?;
+    let attachment = context.store.save_attachment(&bytes, &name, mime_for(&name), context.files_dir)?;
+    let block = json!({
+        "type": "attachment",
+        "attrs": {
+            "id": attachment.id,
+            "name": attachment.name,
+            "kind": attachment.kind,
+            "mime": attachment.mime,
+            "size": attachment.size
+        }
+    });
+    let added = json!({ "type": "doc", "content": [block] });
+    save_body(context, page_id, "attach_file", &page.content, &doc::append(&current, &added))?;
+    Ok(format!(
+        "Attached {} ({} bytes, {}) to page {page_id} \"{}\". Attachment id: {}",
+        attachment.name, attachment.size, attachment.kind, page.title, attachment.id
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::mime_for;
+
+    #[test]
+    fn guesses_mime_from_extension() {
+        assert_eq!(mime_for("Report.PDF"), "application/pdf");
+        assert_eq!(mime_for("photo.jpeg"), "image/jpeg");
+        assert_eq!(mime_for("noext"), "application/octet-stream");
+    }
+}

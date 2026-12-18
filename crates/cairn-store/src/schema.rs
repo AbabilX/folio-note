@@ -34,6 +34,17 @@ CREATE TABLE IF NOT EXISTS nodes (
 
 CREATE INDEX IF NOT EXISTS nodes_by_parent ON nodes (space_id, parent_id, position);
 CREATE INDEX IF NOT EXISTS nodes_by_parent_id ON nodes (parent_id);
+
+CREATE TABLE IF NOT EXISTS agent_changes (
+    id INTEGER PRIMARY KEY,
+    node_id INTEGER NOT NULL,
+    tool TEXT NOT NULL,
+    before TEXT NOT NULL,
+    after TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS agent_changes_by_node ON agent_changes (node_id, id);
 ";
 
 pub fn create_tables(conn: &Connection) -> Result<()> {

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["src-tauri", "crates/cairn-store"]
+members = ["src-tauri", "crates/cairn-store", "crates/cairn-markdown", "crates/cairn-mcp", "crates/cairn-mcp-load"]
 
 [profile.release]
 codegen-units = 1

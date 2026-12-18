@@ -1,8 +1,11 @@
+mod agent_changes;
 mod attachments;
 mod files;
 mod moves;
 mod nodes;
+mod open;
 mod pages;
+mod search;
 mod spaces;
 
 use super::Store;

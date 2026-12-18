@@ -15,10 +15,10 @@ pub struct Node {
     pub updated_at: i64,
 }
 
-const NODE_COLUMNS: &str =
+pub(super) const NODE_COLUMNS: &str =
     "id, space_id, parent_id, kind, title, icon, position, attachment_id, updated_at";
 
-fn node_from_row(row: &Row) -> rusqlite::Result<Node> {
+pub(super) fn node_from_row(row: &Row) -> rusqlite::Result<Node> {
     Ok(Node {
         id: row.get(0)?,
         space_id: row.get(1)?,

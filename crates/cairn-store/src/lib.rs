@@ -1,3 +1,4 @@
+mod agent_changes;
 mod attachments;
 pub mod files;
 mod node_moves;
@@ -5,18 +6,22 @@ mod nodes;
 mod pages;
 mod rules;
 mod schema;
+mod search;
 mod spaces;
 
 #[cfg(test)]
 mod tests;
 
+pub use agent_changes::AgentChange;
 pub use attachments::Attachment;
 pub use nodes::Node;
 pub use pages::Page;
+pub use search::SearchCandidate;
 pub use spaces::Space;
 
 use rusqlite::Connection;
 use std::path::Path;
+use std::time::Duration;
 
 pub struct Store {
     conn: Connection,
@@ -38,6 +43,12 @@ pub fn now_millis() -> i64 {
 impl Store {
     pub fn open(path: &Path) -> Result<Self> {
         Self::init(Connection::open(path).map_err(db_err)?)
+    }
+
+    pub fn open_waiting(path: &Path, wait: Duration) -> Result<Self> {
+        let conn = Connection::open(path).map_err(db_err)?;
+        conn.busy_timeout(wait).map_err(db_err)?;
+        Self::init(conn)
     }
 
     #[cfg(test)]
