@@ -2,11 +2,9 @@ import { useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { PeachMascot } from "../../../components/peach-mascot";
-import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useLayoutStore } from "../../../stores/layout-store";
 import { derivePanelMood, moodLabel } from "../model/agent-mood";
-import { agentName } from "../model/setup";
 import { useDismiss } from "../shared/use-dismiss";
 import { ThreadList } from "../thread-list/thread-list";
 import { MoreMenu } from "./more-menu";
@@ -22,9 +20,6 @@ export function AgentHeader() {
   const toggleWide = useAgentStore((state) => state.toggleWide);
   const setSetupOpen = useAgentStore((state) => state.setSetupOpen);
   const toggle = useLayoutStore((state) => state.toggle);
-  const agents = useAgentStore((state) => state.agents);
-  const chosenAgent = useAgentPrefsStore((state) => state.agent);
-  const runsOn = agentName(agents, chosenAgent);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [menuAt, setMenuAt] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const historyRef = useRef<HTMLDivElement>(null);
@@ -52,7 +47,6 @@ export function AgentHeader() {
       <div className="ap-capsule ap-head-center">
         <PeachMascot mood={mood} size={18} label={moodLabel(mood)} />
         <ThreadTitle />
-        {runsOn && <span className="ap-head-agent" title={`This thread runs on ${runsOn}`}>{runsOn}</span>}
       </div>
       <button
         className={`ap-capsule ap-capsule-icon${menuAt ? " ap-capsule-on" : ""}`}

@@ -85,6 +85,7 @@
 
 .ap-title {
   flex: 0 1 auto;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -95,16 +96,6 @@
   border: 0;
   background: transparent;
   outline: none;
-}
-
-.ap-head-agent {
-  flex-shrink: 1;
-  max-width: 40%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
-  color: var(--text-3);
 }
 
 .ap-icon-button {

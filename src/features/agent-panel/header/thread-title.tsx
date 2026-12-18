@@ -29,7 +29,7 @@ export function ThreadTitle() {
   }
 
   return (
-    <button className="ap-title" title="Rename thread" onClick={() => setDraft(title)}>
+    <button className="ap-title" title={`${title} — click to rename`} onClick={() => setDraft(title)}>
       {title}
     </button>
   );
