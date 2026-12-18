@@ -1,4 +1,6 @@
 import { Note01Icon } from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
+import { iconFromValue } from "../../node-icon";
 import type { MentionLabel } from "./mention-label";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -7,13 +9,14 @@ function kebabCase(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
 
-function pageIconSvg(): SVGSVGElement {
+function iconSvg(iconData: IconSvgElement, color?: string): SVGSVGElement {
   const svg = document.createElementNS(SVG_NAMESPACE, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("width", "14");
   svg.setAttribute("height", "14");
   svg.setAttribute("fill", "none");
-  for (const [tag, attributes] of Note01Icon as unknown as [string, Record<string, string>][]) {
+  if (color) svg.style.color = color;
+  for (const [tag, attributes] of iconData as unknown as [string, Record<string, string>][]) {
     const shape = document.createElementNS(SVG_NAMESPACE, tag);
     for (const [name, value] of Object.entries(attributes)) {
       if (name !== "key") shape.setAttribute(kebabCase(name), value);
@@ -24,9 +27,10 @@ function pageIconSvg(): SVGSVGElement {
 }
 
 function chipIcon(label: MentionLabel): Element {
-  if (!label.icon) return pageIconSvg();
+  const shape = iconFromValue(label.icon, Note01Icon);
+  if ("icon" in shape) return iconSvg(shape.icon, shape.color);
   const emoji = document.createElement("span");
-  emoji.textContent = label.icon;
+  emoji.textContent = shape.emoji;
   return emoji;
 }
 

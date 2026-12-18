@@ -1,5 +1,5 @@
 import { Note01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { NodeIcon, iconFromValue } from "../../node-icon";
 import type { Editor } from "@tiptap/react";
 import { useEffect } from "react";
 import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
@@ -32,7 +32,7 @@ function OpenMentionMenu({ rect }: { rect: DOMRect }) {
           onClick={() => choose(page)}
         >
           <span className="slash-menu-icon">
-            {page.icon ? <span>{page.icon}</span> : <HugeiconsIcon icon={Note01Icon} size={17} strokeWidth={1.6} />}
+            <NodeIcon icon={iconFromValue(page.icon, Note01Icon)} strokeWidth={1.6} emojiClassName="" />
           </span>
           <span className="slash-menu-text">
             <span className="slash-menu-title">{page.title || "Untitled"}</span>
