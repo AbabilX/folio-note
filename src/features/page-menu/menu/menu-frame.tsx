@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
+import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
 
 export interface MenuPoint {
   x: number;
@@ -13,13 +14,12 @@ interface MenuFrameProps {
 }
 
 const MENU_WIDTH = 264;
-const EDGE = 8;
 
 function stop(event: SyntheticEvent) {
   event.stopPropagation();
 }
 
-function useCloseOnOutside(frameRef: React.RefObject<HTMLDivElement | null>, onClose: () => void) {
+function useCloseOnOutside(frameRef: RefObject<HTMLDivElement | null>, onClose: () => void) {
   useEffect(() => {
     function closeOnOutside(event: MouseEvent) {
       if (!frameRef.current?.contains(event.target as Node)) onClose();
@@ -37,23 +37,15 @@ function useCloseOnOutside(frameRef: React.RefObject<HTMLDivElement | null>, onC
 }
 
 export function MenuFrame({ at, onClose, children }: MenuFrameProps) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [top, setTop] = useState(at.y);
+  const { popupRef: frameRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(at);
   useCloseOnOutside(frameRef, onClose);
-
-  useLayoutEffect(() => {
-    const height = frameRef.current?.offsetHeight ?? 0;
-    setTop(Math.max(EDGE, Math.min(at.y, window.innerHeight - height - EDGE)));
-  }, [at.y]);
-
-  const left = Math.max(EDGE, Math.min(at.x, window.innerWidth - MENU_WIDTH - EDGE));
 
   return createPortal(
     <div
       ref={frameRef}
       className="pm-menu"
       role="menu"
-      style={{ left, top, width: MENU_WIDTH }}
+      style={{ ...hiddenStyle, width: MENU_WIDTH }}
       onClick={stop}
       onDoubleClick={stop}
       onMouseDown={stop}

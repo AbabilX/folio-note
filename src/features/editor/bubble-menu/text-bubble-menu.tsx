@@ -19,6 +19,8 @@ const BUTTONS: { mark: MarkName; icon: IconSvgElement; title: string }[] = [
   { mark: "highlight", icon: HighlighterIcon, title: "Highlight" },
 ];
 
+const KEEP_INSIDE_WINDOW = { flip: { padding: 8 }, shift: { padding: 8 } };
+
 function shouldShowMenu({ editor }: { editor: Editor }) {
   const { selection } = editor.state;
   return !selection.empty && isTextSelection(selection) && !editor.isActive("codeBlock");
@@ -31,7 +33,7 @@ export function TextBubbleMenu({ editor }: { editor: Editor }) {
   });
 
   return (
-    <BubbleMenu editor={editor} shouldShow={shouldShowMenu} className="bubble-menu">
+    <BubbleMenu editor={editor} shouldShow={shouldShowMenu} options={KEEP_INSIDE_WINDOW} className="bubble-menu">
       {BUTTONS.map((button, index) => (
         <button
           key={button.mark}

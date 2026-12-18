@@ -9,6 +9,19 @@
   box-shadow: var(--shadow-lg);
   font-size: 13px;
   animation: pm-in 0.12s ease-out;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pm-menu > :not(.pm-list) {
+  flex-shrink: 0;
+}
+
+.pm-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 @keyframes pm-in {

@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
+import { useEffect, useRef } from "react";
 
 interface MenuRowProps {
   icon: IconSvgElement;
@@ -15,9 +16,16 @@ interface MenuRowProps {
 }
 
 export function MenuRow({ icon, label, shortcut, danger, checked, submenu, active, onHover, onPick }: MenuRowProps) {
+  const rowRef = useRef<HTMLButtonElement>(null);
   const classes = ["pm-row", danger && "pm-row-danger", active && "pm-row-active"];
+
+  useEffect(() => {
+    if (active) rowRef.current?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
   return (
     <button
+      ref={rowRef}
       className={classes.filter(Boolean).join(" ")}
       role={checked === undefined ? "menuitem" : "menuitemcheckbox"}
       aria-checked={checked}

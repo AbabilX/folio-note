@@ -1,29 +1,24 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Editor } from "@tiptap/react";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
 import { useSlashStore } from "./slash-store";
 
-const MENU_HEIGHT = 320;
+const MENU_MAX_HEIGHT = 320;
+const GAP_UNDER_CARET = 6;
 
-function menuPosition(rect: DOMRect) {
-  const fitsBelow = rect.bottom + MENU_HEIGHT + 12 < window.innerHeight;
-  if (fitsBelow) return { top: rect.bottom + 6, left: rect.left };
-  return { bottom: window.innerHeight - rect.top + 6, left: rect.left };
-}
-
-export function SlashMenu({ editor }: { editor: Editor }) {
-  const { open, items, selected, rect, choose, owner } = useSlashStore();
-  const listRef = useRef<HTMLDivElement>(null);
+function OpenSlashMenu({ rect }: { rect: DOMRect }) {
+  const { items, selected, choose } = useSlashStore();
+  const anchor = { x: rect.left, y: rect.top, height: rect.height + GAP_UNDER_CARET };
+  const { popupRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(anchor, { maxHeightLimit: MENU_MAX_HEIGHT });
 
   useEffect(() => {
-    const active = listRef.current?.querySelector<HTMLElement>("[data-active='true']");
+    const active = popupRef.current?.querySelector<HTMLElement>("[data-active='true']");
     active?.scrollIntoView({ block: "nearest" });
-  }, [selected]);
-
-  if (!open || !rect || owner !== editor) return null;
+  }, [selected, popupRef]);
 
   return (
-    <div className="slash-menu" style={menuPosition(rect)} ref={listRef} onMouseDown={(event) => event.preventDefault()}>
+    <div className="slash-menu" style={hiddenStyle} ref={popupRef} onMouseDown={(event) => event.preventDefault()}>
       {items.length === 0 && <div className="slash-menu-empty">No results</div>}
       {items.map((item, index) => (
         <button
@@ -44,4 +39,10 @@ export function SlashMenu({ editor }: { editor: Editor }) {
       ))}
     </div>
   );
+}
+
+export function SlashMenu({ editor }: { editor: Editor }) {
+  const { open, rect, owner } = useSlashStore();
+  if (!open || !rect || owner !== editor) return null;
+  return <OpenSlashMenu rect={rect} />;
 }
