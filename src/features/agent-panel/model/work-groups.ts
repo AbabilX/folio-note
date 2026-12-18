@@ -1,7 +1,7 @@
 import type { ToolCard } from "./agent-types";
 import type { ReplyPart } from "./types";
 
-const EXPLORE_TOOLS = new Set(["list_spaces", "list_tree", "search", "grep", "read_page", "read_file", "page_outline"]);
+const EXPLORE_TOOLS = new Set(["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"]);
 
 export type GroupedReplyItem =
   | { kind: "part"; part: ReplyPart; index: number }

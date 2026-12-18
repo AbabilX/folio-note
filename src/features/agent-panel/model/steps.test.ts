@@ -30,6 +30,11 @@ describe("toolLabel", () => {
   test("cairn tools read as a verb and a detail", () => {
     expect(toolLabel(card({ cairn_tool: "read_page", input: { page_id: 7 } }), titleOf)).toBe("Read page · Statistics notes");
     expect(toolLabel(card({ cairn_tool: "list_spaces", input: {} }), titleOf)).toBe("Listed spaces");
+    expect(toolLabel(card({ cairn_tool: "list_trash", input: { space_id: 1 } }), titleOf)).toBe("Checked trash");
+    expect(toolLabel(card({ cairn_tool: "create_file", input: { space_id: 1, name: "notes.md" } }), titleOf)).toBe("Created file · notes.md");
+    expect(toolLabel(card({ cairn_tool: "duplicate_node", input: { node_id: 7 } }), titleOf)).toBe("Duplicated · Statistics notes");
+    expect(toolLabel(card({ cairn_tool: "restore_node", input: { node_id: 7 } }), titleOf)).toBe("Restored from trash · Statistics notes");
+    expect(toolLabel(card({ cairn_tool: "move_node", input: { node_id: 7, parent_id: null } }), titleOf)).toBe("Moved · Statistics notes → Top level");
     expect(toolLabel(card({ cairn_tool: "set_task", title: "set task" }), titleOf)).toBe("Set task");
   });
 
@@ -55,6 +60,9 @@ describe("changedLines", () => {
 describe("isNotesWriteDone", () => {
   test("only completed cairn write tools count", () => {
     expect(isNotesWriteDone(card({ cairn_tool: "edit_lines" }))).toBe(true);
+    expect(isNotesWriteDone(card({ cairn_tool: "duplicate_node" }))).toBe(true);
+    expect(isNotesWriteDone(card({ cairn_tool: "restore_node" }))).toBe(true);
+    expect(isNotesWriteDone(card({ cairn_tool: "list_trash" }))).toBe(false);
     expect(isNotesWriteDone(card({ cairn_tool: "edit_lines", status: "running" }))).toBe(false);
     expect(isNotesWriteDone(card({ cairn_tool: "read_page" }))).toBe(false);
     expect(isNotesWriteDone(card({}))).toBe(false);

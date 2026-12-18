@@ -38,7 +38,9 @@ Shared by every part of the app. Change it only together with both sides.
 | list_nodes | spaceId | Node[] (no page bodies) |
 | create_node | spaceId, parentId (null = root), kind, title, attachmentId (null unless kind=file) | Node |
 | rename_node | id, title, icon | Node |
-| move_node | id, parentId, index | void |
+| move_node | id, parentId, index, spaceId? (optional target space for cross-space moves) | void |
+| list_agent_changes | nodeId | AgentChange[] (newest first) |
+| restore_file_attachment | id, attachmentId | Node |
 | delete_node | id | void (delete forever) |
 | set_favorite | id, favorite | Node |
 | duplicate_node | id | Node (copy right below, "<title> (copy)", whole subtree, files share attachments) |
@@ -80,7 +82,7 @@ Cairn runs the agent the user already has and pays for: their own login, subscri
 - Gemini CLI: `gemini --acp` through Cairn's generic ACP client (`crates/cairn-agent-acp`). Cairn's prompt goes in front of the first message of a new session. Google refuses personal accounts in Gemini CLI: a Gemini API key (saved with `save_agent_secret`) or an Enterprise account works.
 - More ACP agents (Cursor `cursor-agent acp`, OpenCode `opencode acp`, …) are one catalog entry each in `crates/cairn-agent/src/catalog.rs`; nothing else changes. The ACP client was checked against `cursor-agent acp`.
 - Every session gets one MCP server, `cairn` = `cairn-mcp --data-dir <app data>`. The agent works in `<app data>/agent-threads/work/<threadId>/`; ACP file reads/writes outside it are refused; ACP terminals are not offered.
-- "Let the agent change my notes" (`allowWrites`, `set_notes_writes`): while off, every cairn write tool is refused before it runs ("Changing notes is turned off in Cairn…") and a `permission_auto_denied` event is sent. Write tools: create_page, create_folder, create_file, write_file, update_page, append_to_page, edit_page, edit_lines, insert_lines, delete_lines, replace_section, set_task, edit_table_cell, rename_node, move_node, attach_file, trash_node, batch. Read tools: list_spaces, list_tree, search, grep, read_page, read_file, page_outline. Nothing is ever approved automatically: every other permission request goes to the UI. Claude's question forms (AskUserQuestion) are declined and Claude is told to ask in the chat.
+- "Let the agent change my notes" (`allowWrites`, `set_notes_writes`): while off, every cairn write tool is refused before it runs ("Changing notes is turned off in Cairn…") and a `permission_auto_denied` event is sent. Write tools: create_page, create_folder, create_file, write_file, update_page, append_to_page, edit_page, edit_lines, insert_lines, delete_lines, replace_section, set_task, edit_table_cell, rename_node, move_node, duplicate_node, attach_file, trash_node, restore_node, batch. Read tools: list_spaces, list_tree, list_trash, search, grep, read_page, read_file, page_outline. In Auto / Accept file edits mode with `allowWrites` on, non-destructive Cairn tools auto-approve while `trash_node`, `attach_file`, unsafe `batch` calls, and all non-Cairn tools still prompt the UI. Claude's question forms (AskUserQuestion) are declined and Claude is told to ask in the chat.
 
 ### Agent commands (camelCase args; one agent session per thread)
 | command | args | returns |

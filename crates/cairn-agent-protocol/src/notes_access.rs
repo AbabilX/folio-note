@@ -1,8 +1,18 @@
+use serde_json::Value;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-pub const CAIRN_READ_TOOLS: [&str; 7] = ["list_spaces", "list_tree", "search", "grep", "read_page", "read_file", "page_outline"];
-pub const CAIRN_WRITE_TOOLS: [&str; 18] = [
+pub const CAIRN_READ_TOOLS: [&str; 8] = [
+    "list_spaces",
+    "list_tree",
+    "list_trash",
+    "search",
+    "grep",
+    "read_page",
+    "read_file",
+    "page_outline",
+];
+pub const CAIRN_WRITE_TOOLS: [&str; 20] = [
     "create_page",
     "create_folder",
     "create_file",
@@ -18,10 +28,13 @@ pub const CAIRN_WRITE_TOOLS: [&str; 18] = [
     "edit_table_cell",
     "rename_node",
     "move_node",
+    "duplicate_node",
     "attach_file",
     "trash_node",
+    "restore_node",
     "batch",
 ];
+const PROMPT_ALWAYS_TOOLS: [&str; 2] = ["trash_node", "attach_file"];
 pub const WRITES_OFF_REASON: &str =
     "Changing notes is turned off in Cairn. Turn on \"Let the agent change my notes\" to allow it.";
 
@@ -56,6 +69,26 @@ pub fn cairn_tool_name(text: &str) -> Option<&'static str> {
 
 pub fn cairn_write_tool(text: &str) -> Option<&'static str> {
     CAIRN_WRITE_TOOLS.iter().copied().find(|tool| names_cairn_tool(text, tool))
+}
+
+fn is_auto_safe_single(tool: &str) -> bool {
+    if CAIRN_READ_TOOLS.contains(&tool) {
+        return true;
+    }
+    CAIRN_WRITE_TOOLS.contains(&tool) && !PROMPT_ALWAYS_TOOLS.contains(&tool) && tool != "batch"
+}
+
+pub fn is_auto_safe_cairn_call(tool: Option<&str>, input: Option<&Value>) -> bool {
+    let Some(name) = tool else {
+        return false;
+    };
+    if name != "batch" {
+        return is_auto_safe_single(name);
+    }
+    let Some(calls) = input.and_then(|value| value.get("calls")).and_then(Value::as_array) else {
+        return false;
+    };
+    !calls.is_empty() && calls.iter().all(|entry| entry["tool"].as_str().is_some_and(is_auto_safe_single))
 }
 
 fn names_cairn_tool(text: &str, tool: &str) -> bool {

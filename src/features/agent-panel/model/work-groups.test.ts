@@ -20,8 +20,9 @@ describe("exploredSummary", () => {
       exploredSummary([
         { id: "1", title: "list", kind: "read", status: "completed", cairn_tool: "list_spaces" },
         { id: "2", title: "tree", kind: "read", status: "completed", cairn_tool: "list_tree" },
+        { id: "3", title: "trash", kind: "read", status: "completed", cairn_tool: "list_trash" },
       ]),
-    ).toBe("Explored 2 lists");
+    ).toBe("Explored 3 lists");
   });
 
   test("handles running state with present participle", () => {

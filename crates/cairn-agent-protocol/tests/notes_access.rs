@@ -1,4 +1,5 @@
-use cairn_agent_protocol::{NotesAccess, WRITES_OFF_REASON, cairn_tool_name, cairn_write_tool};
+use cairn_agent_protocol::{NotesAccess, WRITES_OFF_REASON, cairn_tool_name, cairn_write_tool, is_auto_safe_cairn_call};
+use serde_json::json;
 
 #[test]
 fn every_naming_style_finds_the_cairn_tool() {
@@ -31,4 +32,28 @@ fn writes_are_denied_only_while_switched_off() {
     shared.set_allow_writes(true);
     assert!(access.allows_writes());
     assert_eq!(access.denial(["mcp__cairn__update_page"]), None);
+}
+
+#[test]
+fn new_file_management_tools_respect_read_only_and_auto_safety() {
+    let access = NotesAccess::new(false);
+    assert_eq!(access.denial(["mcp__cairn__list_trash"]), None);
+    assert_eq!(access.denial(["mcp__cairn__duplicate_node"]), Some(WRITES_OFF_REASON));
+    assert_eq!(access.denial(["mcp__cairn__restore_node"]), Some(WRITES_OFF_REASON));
+
+    assert!(is_auto_safe_cairn_call(Some("create_page"), None));
+    assert!(is_auto_safe_cairn_call(Some("create_folder"), None));
+    assert!(is_auto_safe_cairn_call(Some("rename_node"), None));
+    assert!(is_auto_safe_cairn_call(Some("move_node"), None));
+    assert!(is_auto_safe_cairn_call(Some("duplicate_node"), None));
+    assert!(is_auto_safe_cairn_call(Some("restore_node"), None));
+    assert!(!is_auto_safe_cairn_call(Some("trash_node"), None));
+    assert!(!is_auto_safe_cairn_call(Some("attach_file"), None));
+    assert!(!is_auto_safe_cairn_call(None, None));
+
+    let safe_batch = json!({ "calls": [{ "tool": "create_folder" }, { "tool": "move_node" }] });
+    let destructive_batch = json!({ "calls": [{ "tool": "rename_node" }, { "tool": "trash_node" }] });
+    assert!(is_auto_safe_cairn_call(Some("batch"), Some(&safe_batch)));
+    assert!(!is_auto_safe_cairn_call(Some("batch"), Some(&destructive_batch)));
+    assert!(!is_auto_safe_cairn_call(Some("batch"), None));
 }

@@ -1,0 +1,123 @@
+import { describe, expect, test } from "bun:test";
+import type { ToolCard } from "./agent-types";
+import { collectTurnChanges } from "./changes-model";
+import type { ThreadMessage } from "./types";
+
+function agentReply(tools: ToolCard[], running = false): ThreadMessage[] {
+  return [
+    { role: "user", id: "u1", text: "organize", context: [] },
+    { role: "agent", id: "a1", running, parts: tools.map((tool) => ({ type: "tool", tool })) },
+  ];
+}
+
+const titleOf = (id: number) => (id === 5 ? "Notes" : undefined);
+
+describe("collectTurnChanges", () => {
+  test("collects folder creation, move, rename, trash, restore, duplicate, and page edits in reverse undo order", () => {
+    const messages = agentReply([
+      {
+        id: "t1",
+        title: "create folder",
+        kind: "edit",
+        status: "completed",
+        cairn_tool: "create_folder",
+        input: { space_id: 1, title: "Archive" },
+        output: 'Created folder 20 "Archive" in space 1.',
+      },
+      {
+        id: "t2",
+        title: "move node",
+        kind: "move",
+        status: "completed",
+        cairn_tool: "move_node",
+        input: { node_id: 5, parent_id: 20 },
+        output: 'Moved page 5 "Notes" inside 20 at position 0.',
+      },
+      {
+        id: "t3",
+        title: "rename node",
+        kind: "edit",
+        status: "completed",
+        cairn_tool: "rename_node",
+        input: { node_id: 5, title: "2026 Notes" },
+        output: 'Renamed page 5 to "2026 Notes".',
+      },
+    ]);
+
+    const summary = collectTurnChanges(messages, titleOf);
+    expect(summary).not.toBeNull();
+    expect(summary?.items.map((item) => [item.nodeId, item.kind, item.action, item.title])).toEqual([
+      [20, "folder", "created", "Archive"],
+      [5, "page", "renamed", "2026 Notes"],
+    ]);
+    expect(summary?.undoSteps.map((step) => [step.nodeId, step.action])).toEqual([
+      [5, "renamed"],
+      [5, "moved"],
+      [20, "created"],
+    ]);
+  });
+
+  test("handles trash, restore, duplicate, file writes, and cross-space moves", () => {
+    const messages = agentReply([
+      {
+        id: "t1",
+        title: "duplicate",
+        kind: "edit",
+        status: "completed",
+        cairn_tool: "duplicate_node",
+        input: { node_id: 5 },
+        output: 'Duplicated page 5 as page 21 "Notes (copy)".',
+      },
+      {
+        id: "t2",
+        title: "trash",
+        kind: "delete",
+        status: "completed",
+        cairn_tool: "trash_node",
+        input: { node_id: 5 },
+        output: 'Moved page 5 "Notes" to Trash. Nothing was deleted.',
+      },
+      {
+        id: "t3",
+        title: "restore",
+        kind: "edit",
+        status: "completed",
+        cairn_tool: "restore_node",
+        input: { node_id: 8 },
+        output: 'Restored file 8 "todo.md" at the top level.',
+      },
+      {
+        id: "t4",
+        title: "move",
+        kind: "move",
+        status: "completed",
+        cairn_tool: "move_node",
+        input: { node_id: 8, parent_id: null, space_id: 2 },
+        output: 'Moved file 8 "todo.md" to space 2 to the top level at position 0.',
+      },
+    ]);
+
+    const summary = collectTurnChanges(messages, titleOf);
+    expect(summary?.items.map((item) => [item.nodeId, item.kind, item.action, item.spaceId ?? null])).toEqual([
+      [21, "page", "created", null],
+      [5, "page", "trashed", null],
+      [8, "file", "moved", 2],
+    ]);
+    expect(summary?.undoSteps.map((step) => [step.nodeId, step.action])).toEqual([
+      [8, "moved"],
+      [8, "restored"],
+      [5, "trashed"],
+      [21, "created"],
+    ]);
+  });
+
+  test("returns null while running or when only read tools ran", () => {
+    expect(collectTurnChanges(agentReply([{ id: "t1", title: "r", kind: "read", status: "completed", cairn_tool: "read_page" }]), titleOf)).toBeNull();
+    expect(
+      collectTurnChanges(
+        agentReply([{ id: "t1", title: "c", kind: "edit", status: "completed", cairn_tool: "create_folder", output: 'Created folder 2 "X" in space 1.' }], true),
+        titleOf,
+      ),
+    ).toBeNull();
+  });
+});

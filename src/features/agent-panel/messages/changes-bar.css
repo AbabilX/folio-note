@@ -1,0 +1,22 @@
+.ap-changes-tag {
+  font-size: 11px;
+  color: var(--text-3);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+
+.ap-changes-tag-trash {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.ap-changes-row:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.ap-changes-row:disabled:hover {
+  background: transparent;
+}

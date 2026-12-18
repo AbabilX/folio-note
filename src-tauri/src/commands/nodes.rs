@@ -1,5 +1,5 @@
 use super::{Db, lock};
-use cairn_store::Node;
+use cairn_store::{AgentChange, Node};
 use tauri::State;
 
 #[tauri::command]
@@ -25,8 +25,25 @@ pub fn rename_node(db: State<Db>, id: i64, title: String, icon: String) -> Resul
 }
 
 #[tauri::command]
-pub fn move_node(db: State<Db>, id: i64, parent_id: Option<i64>, index: i64) -> Result<(), String> {
-    lock(&db)?.move_node(id, parent_id, index)
+pub fn move_node(db: State<Db>, id: i64, parent_id: Option<i64>, index: i64, space_id: Option<i64>) -> Result<(), String> {
+    let store = lock(&db)?;
+    match space_id {
+        Some(target_space_id) => store.move_node_to_space(id, target_space_id, parent_id, index),
+        None => store.move_node(id, parent_id, index),
+    }
+}
+
+#[tauri::command]
+pub fn list_agent_changes(db: State<Db>, node_id: i64) -> Result<Vec<AgentChange>, String> {
+    lock(&db)?.list_agent_changes(node_id)
+}
+
+#[tauri::command]
+pub fn restore_file_attachment(db: State<Db>, id: i64, attachment_id: String) -> Result<Node, String> {
+    let store = lock(&db)?;
+    let node = store.get_node(id)?;
+    let expected = node.attachment_id.as_deref().ok_or("this file has no stored content")?;
+    store.set_file_attachment(id, expected, &attachment_id)
 }
 
 #[tauri::command]

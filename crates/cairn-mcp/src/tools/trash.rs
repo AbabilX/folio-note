@@ -32,3 +32,28 @@ pub fn trash_node(context: &Context, arguments: &Value) -> Result<String, String
         node.kind, node.title
     ))
 }
+
+pub fn list_trash(context: &Context, arguments: &Value) -> Result<String, String> {
+    let space_id = args::id(arguments, "space_id")?;
+    let space = context.store.get_space(space_id)?;
+    let items = context.store.list_trash(space_id)?;
+    if items.is_empty() {
+        return Ok(format!("(Trash in \"{}\" is empty)", space.name));
+    }
+    let lines: Vec<String> = items
+        .iter()
+        .map(|node| format!("- [{} {}] {}", node.kind, node.id, node.title))
+        .collect();
+    Ok(lines.join("\n"))
+}
+
+pub fn restore_node(context: &Context, arguments: &Value) -> Result<String, String> {
+    let node_id = args::id(arguments, "node_id")?;
+    let restored = context.store.restore_node(node_id)?;
+    context.store.record_agent_change(restored.id, "restore_node", "", &snapshot(&restored))?;
+    let place = match restored.parent_id {
+        Some(parent_id) => format!("inside {parent_id}"),
+        None => "at the top level".to_string(),
+    };
+    Ok(format!("Restored {} {} \"{}\" {place}.", restored.kind, restored.id, restored.title))
+}

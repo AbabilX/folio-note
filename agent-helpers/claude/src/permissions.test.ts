@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ASK_IN_CHAT, WRITES_OFF, answer, canUseTool, decisionFor, writeDenied, writeGuard } from "./permissions";
+import { ASK_IN_CHAT, WRITES_OFF, answer, canUseTool, decisionFor, isAutoSafeCairnCall, writeDenied, writeGuard } from "./permissions";
 import { state } from "./state";
 
 const lines: string[] = [];
@@ -39,5 +39,29 @@ describe("notes switch", () => {
     abort.abort();
     expect((await pending)?.behavior).toBe("deny");
     expect(decisionFor("allow_once", { a: 1 }, undefined)).toEqual({ behavior: "allow", updatedInput: { a: 1 } });
+  });
+
+  test("acceptEdits auto-approves safe cairn file changes but prompts for trash, attach, and unsafe batch", async () => {
+    state.allowWrites = true;
+    state.choices.mode = "acceptEdits";
+    state.writeTools = new Set(["mcp__cairn__create_folder", "mcp__cairn__trash_node", "mcp__cairn__batch"]);
+    expect(isAutoSafeCairnCall("mcp__cairn__create_folder", { title: "Work" })).toBe(true);
+    expect(isAutoSafeCairnCall("mcp__cairn__rename_node", { node_id: 1, title: "X" })).toBe(true);
+    expect(isAutoSafeCairnCall("mcp__cairn__trash_node", { node_id: 1 })).toBe(false);
+    expect(isAutoSafeCairnCall("mcp__cairn__attach_file", { page_id: 1, path: "/a" })).toBe(false);
+    expect(isAutoSafeCairnCall("mcp__cairn__batch", { calls: [{ tool: "create_folder" }, { tool: "move_node" }] })).toBe(true);
+    expect(isAutoSafeCairnCall("mcp__cairn__batch", { calls: [{ tool: "create_folder" }, { tool: "trash_node" }] })).toBe(false);
+    expect(isAutoSafeCairnCall("Bash", { command: "ls" })).toBe(false);
+
+    lines.length = 0;
+    const auto = await canUseTool("mcp__cairn__create_folder", { title: "Work" }, { signal, toolUseID: "t4" } as never);
+    expect(auto).toEqual({ behavior: "allow", updatedInput: { title: "Work" } });
+    expect(events().length).toBe(0);
+
+    const trashPending = canUseTool("mcp__cairn__trash_node", { node_id: 1 }, { signal, toolUseID: "t5" } as never);
+    expect(events().some((event) => event.type === "permission_requested" && event.request.request_id === "t5")).toBe(true);
+    answer("t5", "reject_once");
+    expect((await trashPending)?.behavior).toBe("deny");
+    state.choices.mode = "default";
   });
 });

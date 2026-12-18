@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import { notes } from "../../lib/api-notes";
+import { usePanesStore } from "../../stores/panes-store";
 import { useTreeStore } from "../../stores/tree-store";
 import { useLiveSyncStore } from "./live-sync-store";
+import { reconcileLiveTree } from "./reconcile-tree";
 
 export function useLiveTree() {
   const tick = useLiveSyncStore((state) => state.tick);
@@ -17,7 +19,15 @@ export function useLiveTree() {
       .then((nodes) => {
         const current = useTreeStore.getState();
         if (current.spaceId !== spaceId || JSON.stringify(current.nodes) === JSON.stringify(nodes)) return;
-        useTreeStore.setState({ nodes });
+        const reconciled = reconcileLiveTree(current.nodes, nodes, current.selectedId, current.openFolders);
+        if (reconciled.removedSelected && current.selectedId !== null) {
+          usePanesStore.getState().closePage(current.selectedId);
+        }
+        useTreeStore.setState({
+          nodes,
+          selectedId: reconciled.selectedId,
+          openFolders: reconciled.openFolders,
+        });
       })
       .catch(() => undefined);
   }, [tick]);

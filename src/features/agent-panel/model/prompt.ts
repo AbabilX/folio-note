@@ -1,17 +1,36 @@
 import type { ContextItem } from "./types";
 
-export function buildPrompt(text: string, context: ContextItem[]): string {
-  if (context.length === 0) return text.trim();
-  const lines = ["The user attached these (read them with the cairn tools):"];
-  for (const item of context) {
-    const label = `[${item.kind ?? "page"} ${item.id}] ${item.title || "Untitled"}`;
-    if (item.excerpt) {
-      lines.push(`- ${label} (selected excerpt):`, '"""', item.excerpt, '"""');
-    } else {
-      lines.push(`- ${label}`);
+export interface WorkspaceContext {
+  spaceId: number;
+  spaceName: string;
+  openNode?: { id: number; kind: string; title: string } | null;
+}
+
+export function buildPrompt(text: string, context: ContextItem[], workspace?: WorkspaceContext | null): string {
+  const trimmed = text.trim();
+  if (context.length === 0 && !workspace) return trimmed;
+  const lines: string[] = [];
+  if (workspace) {
+    lines.push("Current Cairn view:");
+    lines.push(`- Active space: [space ${workspace.spaceId}] ${workspace.spaceName || "Space"}`);
+    if (workspace.openNode) {
+      const node = workspace.openNode;
+      lines.push(`- Open ${node.kind}: [${node.kind} ${node.id}] ${node.title || "Untitled"}`);
     }
   }
-  lines.push("", text.trim());
+  if (context.length > 0) {
+    if (lines.length > 0) lines.push("");
+    lines.push("The user attached these (read them with the cairn tools):");
+    for (const item of context) {
+      const label = `[${item.kind ?? "page"} ${item.id}] ${item.title || "Untitled"}`;
+      if (item.excerpt) {
+        lines.push(`- ${label} (selected excerpt):`, '"""', item.excerpt, '"""');
+      } else {
+        lines.push(`- ${label}`);
+      }
+    }
+  }
+  lines.push("", trimmed);
   return lines.join("\n");
 }
 

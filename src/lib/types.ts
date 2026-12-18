@@ -62,3 +62,12 @@ export interface PageVersionBody {
   title: string;
   content: string;
 }
+
+export interface AgentChange {
+  id: number;
+  node_id: number;
+  tool: string;
+  before: string;
+  after: string;
+  created_at: number;
+}

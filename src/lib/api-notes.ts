@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { Attachment, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TreeNode } from "./types";
+import type { AgentChange, Attachment, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TreeNode } from "./types";
 
 export const notes = {
   listSpaces: () => invoke<Space[]>("list_spaces"),
@@ -19,8 +19,11 @@ export const notes = {
   ) => invoke<TreeNode>("create_node", { spaceId, parentId, kind, title, attachmentId }),
   renameNode: (id: number, title: string, icon: string) =>
     invoke<TreeNode>("rename_node", { id, title, icon }),
-  moveNode: (id: number, parentId: number | null, index: number) =>
-    invoke<void>("move_node", { id, parentId, index }),
+  moveNode: (id: number, parentId: number | null, index: number, spaceId?: number) =>
+    invoke<void>("move_node", spaceId === undefined ? { id, parentId, index } : { id, parentId, index, spaceId }),
+  listAgentChanges: (nodeId: number) => invoke<AgentChange[]>("list_agent_changes", { nodeId }),
+  restoreFileAttachment: (id: number, attachmentId: string) =>
+    invoke<TreeNode>("restore_file_attachment", { id, attachmentId }),
   deleteNode: (id: number) => invoke<void>("delete_node", { id }),
   setFavorite: (id: number, favorite: boolean) => invoke<TreeNode>("set_favorite", { id, favorite }),
   duplicateNode: (id: number) => invoke<TreeNode>("duplicate_node", { id }),

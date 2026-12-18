@@ -71,6 +71,23 @@ fn cairn_writes_are_denied_while_the_switch_is_off() {
 }
 
 #[test]
+fn auto_mode_approves_safe_cairn_writes_but_still_asks_before_trash() {
+    let harness = start(true, vec![]);
+    harness.client.set_option("mode", "auto").unwrap();
+    harness.client.prompt("write").unwrap();
+    let events = harness.turn();
+    assert!(!events.iter().any(|e| matches!(e, AgentEvent::PermissionRequested { .. })));
+    assert!(text_of(&events).contains("permission:yes"));
+
+    harness.client.prompt("trash").unwrap();
+    let asked = harness.until(|event| matches!(event, AgentEvent::PermissionRequested { .. }));
+    let AgentEvent::PermissionRequested { request } = asked.last().unwrap() else { panic!() };
+    assert_eq!(request.tool.cairn_tool.as_deref(), Some("trash_node"));
+    harness.client.answer_permission(&request.request_id, "no").unwrap();
+    assert!(text_of(&harness.turn()).contains("permission:no"));
+}
+
+#[test]
 fn cancel_ends_the_turn_and_withdraws_permissions() {
     let harness = start(true, vec![]);
     harness.client.prompt("wait").unwrap();

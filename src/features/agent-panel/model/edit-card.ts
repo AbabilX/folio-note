@@ -96,6 +96,7 @@ function extractIdAndTitle(
     (pageId !== null ? titleOf(pageId) : undefined) ||
     outputMatch?.[3] ||
     (typeof fields.title === "string" && fields.title) ||
+    (typeof fields.name === "string" && fields.name) ||
     (pageId !== null ? `#${pageId}` : tool.title);
   return { pageId, title, kind: isFile ? "file" : "page" };
 }

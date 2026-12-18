@@ -38,6 +38,13 @@ pub fn read_tools() -> Vec<Value> {
             true,
         ),
         tool(
+            "list_trash",
+            "List trashed pages, folders and files in a space, newest first. Use restore_node with an id to bring an item back.",
+            json!({ "space_id": id_field("Space id from list_spaces.") }),
+            &["space_id"],
+            true,
+        ),
+        tool(
             "search",
             "Find pages, folders and files whose title or page text contains the query (case-insensitive). Returns each match with its id, kind, space and a short snippet. To find exact lines (with line numbers) inside pages and text files, use grep instead.",
             json!({

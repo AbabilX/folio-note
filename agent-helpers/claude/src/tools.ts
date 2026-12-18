@@ -1,7 +1,7 @@
 import type { ToolCard, ToolStatus } from "./types";
 
 const CAIRN_PREFIX = "mcp__cairn__";
-const CAIRN_READ_TOOLS = ["list_spaces", "list_tree", "search", "grep", "read_page", "read_file", "page_outline"];
+const CAIRN_READ_TOOLS = ["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"];
 
 export function cairnToolName(name: string): string | undefined {
   return name.startsWith(CAIRN_PREFIX) ? name.slice(CAIRN_PREFIX.length) : undefined;
@@ -14,7 +14,12 @@ export function kindOf(name: string): string {
   if (["Bash", "PowerShell"].includes(name)) return "execute";
   if (["WebFetch", "WebSearch"].includes(name)) return "fetch";
   const cairn = cairnToolName(name);
-  if (cairn) return CAIRN_READ_TOOLS.includes(cairn) ? "read" : "edit";
+  if (cairn) {
+    if (CAIRN_READ_TOOLS.includes(cairn)) return "read";
+    if (cairn === "trash_node") return "delete";
+    if (cairn === "move_node") return "move";
+    return "edit";
+  }
   return "other";
 }
 

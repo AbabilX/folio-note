@@ -56,13 +56,21 @@ pub fn write_tools() -> Vec<Value> {
         ),
         tool(
             "move_node",
-            "Move a page, folder or file inside another folder or page of the same space, or to the top level.",
+            "Move a page, folder or file inside another folder or page (in the same space or another space), or to the top level of a space.",
             json!({
                 "node_id": id_field("Id of the item to move."),
                 "parent_id": { "type": ["integer", "null"], "description": "New parent id, or null for the top level." },
+                "space_id": id_field("Optional target space id when moving to another space's top level or a specific space."),
                 "index": { "type": "integer", "description": "Position among the new siblings, 0 = first. Leave out to put it last.", "minimum": 0 }
             }),
             &["node_id", "parent_id"],
+            false,
+        ),
+        tool(
+            "duplicate_node",
+            "Make a copy of a page, folder or file (including everything inside it) right below the original. Returns the new id.",
+            json!({ "node_id": id_field("Id of the page, folder or file to copy.") }),
+            &["node_id"],
             false,
         ),
         tool(

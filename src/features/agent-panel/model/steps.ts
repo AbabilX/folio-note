@@ -3,6 +3,7 @@ import type { ToolCard, TurnEnd } from "./agent-types";
 const VERBS: Record<string, string> = {
   list_spaces: "Listed spaces",
   list_tree: "Looked at pages",
+  list_trash: "Checked trash",
   search: "Searched",
   grep: "Searched words",
   read_page: "Read page",
@@ -22,15 +23,17 @@ const VERBS: Record<string, string> = {
   edit_table_cell: "Edited table",
   rename_node: "Renamed",
   move_node: "Moved",
+  duplicate_node: "Duplicated",
   attach_file: "Attached file",
   trash_node: "Moved to trash",
+  restore_node: "Restored from trash",
   batch: "Made several changes",
 };
 
 const WRITE_TOOLS = [
   "create_page", "create_folder", "create_file", "write_file", "update_page", "append_to_page", "edit_page", "edit_lines",
-  "insert_lines", "delete_lines", "replace_section", "set_task", "edit_table_cell", "rename_node", "move_node", "attach_file",
-  "trash_node", "batch",
+  "insert_lines", "delete_lines", "replace_section", "set_task", "edit_table_cell", "rename_node", "move_node", "duplicate_node",
+  "attach_file", "trash_node", "restore_node", "batch",
 ];
 
 function fieldsOf(input: unknown): Record<string, unknown> {
@@ -50,11 +53,23 @@ function lineText(fields: Record<string, unknown>): string {
 function targetText(fields: Record<string, unknown>, titleOf: (id: number) => string | undefined): string {
   if (typeof fields.query === "string") return `'${fields.query}'`;
   if (typeof fields.title === "string") return fields.title;
+  if (typeof fields.name === "string") return fields.name;
   const id = fields.page_id ?? fields.node_id;
   if (typeof id === "number") return titleOf(id) ?? `#${id}`;
   if (typeof fields.file_path === "string") return fields.file_path;
   if (typeof fields.command === "string") return fields.command;
   return "";
+}
+
+function moveTargetText(fields: Record<string, unknown>, titleOf: (id: number) => string | undefined): string {
+  const base = targetText(fields, titleOf);
+  if (!base) return "";
+  if (typeof fields.parent_id === "number") return `${base} → ${titleOf(fields.parent_id) ?? `#${fields.parent_id}`}`;
+  if (fields.parent_id === null) {
+    const dest = typeof fields.space_id === "number" ? `Space #${fields.space_id}` : "Top level";
+    return `${base} → ${dest}`;
+  }
+  return base;
 }
 
 export function inputPreview(input: unknown, titleOf: (id: number) => string | undefined): string {
@@ -65,7 +80,8 @@ export function inputPreview(input: unknown, titleOf: (id: number) => string | u
 export function toolLabel(tool: ToolCard, titleOf: (id: number) => string | undefined): string {
   if (!tool.cairn_tool) return tool.title;
   const verb = VERBS[tool.cairn_tool] ?? tool.cairn_tool.charAt(0).toUpperCase() + tool.cairn_tool.slice(1).replace(/_/g, " ");
-  const detail = targetText(fieldsOf(tool.input), titleOf);
+  const fields = fieldsOf(tool.input);
+  const detail = tool.cairn_tool === "move_node" ? moveTargetText(fields, titleOf) : targetText(fields, titleOf);
   return detail ? `${verb} · ${detail}` : verb;
 }
 

@@ -1,12 +1,31 @@
 use crate::state::{PendingPermission, State};
 use crate::tool_map::{merge, names_of};
-use cairn_agent_protocol::{AgentEvent, NotesAccess, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolStatus};
+use cairn_agent_protocol::{
+    AgentEvent, NotesAccess, OptionCategory, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolStatus,
+    is_auto_safe_cairn_call,
+};
 use serde_json::{Value, json};
 
 pub enum PermissionStep {
     Reply(Value),
     Ask(AgentEvent),
     Deny { reply: Value, event: AgentEvent },
+}
+
+fn is_auto_mode(state: &State) -> bool {
+    let Some(mode) = state.session.options.iter().find(|option| option.category == OptionCategory::Mode) else {
+        return false;
+    };
+    let lower = mode.current.to_ascii_lowercase();
+    lower == "acceptedits" || lower == "autoedit" || lower == "auto_edit" || lower == "auto" || lower == "yolo" || lower.contains("accept")
+}
+
+fn allow_once(options: &[Value]) -> Option<Value> {
+    let pick = ["allow_once", "allow_always"]
+        .iter()
+        .find_map(|kind| options.iter().find(|option| option["kind"] == *kind));
+    let id = pick.and_then(|option| option["optionId"].as_str())?;
+    Some(json!({ "outcome": { "outcome": "selected", "optionId": id } }))
 }
 
 pub fn decide(state: &mut State, access: &NotesAccess, rpc_id: Value, params: &Value) -> PermissionStep {
@@ -23,6 +42,11 @@ pub fn decide(state: &mut State, access: &NotesAccess, rpc_id: Value, params: &V
         tool.status = ToolStatus::Declined;
         let event = AgentEvent::PermissionAutoDenied { tool, reason: reason.to_string() };
         return PermissionStep::Deny { reply: reject(&options), event };
+    }
+    if access.allows_writes() && is_auto_mode(state) && is_auto_safe_cairn_call(tool.cairn_tool.as_deref(), tool.input.as_ref()) {
+        if let Some(reply) = allow_once(&options) {
+            return PermissionStep::Reply(reply);
+        }
     }
     let request_id = state.next_permission_id();
     let choices = options.iter().filter_map(option_of).collect();

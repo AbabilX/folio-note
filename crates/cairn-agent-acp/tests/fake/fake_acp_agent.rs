@@ -4,6 +4,7 @@ use std::io::{BufRead, Write};
 struct Fake {
     signed_in: bool,
     model: String,
+    mode: String,
     prompt_id: Option<Value>,
     waiting_for: Option<&'static str>,
     mcp: String,
@@ -27,11 +28,11 @@ fn reply(id: &Value, result: Value) {
     send(json!({ "jsonrpc": "2.0", "id": id, "result": result }));
 }
 
-fn options(model: &str) -> Value {
+fn options(model: &str, mode: &str) -> Value {
     json!([
         { "id": "model", "name": "Model", "category": "model", "type": "select", "currentValue": model,
           "options": [{ "value": "fast", "name": "Fast" }, { "value": "smart", "name": "Smart" }] },
-        { "id": "mode", "name": "Mode", "category": "mode", "type": "select", "currentValue": "ask",
+        { "id": "mode", "name": "Mode", "category": "mode", "type": "select", "currentValue": mode,
           "options": [{ "group": "g", "name": "Modes", "options": [{ "value": "ask", "name": "Ask" }, { "value": "auto", "name": "Auto" }] }] },
     ])
 }
@@ -74,15 +75,18 @@ impl Fake {
             "session/new" => {
                 let names: Vec<String> = params["mcpServers"].as_array().into_iter().flatten().filter_map(|s| s["name"].as_str().map(String::from)).collect();
                 self.mcp = names.join(",");
-                reply(&id, json!({ "sessionId": "fake-1", "configOptions": options(&self.model) }));
+                reply(&id, json!({ "sessionId": "fake-1", "configOptions": options(&self.model, &self.mode) }));
                 update(json!({ "sessionUpdate": "available_commands_update", "availableCommands": [{ "name": "/compact", "description": "Compact" }] }));
             }
-            "session/load" => reply(&id, json!({ "configOptions": options(&self.model) })),
+            "session/load" => reply(&id, json!({ "configOptions": options(&self.model, &self.mode) })),
             "session/set_config_option" => {
                 if params["configId"] == "model" {
                     self.model = params["value"].as_str().unwrap_or("fast").to_string();
                 }
-                reply(&id, json!({ "configOptions": options(&self.model) }));
+                if params["configId"] == "mode" {
+                    self.mode = params["value"].as_str().unwrap_or("ask").to_string();
+                }
+                reply(&id, json!({ "configOptions": options(&self.model, &self.mode) }));
             }
             "session/prompt" => self.prompt(id, &params["prompt"]),
             _ => send(json!({ "jsonrpc": "2.0", "id": id, "error": { "code": -32601, "message": "no" } })),
@@ -95,6 +99,10 @@ impl Fake {
         match text {
             "write" => {
                 ask_permission("edit_page", "edit_page");
+                self.waiting_for = Some("permission");
+            }
+            "trash" => {
+                ask_permission("trash_node", "trash_node");
                 self.waiting_for = Some("permission");
             }
             "shell" => {
@@ -129,7 +137,7 @@ impl Fake {
 }
 
 fn main() {
-    let mut fake = Fake { signed_in: false, model: "fast".into(), prompt_id: None, waiting_for: None, mcp: String::new() };
+    let mut fake = Fake { signed_in: false, model: "fast".into(), mode: "ask".into(), prompt_id: None, waiting_for: None, mcp: String::new() };
     for line in std::io::stdin().lock().lines().map_while(Result::ok) {
         let Ok(message) = serde_json::from_str::<Value>(&line) else { continue };
         match (message["method"].as_str(), message.get("id").cloned()) {

@@ -79,3 +79,24 @@ fn refuses_moving_missing_node() {
     let store = new_store();
     assert!(store.move_node(12345, None, 0).is_err());
 }
+
+#[test]
+fn moves_folder_subtree_across_spaces() {
+    let store = new_store();
+    let home = first_space(&store);
+    let work = store.create_space("Work", "💼").unwrap().id;
+    let folder = store.create_node(home, None, "folder", "F", None).unwrap();
+    let child = store.create_node(home, Some(folder.id), "page", "Child", None).unwrap();
+    let grand = store.create_node(home, Some(child.id), "page", "Grand", None).unwrap();
+    store.create_node(home, None, "page", "Stay", None).unwrap();
+    let dest = store.create_node(work, None, "folder", "Dest", None).unwrap();
+
+    store.move_node_to_space(folder.id, work, Some(dest.id), 0).unwrap();
+
+    assert_eq!(titles_under(&store, home, None), names(&[("Stay", 0)]));
+    assert_eq!(titles_under(&store, work, Some(dest.id)), names(&[("F", 0)]));
+    assert_eq!(store.get_node(folder.id).unwrap().space_id, work);
+    assert_eq!(store.get_node(child.id).unwrap().space_id, work);
+    assert_eq!(store.get_node(grand.id).unwrap().space_id, work);
+    assert!(store.move_node_to_space(folder.id, 99999, None, 0).is_err());
+}

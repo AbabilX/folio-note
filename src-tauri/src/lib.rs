@@ -34,6 +34,8 @@ pub fn run() {
             nodes::create_node,
             nodes::rename_node,
             nodes::move_node,
+            nodes::list_agent_changes,
+            nodes::restore_file_attachment,
             nodes::delete_node,
             nodes::set_favorite,
             nodes::duplicate_node,

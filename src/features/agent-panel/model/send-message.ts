@@ -1,13 +1,28 @@
 import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
+import { useSpacesStore } from "../../../stores/spaces-store";
 import { useToastStore } from "../../../stores/toast-store";
+import { useTreeStore } from "../../../stores/tree-store";
 import { agentApi } from "./agent-api";
 import { firstOption } from "./options";
-import { buildPrompt, threadTitle } from "./prompt";
+import { buildPrompt, threadTitle, type WorkspaceContext } from "./prompt";
 import { answerPermission, emptyReply } from "./reducer";
 import { attachTurnChannel, ensureSession, updateReply } from "./session-lifecycle";
 import type { ContextItem, ThreadMessage } from "./types";
+
+function currentWorkspace(): WorkspaceContext | null {
+  const { activeSpaceId, spaces } = useSpacesStore.getState();
+  if (activeSpaceId === null) return null;
+  const space = spaces.find((item) => item.id === activeSpaceId);
+  const { selectedId, nodes } = useTreeStore.getState();
+  const open = selectedId !== null ? nodes.find((node) => node.id === selectedId) : null;
+  return {
+    spaceId: activeSpaceId,
+    spaceName: space?.name ?? "",
+    openNode: open ? { id: open.id, kind: open.kind, title: open.title } : null,
+  };
+}
 
 export async function sendMessage(text: string): Promise<void> {
   const store = useAgentStore.getState();
@@ -59,7 +74,7 @@ export async function sendMessage(text: string): Promise<void> {
   }
 
   try {
-    await agentApi.sendPrompt(activeThread.id, buildPrompt(trimmed, context), onEvent);
+    await agentApi.sendPrompt(activeThread.id, buildPrompt(trimmed, context, currentWorkspace()), onEvent);
   } catch (error) {
     onEvent({ type: "turn_ended", end: { status: "failed", message: String(error), seconds: 0, steps: 0 } });
   }

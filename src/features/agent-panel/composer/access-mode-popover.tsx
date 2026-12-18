@@ -59,7 +59,7 @@ export function AccessModePopover({ anchor, close }: AccessModePopoverProps) {
         <HugeiconsIcon className="ap-access-icon" icon={PencilEdit01Icon} size={14} strokeWidth={1.8} />
         <span className="ap-access-copy">
           <span className="ap-access-name">Read &amp; Write</span>
-          <span className="ap-access-desc">Create and edit pages in Cairn</span>
+          <span className="ap-access-desc">Create, edit, rename, move &amp; trash notes</span>
         </span>
         {allowWrites && <HugeiconsIcon className="ap-access-tick" icon={Tick02Icon} size={14} strokeWidth={2} />}
       </button>

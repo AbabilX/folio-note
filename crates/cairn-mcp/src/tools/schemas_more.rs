@@ -77,6 +77,13 @@ pub fn more_tools() -> Vec<Value> {
         ),
         trash_tool(),
         tool(
+            "restore_node",
+            "Restore a trashed page, folder or file (and items trashed with it) from Cairn's Trash back to its space.",
+            json!({ "node_id": id_field("Id of the trashed item from list_trash.") }),
+            &["node_id"],
+            false,
+        ),
+        tool(
             "batch",
             "Run up to 50 tool calls in one request, in order. Stops at the first error unless continue_on_error is true. Each result is headed `### n. tool`.",
             json!({
