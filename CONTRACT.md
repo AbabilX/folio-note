@@ -10,7 +10,7 @@ Shared by every part of the app. Change it only together with both sides.
 
 ## Data
 - Space: `{ id: number, name: string, icon: string, position: number }`
-  - First open seeds two spaces: "Home" (🏠) and "Work" (💼). The last space cannot be deleted.
+  - First open seeds one space: "Home" (🏠). People make every other space themselves. The last space cannot be deleted.
 - Node (tree item inside a space): `{ id, space_id, parent_id: number|null, kind: "folder"|"page"|"file", title, icon, position, attachment_id: string|null, updated_at: number }`
   - parent may be a folder or a page (Notion style). Never a file. Never a node of another space. Never itself or a descendant.
   - deleting a node deletes its whole subtree.

@@ -1,13 +1,12 @@
 use super::new_store;
 
 #[test]
-fn seeds_home_and_work() {
+fn seeds_only_home() {
     let store = new_store();
     let spaces = store.list_spaces().unwrap();
     let names: Vec<&str> = spaces.iter().map(|s| s.name.as_str()).collect();
-    assert_eq!(names, vec!["Home", "Work"]);
+    assert_eq!(names, vec!["Home"]);
     assert_eq!(spaces[0].icon, "🏠");
-    assert_eq!(spaces[1].icon, "💼");
 }
 
 #[test]
@@ -44,15 +43,17 @@ fn updates_space() {
 #[test]
 fn refuses_deleting_last_space() {
     let store = new_store();
+    let work = store.create_space("Work", "💼").unwrap();
     let spaces = store.list_spaces().unwrap();
     store.delete_space(spaces[0].id).unwrap();
-    assert!(store.delete_space(spaces[1].id).is_err());
+    assert!(store.delete_space(work.id).is_err());
     assert_eq!(store.list_spaces().unwrap().len(), 1);
 }
 
 #[test]
 fn deleting_space_deletes_its_nodes() {
     let store = new_store();
+    store.create_space("Work", "💼").unwrap();
     let space = store.list_spaces().unwrap()[0].id;
     store.create_node(space, None, "page", "Hello", None).unwrap();
     store.delete_space(space).unwrap();

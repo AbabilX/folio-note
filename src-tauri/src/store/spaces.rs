@@ -25,7 +25,6 @@ impl Store {
             return Ok(());
         }
         self.create_space("Home", "🏠")?;
-        self.create_space("Work", "💼")?;
         Ok(())
     }
 

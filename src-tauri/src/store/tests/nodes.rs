@@ -43,6 +43,7 @@ fn page_can_hold_children() {
 #[test]
 fn refuses_parent_in_another_space() {
     let store = new_store();
+    store.create_space("Work", "💼").unwrap();
     let spaces = store.list_spaces().unwrap();
     let folder = store.create_node(spaces[0].id, None, "folder", "F", None).unwrap();
     assert!(store.create_node(spaces[1].id, Some(folder.id), "page", "x", None).is_err());

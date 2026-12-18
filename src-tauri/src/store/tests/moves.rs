@@ -64,6 +64,7 @@ fn refuses_moving_into_itself_or_descendant() {
 #[test]
 fn refuses_moving_to_other_space_or_under_file() {
     let store = new_store();
+    store.create_space("Work", "💼").unwrap();
     let spaces = store.list_spaces().unwrap();
     let a = store.create_node(spaces[0].id, None, "page", "A", None).unwrap();
     let other = store.create_node(spaces[1].id, None, "folder", "O", None).unwrap();
