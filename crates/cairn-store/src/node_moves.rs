@@ -64,6 +64,7 @@ impl Store {
     }
 
     pub fn move_node_to_space(&self, id: i64, target_space_id: i64, parent_id: Option<i64>, index: i64) -> Result<()> {
+        let transaction = self.write_transaction()?;
         let node = self.get_node(id)?;
         self.get_space(target_space_id)?;
         self.check_parent(target_space_id, parent_id)?;
@@ -74,7 +75,6 @@ impl Store {
         }
         self.check_room(parent_id, Some(id))?;
 
-        let transaction = self.conn.unchecked_transaction().map_err(db_err)?;
         let mut new_siblings = self.sibling_ids(target_space_id, parent_id, id)?;
         let index = index.clamp(0, new_siblings.len() as i64) as usize;
         new_siblings.insert(index, id);

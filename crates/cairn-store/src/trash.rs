@@ -51,13 +51,13 @@ impl Store {
     }
 
     pub fn restore_node(&self, id: i64) -> Result<Node> {
+        let transaction = self.write_transaction()?;
         let node = self.get_node_even_trashed(id)?;
         let Some(trashed_at) = node.trashed_at else {
             return Err("this item is not in the trash".to_string());
         };
         let parent_id = if self.can_go_back(node.parent_id, id, trashed_at) { node.parent_id } else { None };
         let position = self.next_position(node.space_id, parent_id)?;
-        let transaction = self.conn.unchecked_transaction().map_err(db_err)?;
         let sql = format!(
             "{SUBTREE} UPDATE nodes SET trashed_at = NULL
              WHERE id IN (SELECT id FROM subtree) AND trashed_at = ?2"

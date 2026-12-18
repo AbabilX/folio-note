@@ -47,6 +47,12 @@ pub struct Store {
 
 pub type Result<T> = std::result::Result<T, String>;
 
+impl Store {
+    pub(crate) fn write_transaction(&self) -> Result<rusqlite::Transaction<'_>> {
+        rusqlite::Transaction::new_unchecked(&self.conn, rusqlite::TransactionBehavior::Immediate).map_err(db_err)
+    }
+}
+
 pub(crate) fn db_err(e: rusqlite::Error) -> String {
     format!("database: {e}")
 }

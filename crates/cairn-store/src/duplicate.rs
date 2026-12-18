@@ -32,10 +32,10 @@ impl Store {
     }
 
     pub fn duplicate_node(&self, id: i64) -> Result<Node> {
+        let transaction = self.write_transaction()?;
         let source = self.get_node(id)?;
         self.check_room(source.parent_id, Some(id))?;
         let title = rules::title(&format!("{} (copy)", source.title));
-        let transaction = self.conn.unchecked_transaction().map_err(db_err)?;
         self.conn
             .execute(
                 "UPDATE nodes SET position = position + 1
