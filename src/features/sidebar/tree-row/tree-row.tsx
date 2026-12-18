@@ -10,6 +10,7 @@ import { RowMenu } from "../row-menu/row-menu";
 import { indentDepth, roomBelow } from "../tree/depth-limit";
 import { RenameInput } from "./rename-input";
 import { rowIcon } from "./row-icon";
+import "./fold-hint.css";
 
 interface TreeRowProps {
   node: TreeNode;
@@ -87,6 +88,19 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
           <span className="sb-row-lock" title="Locked">
             <Icon name="lock" size={12} />
           </span>
+        )}
+        {hasChildren && !renaming && (
+          <button
+            className={`sb-fold-hint${isOpen ? " sb-fold-hint-open" : ""}`}
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleFolder(node.id);
+            }}
+          >
+            <Icon name="chevron" size={11} />
+          </button>
         )}
         <span className="sb-row-actions" onClick={(event) => event.stopPropagation()}>
           {roomInside && (
