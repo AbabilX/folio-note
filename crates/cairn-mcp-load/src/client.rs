@@ -16,13 +16,14 @@ pub struct ToolReply {
 }
 
 impl McpClient {
-    pub fn start(binary: &Path, data_dir: &Path) -> Result<Self, String> {
+    pub fn start(binary: &Path, data_dir: &Path, log_name: &str) -> Result<Self, String> {
+        let log = std::fs::File::create(data_dir.join(log_name)).map_err(|e| e.to_string())?;
         let mut child = Command::new(binary)
             .arg("--data-dir")
             .arg(data_dir)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(log)
             .spawn()
             .map_err(|e| format!("could not start cairn-mcp: {e}"))?;
         let input = child.stdin.take().ok_or("no stdin")?;
@@ -50,6 +51,10 @@ impl McpClient {
         self.send(&json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params }))?;
         let mut line = String::new();
         self.output.read_line(&mut line).map_err(|e| e.to_string())?;
+        if line.is_empty() {
+            let status = self.child.try_wait().ok().flatten();
+            return Err(format!("server closed its output (exit: {status:?})"));
+        }
         let reply: Value = serde_json::from_str(&line).map_err(|e| format!("bad reply {line:?}: {e}"))?;
         if reply["id"] != json!(id) {
             return Err(format!("reply id mismatch: {line}"));

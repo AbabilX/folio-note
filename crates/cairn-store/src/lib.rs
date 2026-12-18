@@ -23,6 +23,8 @@ use rusqlite::Connection;
 use std::path::Path;
 use std::time::Duration;
 
+const DEFAULT_WAIT: Duration = Duration::from_secs(5);
+
 pub struct Store {
     conn: Connection,
 }
@@ -42,7 +44,7 @@ pub fn now_millis() -> i64 {
 
 impl Store {
     pub fn open(path: &Path) -> Result<Self> {
-        Self::init(Connection::open(path).map_err(db_err)?)
+        Self::open_waiting(path, DEFAULT_WAIT)
     }
 
     pub fn open_waiting(path: &Path, wait: Duration) -> Result<Self> {

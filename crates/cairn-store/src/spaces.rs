@@ -24,7 +24,17 @@ impl Store {
         if self.count_spaces()? > 0 {
             return Ok(());
         }
-        self.create_space("Home", "🏠")?;
+        self.conn.execute_batch("BEGIN IMMEDIATE").map_err(db_err)?;
+        let seeded = self.seed_when_empty();
+        let finish = if seeded.is_ok() { "COMMIT" } else { "ROLLBACK" };
+        self.conn.execute_batch(finish).map_err(db_err)?;
+        seeded
+    }
+
+    fn seed_when_empty(&self) -> Result<()> {
+        if self.count_spaces()? == 0 {
+            self.create_space("Home", "🏠")?;
+        }
         Ok(())
     }
 

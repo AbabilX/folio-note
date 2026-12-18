@@ -6,7 +6,7 @@ use std::time::Instant;
 
 pub fn check(binary: &Path, data_dir: &Path, expected_pages: usize) -> Vec<String> {
     let mut problems = Vec::new();
-    let mut client = match McpClient::start(binary, data_dir) {
+    let mut client = match McpClient::start(binary, data_dir, "checker.log") {
         Ok(client) => client,
         Err(error) => return vec![error],
     };

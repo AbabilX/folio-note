@@ -27,7 +27,7 @@ fn read_options() -> Options {
 }
 
 fn run_agent(binary: PathBuf, data_dir: PathBuf, number: usize, pages: usize) -> Stats {
-    let mut client = match McpClient::start(&binary, &data_dir) {
+    let mut client = match McpClient::start(&binary, &data_dir, &format!("agent-{number}.log")) {
         Ok(client) => client,
         Err(error) => {
             let mut stats = Stats::default();
@@ -38,6 +38,17 @@ fn run_agent(binary: PathBuf, data_dir: PathBuf, number: usize, pages: usize) ->
     let mut agent = Agent { client: &mut client, stats: Stats::default(), name: format!("Agent {number}") };
     agent.run(pages);
     agent.stats
+}
+
+fn print_server_logs(data_dir: &std::path::Path) {
+    let Ok(entries) = std::fs::read_dir(data_dir) else { return };
+    for entry in entries.flatten() {
+        let text = std::fs::read_to_string(entry.path()).unwrap_or_default();
+        let unusual: Vec<&str> = text.lines().filter(|line| !line.contains("using notes in")).collect();
+        if entry.path().extension().is_some_and(|ext| ext == "log") && !unusual.is_empty() {
+            println!("server log {}:\n{}", entry.file_name().to_string_lossy(), unusual.join("\n"));
+        }
+    }
 }
 
 fn main() {
@@ -65,6 +76,9 @@ fn main() {
     problems.extend(big_page::check(&options.binary, &data_dir, options.agents * options.pages));
     for problem in problems.iter().take(20) {
         println!("ERROR {problem}");
+    }
+    if !problems.is_empty() {
+        print_server_logs(&data_dir);
     }
     println!("{} errors", problems.len());
     std::fs::remove_dir_all(&data_dir).ok();
