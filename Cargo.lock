@@ -253,13 +253,42 @@ dependencies = [
 name = "cairn"
 version = "0.1.0"
 dependencies = [
+ "cairn-agent",
+ "cairn-agent-protocol",
  "cairn-store",
  "objc2-app-kit",
+ "rusqlite",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-autostart",
+]
+
+[[package]]
+name = "cairn-agent"
+version = "0.1.0"
+dependencies = [
+ "cairn-agent-acp",
+ "cairn-agent-protocol",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cairn-agent-acp"
+version = "0.1.0"
+dependencies = [
+ "cairn-agent-protocol",
+ "serde_json",
+]
+
+[[package]]
+name = "cairn-agent-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -276,6 +305,8 @@ version = "0.1.0"
 dependencies = [
  "cairn-markdown",
  "cairn-store",
+ "pulldown-cmark",
+ "regex",
  "serde",
  "serde_json",
 ]

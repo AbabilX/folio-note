@@ -1,0 +1,33 @@
+import { describe, expect, test } from "bun:test";
+import { state } from "./state";
+import { readMessage } from "./stream";
+
+describe("stream", () => {
+  test("a turn maps to deltas, tool cards and its end", () => {
+    state.turn = { started: Date.now(), steps: 0, interrupted: false };
+    expect(readMessage({ type: "system", subtype: "init", session_id: "s1" } as never)).toEqual([{ type: "session_started", session_id: "s1" }]);
+    readMessage({ type: "stream_event", event: { type: "message_start", message: { id: "m1" } } } as never);
+    const delta = readMessage({ type: "stream_event", event: { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Hi" } } } as never);
+    expect(delta).toEqual([{ type: "message_delta", item_id: "m1:0", text: "Hi" }]);
+    const assistant = readMessage({ type: "assistant", message: { id: "m1", content: [{ type: "text", text: "Hi" }, { type: "tool_use", id: "t1", name: "mcp__cairn__read_page", input: { id: 3 } }] } } as never);
+    expect(assistant.map((event) => event.type)).toEqual(["tool"]);
+    expect((assistant[0] as any).tool).toMatchObject({ kind: "read", cairn_tool: "read_page", status: "running" });
+    const result = readMessage({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t1", content: [{ type: "text", text: "body" }] }] } } as never);
+    expect((result[0] as any).tool).toMatchObject({ status: "completed", output: "body" });
+    const end = readMessage({ type: "result", subtype: "success", usage: { input_tokens: 4, output_tokens: 2 }, total_cost_usd: 0.01 } as never);
+    expect(end[1]).toMatchObject({ type: "turn_ended", end: { status: "completed", steps: 1 } });
+    expect(state.turn).toBeNull();
+  });
+
+  test("a stopped turn ends as cancelled and subagent chatter is skipped", () => {
+    state.turn = { started: Date.now(), steps: 0, interrupted: true };
+    expect(readMessage({ type: "assistant", parent_tool_use_id: "x", message: { content: [] } } as never)).toEqual([]);
+    const end = readMessage({ type: "result", subtype: "error_during_execution", is_error: true } as never);
+    expect(end[1]).toMatchObject({ end: { status: "cancelled" } });
+  });
+
+  test("a sign-in error asks for setup", () => {
+    const events = readMessage({ type: "assistant", error: "authentication_failed", message: { content: [] } } as never);
+    expect(events[0]).toMatchObject({ type: "setup_needed", issue: { kind: "sign_in" } });
+  });
+});

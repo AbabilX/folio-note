@@ -1,0 +1,56 @@
+export type OptionCategory = "model" | "mode" | "thought_level" | "other";
+export type OptionValue = { id: string; name: string; description?: string };
+export type AgentOption = { id: string; name: string; description?: string; category: OptionCategory; current: string; values: OptionValue[] };
+export type SlashCommand = { name: string; description?: string };
+export type SessionInfo = {
+  agent: string;
+  session_id: string | null;
+  options: AgentOption[];
+  auth_methods: { id: string; name: string; description?: string }[];
+  commands: SlashCommand[];
+  needs_sign_in: boolean;
+};
+export type ToolStatus = "pending" | "running" | "completed" | "failed" | "declined";
+export type ToolCard = { id: string; title: string; kind: string; status: ToolStatus; input?: unknown; output?: string; cairn_tool?: string };
+export type PermissionKind = "allow_once" | "allow_always" | "reject_once" | "reject_always";
+export type PermissionOption = { id: string; name: string; kind: PermissionKind };
+export type TurnStatus = "completed" | "cancelled" | "failed" | "refused" | "max_tokens";
+export type Usage = { input_tokens?: number; output_tokens?: number; cost_usd?: number; context_used?: number; context_size?: number };
+export type SetupKind = "not_installed" | "sign_in" | "update" | "account" | "config" | "other";
+
+export type AgentEvent =
+  | { type: "session_ready"; session: SessionInfo }
+  | { type: "session_updated"; session: SessionInfo }
+  | { type: "session_started"; session_id: string }
+  | { type: "turn_started" }
+  | { type: "message_delta"; item_id: string; text: string }
+  | { type: "thought_delta"; item_id: string; text: string }
+  | { type: "tool"; tool: ToolCard }
+  | { type: "plan"; steps: { text: string; status: "pending" | "in_progress" | "completed" }[] }
+  | { type: "usage"; usage: Usage }
+  | { type: "permission_requested"; request: { request_id: string; tool: ToolCard; options: PermissionOption[] } }
+  | { type: "permission_auto_denied"; tool: ToolCard; reason: string }
+  | { type: "notice"; text: string }
+  | { type: "setup_needed"; issue: { kind: SetupKind; message: string; action?: string } }
+  | { type: "turn_ended"; end: { status: TurnStatus; message?: string; seconds: number; steps: number } }
+  | { type: "exited"; reason: string | null };
+
+export type McpServer = { name: string; command: string; args: string[] };
+export type HelperStart = {
+  cwd: string;
+  claude_path: string;
+  resume: string | null;
+  mcp_servers: McpServer[];
+  system_prompt: string;
+  allow_writes: boolean;
+  write_tools: string[];
+};
+
+export type HelperCommand =
+  | ({ type: "start" } & HelperStart)
+  | { type: "prompt"; text: string }
+  | { type: "cancel" }
+  | { type: "set_option"; option_id: string; value: string }
+  | { type: "answer_permission"; request_id: string; option_id: string }
+  | { type: "set_allow_writes"; allow: boolean }
+  | { type: "shutdown" };

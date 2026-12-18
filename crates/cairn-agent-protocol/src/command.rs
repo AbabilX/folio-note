@@ -1,0 +1,33 @@
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct McpServer {
+    pub name: String,
+    pub command: PathBuf,
+    pub args: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HelperStart {
+    pub cwd: PathBuf,
+    pub claude_path: PathBuf,
+    #[serde(default)]
+    pub resume: Option<String>,
+    pub mcp_servers: Vec<McpServer>,
+    pub system_prompt: String,
+    pub allow_writes: bool,
+    pub write_tools: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum HelperCommand {
+    Start(HelperStart),
+    Prompt { text: String },
+    Cancel,
+    SetOption { option_id: String, value: String },
+    AnswerPermission { request_id: String, option_id: String },
+    SetAllowWrites { allow: bool },
+    Shutdown,
+}

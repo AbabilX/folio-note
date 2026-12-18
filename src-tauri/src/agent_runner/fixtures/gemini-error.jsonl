@@ -1,3 +1,0 @@
-{"type":"init","timestamp":"2026-12-18T16:20:00.000Z","session_id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","model":"gemini-2.5-flash"}
-{"type":"error","timestamp":"2026-12-18T16:20:00.500Z","severity":"error","message":"Quota exceeded"}
-{"type":"result","timestamp":"2026-12-18T16:20:01.000Z","status":"error","error":{"type":"FatalAuthenticationError","message":"Please sign in to Gemini"},"stats":{}}

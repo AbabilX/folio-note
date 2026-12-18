@@ -1,0 +1,107 @@
+mod common;
+use cairn_agent_protocol::{Agent, AgentEvent, OptionCategory, PlanStatus, ToolStatus, TurnStatus};
+use common::{start, text_of};
+
+#[test]
+fn starts_with_options_from_config_options() {
+    let harness = start(false, vec![]);
+    let ready = harness.until(|event| matches!(event, AgentEvent::SessionReady { .. }));
+    let AgentEvent::SessionReady { session } = ready.last().unwrap() else { panic!() };
+    assert_eq!(session.session_id.as_deref(), Some("fake-1"));
+    let model = session.option("model").unwrap();
+    assert_eq!((model.category, model.current.as_str(), model.values.len()), (OptionCategory::Model, "fast", 2));
+    let mode = session.option("mode").unwrap();
+    assert_eq!(mode.values.iter().map(|value| value.id.as_str()).collect::<Vec<_>>(), ["ask", "auto"]);
+    assert_eq!(session.auth_methods[0].id, "key");
+}
+
+#[test]
+fn a_prompt_streams_text_thoughts_tools_plan_and_ends() {
+    let harness = start(false, vec![]);
+    harness.client.prompt("hello").unwrap();
+    let events = harness.turn();
+    assert!(matches!(events.iter().find(|e| !matches!(e, AgentEvent::SessionReady { .. } | AgentEvent::SessionUpdated { .. })), Some(AgentEvent::TurnStarted)));
+    let text = text_of(&events);
+    assert!(text.starts_with("mcp:cairn system:yes Hi there"), "{text}");
+    assert!(events.iter().any(|e| matches!(e, AgentEvent::ThoughtDelta { text, .. } if text == "thinking")));
+    let tool = events.iter().rev().find_map(|e| match e { AgentEvent::Tool { tool } => Some(tool), _ => None }).unwrap();
+    assert_eq!((tool.status, tool.output.as_str(), tool.cairn_tool.as_deref()), (ToolStatus::Completed, "page body", Some("read_page")));
+    assert!(events.iter().any(|e| matches!(e, AgentEvent::Plan { steps } if steps[0].status == PlanStatus::Completed)));
+    let item_ids: std::collections::HashSet<_> = events.iter().filter_map(|e| match e { AgentEvent::MessageDelta { item_id, .. } => Some(item_id.clone()), _ => None }).collect();
+    assert_eq!(item_ids.len(), 2, "text after a tool is a new message item");
+    let AgentEvent::TurnEnded { end } = events.last().unwrap() else { panic!() };
+    assert_eq!((end.status, end.steps), (TurnStatus::Completed, 1));
+    harness.client.prompt("again").unwrap();
+    assert!(text_of(&harness.turn()).contains("system:no"), "the system prompt goes only with the first message");
+}
+
+#[test]
+fn set_option_updates_the_session() {
+    let harness = start(false, vec![]);
+    let session = harness.client.set_option("model", "smart").unwrap();
+    assert_eq!(session.option("model").unwrap().current, "smart");
+    assert!(harness.client.set_option("model", "nope").is_err());
+    assert!(harness.client.set_option("speed", "x").is_err());
+}
+
+#[test]
+fn permissions_go_to_the_user_and_back() {
+    let harness = start(true, vec![]);
+    harness.client.prompt("shell").unwrap();
+    let asked = harness.until(|event| matches!(event, AgentEvent::PermissionRequested { .. }));
+    let AgentEvent::PermissionRequested { request } = asked.last().unwrap() else { panic!() };
+    assert_eq!(request.options.len(), 2);
+    assert!(harness.client.answer_permission(&request.request_id, "made-up").is_err());
+    harness.client.answer_permission(&request.request_id, "yes").unwrap();
+    assert!(text_of(&harness.turn()).contains("permission:yes"));
+}
+
+#[test]
+fn cairn_writes_are_denied_while_the_switch_is_off() {
+    let harness = start(false, vec![]);
+    harness.client.prompt("write").unwrap();
+    let events = harness.turn();
+    assert!(!events.iter().any(|e| matches!(e, AgentEvent::PermissionRequested { .. })));
+    assert!(events.iter().any(|e| matches!(e, AgentEvent::PermissionAutoDenied { tool, .. } if tool.cairn_tool.as_deref() == Some("edit_page"))));
+    assert!(text_of(&events).contains("permission:no"));
+    harness.access.set_allow_writes(true);
+    harness.client.prompt("write").unwrap();
+    let asked = harness.until(|event| matches!(event, AgentEvent::PermissionRequested { .. }));
+    assert!(matches!(asked.last(), Some(AgentEvent::PermissionRequested { .. })), "with the switch on, writes still ask the user");
+}
+
+#[test]
+fn cancel_ends_the_turn_and_withdraws_permissions() {
+    let harness = start(true, vec![]);
+    harness.client.prompt("wait").unwrap();
+    harness.until(|event| matches!(event, AgentEvent::TurnStarted));
+    assert!(harness.client.prompt("hello").is_err(), "one turn at a time");
+    harness.client.cancel().unwrap();
+    let AgentEvent::TurnEnded { end } = harness.turn().pop().unwrap() else { panic!() };
+    assert_eq!(end.status, TurnStatus::Cancelled);
+    harness.client.prompt("shell").unwrap();
+    harness.until(|event| matches!(event, AgentEvent::PermissionRequested { .. }));
+    harness.client.cancel().unwrap();
+    let events = harness.turn();
+    assert!(text_of(&events).is_empty(), "nothing streams after Stop");
+    assert!(matches!(events.last(), Some(AgentEvent::TurnEnded { end }) if end.status == TurnStatus::Cancelled));
+}
+
+#[test]
+fn sign_in_is_asked_for_then_authenticate_opens_the_session() {
+    let harness = start(false, vec![("FAKE_ACP_NEEDS_AUTH".into(), "1".into())]);
+    let events = harness.until(|event| matches!(event, AgentEvent::SessionReady { .. }));
+    assert!(events.iter().any(|e| matches!(e, AgentEvent::SetupNeeded { .. })));
+    assert!(harness.client.session().needs_sign_in);
+    assert!(harness.client.authenticate("other").is_err());
+    let session = harness.client.authenticate("key").unwrap();
+    assert_eq!(session.session_id.as_deref(), Some("fake-1"));
+    assert!(!session.needs_sign_in);
+}
+
+#[test]
+fn shutdown_reports_the_exit() {
+    let harness = start(false, vec![]);
+    harness.client.shutdown();
+    harness.until(|event| matches!(event, AgentEvent::Exited { .. }));
+}

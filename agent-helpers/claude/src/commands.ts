@@ -1,0 +1,70 @@
+import { effortsOf, isAllowedChoice } from "./options";
+import { answer, rejectAllPending } from "./permissions";
+import { currentSession, startQuery } from "./session";
+import { state } from "./state";
+import type { HelperCommand } from "./types";
+import { emit } from "./wire";
+
+export async function handle(command: HelperCommand): Promise<void> {
+  if (command.type === "start") {
+    state.start = command;
+    state.allowWrites = command.allow_writes;
+    state.writeTools = new Set(command.write_tools);
+    state.sessionId = command.resume;
+    return startQuery(command, command.resume);
+  }
+  if (command.type === "prompt") return prompt(command.text);
+  if (command.type === "cancel") return cancel();
+  if (command.type === "set_option") return setOption(command.option_id, command.value);
+  if (command.type === "answer_permission") return answer(command.request_id, command.option_id);
+  if (command.type === "set_allow_writes") {
+    state.allowWrites = command.allow;
+    return;
+  }
+  if (command.type === "shutdown") {
+    rejectAllPending();
+    state.query?.close();
+    process.exit(0);
+  }
+}
+
+function prompt(text: string): void {
+  if (state.turn) {
+    emit({ type: "notice", text: "Claude is still working. Stop it first." });
+    return;
+  }
+  state.turn = { started: Date.now(), steps: 0, interrupted: false };
+  emit({ type: "turn_started" });
+  state.inbox.push(text);
+}
+
+async function cancel(): Promise<void> {
+  if (!state.turn) return;
+  state.turn.interrupted = true;
+  rejectAllPending();
+  await state.query?.interrupt().catch(() => undefined);
+}
+
+async function setOption(optionId: string, value: string): Promise<void> {
+  if (!isAllowedChoice(currentSession().options, optionId, value)) {
+    emit({ type: "notice", text: `Claude does not offer ${value} for ${optionId}.` });
+    return;
+  }
+  try {
+    if (optionId === "model") {
+      await state.query?.setModel(value);
+      state.choices.model = value;
+      if (!effortsOf(state.models, value).includes(state.choices.effort)) state.choices.effort = "";
+    } else if (optionId === "thought_level") {
+      const effort = value === "default" ? undefined : value;
+      await state.query?.applyFlagSettings({ effortLevel: effort } as never);
+      state.choices.effort = effort ?? "";
+    } else if (optionId === "mode") {
+      await state.query?.setPermissionMode(value as never);
+      state.choices.mode = value;
+    }
+  } catch (error) {
+    emit({ type: "notice", text: `Claude refused that setting: ${String((error as Error)?.message ?? error)}` });
+  }
+  emit({ type: "session_updated", session: currentSession() });
+}

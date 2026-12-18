@@ -1,8 +1,8 @@
-mod agent_runner;
+mod agents;
 mod commands;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachments, nodes, pages, spaces, trash, versions};
+use commands::{Db, FilesDir, app_info, attachments, nodes, notes_version, pages, spaces, trash, versions};
 use std::sync::Mutex;
 use tauri::Manager;
 use tauri_plugin_autostart::MacosLauncher;
@@ -18,8 +18,9 @@ pub fn run() {
             let store = cairn_store::Store::open(&dir.join("cairn.db"))?;
             store.purge_trash(trash::trash_cutoff())?;
             app.manage(Db(Mutex::new(store)));
+            app.manage(notes_version::open_probe(&dir.join("cairn.db"))?);
             app.manage(FilesDir(files_dir));
-            app.manage(agent_runner::run::Runs::default());
+            app.manage(agents::sessions::AgentSessions::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -44,20 +45,34 @@ pub fn run() {
             versions::list_versions,
             versions::get_version,
             versions::restore_version,
+            notes_version::notes_version,
             pages::get_page,
             pages::save_page,
             attachments::save_attachment,
             attachments::get_attachment,
             app_info::data_dir,
-            agent_runner::detect::detect_agents,
-            agent_runner::mcp_path::cairn_mcp_path,
-            agent_runner::commands::run_agent,
-            agent_runner::commands::stop_agent,
-            agent_runner::commands::list_agent_threads,
-            agent_runner::commands::get_agent_thread,
-            agent_runner::commands::save_agent_thread,
-            agent_runner::commands::delete_agent_thread,
+            agents::mcp_path::cairn_mcp_path,
+            agents::commands_setup::list_agents,
+            agents::commands_setup::save_agent_secret,
+            agents::commands_setup::clear_agent_secret,
+            agents::commands_session::start_session,
+            agents::commands_session::send_prompt,
+            agents::commands_session::cancel,
+            agents::commands_session::set_option,
+            agents::commands_session::set_notes_writes,
+            agents::commands_session::respond_permission,
+            agents::commands_session::authenticate,
+            agents::commands_session::close_session,
+            agents::commands_threads::list_agent_threads,
+            agents::commands_threads::get_agent_thread,
+            agents::commands_threads::save_agent_thread,
+            agents::commands_threads::delete_agent_thread,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Cairn");
+        .build(tauri::generate_context!())
+        .expect("error while running Cairn")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                app.state::<agents::sessions::AgentSessions>().close_all();
+            }
+        });
 }

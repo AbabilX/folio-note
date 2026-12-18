@@ -1,0 +1,20 @@
+{
+  "name": "cairn-claude-helper",
+  "private": true,
+  "type": "module",
+  "description": "Cairn's Claude Code helper: drives the user's installed Claude Code through the Claude Agent SDK and speaks Cairn's agent events over stdio.",
+  "scripts": {
+    "build": "bun build src/main.ts --target=node --minify --outfile dist/cairn-claude.mjs",
+    "typecheck": "tsc -p .",
+    "test": "bun test src"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.352",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/bun": "1.4.5",
+    "typescript": "7.1.2"
+  }
+}

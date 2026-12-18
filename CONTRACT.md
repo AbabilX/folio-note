@@ -55,11 +55,9 @@ Shared by every part of the app. Change it only together with both sides.
 | save_attachment | RAW body = file bytes; headers `x-file-name` (encodeURIComponent), `x-file-type` (mime) | Attachment |
 | get_attachment | id | Attachment |
 | data_dir | - | string (absolute app data folder) |
-| detect_agents | - | { name, path, found }[] for claude, gemini, codex, cursor-agent (PATH plus ~/.local/bin, /opt/homebrew/bin, /usr/local/bin, ~/.bun/bin, ~/.npm-global/bin) |
 | cairn_mcp_path | - | string (cairn-mcp next to the app binary; in dev builds target/release then target/debug) |
-| run_agent | request { threadId, agent: "claude"\|"gemini", prompt, model, effort, allowWrites, sessionId }, events: Channel | void; streams `{ kind: started\|text\|tool_use\|tool_result\|error\|done }` (see agent-panel/model/types.ts). One run per thread, 10 min limit, killed if silent for 60 s |
-| stop_agent | threadId | void |
-| list_agent_threads / get_agent_thread / save_agent_thread / delete_agent_thread | - / id / thread / id | JSON files in `<app data>/agent-threads/` |
+| list_agent_threads / get_agent_thread / save_agent_thread / delete_agent_thread | - / id / thread / id | JSON files in `<app data>/agent-threads/` (`{ id, title, agent, model, session_id, updated_at, messages }`). Deleting also closes the thread's agent |
+| agent commands | see "Agents" below | list_agents, save_agent_secret, clear_agent_secret, start_session, send_prompt, cancel, set_option, set_notes_writes, respond_permission, authenticate, close_session |
 
 Errors are plain strings.
 
@@ -70,7 +68,41 @@ Errors are plain strings.
 - `src/features/sidebar/**` — `<Sidebar />`, reads the stores.
 - `src/features/viewers/**` — `<AttachmentViewer />` (full-window viewer, `useViewerStore.expand`) and `<ViewerBody />` (renders a file inside any container).
 - `src/features/split-view/**` — `<SplitView main />`: main page plus an optional side pane of page/file tabs, state in `usePanesStore`. `useViewerStore.open` / `openById` open a file as a side tab.
-- `src/features/agent-panel/**` — the right panel. It drives the user's own agent CLI with only the cairn MCP server attached (read tools only unless "Let the agent change my notes" is on). State in `agent-store`, `agent-prefs-store`, `agent-context-store`. Backend in `src-tauri/src/agent_runner/`.
+- `src/features/agent-panel/**` — the right panel. It drives the user's own agent (Claude Code through the Claude Agent SDK, Gemini CLI over ACP) with Cairn's MCP server attached. State in `agent-store`, `agent-prefs-store`, `agent-context-store`. Backend in `src-tauri/src/agents/` and `crates/cairn-agent*`; the contract is "Agents" below.
 - `src/features/page-menu/**` — the page "…" menu (`<PageMenu node at variant>`), Move to picker, Trash view, version history, page shortcuts (⌘D, ⌘⇧R, ⌘⇧P, ⌘⇧↵, ⌘⌥L). `src/features/editor/page-header/**` — breadcrumb, edited time, copy link, star, "…".
 - `index.html?page=<id>&space=<id>` opens a window (label `page-*`) that shows only that page. Two windows editing the same page: the later save wins.
 - The window has `dragDropEnabled: false`, so files dropped from Finder reach the page as normal HTML drops.
+
+## Agents
+Cairn runs the agent the user already has and pays for: their own login, subscription, settings and newest models. Cairn picks nothing for them; models, modes and efforts come from the agent at runtime.
+
+- Claude Code: `agent-helpers/claude` (TypeScript on the official Claude Agent SDK, run by Bun) drives the user's `claude` binary (env `CAIRN_CLAUDE_PATH`). The user's user/project/local settings load; the `claude_code` system prompt gets Cairn's short prompt appended.
+- Gemini CLI: `gemini --acp` through Cairn's generic ACP client (`crates/cairn-agent-acp`). Cairn's prompt goes in front of the first message of a new session. Google refuses personal accounts in Gemini CLI: a Gemini API key (saved with `save_agent_secret`) or an Enterprise account works.
+- More ACP agents (Cursor `cursor-agent acp`, OpenCode `opencode acp`, …) are one catalog entry each in `crates/cairn-agent/src/catalog.rs`; nothing else changes. The ACP client was checked against `cursor-agent acp`.
+- Every session gets one MCP server, `cairn` = `cairn-mcp --data-dir <app data>`. The agent works in `<app data>/agent-threads/work/<threadId>/`; ACP file reads/writes outside it are refused; ACP terminals are not offered.
+- "Let the agent change my notes" (`allowWrites`, `set_notes_writes`): while off, every cairn write tool is refused before it runs ("Changing notes is turned off in Cairn…") and a `permission_auto_denied` event is sent. Write tools: create_page, create_folder, create_file, write_file, update_page, append_to_page, edit_page, edit_lines, insert_lines, delete_lines, replace_section, set_task, edit_table_cell, rename_node, move_node, attach_file, trash_node, batch. Read tools: list_spaces, list_tree, search, grep, read_page, read_file, page_outline. Nothing is ever approved automatically: every other permission request goes to the UI. Claude's question forms (AskUserQuestion) are declined and Claude is told to ask in the chat.
+
+### Agent commands (camelCase args; one agent session per thread)
+| command | args | returns |
+| --- | --- | --- |
+| list_agents | - | AgentStatus[] `{ id: "claude"\|"gemini", name, description, transport: "claude_sdk"\|"acp", found, path, version: string\|null, ready, problem: string\|null, install: { label, command, recommended }[], login_command, setup, docs_url, secrets: { name, set }[] }` |
+| save_agent_secret / clear_agent_secret | name, value / name | void. Only names an agent lists (GEMINI_API_KEY). Owner-only files in `<app data>/agent-secrets/`, given to the agent as env vars |
+| start_session | agent, threadId, allowWrites, events: Channel&lt;AgentEvent&gt; | SessionInfo. Starts (or restarts) the thread's agent; resumes the thread file's `session_id` when its `agent` matches. Claude's first start can take a few seconds (up to 90 s) |
+| send_prompt | threadId, text, events: Channel&lt;AgentEvent&gt; | void. The channel replaces the session's channel; the turn streams there. One turn at a time, 100 000 chars max |
+| cancel | threadId | void. The turn ends as `cancelled`; waiting permissions are withdrawn. An ACP agent that ignores it for 10 s is stopped |
+| set_option | threadId, optionId, value | SessionInfo (value must be one of the option's `values`) |
+| set_notes_writes | threadId, allow | void (applies from the next tool call) |
+| respond_permission | threadId, requestId, optionId | void (optionId from the request's `options`) |
+| authenticate | threadId, methodId | SessionInfo. ACP sign-in methods from `auth_methods`; for Claude it errors with "run `claude` in Terminal and use /login" |
+| close_session | threadId | void |
+
+### Agent types
+- SessionInfo `{ agent, session_id: string|null, options: AgentOption[], auth_methods: { id, name, description? }[], commands: { name, description? }[], needs_sign_in }`. Save `session_id` into the thread file; `session_started` tells when it changes.
+- AgentOption `{ id, name, description?, category: "model"|"mode"|"thought_level"|"other", current, values: { id, name, description? }[] }`. Claude: `model`, `thought_level` (only when the model has efforts; `default` first), `mode` (`default`, `acceptEdits`, `plan`). ACP: the agent's `configOptions`, or its legacy models/modes as `model` / `mode`.
+- ToolCard `{ id, title, kind, status: "pending"|"running"|"completed"|"failed"|"declined", input?, output?, cairn_tool? }`. `kind`: read, edit, delete, move, search, execute, think, fetch, other. The same `id` comes again with a newer status/output.
+- AgentEvent, tagged by `type`:
+  - `session_ready { session }` once after start; `session_updated { session }` when options, commands or the current mode change; `session_started { session_id }`.
+  - `turn_started`; `message_delta { item_id, text }` and `thought_delta { item_id, text }` (append to that item; a new `item_id` is a new bubble); `tool { tool }`; `plan { steps: { text, status: "pending"|"in_progress"|"completed" }[] }`; `usage { usage: { input_tokens?, output_tokens?, cost_usd?, context_used?, context_size? } }`.
+  - `permission_requested { request: { request_id, tool, options: { id, name, kind: "allow_once"|"allow_always"|"reject_once"|"reject_always" }[] } }`, answered with respond_permission. `permission_auto_denied { tool, reason }` (notes switch off).
+  - `notice { text }`; `setup_needed { issue: { kind: "not_installed"|"sign_in"|"update"|"account"|"config"|"other", message, action? } }`.
+  - `turn_ended { end: { status: "completed"|"cancelled"|"failed"|"refused"|"max_tokens", message?, seconds, steps } }`; `exited { reason }` (the agent process ended; call start_session again).

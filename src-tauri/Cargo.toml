@@ -20,6 +20,9 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["protocol-asset"] }
 cairn-store = { path = "../crates/cairn-store" }
+cairn-agent = { path = "../crates/cairn-agent" }
+cairn-agent-protocol = { path = "../crates/cairn-agent-protocol" }
+rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-autostart = "2"

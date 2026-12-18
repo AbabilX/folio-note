@@ -2,6 +2,7 @@ pub mod app_info;
 pub mod attachments;
 mod headers;
 pub mod nodes;
+pub mod notes_version;
 pub mod pages;
 pub mod spaces;
 pub mod trash;

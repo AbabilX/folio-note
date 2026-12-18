@@ -1,0 +1,21 @@
+mod auth;
+mod client;
+mod config;
+mod dispatch;
+mod fs;
+mod handshake;
+mod options;
+mod permission;
+mod process;
+mod prompt;
+mod rpc;
+mod session_ops;
+mod state;
+mod tool_map;
+mod turn_ops;
+mod updates;
+
+pub use client::AcpClient;
+pub use config::AcpConfig;
+pub use process::{ChildProcess, LaunchSpec};
+pub use rpc::last_line;

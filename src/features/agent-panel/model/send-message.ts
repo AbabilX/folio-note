@@ -1,13 +1,12 @@
 import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
-import { usePageReloadStore } from "../../../stores/page-reload-store";
-import { useTreeStore } from "../../../stores/tree-store";
+import { useLiveSyncStore } from "../../live-sync";
 import { agentApi } from "./agent-api";
 import { modelFor } from "./agents";
 import { buildPrompt, threadTitle } from "./prompt";
 import { applyEvent, emptyReply } from "./reducer";
-import { WRITE_STEPS, stepPageId } from "./steps";
+import { WRITE_STEPS } from "./steps";
 import type { AgentEvent, AgentKind, AgentReply, ContextItem, ThreadMessage } from "./types";
 
 function updateReply(replyId: string, change: (reply: AgentReply) => AgentReply) {
@@ -28,10 +27,7 @@ function refreshAfterWrite(replyId: string, event: AgentEvent) {
   if (event.kind !== "tool_result" || event.is_error) return;
   const step = findStep(replyId, event.id);
   if (step?.type !== "tool" || !WRITE_STEPS.includes(step.name)) return;
-  const tree = useTreeStore.getState();
-  if (tree.spaceId !== null) tree.load(tree.spaceId).catch(() => undefined);
-  const pageId = stepPageId(step.input);
-  if (pageId !== null) usePageReloadStore.getState().reload(pageId);
+  useLiveSyncStore.getState().bump();
 }
 
 async function finishRun() {
