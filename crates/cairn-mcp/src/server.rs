@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 const MAX_LINE_BYTES: usize = 8 * 1024 * 1024;
-const DATABASE_WAIT: Duration = Duration::from_millis(5000);
+const DATABASE_WAIT: Duration = Duration::from_secs(30);
 
 pub struct Server {
     store: Store,
