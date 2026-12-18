@@ -23,14 +23,6 @@
   pointer-events: none;
 }
 
-.app-side-right.app-side-open:has(.agent-panel-wide) {
-  width: min(728px, 56vw);
-}
-
-.app-side-right:has(.agent-panel-wide) .app-card {
-  width: min(720px, calc(56vw - 8px));
-}
-
 .ap-head {
   position: relative;
   flex-shrink: 0;

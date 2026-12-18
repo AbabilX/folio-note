@@ -1,3 +1,4 @@
+use super::system_prompt::CAIRN_SYSTEM_PROMPT;
 use serde::Deserialize;
 use std::path::Path;
 
@@ -62,6 +63,7 @@ pub fn claude_args(request: &RunRequest, mcp_config: &Path) -> Vec<String> {
     if !request.allow_writes {
         args.extend(WRITE_TOOLS.iter().map(|tool| format!("mcp__cairn__{tool}")));
     }
+    args.extend(["--append-system-prompt".into(), CAIRN_SYSTEM_PROMPT.into()]);
     push_model(&mut args, "--model", &request.model);
     if EFFORTS.contains(&request.effort.as_str()) {
         args.extend(["--effort".into(), request.effort.clone()]);

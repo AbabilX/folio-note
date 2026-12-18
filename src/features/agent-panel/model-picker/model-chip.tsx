@@ -1,27 +1,35 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import type { PopupAnchor } from "../../../lib/popup-position/place-popup";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
-import { chipLabel, modelFor } from "../model/agents";
-import { useDismiss } from "../shared/use-dismiss";
+import { chipParts } from "./picker-rows";
 import { ModelPicker } from "./model-picker";
 
 export function ModelChip() {
-  const agent = useAgentPrefsStore((state) => state.agent);
-  const models = useAgentPrefsStore((state) => state.models);
-  const allowWrites = useAgentPrefsStore((state) => state.allowWrites);
-  const [open, setOpen] = useState(false);
-  const holder = useRef<HTMLDivElement>(null);
-  useDismiss(holder, open, () => setOpen(false));
+  const prefs = useAgentPrefsStore();
+  const [anchor, setAnchor] = useState<PopupAnchor | null>(null);
+  const { name, variant } = chipParts(prefs);
+
+  function toggle(button: HTMLButtonElement) {
+    if (anchor) return setAnchor(null);
+    const rect = button.getBoundingClientRect();
+    setAnchor({ x: rect.left, y: rect.top - 4, width: rect.width, height: 0 });
+  }
 
   return (
-    <div className="ap-chip-holder" ref={holder}>
-      <button className={`ap-model-chip${open ? " ap-model-chip-on" : ""}`} onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="ap-model-chip-text">{chipLabel(agent, modelFor(agent, models))}</span>
-        {!allowWrites && <span className="ap-model-chip-tag">Read only</span>}
+    <div className="ap-chip-holder">
+      <button
+        data-model-picker
+        className={`ap-model-chip${anchor ? " ap-model-chip-on" : ""}`}
+        onClick={(event) => toggle(event.currentTarget)}
+        aria-expanded={anchor !== null}
+      >
+        <span className="ap-model-chip-text">{name}</span>
+        {variant && <span className="ap-model-chip-variant">{variant}</span>}
         <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={2} />
       </button>
-      {open && <ModelPicker close={() => setOpen(false)} />}
+      {anchor && <ModelPicker anchor={anchor} close={() => setAnchor(null)} />}
     </div>
   );
 }

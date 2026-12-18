@@ -25,10 +25,10 @@ export const AGENT_OPTIONS: AgentOption[] = [
     install: "npm install -g @anthropic-ai/claude-code",
     note: "",
     models: [
-      { id: "default", name: "Default", note: "Uses your Claude Code default (recommended)" },
-      { id: "opus", name: "Opus", note: "Strongest, slower" },
-      { id: "sonnet", name: "Sonnet", note: "Fast and smart, good default" },
-      { id: "haiku", name: "Haiku", note: "Fastest, simple tasks" },
+      { id: "default", name: "Default", note: "Latest on your plan" },
+      { id: "opus", name: "Opus", note: "Strongest" },
+      { id: "sonnet", name: "Sonnet", note: "Fast and smart" },
+      { id: "haiku", name: "Haiku", note: "Fastest" },
     ],
   },
   {
@@ -40,9 +40,7 @@ export const AGENT_OPTIONS: AgentOption[] = [
     install: "npm install -g @google/gemini-cli",
     note: "",
     models: [
-      { id: "default", name: "Default", note: "Uses your Gemini CLI default" },
-      { id: "gemini-2.5-pro", name: "Gemini 2.5 Pro", note: "Strongest" },
-      { id: "gemini-2.5-flash", name: "Gemini 2.5 Flash", note: "Fast" },
+      { id: "default", name: "Default", note: "Latest on your plan" },
     ],
   },
   {

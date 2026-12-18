@@ -3,6 +3,7 @@ use super::config_files::{gemini_policy, mcp_servers_json, private_dir, write_pr
 use super::events::AgentEvent;
 use super::parse_claude::parse_claude_line;
 use super::parse_gemini::parse_gemini_line;
+use super::system_prompt::{CAIRN_SYSTEM_PROMPT, GEMINI_CONTEXT_FILE};
 use super::threads::is_thread_id;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -63,13 +64,15 @@ pub fn prepare(request: &RunRequest, paths: &RunPaths) -> Result<PreparedRun, St
         AgentKind::Gemini => {
             let settings = private_dir(&work_dir.join(".gemini"))?.join("settings.json");
             write_private_file(&settings, &mcp_servers_json(paths.mcp_path, paths.data_dir, true))?;
+            let context = work_dir.join(GEMINI_CONTEXT_FILE);
+            write_private_file(&context, CAIRN_SYSTEM_PROMPT)?;
             let policy = temp.join("policy.toml");
             write_private_file(&policy, &gemini_policy(request.allow_writes))?;
             Ok(PreparedRun {
                 program: paths.cli_path.to_path_buf(),
                 args: gemini_args(request, &policy),
                 work_dir,
-                cleanup: vec![temp, settings],
+                cleanup: vec![temp, settings, context],
                 parse: parse_gemini_line,
                 stall_after: STALL_AFTER,
                 stall_message: GEMINI_STALLED,
@@ -127,8 +130,11 @@ mod tests {
         let settings = run.work_dir.join(".gemini/settings.json");
         assert!(std::fs::read_to_string(&settings).unwrap().contains("/bin/cairn-mcp"));
         assert!(run.args.iter().any(|arg| arg.ends_with("policy.toml")));
+        let context = run.work_dir.join("GEMINI.md");
+        assert!(std::fs::read_to_string(&context).unwrap().contains("Cairn"));
         clean_up(&run.cleanup);
         assert!(!settings.exists());
+        assert!(!context.exists());
         assert!(run.cleanup.iter().all(|path| !path.exists()));
         std::fs::remove_dir_all(&root).unwrap();
     }

@@ -86,3 +86,19 @@ fn safe_words() {
     assert!(!is_safe_word("-x"));
     assert!(!is_safe_word(""));
 }
+
+#[test]
+fn claude_appends_the_cairn_prompt_without_replacing_its_own() {
+    let args = claude_args(&request(AgentKind::Claude, false), &PathBuf::from("/m"));
+    assert_eq!(value_after(&args, "--append-system-prompt"), Some(CAIRN_SYSTEM_PROMPT));
+    assert!(!args.contains(&"--system-prompt".to_string()));
+    let flag = args.iter().position(|arg| arg == "--append-system-prompt").unwrap();
+    let end = args.iter().position(|arg| arg == "--").unwrap();
+    assert!(flag < end);
+}
+
+#[test]
+fn gemini_gets_its_prompt_from_the_context_file_not_a_flag() {
+    let args = gemini_args(&request(AgentKind::Gemini, false), &PathBuf::from("/p.toml"));
+    assert!(!args.iter().any(|arg| arg.contains("system-prompt")));
+}

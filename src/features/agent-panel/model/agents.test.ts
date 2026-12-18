@@ -13,6 +13,12 @@ describe("agent options", () => {
     expect(AGENT_OPTIONS.filter((agent) => agent.effort).map((agent) => agent.id)).toEqual(["claude"]);
   });
 
+  test("model ids are the default or a CLI alias, never a version", () => {
+    for (const agent of AGENT_OPTIONS) {
+      for (const model of agent.models) expect(model.id).toMatch(/^(default|opus|sonnet|haiku)$/);
+    }
+  });
+
   test("unsupported agents say why", () => {
     for (const agent of AGENT_OPTIONS.filter((item) => !item.supported)) expect(agent.note).toBeTruthy();
   });
@@ -24,7 +30,8 @@ describe("agent options", () => {
 
   test("an unknown saved model falls back to default", () => {
     expect(modelFor("claude", { claude: "gpt-9" })).toBe("default");
-    expect(modelFor("gemini", { gemini: "gemini-2.5-pro" })).toBe("gemini-2.5-pro");
+    expect(modelFor("gemini", { gemini: "gemini-2.5-pro" })).toBe("default");
+    expect(modelFor("claude", { claude: "opus" })).toBe("opus");
     expect(agentOption("nope").id).toBe("claude");
   });
 });
