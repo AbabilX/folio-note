@@ -3,6 +3,7 @@ mod app_bundle;
 mod checksum;
 pub mod commands;
 mod fetch;
+mod fetch_failure;
 mod install;
 #[cfg(target_os = "macos")]
 mod install_mac;

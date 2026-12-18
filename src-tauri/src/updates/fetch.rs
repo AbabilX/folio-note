@@ -1,3 +1,4 @@
+use super::fetch_failure::{FetchFailure, classify};
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::thread::sleep;
@@ -17,15 +18,19 @@ fn curl() -> Command {
     command
 }
 
-pub fn fetch_text(url: &str) -> Result<String, String> {
+pub fn fetch_text(url: &str) -> Result<Option<String>, String> {
     let output = curl()
         .args(["--connect-timeout", "10", "--max-time", "20", "--max-filesize", MANIFEST_MAX_BYTES, url])
         .output()
         .map_err(|_| "could not start curl".to_string())?;
     if !output.status.success() {
-        return Err("could not reach the update server".to_string());
+        return match classify(output.status.code(), &String::from_utf8_lossy(&output.stderr)) {
+            FetchFailure::NotPublished => Ok(None),
+            FetchFailure::Offline => Err("could not reach the update server".to_string()),
+            FetchFailure::Other => Err("the update server answered with an error".to_string()),
+        };
     }
-    String::from_utf8(output.stdout).map_err(|_| "the update server sent unreadable data".to_string())
+    String::from_utf8(output.stdout).map(Some).map_err(|_| "the update server sent unreadable data".to_string())
 }
 
 pub fn download_file(url: &str, destination: &Path, on_progress: impl Fn(u64)) -> Result<(), String> {

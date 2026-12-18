@@ -25,7 +25,9 @@ fn find_update(current: &str) -> Result<Option<AvailableUpdate>, String> {
     let Some(platform) = platform::platform_key() else {
         return Ok(None);
     };
-    let text = fetch::fetch_text(&format!("{RELEASE_URL}/latest.json"))?;
+    let Some(text) = fetch::fetch_text(&format!("{RELEASE_URL}/latest.json"))? else {
+        return Ok(None);
+    };
     let manifest: Manifest = serde_json::from_str(&text).map_err(|_| "the update manifest is not valid".to_string())?;
     pick_update(&manifest, current, platform)
 }
