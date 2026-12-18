@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
 import { useThemeDraft } from "../apply/draft-store";
+import { useAppThemeKind } from "../apply/use-chrome-style";
 import { DotGrid } from "../dot-grid/dot-grid";
+import { chromeColors } from "../model/chrome-paint";
 import { addColor, cycleColors, removeColorAt, withPreset } from "../model/edit-theme";
 import { MAX_COLORS } from "../model/space-theme";
 import { PresetRow } from "../presets/preset-row";
@@ -21,6 +23,7 @@ export function ThemePickerPopover() {
   const close = usePickerStore((state) => state.close);
   const theme = useThemeDraft((state) => state.theme);
   const change = useThemeDraft((state) => state.change);
+  const appKind = useAppThemeKind();
   const [selected, setSelected] = useState(0);
   const { popupRef: boxRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(at ?? { x: 0, y: 0 }, { preferred: "right" });
 
@@ -44,11 +47,12 @@ export function ThemePickerPopover() {
 
   if (!at || !theme) return null;
   const chosen = Math.min(selected, theme.colors.length - 1);
+  const paint = (colors: string[]) => chromeColors({ ...theme, colors }, appKind);
 
   return createPortal(
     <div ref={boxRef} className="tp" style={{ ...hiddenStyle, width: POPOVER_WIDTH }} role="dialog" aria-label="Space colors">
       <ModeSwitch mode={theme.mode} onChange={(mode) => change({ ...theme, mode })} />
-      <DotGrid theme={theme} selected={chosen} onSelect={setSelected} onChange={change} />
+      <DotGrid theme={theme} shownColors={paint(theme.colors)} selected={chosen} onSelect={setSelected} onChange={change} />
       <div className="tp-count">
         <button className="tp-round" aria-label="Add a color" disabled={theme.colors.length >= MAX_COLORS} onClick={() => change(addColor(theme))}>
           <PickerIcon name="plus" />
@@ -61,7 +65,7 @@ export function ThemePickerPopover() {
         </button>
       </div>
       {theme.colors.length < MAX_COLORS && <p className="tp-hint">Click the grid to add a color, drag to move it</p>}
-      <PresetRow current={theme.colors} onPick={(preset) => change(withPreset(theme, preset))} />
+      <PresetRow current={theme.colors} paint={paint} onPick={(preset) => change(withPreset(theme, preset))} />
       <div className="tp-tune">
         <GrainSlider value={theme.grain} onChange={(grain) => change({ ...theme, grain })} />
         <AngleDial value={theme.angle} onChange={(angle) => change({ ...theme, angle })} />

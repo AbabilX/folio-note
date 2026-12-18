@@ -1,3 +1,4 @@
+import type { ThemeKind } from "./adapt-colors";
 import { angleDegrees, chromeColors, gradientStops, textTone, type TextTone } from "./chrome-paint";
 import type { SpaceTheme } from "./space-theme";
 
@@ -19,8 +20,8 @@ export function grainImage(grain: number) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-export function chromeStyle(theme: SpaceTheme, appIsDark: boolean): ChromeStyle {
-  const colors = chromeColors(theme, appIsDark);
+export function chromeStyle(theme: SpaceTheme, appKind: ThemeKind): ChromeStyle {
+  const colors = chromeColors(theme, appKind);
   const [first, second, third] = gradientStops(colors);
   return {
     variables: {

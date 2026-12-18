@@ -60,3 +60,25 @@ export function colorDistance(first: string, second: string) {
   const b = hexToRgb(second);
   return (a.red - b.red) ** 2 + (a.green - b.green) ** 2 + (a.blue - b.blue) ** 2;
 }
+
+export function hexToHsl(hex: string) {
+  const { red, green, blue } = hexToRgb(hex);
+  const [r, g, b] = [red / 255, green / 255, blue / 255];
+  const high = Math.max(r, g, b);
+  const low = Math.min(r, g, b);
+  const lightness = (high + low) / 2;
+  const spread = high - low;
+  if (spread === 0) return { hue: 0, saturation: 0, lightness };
+  const saturation = spread / (1 - Math.abs(2 * lightness - 1));
+  let section: number;
+  if (high === r) section = ((g - b) / spread + 6) % 6;
+  else if (high === g) section = (b - r) / spread + 2;
+  else section = (r - g) / spread + 4;
+  return { hue: section * 60, saturation, lightness };
+}
+
+export function contrastRatio(first: string, second: string) {
+  const a = luminance(first);
+  const b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}

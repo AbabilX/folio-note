@@ -16,9 +16,9 @@ describe("grainImage", () => {
 
 describe("chromeStyle", () => {
   test("gives three stops, an angle and a tone", () => {
-    const style = chromeStyle({ mode: "light", colors: ["#ffffff"], grain: 0, angle: 0.25 }, false);
-    expect(style.variables["--chrome-1"]).toBe("#ffffff");
-    expect(style.variables["--chrome-3"]).toBe("#ffffff");
+    const style = chromeStyle({ mode: "light", colors: ["#ffffff"], grain: 0, angle: 0.25 }, "light");
+    expect(style.variables["--chrome-1"]).toBe("#f0f0f0");
+    expect(style.variables["--chrome-3"]).toBe("#f0f0f0");
     expect(style.variables["--chrome-angle"]).toBe("90deg");
     expect(style.variables["--chrome-grain"]).toBe("none");
     expect(style.tone).toBe("dark");

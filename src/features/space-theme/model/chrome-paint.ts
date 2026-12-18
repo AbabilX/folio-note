@@ -1,14 +1,31 @@
-import { luminance, mixHex } from "./color-math";
-import type { SpaceTheme } from "./space-theme";
+import { adaptChromeColors, type ThemeKind } from "./adapt-colors";
+import { contrastRatio, mixHex } from "./color-math";
+import { DEFAULT_SPACE_THEME, type SpaceTheme } from "./space-theme";
 
 export type TextTone = "light" | "dark";
 
+export const INKS: Record<TextTone, { text: string; mutedAmount: number }> = {
+  dark: { text: "#1e2130", mutedAmount: 0.55 },
+  light: { text: "#f3f4fa", mutedAmount: 0.62 },
+};
+
 const SOFT_WHITE = "#ffffff";
 const DEEP_NIGHT = "#14151c";
-const DARK_TEXT_ABOVE = 0.22;
 
-export function chromeColors(theme: SpaceTheme, appIsDark: boolean) {
-  const wantsDark = theme.mode === "dark" || (theme.mode === "auto" && appIsDark);
+function isDefaultLook(theme: SpaceTheme) {
+  return theme.colors.join() === DEFAULT_SPACE_THEME.colors.join();
+}
+
+function paintKind(mode: SpaceTheme["mode"], appKind: ThemeKind): ThemeKind {
+  if (mode === "auto") return appKind;
+  if (mode === "light") return "light";
+  return appKind === "black" ? "black" : "dark";
+}
+
+export function chromeColors(theme: SpaceTheme, appKind: ThemeKind) {
+  const kind = paintKind(theme.mode, appKind);
+  if (!isDefaultLook(theme)) return adaptChromeColors(theme.colors, kind);
+  const wantsDark = kind !== "light";
   return theme.colors.map((color) => (wantsDark ? mixHex(color, DEEP_NIGHT, 0.6) : mixHex(color, SOFT_WHITE, 0.3)));
 }
 
@@ -22,7 +39,10 @@ export function angleDegrees(angle: number) {
   return Math.round(angle * 360);
 }
 
+function weakestContrast(colors: string[], ink: string) {
+  return Math.min(...colors.map((color) => contrastRatio(ink, color)));
+}
+
 export function textTone(colors: string[]): TextTone {
-  const average = colors.reduce((sum, color) => sum + luminance(color), 0) / colors.length;
-  return average > DARK_TEXT_ABOVE ? "dark" : "light";
+  return weakestContrast(colors, INKS.dark.text) >= weakestContrast(colors, INKS.light.text) ? "dark" : "light";
 }

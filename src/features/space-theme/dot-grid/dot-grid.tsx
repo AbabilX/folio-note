@@ -22,12 +22,13 @@ function cellCenter({ column, row }: GridCell) {
 
 interface DotGridProps {
   theme: SpaceTheme;
+  shownColors: string[];
   selected: number;
   onSelect: (index: number) => void;
   onChange: (theme: SpaceTheme) => void;
 }
 
-export function DotGrid({ theme, selected, onSelect, onChange }: DotGridProps) {
+export function DotGrid({ theme, shownColors, selected, onSelect, onChange }: DotGridProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef<number | null>(null);
   const handles = useMemo(() => theme.colors.map((color) => nearestCell(color)), [theme.colors]);
@@ -91,7 +92,7 @@ export function DotGrid({ theme, selected, onSelect, onChange }: DotGridProps) {
           aria-label={`Color ${index + 1}`}
           aria-valuetext={theme.colors[index]}
           aria-valuenow={handle.column}
-          style={{ ...cellCenter(handle), background: theme.colors[index] }}
+          style={{ ...cellCenter(handle), background: shownColors[index] }}
           onFocus={() => onSelect(index)}
           onKeyDown={(event) => onHandleKey(event, index)}
           onPointerDown={(event) => {

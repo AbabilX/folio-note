@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { luminance } from "./color-math";
-import { angleDegrees, chromeColors, gradientStops, textTone } from "./chrome-paint";
+import { adaptChromeColors } from "./adapt-colors";
+import { INKS, angleDegrees, chromeColors, gradientStops, textTone } from "./chrome-paint";
+import { contrastRatio, hslToHex, luminance, mixHex } from "./color-math";
+import { DEFAULT_SPACE_THEME } from "./space-theme";
 
 const theme = (mode: "auto" | "light" | "dark", colors: string[]) => ({ mode, colors, grain: 0, angle: 0.5 });
 
@@ -16,16 +18,44 @@ describe("chrome paint", () => {
     expect(angleDegrees(0.5)).toBe(180);
   });
 
-  test("dark mode deepens colors, light mode softens them", () => {
-    const [dark] = chromeColors(theme("dark", ["#8080ff"]), false);
-    const [light] = chromeColors(theme("light", ["#8080ff"]), true);
-    expect(luminance(dark)).toBeLessThan(luminance("#8080ff"));
-    expect(luminance(light)).toBeGreaterThan(luminance("#8080ff"));
+  test("default colors keep the old soft look", () => {
+    const [light] = chromeColors({ ...DEFAULT_SPACE_THEME }, "light");
+    expect(light).toBe(mixHex(DEFAULT_SPACE_THEME.colors[0], "#ffffff", 0.3));
+    const [dark] = chromeColors({ ...DEFAULT_SPACE_THEME }, "dark");
+    expect(dark).toBe(mixHex(DEFAULT_SPACE_THEME.colors[0], "#14151c", 0.6));
   });
 
-  test("auto follows the app theme", () => {
-    expect(chromeColors(theme("auto", ["#8080ff"]), true)).toEqual(chromeColors(theme("dark", ["#8080ff"]), false));
-    expect(chromeColors(theme("auto", ["#8080ff"]), false)).toEqual(chromeColors(theme("light", ["#8080ff"]), true));
+  test("custom colors follow the app theme in auto mode", () => {
+    for (const kind of ["light", "dark", "black"] as const) {
+      expect(chromeColors(theme("auto", ["#8080ff"]), kind)).toEqual(adaptChromeColors(["#8080ff"], kind));
+    }
+  });
+
+  test("a forced mode wins over the app theme", () => {
+    expect(chromeColors(theme("light", ["#8080ff"]), "black")).toEqual(adaptChromeColors(["#8080ff"], "light"));
+    expect(chromeColors(theme("dark", ["#8080ff"]), "light")).toEqual(adaptChromeColors(["#8080ff"], "dark"));
+    expect(chromeColors(theme("dark", ["#8080ff"]), "black")).toEqual(adaptChromeColors(["#8080ff"], "black"));
+  });
+
+  test("same stored colors look different per theme", () => {
+    const light = chromeColors(theme("auto", ["#8080ff"]), "light");
+    const dark = chromeColors(theme("auto", ["#8080ff"]), "dark");
+    expect(luminance(light[0])).toBeGreaterThan(luminance(dark[0]));
+  });
+
+  test("text keeps 4.5:1 contrast on every theme kind", () => {
+    for (const kind of ["light", "dark", "black"] as const) {
+      for (let hue = 0; hue < 360; hue += 15) {
+        for (const saturation of [0.2, 0.6, 1]) {
+          for (const lightness of [0.1, 0.5, 0.9]) {
+            const colors = chromeColors(theme("auto", [hslToHex(hue, saturation, lightness)]), kind);
+            const ink = INKS[textTone(colors)];
+            expect(contrastRatio(ink.text, colors[0])).toBeGreaterThanOrEqual(4.5);
+            expect(contrastRatio(mixHex(colors[0], ink.text, ink.mutedAmount), colors[0])).toBeGreaterThanOrEqual(3);
+          }
+        }
+      }
+    }
   });
 
   test("text tone keeps contrast", () => {

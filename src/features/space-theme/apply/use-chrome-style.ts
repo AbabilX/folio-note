@@ -2,7 +2,8 @@ import { useLayoutEffect, useMemo, type CSSProperties } from "react";
 import { useSettingsStore } from "../../../stores/settings-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
 import { usePrefersDark } from "../../settings/apply/use-apply-settings";
-import { isDarkTheme, resolveTheme } from "../../settings/model/theme";
+import { resolveTheme } from "../../settings/model/theme";
+import { appThemeKind } from "../model/adapt-colors";
 import { chromeStyle } from "../model/chrome-style";
 import { parseSpaceTheme } from "../model/space-theme";
 import { useThemeDraft } from "./draft-store";
@@ -17,12 +18,16 @@ function useActiveTheme() {
   return draftTheme && draftSpaceId === activeSpaceId ? draftTheme : savedTheme;
 }
 
-export function useChromeStyle(): CSSProperties {
-  const theme = useActiveTheme();
+export function useAppThemeKind() {
   const themeChoice = useSettingsStore((state) => state.theme);
   const prefersDark = usePrefersDark();
-  const appIsDark = isDarkTheme(resolveTheme(themeChoice, prefersDark));
-  const style = useMemo(() => chromeStyle(theme, appIsDark), [theme, appIsDark]);
+  return appThemeKind(resolveTheme(themeChoice, prefersDark));
+}
+
+export function useChromeStyle(): CSSProperties {
+  const theme = useActiveTheme();
+  const appKind = useAppThemeKind();
+  const style = useMemo(() => chromeStyle(theme, appKind), [theme, appKind]);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.chromeTone = style.tone;

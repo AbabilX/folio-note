@@ -5,12 +5,13 @@ import { PRESETS, PRESETS_PER_PAGE, type ThemePreset } from "./presets";
 
 interface PresetRowProps {
   current: string[];
+  paint: (colors: string[]) => string[];
   onPick: (preset: ThemePreset) => void;
 }
 
 const PAGE_COUNT = Math.ceil(PRESETS.length / PRESETS_PER_PAGE);
 
-export function PresetRow({ current, onPick }: PresetRowProps) {
+export function PresetRow({ current, paint, onPick }: PresetRowProps) {
   const [page, setPage] = useState(0);
   const shown = PRESETS.slice(page * PRESETS_PER_PAGE, (page + 1) * PRESETS_PER_PAGE);
   const currentKey = current.join();
@@ -21,7 +22,7 @@ export function PresetRow({ current, onPick }: PresetRowProps) {
         <PickerIcon name="back" size={13} />
       </button>
       {shown.map((preset) => {
-        const [first, second, third] = gradientStops(preset.colors);
+        const [first, second, third] = gradientStops(paint(preset.colors));
         return (
           <button
             key={preset.name}
