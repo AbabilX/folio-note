@@ -1,8 +1,9 @@
-export type PickerTab = "emoji" | "icons";
+export type PickerTab = "emoji" | "icons" | "upload";
 
 const TABS: { id: PickerTab; label: string }[] = [
   { id: "emoji", label: "Emoji" },
   { id: "icons", label: "Icons" },
+  { id: "upload", label: "Upload" },
 ];
 
 interface PickerTabsProps {

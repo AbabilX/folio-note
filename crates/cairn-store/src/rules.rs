@@ -12,8 +12,21 @@ pub fn icon(value: &str) -> String {
     value.trim().chars().take(16).collect()
 }
 
+pub const IMAGE_ICON_PREFIX: &str = "img:";
+
+pub fn image_icon_id(value: &str) -> Option<&str> {
+    let id = value.strip_prefix(IMAGE_ICON_PREFIX)?;
+    let is_sha256 = id.len() == 64 && id.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f'));
+    is_sha256.then_some(id)
+}
+
 pub fn node_icon(value: &str) -> Result<String, String> {
     let trimmed = value.trim();
+    if trimmed.starts_with(IMAGE_ICON_PREFIX) {
+        return image_icon_id(trimmed)
+            .map(|_| trimmed.to_string())
+            .ok_or_else(|| "bad image icon".to_string());
+    }
     if !trimmed.starts_with(icon_gallery::PREFIX) {
         return Ok(icon(trimmed));
     }

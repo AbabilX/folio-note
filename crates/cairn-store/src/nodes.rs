@@ -134,6 +134,9 @@ impl Store {
     pub fn rename_node(&self, id: i64, title: &str, icon: &str) -> Result<Node> {
         self.check_unlocked(id)?;
         let icon = rules::node_icon(icon)?;
+        if let Some(image_id) = rules::image_icon_id(&icon) {
+            self.image_attachment_exists(image_id)?;
+        }
         let changed = self
             .conn
             .execute(

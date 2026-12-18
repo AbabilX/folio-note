@@ -58,6 +58,21 @@ impl Store {
         Ok(())
     }
 
+    pub(super) fn image_attachment_exists(&self, id: &str) -> Result<()> {
+        let found: bool = self
+            .conn
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM attachments WHERE id = ?1 AND kind = 'image')",
+                [id],
+                |row| row.get(0),
+            )
+            .map_err(db_err)?;
+        if !found {
+            return Err("image not found".to_string());
+        }
+        Ok(())
+    }
+
     pub fn get_attachment(&self, id: &str, files_dir: &Path) -> Result<Attachment> {
         let row = self.find_attachment(id, files_dir)?;
         row.map(|row| row.attachment)

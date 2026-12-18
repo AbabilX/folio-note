@@ -1,0 +1,7 @@
+.node-icon-image {
+  display: inline-block;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+  vertical-align: middle;
+}

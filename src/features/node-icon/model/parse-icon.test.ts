@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Note01Icon, Rocket01Icon } from "@hugeicons/core-free-icons";
-import { galleryIconValue, iconFromValue, parseGalleryIcon } from "./parse-icon";
+import { galleryIconValue, iconFromValue, imageIconValue, parseGalleryIcon, parseImageIcon } from "./parse-icon";
 import { colorCss } from "./icon-colors";
 
 describe("parseGalleryIcon", () => {
@@ -36,5 +36,22 @@ describe("iconFromValue", () => {
   test("empty or broken gallery values fall back", () => {
     expect(iconFromValue("", Note01Icon)).toEqual({ icon: Note01Icon });
     expect(iconFromValue("hi:Nope:teal", Note01Icon)).toEqual({ icon: Note01Icon });
+  });
+});
+
+const SHA = "ab".repeat(32);
+
+describe("image icons", () => {
+  test("an img value becomes an image with its fallback", () => {
+    expect(iconFromValue(`img:${SHA}`, Note01Icon)).toEqual({ imageId: SHA, fallback: Note01Icon });
+    expect(imageIconValue(SHA)).toBe(`img:${SHA}`);
+    expect(parseImageIcon(`img:${SHA}`)).toBe(SHA);
+  });
+
+  test("broken img values fall back to the default icon", () => {
+    for (const value of ["img:", "img:abc", `img:${SHA.toUpperCase()}`, `img:${SHA}x`, `img:../${SHA}`]) {
+      expect(parseImageIcon(value)).toBeNull();
+      expect(iconFromValue(value, Note01Icon)).toEqual({ icon: Note01Icon });
+    }
   });
 });

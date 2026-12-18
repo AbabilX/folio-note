@@ -1,5 +1,7 @@
 import { Note01Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
+import { fileUrl } from "../../../lib/api-notes";
+import { loadAttachment } from "../../../lib/attachment-cache";
 import { iconFromValue } from "../../node-icon";
 import type { MentionLabel } from "./mention-label";
 
@@ -26,8 +28,28 @@ function iconSvg(iconData: IconSvgElement, color?: string): SVGSVGElement {
   return svg;
 }
 
+function imageChipIcon(imageId: string, fallback: IconSvgElement): Element {
+  const holder = document.createElement("span");
+  holder.style.display = "inline-flex";
+  holder.append(iconSvg(fallback));
+  loadAttachment(imageId)
+    .then((attachment) => {
+      if (attachment.kind !== "image") return;
+      const image = document.createElement("img");
+      image.className = "node-icon-image";
+      image.alt = "";
+      image.width = 14;
+      image.height = 14;
+      image.onload = () => holder.replaceChildren(image);
+      image.src = fileUrl(attachment);
+    })
+    .catch(() => undefined);
+  return holder;
+}
+
 function chipIcon(label: MentionLabel): Element {
   const shape = iconFromValue(label.icon, Note01Icon);
+  if ("imageId" in shape) return imageChipIcon(shape.imageId, shape.fallback);
   if ("icon" in shape) return iconSvg(shape.icon, shape.color);
   const emoji = document.createElement("span");
   emoji.textContent = shape.emoji;

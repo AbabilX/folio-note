@@ -45,11 +45,11 @@ pub fn write_tools() -> Vec<Value> {
         ),
         tool(
             "rename_node",
-            "Rename a page, folder or file, and optionally set its icon (an emoji or a gallery icon).",
+            "Rename a page, folder or file, and optionally set its icon (an emoji, a gallery icon or a saved picture).",
             json!({
                 "node_id": id_field("Id of the page, folder or file."),
                 "title": text_field("New title."),
-                "icon": text_field("Optional icon: an emoji, or a gallery icon written hi:<Name>:<color> (for example hi:Rocket01:blue; colors: gray, red, orange, yellow, green, teal, blue, purple, pink, brown). Unknown gallery names are refused. Leave out to keep the current one; \"\" removes it.")
+                "icon": text_field("Optional icon: an emoji, or a gallery icon written hi:<Name>:<color> (for example hi:Rocket01:blue; colors: gray, red, orange, yellow, green, teal, blue, purple, pink, brown). Unknown gallery names are refused. An uploaded picture is written img:<attachment id> and must name an image already saved in Cairn (PNG, JPEG, WebP or GIF); you cannot upload new pictures here. Leave out to keep the current one; \"\" removes it.")
             }),
             &["node_id", "title"],
             false,
