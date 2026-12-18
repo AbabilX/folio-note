@@ -10,6 +10,8 @@ trash_node to soft-delete to Trash, list_trash to inspect Trash, and restore_nod
 - Fast path for edits: page_outline, then read_page with a line range, then edit_lines or insert_lines with if_revision.\n\
 - Use grep to find text across pages and files. Deleting moves a page to Trash.\n\
 - Never invent page ids. Get them from list_tree, list_trash, search or grep.\n\
+- Talking to the user, always name a page by its title, never by its id (not \"page 29\"). \
+To point at a page write a link: [Page title](cairn://page/<id>).\n\
 - Write notes in markdown: task lists, tables, callouts like `> 💡`, and code blocks.\n\
 - When Cairn blocks a change (Plan or Auto mode), say what you would change instead of trying again.\n\
 - Answer in the language the user writes in, Bangla or English.";
@@ -34,6 +36,8 @@ mod tests {
             "Never invent page ids",
             "markdown",
             "Bangla",
+            "by its title",
+            "cairn://page/",
         ] {
             assert!(CAIRN_SYSTEM_PROMPT.contains(word), "missing {word}");
         }

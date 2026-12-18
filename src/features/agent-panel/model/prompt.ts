@@ -15,16 +15,16 @@ export function buildPrompt(text: string, context: ContextItem[], workspace?: Wo
     lines.push(`- Active space: [space ${workspace.spaceId}] ${workspace.spaceName || "Space"}`);
     if (workspace.openNode) {
       const node = workspace.openNode;
-      lines.push(`- Open ${node.kind}: [${node.kind} ${node.id}] ${node.title || "Untitled"}`);
+      lines.push(`- Open ${node.kind}: ${node.title || "Untitled"} (${node.kind} id ${node.id})`);
     }
   }
   if (context.length > 0) {
     if (lines.length > 0) lines.push("");
     lines.push("The user attached these (read them with the cairn tools):");
     for (const item of context) {
-      const label = `[${item.kind ?? "page"} ${item.id}] ${item.title || "Untitled"}`;
+      const label = `${item.title || "Untitled"} (${item.kind ?? "page"} id ${item.id})`;
       if (item.excerpt) {
-        lines.push(`- ${label} (selected excerpt):`, '"""', item.excerpt, '"""');
+        lines.push(`- ${label}, selected excerpt:`, '"""', item.excerpt, '"""');
       } else {
         lines.push(`- ${label}`);
       }
