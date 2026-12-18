@@ -1,6 +1,7 @@
 mod agents;
 mod commands;
 mod old_data;
+mod updates;
 mod window_buttons;
 
 use commands::{Db, FilesDir, app_info, attachment_copy, attachments, essentials, export, nodes, notes_version, pages, spaces, trash, versions, web_link};
@@ -64,6 +65,9 @@ pub fn run() {
             attachment_copy::save_attachment_copy,
             web_link::open_web_link,
             app_info::data_dir,
+            updates::commands::check_for_update,
+            updates::commands::install_update,
+            updates::commands::restart_to_update,
             agents::mcp_path::folio_mcp_path,
             agents::commands_setup::list_agents,
             agents::commands_setup::save_agent_secret,

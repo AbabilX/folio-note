@@ -1,6 +1,7 @@
 import { useOpeningGlanceStore } from "../../../../app/opening-glance/opening-glance-store";
 import { playBreezeSound } from "../../../../lib/sound/breeze-sound";
 import { useSettingsStore } from "../../../../stores/settings-store";
+import { AutoCheckSwitch } from "../../../updates";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
 import { SegmentedRow } from "../../rows/segmented-row";
@@ -57,6 +58,9 @@ export function GeneralSection() {
             </button>
           </div>
         </Row>
+      </Group>
+      <Group title="Updates">
+        <AutoCheckSwitch />
       </Group>
       <Group title="Language">
         <Row label="App language" description="English for now. Bangla notes are fully supported.">

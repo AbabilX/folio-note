@@ -7,7 +7,12 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "release:bump": "bun scripts/release/bump.mjs",
+    "release:collect": "bun scripts/release/collect-mac.mjs",
+    "release:collect-windows": "bun scripts/release/collect-windows.mjs",
+    "release:publish": "bun scripts/release/publish.mjs",
+    "release:clean": "bun scripts/release/clean.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-bengali": "^5.3.1",

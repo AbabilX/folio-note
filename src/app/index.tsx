@@ -8,6 +8,7 @@ import { Settings } from "../features/settings";
 import { Sidebar } from "../features/sidebar";
 import { ThemePickerPopover, useChromeStyle } from "../features/space-theme";
 import { SplitView } from "../features/split-view";
+import { useAutoUpdateCheck } from "../features/updates";
 import { AttachmentLightbox, AttachmentViewer } from "../features/viewers";
 import { useLayoutStore } from "../stores/layout-store";
 import { useSpacesStore } from "../stores/spaces-store";
@@ -47,6 +48,7 @@ export function App() {
   useWindowButtons(leftOpen || peek.shown);
   useLayoutShortcuts();
   useLiveSync();
+  useAutoUpdateCheck();
 
   useEffect(() => {
     loadSpaces().catch((error) => useToastStore.getState().show(String(error)));

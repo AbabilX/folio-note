@@ -1,6 +1,7 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
+import { UpdatePanel } from "../../../updates";
 import { PeachMascot } from "../../../../components/peach-mascot";
 
 export function AboutSection() {
@@ -21,6 +22,7 @@ export function AboutSection() {
       <h2 className="st-about-name">Folio Note</h2>
       {version && <div className="st-about-version">Version {version}</div>}
       <p className="st-about-line">Open source · no account · no cloud</p>
+      {version && <UpdatePanel />}
     </div>
   );
 }
