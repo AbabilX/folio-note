@@ -1,20 +1,31 @@
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Key01Icon } from "@hugeicons/core-free-icons";
 import { clearAgentSecret, saveAgentSecret } from "../model/session-actions";
+import { secretFieldMeta } from "../model/setup";
 
 interface ApiKeyFormProps {
   agentId: string;
   secretName: string;
   isSet: boolean;
   startOpen?: boolean;
+  openSignal?: number;
+  onSaved?: () => void;
 }
 
-export function ApiKeyForm({ agentId, secretName, isSet, startOpen = false }: ApiKeyFormProps) {
+export function ApiKeyForm({ agentId, secretName, isSet, startOpen = false, openSignal = 0, onSaved }: ApiKeyFormProps) {
+  const meta = secretFieldMeta(secretName);
   const [open, setOpen] = useState(startOpen);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (openSignal === 0) return;
+    setOpen(true);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }, [openSignal]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -25,6 +36,7 @@ export function ApiKeyForm({ agentId, secretName, isSet, startOpen = false }: Ap
     if (ok) {
       setValue("");
       setOpen(false);
+      onSaved?.();
     }
   }
 
@@ -42,7 +54,7 @@ export function ApiKeyForm({ agentId, secretName, isSet, startOpen = false }: Ap
           <>
             <span className="ap-key-saved">
               <HugeiconsIcon icon={Key01Icon} size={13} strokeWidth={1.8} />
-              API key saved
+              {meta.savedLabel}
             </span>
             <button type="button" className="ap-setup-btn" disabled={busy} onClick={() => setOpen(true)}>
               Replace
@@ -54,7 +66,7 @@ export function ApiKeyForm({ agentId, secretName, isSet, startOpen = false }: Ap
         ) : (
           <button type="button" className="ap-setup-btn" disabled={busy} onClick={() => setOpen(true)}>
             <HugeiconsIcon icon={Key01Icon} size={13} strokeWidth={1.8} />
-            Use an API key
+            {meta.openLabel}
           </button>
         )}
       </div>
@@ -64,15 +76,16 @@ export function ApiKeyForm({ agentId, secretName, isSet, startOpen = false }: Ap
   return (
     <form className="ap-key-form" onSubmit={(event) => void onSubmit(event)}>
       <label className="ap-key-label" htmlFor={inputId}>
-        {secretName}
+        {meta.label}
       </label>
       <div className="ap-key-row">
         <input
+          ref={inputRef}
           id={inputId}
-          type="password"
+          type={meta.sensitive ? "password" : "text"}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Paste key"
+          placeholder={meta.placeholder}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           disabled={busy}

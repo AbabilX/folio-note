@@ -86,7 +86,7 @@ Cairn runs the agent the user already has and pays for: their own login, subscri
 | command | args | returns |
 | --- | --- | --- |
 | list_agents | - | AgentStatus[] `{ id: "claude"\|"gemini", name, description, transport: "claude_sdk"\|"acp", found, path, version: string\|null, ready, problem: string\|null, install: { label, command, recommended }[], login_command, setup, docs_url, secrets: { name, set }[] }` |
-| save_agent_secret / clear_agent_secret | name, value / name | void. Only names an agent lists (GEMINI_API_KEY). Owner-only files in `<app data>/agent-secrets/`, given to the agent as env vars |
+| save_agent_secret / clear_agent_secret | name, value / name | void. Only names an agent lists (GEMINI_API_KEY, GOOGLE_CLOUD_PROJECT). Owner-only files in `<app data>/agent-secrets/`, given to the agent as env vars |
 | start_session | agent, threadId, allowWrites, events: Channel&lt;AgentEvent&gt; | SessionInfo. Starts (or restarts) the thread's agent; resumes the thread file's `session_id` when its `agent` matches. Claude's first start can take a few seconds (up to 90 s) |
 | send_prompt | threadId, text, events: Channel&lt;AgentEvent&gt; | void. The channel replaces the session's channel; the turn streams there. One turn at a time, 100 000 chars max |
 | cancel | threadId | void. The turn ends as `cancelled`; waiting permissions are withdrawn. An ACP agent that ignores it for 10 s is stopped |

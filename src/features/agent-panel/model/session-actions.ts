@@ -50,17 +50,17 @@ export async function toggleWrites(allow: boolean): Promise<void> {
   }
 }
 
-export async function authenticateSession(methodId: string): Promise<boolean> {
+export async function authenticateSession(methodId: string): Promise<{ ok: boolean; error?: string }> {
   const store = useAgentStore.getState();
   try {
     const updated = await agentApi.authenticate(store.thread.id, methodId);
     store.setSession(updated);
     store.setExited(null);
+    if (!updated.needs_sign_in) store.setSetupIssue(null);
     await store.loadAgents();
-    return !updated.needs_sign_in;
+    return { ok: !updated.needs_sign_in };
   } catch (error) {
-    report(error);
-    return false;
+    return { ok: false, error: String(error) };
   }
 }
 

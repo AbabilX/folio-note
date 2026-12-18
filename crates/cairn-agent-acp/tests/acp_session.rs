@@ -1,6 +1,6 @@
 mod common;
 use cairn_agent_protocol::{Agent, AgentEvent, OptionCategory, PlanStatus, ToolStatus, TurnStatus};
-use common::{start, text_of};
+use common::{start, start_with_auth, text_of};
 
 #[test]
 fn starts_with_options_from_config_options() {
@@ -97,6 +97,23 @@ fn sign_in_is_asked_for_then_authenticate_opens_the_session() {
     let session = harness.client.authenticate("key").unwrap();
     assert_eq!(session.session_id.as_deref(), Some("fake-1"));
     assert!(!session.needs_sign_in);
+}
+
+#[test]
+fn initial_auth_method_auto_authenticates_or_falls_back_cleanly() {
+    let ok = start_with_auth(false, vec![("FAKE_ACP_NEEDS_AUTH".into(), "1".into())], Some("key".into()));
+    ok.until(|event| matches!(event, AgentEvent::SessionReady { .. }));
+    assert!(!ok.client.session().needs_sign_in);
+    assert_eq!(ok.client.session().session_id.as_deref(), Some("fake-1"));
+
+    let failed = start_with_auth(
+        false,
+        vec![("FAKE_ACP_NEEDS_AUTH".into(), "1".into()), ("FAKE_ACP_FAIL_AUTH".into(), "1".into())],
+        Some("key".into()),
+    );
+    let events = failed.until(|event| matches!(event, AgentEvent::SessionReady { .. }));
+    assert!(failed.client.session().needs_sign_in);
+    assert!(events.iter().any(|e| matches!(e, AgentEvent::SetupNeeded { issue } if issue.message.contains("Personal Google accounts"))));
 }
 
 #[test]

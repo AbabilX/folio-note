@@ -27,3 +27,70 @@ export function agentName(agents: AgentStatus[], id: string): string {
   if (!id) return "Agent";
   return id.charAt(0).toUpperCase() + id.slice(1);
 }
+
+export interface SecretFieldMeta {
+  label: string;
+  placeholder: string;
+  savedLabel: string;
+  openLabel: string;
+  sensitive: boolean;
+  defaultOpenWhenSignIn: boolean;
+}
+
+export function secretFieldMeta(name: string): SecretFieldMeta {
+  if (name === "GEMINI_API_KEY") {
+    return {
+      label: "Gemini API key (GEMINI_API_KEY)",
+      placeholder: "Paste Gemini API key",
+      savedLabel: "API key saved",
+      openLabel: "Use an API key",
+      sensitive: true,
+      defaultOpenWhenSignIn: true,
+    };
+  }
+  if (name === "GOOGLE_CLOUD_PROJECT") {
+    return {
+      label: "Google Cloud Project ID (Enterprise)",
+      placeholder: "e.g. my-company-project",
+      savedLabel: "Project ID saved",
+      openLabel: "Set Google Cloud Project",
+      sensitive: false,
+      defaultOpenWhenSignIn: false,
+    };
+  }
+  return {
+    label: name,
+    placeholder: "Paste value",
+    savedLabel: `${name} saved`,
+    openLabel: `Set ${name}`,
+    sensitive: true,
+    defaultOpenWhenSignIn: false,
+  };
+}
+
+export interface AuthMethodView {
+  id: string;
+  label: string;
+  primary: boolean;
+  needsSecret?: string;
+}
+
+export function orderAuthMethods(agentId: string, methods: AuthMethod[]): AuthMethod[] {
+  if (agentId !== "gemini") return methods;
+  return [...methods].sort((a, b) => {
+    const score = (id: string) => (id === "gemini-api-key" ? 0 : id === "oauth-personal" ? 1 : 2);
+    return score(a.id) - score(b.id);
+  });
+}
+
+export function authMethodView(agentId: string, method: AuthMethod, secrets: AgentStatus["secrets"]): AuthMethodView {
+  if (agentId !== "gemini") return { id: method.id, label: method.name, primary: true };
+  if (method.id === "gemini-api-key") {
+    const hasKey = secrets.some((secret) => secret.name === "GEMINI_API_KEY" && secret.set);
+    return { id: method.id, label: "Use Gemini API key", primary: true, needsSecret: hasKey ? undefined : "GEMINI_API_KEY" };
+  }
+  if (method.id === "oauth-personal") {
+    return { id: method.id, label: "Google Cloud / Enterprise", primary: false };
+  }
+  return { id: method.id, label: method.name, primary: false };
+}

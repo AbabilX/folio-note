@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { agentStatus, sessionInfo } from "./fixtures";
-import { agentName, pickAgent, setupFor } from "./setup";
+import { agentName, authMethodView, orderAuthMethods, pickAgent, secretFieldMeta, setupFor } from "./setup";
 
 describe("setupFor", () => {
   test("a missing program shows how to install it", () => {
@@ -48,5 +48,39 @@ describe("agentName", () => {
     expect(agentName(list, "claude")).toBe("Claude Code");
     expect(agentName([], "claude")).toBe("Claude");
     expect(agentName([], "")).toBe("Agent");
+  });
+});
+
+describe("Gemini sign-in helpers", () => {
+  test("orders gemini-api-key first for Gemini", () => {
+    const methods = [
+      { id: "oauth-personal", name: "Log in with Google" },
+      { id: "gemini-api-key", name: "Gemini API key" },
+      { id: "vertex-ai", name: "Vertex AI" },
+    ];
+    expect(orderAuthMethods("gemini", methods).map((m) => m.id)).toEqual(["gemini-api-key", "oauth-personal", "vertex-ai"]);
+    expect(orderAuthMethods("claude", methods).map((m) => m.id)).toEqual(["oauth-personal", "gemini-api-key", "vertex-ai"]);
+  });
+
+  test("maps Gemini auth methods and required secrets", () => {
+    const unset = [{ name: "GEMINI_API_KEY", set: false }];
+    const saved = [{ name: "GEMINI_API_KEY", set: true }];
+    expect(authMethodView("gemini", { id: "gemini-api-key", name: "Gemini API key" }, unset)).toMatchObject({
+      primary: true,
+      needsSecret: "GEMINI_API_KEY",
+    });
+    expect(authMethodView("gemini", { id: "gemini-api-key", name: "Gemini API key" }, saved)).toMatchObject({
+      primary: true,
+      needsSecret: undefined,
+    });
+    expect(authMethodView("gemini", { id: "oauth-personal", name: "Log in with Google" }, unset)).toMatchObject({
+      label: "Google Cloud / Enterprise",
+      primary: false,
+    });
+  });
+
+  test("describes secret vs non-secret env fields", () => {
+    expect(secretFieldMeta("GEMINI_API_KEY")).toMatchObject({ sensitive: true, defaultOpenWhenSignIn: true });
+    expect(secretFieldMeta("GOOGLE_CLOUD_PROJECT")).toMatchObject({ sensitive: false, defaultOpenWhenSignIn: false });
   });
 });

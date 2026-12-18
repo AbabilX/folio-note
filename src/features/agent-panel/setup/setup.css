@@ -76,6 +76,7 @@
 }
 
 .ap-setup-block,
+.ap-setup-secrets,
 .ap-key-form {
   display: flex;
   flex-direction: column;

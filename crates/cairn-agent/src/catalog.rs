@@ -62,9 +62,9 @@ const GEMINI: AgentSpec = AgentSpec {
         InstallHint { label: "Homebrew", command: "brew install gemini-cli", recommended: false },
     ],
     login_command: "gemini",
-    setup: "Install Gemini CLI, then save a Gemini API key (GEMINI_API_KEY) in Cairn or sign in with a Code Assist Enterprise account. Google no longer lets personal accounts sign in to Gemini CLI.",
+    setup: "Install Gemini CLI, then save a Gemini API key (GEMINI_API_KEY) in Cairn. Google Cloud / Enterprise accounts can save GOOGLE_CLOUD_PROJECT and log in with Google.",
     docs_url: "https://geminicli.com/docs/",
-    env_secrets: &["GEMINI_API_KEY"],
+    env_secrets: &["GEMINI_API_KEY", "GOOGLE_CLOUD_PROJECT"],
 };
 
 pub const CATALOG: [AgentSpec; 2] = [CLAUDE, GEMINI];

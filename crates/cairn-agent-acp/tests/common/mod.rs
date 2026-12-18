@@ -11,6 +11,10 @@ pub struct Harness {
 }
 
 pub fn start(allow_writes: bool, env: Vec<(String, String)>) -> Harness {
+    start_with_auth(allow_writes, env, None)
+}
+
+pub fn start_with_auth(allow_writes: bool, env: Vec<(String, String)>, auth_method: Option<String>) -> Harness {
     let cwd = std::env::temp_dir().join(format!("cairn-acp-test-{}", std::process::id()));
     std::fs::create_dir_all(&cwd).unwrap();
     let access = NotesAccess::new(allow_writes);
@@ -18,6 +22,7 @@ pub fn start(allow_writes: bool, env: Vec<(String, String)>) -> Harness {
         agent_id: "fake".into(),
         name: "Fake agent".into(),
         launch: LaunchSpec { program: env!("CARGO_BIN_EXE_cairn-fake-acp-agent").into(), args: vec![], cwd, env },
+        auth_method,
         mcp_servers: vec![McpServer { name: "cairn".into(), command: "/bin/cairn-mcp".into(), args: vec![] }],
         system_prompt: "Use cairn tools".into(),
         notes_access: access.clone(),

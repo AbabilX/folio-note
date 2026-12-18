@@ -63,7 +63,7 @@ impl Shared {
             return Err("The agent does not offer that sign-in".into());
         }
         let params = json!({ "methodId": method_id });
-        self.rpc.call("authenticate", params, Some(SIGN_IN_WAIT)).map_err(|error| error.message)?;
+        self.rpc.call("authenticate", params, Some(SIGN_IN_WAIT)).map_err(|error| auth::friendly_error(&error.message))?;
         if self.state().session_id().is_none() {
             self.open()?;
         }

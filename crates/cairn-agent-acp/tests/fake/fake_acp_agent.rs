@@ -61,6 +61,10 @@ impl Fake {
         match method {
             "initialize" => reply(&id, json!({ "protocolVersion": 1, "authMethods": [{ "id": "key", "name": "API key" }], "agentCapabilities": { "loadSession": true } })),
             "authenticate" => {
+                if std::env::var("FAKE_ACP_FAIL_AUTH").is_ok() {
+                    send(json!({ "jsonrpc": "2.0", "id": id, "error": { "code": -32000, "message": "This client is no longer supported for Gemini Code Assist for individuals." } }));
+                    return;
+                }
                 self.signed_in = true;
                 reply(&id, json!({}));
             }

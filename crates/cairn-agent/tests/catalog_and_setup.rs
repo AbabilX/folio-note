@@ -87,5 +87,12 @@ fn acp_sessions_get_cairn_mcp_and_the_prompt() {
     assert_eq!(config.mcp_servers[0], cairn_mcp_server(Path::new("/bin/cairn-mcp"), Path::new("/data")));
     assert!(config.system_prompt.contains("Cairn"));
     assert_eq!(config.resume.as_deref(), Some("s9"));
+    let with_key = acp_config(
+        find_spec("gemini").unwrap(),
+        &request,
+        "/bin/gemini".into(),
+        vec![("GEMINI_API_KEY".into(), "secret".into())],
+    );
+    assert_eq!(with_key.auth_method.as_deref(), Some("gemini-api-key"));
     assert!(start_session(&SessionRequest { agent_id: "nope".into(), ..request }, std::sync::Arc::new(|_| {})).is_err());
 }

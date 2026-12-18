@@ -3,12 +3,15 @@
   top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  max-width: 480px;
-  padding: 8px 16px;
-  border-radius: 999px;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 12px;
   background: var(--text);
   color: var(--surface);
   box-shadow: var(--shadow-lg);
   font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
   z-index: 100;
 }
