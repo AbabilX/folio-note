@@ -13,7 +13,7 @@ export function OtherFile({ attachment }: { attachment: Attachment }) {
         <p className="vw-other-meta">
           {extension} · {formatSize(attachment.size)} · {attachment.mime || "unknown type"}
         </p>
-        <p className="vw-other-note">Cairn can't preview this kind of file yet.</p>
+        <p className="vw-other-note">Folio Note can't preview this kind of file yet.</p>
       </div>
     </div>
   );

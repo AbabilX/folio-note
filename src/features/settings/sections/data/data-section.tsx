@@ -15,8 +15,8 @@ export function DataSection() {
   }, []);
 
   return (
-    <Group title="Storage" note="Your notes, pages and files stay on this computer. There is no Cairn account and no cloud.">
-      <Row label="Notes folder" description={path ?? "Only shown in the Cairn app."}>
+    <Group title="Storage" note="Your notes, pages and files stay on this computer. There is no Folio Note account and no cloud.">
+      <Row label="Notes folder" description={path ?? "Only shown in the Folio Note app."}>
         {path && <CopyButton text={path} />}
       </Row>
     </Group>

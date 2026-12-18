@@ -33,7 +33,7 @@ function HistoryBody({ pageId }: { pageId: number }) {
         </div>
         <aside className="pm-history-side">
           {versions?.length === 0 ? (
-            <DialogEmpty title="No versions yet" hint="Cairn keeps one every 10 minutes while you write, and one around every agent edit." />
+            <DialogEmpty title="No versions yet" hint="Folio Note keeps one every 10 minutes while you write, and one around every agent edit." />
           ) : (
             <DialogList>
               {versions?.map((version) => (

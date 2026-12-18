@@ -15,14 +15,14 @@ export function GeneralSection() {
       <Group title="Startup">
         <SwitchRow
           label="Open at login"
-          description={autostart.available ? "Start Cairn when you log in to this computer." : "Only works in the Cairn app."}
+          description={autostart.available ? "Start Folio Note when you log in to this computer." : "Only works in the Folio Note app."}
           checked={autostart.enabled}
           disabled={!autostart.available}
           onChange={autostart.change}
         />
         <SegmentedRow
           label="Start in"
-          description="What you see when Cairn opens."
+          description="What you see when Folio Note opens."
           value={startIn}
           options={[
             { value: "last-page", label: "Last page" },

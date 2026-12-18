@@ -21,7 +21,7 @@ export function AgentsSection() {
 
   return (
     <>
-      <Group title="Your agent" note="Cairn gives your agent tools to read and write your notes. Nothing leaves this computer.">
+      <Group title="Your agent" note="Folio Note gives your agent tools to read and write your notes. Nothing leaves this computer.">
         <div className="st-agents" role="radiogroup" aria-label="Agent">
           {AGENTS.map((item) => (
             <button
