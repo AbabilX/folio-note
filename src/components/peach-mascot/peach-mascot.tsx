@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { paletteFor } from "./peach-palette";
 import "./peach-keyframes.css";
 import "./peach-mascot.css";
 
@@ -14,6 +15,7 @@ interface PeachMascotProps {
 
 export function PeachMascot({ mood = "idle", size = 24, className = "", label, framed = true }: PeachMascotProps) {
   const uid = useId().replace(/:/g, "");
+  const palette = paletteFor(mood);
   const ids = {
     bg: `${uid}-bg`,
     body: `${uid}-body`,
@@ -39,24 +41,24 @@ export function PeachMascot({ mood = "idle", size = 24, className = "", label, f
       <svg className="pm-svg" viewBox="0 0 1024 1024" width={size} height={size} focusable="false">
         <defs>
           <radialGradient id={ids.bg} cx="30%" cy="20%" r="90%">
-            <stop offset="0%" stopColor="#FFFDF9" />
-            <stop offset="58%" stopColor="#F7F1E7" />
-            <stop offset="100%" stopColor="#EAE0D1" />
+            <stop offset="0%" stopColor={palette.bg[0]} />
+            <stop offset="58%" stopColor={palette.bg[1]} />
+            <stop offset="100%" stopColor={palette.bg[2]} />
           </radialGradient>
           <radialGradient id={ids.body} cx="36%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="#FFE0B5" />
-            <stop offset="38%" stopColor="#FFA96B" />
-            <stop offset="76%" stopColor="#F9735B" />
-            <stop offset="100%" stopColor="#DB4D4A" />
+            <stop offset="0%" stopColor={palette.body[0]} />
+            <stop offset="38%" stopColor={palette.body[1]} />
+            <stop offset="76%" stopColor={palette.body[2]} />
+            <stop offset="100%" stopColor={palette.body[3]} />
           </radialGradient>
           <radialGradient id={ids.gloss} cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </radialGradient>
           <linearGradient id={ids.leaf} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#6EE7B7" />
-            <stop offset="48%" stopColor="#10B981" />
-            <stop offset="100%" stopColor="#047857" />
+            <stop offset="0%" stopColor={palette.leaf[0]} />
+            <stop offset="48%" stopColor={palette.leaf[1]} />
+            <stop offset="100%" stopColor={palette.leaf[2]} />
           </linearGradient>
           <linearGradient id={ids.stem} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#92400E" />
@@ -67,11 +69,11 @@ export function PeachMascot({ mood = "idle", size = 24, className = "", label, f
             <stop offset="100%" stopColor="#EAEEF5" />
           </linearGradient>
           <linearGradient id={ids.spark} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FDE047" />
-            <stop offset="100%" stopColor="#F97316" />
+            <stop offset="0%" stopColor={palette.spark[0]} />
+            <stop offset="100%" stopColor={palette.spark[1]} />
           </linearGradient>
           <filter id={ids.fdrop} x="-25%" y="-20%" width="150%" height="160%">
-            <feDropShadow dx="0" dy="28" stdDeviation="24" floodColor="#7C2D12" floodOpacity="0.22" />
+            <feDropShadow dx="0" dy="28" stdDeviation="24" floodColor={palette.shadow} floodOpacity="0.22" />
           </filter>
           <filter id={ids.bdrop} x="-30%" y="-30%" width="160%" height="160%">
             <feDropShadow dx="0" dy="14" stdDeviation="14" floodColor="#451A03" floodOpacity="0.22" />
@@ -90,8 +92,8 @@ export function PeachMascot({ mood = "idle", size = 24, className = "", label, f
 
             <path d="M 512 290 C 446 252 332 254 264 334 C 194 416 196 566 266 686 C 328 794 434 850 512 854 C 590 850 696 794 758 686 C 828 566 830 416 760 334 C 692 254 578 252 512 290 Z" fill={`url(#${ids.body})`} />
             <ellipse cx="364" cy="402" rx="92" ry="62" transform="rotate(-26 364 402)" fill={`url(#${ids.gloss})`} />
-            <ellipse cx="352" cy="586" rx="46" ry="26" fill="#E11D48" fillOpacity="0.24" />
-            <ellipse cx="672" cy="586" rx="46" ry="26" fill="#E11D48" fillOpacity="0.24" />
+            <ellipse cx="352" cy="586" rx="46" ry="26" fill={palette.cheek} fillOpacity="0.26" />
+            <ellipse cx="672" cy="586" rx="46" ry="26" fill={palette.cheek} fillOpacity="0.26" />
 
             <g className="pm-eyes">
               <g className="pm-pupils">
@@ -113,7 +115,7 @@ export function PeachMascot({ mood = "idle", size = 24, className = "", label, f
         <g className="pm-note" filter={size >= 40 ? `url(#${ids.bdrop})` : undefined}>
           <path d="M 616 592 L 774 592 C 786 592 796 598 804 606 L 844 646 C 852 654 858 664 858 676 L 858 806 C 858 828 840 846 818 846 L 616 846 C 594 846 576 828 576 806 L 576 632 C 576 610 594 592 616 592 Z" fill={`url(#${ids.note})`} stroke="#FFFFFF" strokeWidth="4" />
           <path d="M 784 592 C 792 594 800 600 806 606 L 844 644 C 850 650 856 658 858 666 L 806 666 C 794 666 784 656 784 644 Z" fill="#D5DCE8" />
-          <rect className="pm-line pm-line-1" x="618" y="666" width="110" height="18" rx="9" fill="#10B981" />
+          <rect className="pm-line pm-line-1" x="618" y="666" width="110" height="18" rx="9" fill={palette.noteRule} />
           <rect className="pm-line pm-line-2" x="618" y="714" width="184" height="16" rx="8" fill="#CBD5E1" />
           <rect className="pm-line pm-line-3" x="618" y="758" width="142" height="16" rx="8" fill="#DBE2EC" />
           <g className="pm-badge">
@@ -124,7 +126,7 @@ export function PeachMascot({ mood = "idle", size = 24, className = "", label, f
         </g>
 
         <path className="pm-spark" d="M 224 186 Q 230 230 274 236 Q 230 242 224 286 Q 218 242 174 236 Q 218 230 224 186 Z" fill={`url(#${ids.spark})`} />
-        <path className="pm-spark-mini" d="M 282 146 Q 285 167 306 170 Q 285 173 282 194 Q 279 173 258 170 Q 279 167 282 146 Z" fill="#FBBF24" />
+        <path className="pm-spark-mini" d="M 282 146 Q 285 167 306 170 Q 285 173 282 194 Q 279 173 258 170 Q 279 167 282 146 Z" fill={palette.sparkMini} />
       </svg>
     </span>
   );
