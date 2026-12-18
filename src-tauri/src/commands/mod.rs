@@ -1,5 +1,6 @@
 pub mod app_info;
 pub mod attachments;
+pub mod essentials;
 pub mod export;
 mod export_name;
 pub mod web_link;

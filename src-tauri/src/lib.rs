@@ -3,7 +3,7 @@ mod commands;
 mod old_data;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachments, export, nodes, notes_version, pages, spaces, trash, versions, web_link};
+use commands::{Db, FilesDir, app_info, attachments, essentials, export, nodes, notes_version, pages, spaces, trash, versions, web_link};
 use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -43,6 +43,10 @@ pub fn run() {
             nodes::delete_node,
             nodes::set_favorite,
             nodes::duplicate_node,
+            essentials::list_essentials,
+            essentials::pin_essential,
+            essentials::unpin_essential,
+            essentials::move_essential,
             trash::trash_node,
             trash::restore_node,
             trash::list_trash,

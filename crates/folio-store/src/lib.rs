@@ -4,6 +4,7 @@ mod attachments;
 mod copy_tree;
 mod depth;
 mod duplicate;
+mod essentials;
 mod favorites;
 pub mod files;
 pub mod icon_gallery;
@@ -28,6 +29,7 @@ pub const DATABASE_FILE: &str = "folio.db";
 
 pub use agent_changes::AgentChange;
 pub use attachments::Attachment;
+pub use essentials::MAX_ESSENTIALS;
 pub use nodes::Node;
 pub use pages::Page;
 pub use search::SearchCandidate;

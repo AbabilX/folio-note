@@ -21,13 +21,15 @@ impl Store {
 
     pub fn trash_node(&self, id: i64) -> Result<()> {
         self.get_node(id)?;
+        let transaction = self.write_transaction()?;
         let trashed_at = self.unique_trash_time()?;
+        self.unpin_subtree(SUBTREE, id)?;
         let sql = format!(
             "{SUBTREE} UPDATE nodes SET trashed_at = ?2
              WHERE id IN (SELECT id FROM subtree) AND trashed_at IS NULL"
         );
         self.conn.execute(&sql, params![id, trashed_at]).map_err(db_err)?;
-        Ok(())
+        transaction.commit().map_err(db_err)
     }
 
     pub fn list_trash(&self, space_id: i64) -> Result<Vec<Node>> {

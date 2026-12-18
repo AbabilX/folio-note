@@ -33,7 +33,10 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
   function open(event: MouseEvent) {
     if (event.altKey && node.kind !== "folder") return openBeside(node);
     if (node.kind === "page") select(node.id);
-    if (node.kind === "folder") toggleFolder(node.id);
+    if (node.kind === "folder") {
+      toggleFolder(node.id);
+      useTreeStore.getState().setTarget(node.id);
+    }
     if (node.kind === "file" && node.attachment_id) useViewerStore.getState().openById(node.attachment_id);
   }
 

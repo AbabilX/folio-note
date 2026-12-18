@@ -5,6 +5,8 @@ import { useSpacesStore } from "../../stores/spaces-store";
 import { useToastStore } from "../../stores/toast-store";
 import { useTreeStore } from "../../stores/tree-store";
 import { TrashButton } from "../page-menu";
+import { Essentials } from "./essentials";
+import { useNewItemShortcuts } from "../new-item";
 import { SpaceHeader } from "./space-header/space-header";
 import { SpaceSwitcher } from "./space-switcher/space-switcher";
 import { SearchBox } from "./search/search-box";
@@ -30,6 +32,7 @@ export function Sidebar() {
   const sidebarRef = useRef<HTMLElement>(null);
   const [menuAt, setMenuAt] = useState<MenuPoint | null>(null);
   const { onWheel, offset, animating } = useSpaceSwipe(sidebarRef);
+  useNewItemShortcuts();
 
   useEffect(() => {
     if (activeSpaceId === null) return;
@@ -56,6 +59,7 @@ export function Sidebar() {
         </button>
       </div>
       <SearchBox />
+      <Essentials />
       <div
         className={`sb-slide ${animating ? "sb-slide-animating" : ""}`}
         style={{ transform: `translateX(${offset}px)` }}

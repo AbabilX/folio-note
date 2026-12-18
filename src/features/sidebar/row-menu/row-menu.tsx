@@ -3,6 +3,7 @@ import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { MenuLine, MenuRow, PageMenu, type MenuPoint } from "../../page-menu";
 import { fitsUnder } from "../tree/depth-limit";
+import { EssentialsMenuRow } from "../essentials/essentials-menu-row";
 import { pickFiles } from "./pick-files";
 
 interface RowMenuProps {
@@ -50,6 +51,7 @@ export function RowMenu({ node, at, onRename, onChangeIcon, onClose }: RowMenuPr
   const canChangeIcon = node.kind !== "file" && !node.locked;
   const extra = (
     <>
+      <EssentialsMenuRow node={node} onClose={onClose} />
       {canChangeIcon && <ChangeIcon onChangeIcon={onChangeIcon} onClose={onClose} />}
       {roomInside ? <NewInside node={node} onClose={onClose} /> : canChangeIcon && <MenuLine />}
     </>

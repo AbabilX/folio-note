@@ -5,6 +5,8 @@ export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number];
 export const SHORTCUT_ACTIONS = [
   { id: "quick-switcher", label: "Quick switcher: jump to any page, folder or file", group: "General", defaultCombo: "Mod+K" },
   { id: "open-settings", label: "Open settings", group: "General", defaultCombo: "Mod+," },
+  { id: "new-page", label: "New page", group: "General", defaultCombo: "Mod+N" },
+  { id: "new-folder", label: "New folder", group: "General", defaultCombo: "Mod+Shift+N" },
   { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+B" },
   { id: "toggle-agent-panel", label: "Show or hide the agent panel", group: "Layout", defaultCombo: "Mod+L" },
   { id: "toggle-side-pane", label: "Show or hide the side pane", group: "Layout", defaultCombo: "Mod+\\" },

@@ -61,6 +61,11 @@ CREATE TABLE IF NOT EXISTS page_versions (
 );
 
 CREATE INDEX IF NOT EXISTS page_versions_by_page ON page_versions (page_id, created_at);
+
+CREATE TABLE IF NOT EXISTS essentials (
+    node_id INTEGER PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL
+);
 ";
 
 const ADDED_NODE_COLUMNS: [(&str, &str); 4] = [

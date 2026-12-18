@@ -8,9 +8,11 @@ interface TreeState {
   spaceId: number | null;
   nodes: TreeNode[];
   selectedId: number | null;
+  targetId: number | null;
   openFolders: number[];
   load: (spaceId: number) => Promise<void>;
   select: (id: number | null) => void;
+  setTarget: (id: number | null) => void;
   toggleFolder: (id: number) => void;
   create: (parentId: number | null, kind: NodeKind, title: string) => Promise<TreeNode | null>;
   rename: (id: number, title: string, icon: string) => Promise<void>;
@@ -37,16 +39,20 @@ export const useTreeStore = create<TreeState>((set, get) => ({
   spaceId: null,
   nodes: [],
   selectedId: null,
+  targetId: null,
   openFolders: [],
   renamingId: null,
 
   load: async (spaceId) => {
     const nodes = await notes.listNodes(spaceId);
     const changedSpace = get().spaceId !== spaceId;
-    set({ spaceId, nodes, selectedId: changedSpace ? null : get().selectedId });
+    if (changedSpace) set({ spaceId, nodes, selectedId: null, targetId: null });
+    else set({ nodes });
   },
 
-  select: (id) => set({ selectedId: id }),
+  select: (id) => set({ selectedId: id, targetId: id }),
+
+  setTarget: (id) => set({ targetId: id }),
 
   toggleFolder: (id) => {
     const open = get().openFolders;
@@ -60,7 +66,7 @@ export const useTreeStore = create<TreeState>((set, get) => ({
       const node = await notes.createNode(spaceId, parentId, kind, title);
       if (parentId !== null && !get().openFolders.includes(parentId)) get().toggleFolder(parentId);
       await get().load(spaceId);
-      if (kind === "page") set({ selectedId: node.id });
+      set(kind === "page" ? { selectedId: node.id, targetId: node.id } : { targetId: node.id });
       return node;
     } catch (error) {
       report(error);

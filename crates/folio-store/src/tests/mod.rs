@@ -3,6 +3,7 @@ mod agent_writes;
 mod attachments;
 mod depth;
 mod duplicate;
+mod essentials;
 mod favorites;
 mod files;
 mod lock;
