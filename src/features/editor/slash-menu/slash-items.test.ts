@@ -33,4 +33,10 @@ describe("filterSlashItems", () => {
     const ids = filterSlashItems("t").map((item) => item.id);
     expect(ids.slice(0, 3)).toEqual(["text", "todo", "table"]);
   });
+
+  test("finds the table of contents by name and short words", () => {
+    expect(filterSlashItems("toc").map((item) => item.id)).toContain("toc");
+    expect(filterSlashItems("contents").map((item) => item.id)).toContain("toc");
+    expect(filterSlashItems("outline").map((item) => item.id)).toContain("toc");
+  });
 });

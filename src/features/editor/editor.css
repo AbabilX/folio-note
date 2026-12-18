@@ -92,3 +92,14 @@
 .emoji-choice:focus-visible {
   background: var(--surface-2);
 }
+
+.editor-dock {
+  position: sticky;
+  top: 44px;
+  z-index: 6;
+  height: 0;
+}
+
+.ph-window ~ .editor-dock {
+  top: 54px;
+}

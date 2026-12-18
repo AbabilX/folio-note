@@ -5,9 +5,11 @@ import { useTreeStore } from "../../stores/tree-store";
 import { AgentChangeBanner, ChangedPill, useLivePageSync } from "../live-sync";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
+import { FindBar } from "./find-replace";
 import { usePageEditor } from "./hooks/use-page-editor";
 import { PageHeader } from "./page-header";
 import { MentionMenu } from "./page-mention/mention-menu";
+import { PageOutline } from "./page-outline";
 import { PageTitle } from "./page-title/page-title";
 import { SlashMenu } from "./slash-menu/slash-menu";
 import { insertFiles } from "./upload/insert-files";
@@ -31,6 +33,7 @@ interface PageEditorProps {
 
 function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
   const pickFileRef = useRef<(accept: string) => void>(() => {});
+  const rootRef = useRef<HTMLDivElement>(null);
   const { style, locked } = usePageLook(pageId);
   const { editor, status, loaded, syncedContent } = usePageEditor(pageId, locked, (accept) => pickFileRef.current(accept));
   const { pickFile, inputProps } = useFilePicker((files) => insertFiles(editor, files));
@@ -38,9 +41,13 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
   const live = useLivePageSync({ editor, pageId, status, loaded, syncedContent });
 
   return (
-    <div className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style}>
+    <div ref={rootRef} className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style}>
       <PageHeader editor={editor} pageId={pageId} status={status} leading={leading} trailing={trailing} />
       {live.hasConflict && <AgentChangeBanner onReload={live.reload} onKeepMine={live.keepMine} />}
+      <div className="editor-dock">
+        <FindBar editor={editor} rootRef={rootRef} />
+        <PageOutline editor={editor} scrollRoot={rootRef} />
+      </div>
       <div className="page-column">
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />

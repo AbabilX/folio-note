@@ -1,4 +1,5 @@
 import type { ChainedCommands, Editor, Range } from "@tiptap/react";
+import { tocParagraph } from "../toc-block/toc-marker";
 import type { SlashItemId } from "./slash-items";
 
 type BlockCommand = (chain: ChainedCommands) => ChainedCommands;
@@ -16,6 +17,7 @@ const BLOCK_COMMANDS: Record<Exclude<SlashItemId, "image" | "file">, BlockComman
   divider: (chain) => chain.setHorizontalRule(),
   table: (chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
   callout: (chain) => chain.setNode("callout"),
+  toc: (chain) => chain.insertContent([tocParagraph(), { type: "paragraph" }]),
 };
 
 export function runSlashItem(

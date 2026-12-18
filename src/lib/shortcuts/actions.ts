@@ -1,4 +1,4 @@
-export const SHORTCUT_GROUPS = ["General", "Layout", "Page"] as const;
+export const SHORTCUT_GROUPS = ["General", "Layout", "Page", "Editor"] as const;
 
 export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number];
 
@@ -17,6 +17,10 @@ export const SHORTCUT_ACTIONS = [
   { id: "move-page", label: "Move the open page to…", group: "Page", defaultCombo: "Mod+Shift+P" },
   { id: "open-page-in-tab", label: "Open the page in a new side tab", group: "Page", defaultCombo: "Mod+Shift+Enter" },
   { id: "copy-page-link", label: "Copy a link to the open page", group: "Page", defaultCombo: "Mod+Alt+L" },
+  { id: "find-in-page", label: "Find in the open page", group: "Editor", defaultCombo: "Mod+F" },
+  { id: "find-next", label: "Go to the next match", group: "Editor", defaultCombo: "Mod+G" },
+  { id: "find-previous", label: "Go to the previous match", group: "Editor", defaultCombo: "Mod+Shift+G" },
+  { id: "find-replace", label: "Find and replace in the open page", group: "Editor", defaultCombo: "Mod+Alt+F" },
 ] as const;
 
 export type ShortcutActionId = (typeof SHORTCUT_ACTIONS)[number]["id"];

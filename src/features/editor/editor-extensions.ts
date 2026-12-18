@@ -8,12 +8,15 @@ import { Markdown } from "@tiptap/markdown";
 import { LiveChanges } from "../live-sync/live-changes-extension";
 import { AttachmentNode } from "./attachment-node/attachment-node";
 import { CalloutNode } from "./callout-node/callout-node";
+import { CodeBlock } from "./code-block/code-block-extension";
+import { FindInPage } from "./find-replace/find-extension";
 import { LinkCard } from "./link-card/link-card-extension";
 import { FileDrop } from "./upload/file-drop-extension";
 import { MarkdownPaste } from "./markdown/markdown-paste-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
 import { PageMention } from "./page-mention/mention-extension";
 import { SlashCommand } from "./slash-menu/slash-extension";
+import { TableOfContents } from "./toc-block/toc-extension";
 
 function placeholderText({ node }: { node: { type: { name: string }; attrs: Record<string, unknown> } }) {
   if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
@@ -23,7 +26,7 @@ function placeholderText({ node }: { node: { type: { name: string }; attrs: Reco
 
 export function buildExtensions(pickFile: (accept: string) => void) {
   return [
-    StarterKit.configure({ link: { openOnClick: false, autolink: true, protocols: ["folio", "cairn"] } }),
+    StarterKit.configure({ codeBlock: false, link: { openOnClick: false, autolink: true, protocols: ["folio", "cairn"] } }),
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: { resizable: false } }),
@@ -32,6 +35,9 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     Markdown,
     AttachmentNode,
     CalloutNode,
+    CodeBlock,
+    FindInPage,
+    TableOfContents,
     FileDrop,
     MarkdownPaste,
     PageLinkClick,

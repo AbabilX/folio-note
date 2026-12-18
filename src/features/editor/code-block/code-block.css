@@ -1,0 +1,118 @@
+:root {
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-number: #0550ae;
+  --code-comment: #6e7781;
+  --code-function: #8250df;
+  --code-type: #953800;
+  --code-tag: #116329;
+  --code-meta: #6639ba;
+  --code-added: rgba(46, 160, 67, 0.15);
+  --code-removed: rgba(248, 81, 73, 0.15);
+}
+
+html[data-theme="dark"],
+html[data-theme="black"] {
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-number: #79c0ff;
+  --code-comment: #8b949e;
+  --code-function: #d2a8ff;
+  --code-type: #ffa657;
+  --code-tag: #7ee787;
+  --code-meta: #d2a8ff;
+  --code-added: rgba(46, 160, 67, 0.22);
+  --code-removed: rgba(248, 81, 73, 0.22);
+}
+
+html[data-theme="nord"] {
+  --code-keyword: #81a1c1;
+  --code-string: #a3be8c;
+  --code-number: #b48ead;
+  --code-comment: #7b869a;
+  --code-function: #88c0d0;
+  --code-type: #8fbcbb;
+  --code-tag: #81a1c1;
+  --code-meta: #5e81ac;
+  --code-added: rgba(163, 190, 140, 0.2);
+  --code-removed: rgba(191, 97, 106, 0.2);
+}
+
+.page-body .code-block {
+  position: relative;
+}
+
+.page-body .code-block-language {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  max-width: 130px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.page-body .code-block:hover .code-block-language,
+.page-body .code-block-language:focus {
+  opacity: 1;
+}
+
+.page-body .code-block-language:disabled {
+  cursor: default;
+}
+
+.page-body .ProseMirror pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag, .hljs-template-tag) {
+  color: var(--code-keyword);
+}
+
+.page-body .ProseMirror pre :is(.hljs-string, .hljs-regexp, .hljs-char.escape_, .hljs-quote) {
+  color: var(--code-string);
+}
+
+.page-body .ProseMirror pre :is(.hljs-number, .hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-template-variable, .hljs-symbol, .hljs-link) {
+  color: var(--code-number);
+}
+
+.page-body .ProseMirror pre :is(.hljs-comment, .hljs-code) {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.page-body .ProseMirror pre :is(.hljs-title, .hljs-section, .hljs-selector-id, .hljs-selector-class) {
+  color: var(--code-function);
+}
+
+.page-body .ProseMirror pre :is(.hljs-type, .hljs-built_in, .hljs-params, .hljs-bullet) {
+  color: var(--code-type);
+}
+
+.page-body .ProseMirror pre :is(.hljs-name, .hljs-tag, .hljs-selector-attr, .hljs-selector-pseudo) {
+  color: var(--code-tag);
+}
+
+.page-body .ProseMirror pre :is(.hljs-meta, .hljs-subst) {
+  color: var(--code-meta);
+}
+
+.page-body .ProseMirror pre .hljs-addition {
+  background: var(--code-added);
+}
+
+.page-body .ProseMirror pre .hljs-deletion {
+  background: var(--code-removed);
+}
+
+.page-body .ProseMirror pre .hljs-emphasis {
+  font-style: italic;
+}
+
+.page-body .ProseMirror pre .hljs-strong {
+  font-weight: 600;
+}

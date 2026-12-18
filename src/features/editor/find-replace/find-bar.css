@@ -1,0 +1,115 @@
+.find-bar {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(380px, calc(100vw - 48px));
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.find-row-spacer {
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.find-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
+.find-input:focus {
+  border-color: var(--accent);
+}
+
+.find-input:disabled {
+  opacity: 0.6;
+}
+
+.find-count {
+  min-width: 40px;
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.find-count.is-empty {
+  color: var(--danger);
+}
+
+.find-icon-button,
+.find-case,
+.find-text-button {
+  display: inline-grid;
+  place-items: center;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+
+.find-icon-button {
+  width: 24px;
+}
+
+.find-icon-button.is-open svg {
+  transform: rotate(90deg);
+}
+
+.find-case {
+  width: 28px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.find-case.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.find-text-button {
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.find-icon-button:hover,
+.find-case:hover,
+.find-text-button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.find-text-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.page-body .ProseMirror .find-match {
+  border-radius: 2px;
+  background: rgba(250, 204, 21, 0.35);
+}
+
+.page-body .ProseMirror .find-match-current {
+  background: rgba(249, 115, 22, 0.6);
+  outline: 1px solid rgba(249, 115, 22, 0.9);
+}

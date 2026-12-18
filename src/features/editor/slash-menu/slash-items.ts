@@ -12,6 +12,7 @@ import {
   QuoteDownIcon,
   SourceCodeIcon,
   Table01Icon,
+  TableOfContentsIcon,
   TextIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
@@ -30,7 +31,8 @@ export type SlashItemId =
   | "table"
   | "callout"
   | "image"
-  | "file";
+  | "file"
+  | "toc";
 
 export interface SlashItem {
   id: SlashItemId;
@@ -60,6 +62,13 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: "PDF, Excel or any file",
     icon: Attachment01Icon,
     keywords: ["pdf", "excel", "sheet", "xlsx", "csv", "attachment", "upload"],
+  },
+  {
+    id: "toc",
+    title: "Table of contents",
+    hint: "Links to every heading",
+    icon: TableOfContentsIcon,
+    keywords: ["toc", "contents", "outline", "index"],
   },
 ];
 
