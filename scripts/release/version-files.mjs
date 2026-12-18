@@ -1,6 +1,4 @@
-export function isPlainVersion(version) {
-  return /^\d+\.\d+\.\d+$/.test(version);
-}
+export { isValidVersion } from "./version.mjs";
 
 export function setCargoVersion(cargoText, version) {
   return cargoText.replace(/^version = "[^"]+"$/m, `version = "${version}"`);

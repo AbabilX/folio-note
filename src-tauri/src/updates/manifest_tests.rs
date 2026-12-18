@@ -21,11 +21,54 @@ fn compares_versions_by_number() {
 }
 
 #[test]
+fn a_pre_release_is_older_than_its_release() {
+    assert!(is_newer("0.0.1-beta", "0.0.1"));
+    assert!(!is_newer("0.0.1", "0.0.1-beta"));
+    assert!(is_newer("0.0.1-beta", "0.0.2-beta"));
+    assert!(!is_newer("0.0.1-beta", "0.0.1-beta"));
+}
+
+#[test]
+fn pre_release_parts_compare_one_by_one() {
+    assert!(is_newer("0.0.1-beta.1", "0.0.1-beta.2"));
+    assert!(is_newer("0.0.1-beta.2", "0.0.1-beta.10"));
+    assert!(is_newer("0.0.1-alpha", "0.0.1-beta"));
+    assert!(is_newer("0.0.1-beta", "0.0.1-beta.1"));
+    assert!(is_newer("0.0.1-1", "0.0.1-beta"));
+    assert!(!is_newer("0.0.1-beta.1", "0.0.1-beta"));
+}
+
+#[test]
+fn refuses_versions_that_are_not_x_y_z_with_optional_pre_release() {
+    assert!(!is_newer("0.0.1-beta", "0.0.2-"));
+    assert!(!is_newer("0.0.1-beta", "0.0.2-be ta"));
+    assert!(!is_newer("0.0.1-beta", "0.0.2-be..ta"));
+    assert!(!is_newer("0.0.1-beta", "0.1"));
+    assert!(!is_newer("0.0.1-beta", "0.0.2+build"));
+    assert!(!is_newer("0.0.1-beta", "v0.0.2"));
+}
+
+#[test]
 fn rebuilds_every_url_from_the_file_name() {
     let ours = "https://assetsbox.ababilx.com/folio-note/v0.2.0/a.app.zip";
     assert_eq!(release_file_url("0.2.0", "a.app.zip", &[".zip"]).as_deref(), Some(ours));
     assert_eq!(release_file_url("0.2.0", "https://evil.example/x/a.app.zip", &[".zip"]).as_deref(), Some(ours));
     assert!(release_file_url("0.2.0", "a.app.tar.gz", &[".zip", ".tar.gz"]).is_some());
+}
+
+#[test]
+fn a_pre_release_folder_is_named_with_its_suffix() {
+    let url = release_file_url("0.0.1-beta", "a.dmg", &[".dmg"]);
+    assert_eq!(url.as_deref(), Some("https://assetsbox.ababilx.com/folio-note/v0.0.1-beta/a.dmg"));
+    assert!(release_file_url("0.0.1-be/ta", "a.dmg", &[".dmg"]).is_none());
+    assert!(release_file_url("0.0.1-", "a.dmg", &[".dmg"]).is_none());
+}
+
+#[test]
+fn picks_an_update_from_a_beta_to_a_newer_beta() {
+    let update = pick_update(&manifest("0.0.2-beta"), "0.0.1-beta", "darwin-aarch64").unwrap().unwrap();
+    assert!(update.download_url.contains("/v0.0.2-beta/"));
+    assert!(pick_update(&manifest("0.0.1-beta"), "0.0.1-beta", "darwin-aarch64").unwrap().is_none());
 }
 
 #[test]

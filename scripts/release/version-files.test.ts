@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { isPlainVersion, setCargoVersion, setJsonVersion } from "./version-files.mjs";
+import { isValidVersion, setCargoVersion, setJsonVersion } from "./version-files.mjs";
 
 describe("version files", () => {
-  test("accepts only x.y.z", () => {
-    expect(isPlainVersion("1.2.3")).toBe(true);
-    expect(isPlainVersion("1.2")).toBe(false);
-    expect(isPlainVersion("v1.2.3")).toBe(false);
+  test("accepts x.y.z and a pre-release", () => {
+    expect(isValidVersion("1.2.3")).toBe(true);
+    expect(isValidVersion("0.0.1-beta")).toBe(true);
+    expect(isValidVersion("1.2")).toBe(false);
+    expect(isValidVersion("v1.2.3")).toBe(false);
   });
 
   test("changes only the package version in Cargo.toml", () => {

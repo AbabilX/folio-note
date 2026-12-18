@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use super::version::Version;
 use std::collections::HashMap;
 
 pub const RELEASE_URL: &str = "https://assetsbox.ababilx.com/folio-note";
@@ -33,19 +34,11 @@ pub struct AvailableUpdate {
     pub download_size: u64,
 }
 
-fn version_numbers(version: &str) -> Option<Vec<u64>> {
-    version.split('.').map(|part| part.parse().ok()).collect()
-}
-
 pub fn is_newer(current: &str, candidate: &str) -> bool {
-    match (version_numbers(current), version_numbers(candidate)) {
+    match (Version::parse(current), Version::parse(candidate)) {
         (Some(current), Some(candidate)) => candidate > current,
         _ => false,
     }
-}
-
-fn is_plain_version(version: &str) -> bool {
-    version_numbers(version).is_some_and(|numbers| numbers.len() == 3)
 }
 
 fn is_safe_file_name(name: &str) -> bool {
@@ -55,7 +48,7 @@ fn is_safe_file_name(name: &str) -> bool {
 
 pub fn release_file_url(version: &str, url_or_name: &str, endings: &[&str]) -> Option<String> {
     let name = url_or_name.rsplit('/').next()?;
-    let allowed = is_plain_version(version) && is_safe_file_name(name) && endings.iter().any(|ending| name.ends_with(ending));
+    let allowed = Version::parse(version).is_some() && is_safe_file_name(name) && endings.iter().any(|ending| name.ends_with(ending));
     allowed.then(|| format!("{RELEASE_URL}/v{version}/{name}"))
 }
 

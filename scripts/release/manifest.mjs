@@ -1,4 +1,5 @@
-import { compareVersions, publicUrl, versionedKey } from "./r2-layout.mjs";
+import { publicUrl, versionedKey } from "./r2-layout.mjs";
+import { compareVersions } from "./version.mjs";
 
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 

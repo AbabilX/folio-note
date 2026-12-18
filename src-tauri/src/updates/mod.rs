@@ -11,3 +11,4 @@ mod install_mac;
 mod install_windows;
 mod manifest;
 mod platform;
+mod version;

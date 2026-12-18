@@ -42,6 +42,13 @@ describe("release manifest", () => {
     expect(() => mergeManifest(next, old)).toThrow();
   });
 
+  test("a release replaces its beta and a beta never replaces its release", () => {
+    const beta = buildManifest({ version: "0.0.1-beta", notes: "", pubDate: "d", platforms: { "darwin-aarch64": { size: 1 } } });
+    const release = buildManifest({ version: "0.0.1", notes: "", pubDate: "d", platforms: { "darwin-aarch64": { size: 1 } } });
+    expect(mergeManifest(beta, release).version).toBe("0.0.1");
+    expect(() => mergeManifest(release, beta)).toThrow();
+  });
+
   test("only .zip or .tar.gz archives, .dmg and .exe installers are allowed", () => {
     const sha256 = "ab".repeat(32);
     expect(() => macEntry({ base: BASE, version: "0.2.0", archive: "a.rar", sha256, dmg: "a.dmg", dmgSize: 1 })).toThrow();

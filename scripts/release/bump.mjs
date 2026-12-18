@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, fail } from "./paths.mjs";
-import { isPlainVersion, setCargoVersion, setJsonVersion } from "./version-files.mjs";
+import { isValidVersion, setCargoVersion, setJsonVersion } from "./version-files.mjs";
 
 const version = process.argv[2] ?? "";
-if (!isPlainVersion(version)) fail("usage: bun run release:bump <x.y.z>");
+if (!isValidVersion(version)) fail("usage: bun run release:bump <x.y.z[-pre]>");
 
 function rewrite(relativePath, change) {
   const path = join(ROOT, relativePath);
