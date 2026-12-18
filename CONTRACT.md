@@ -36,6 +36,7 @@ Shared by every part of the app. Change it only together with both sides.
 | save_page | id, content | void |
 | save_attachment | RAW body = file bytes; headers `x-file-name` (encodeURIComponent), `x-file-type` (mime) | Attachment |
 | get_attachment | id | Attachment |
+| data_dir | - | string (absolute app data folder) |
 
 Errors are plain strings.
 

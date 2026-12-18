@@ -28,8 +28,9 @@ export function releaseStep(
   width: number,
   canGoBack: boolean,
   canGoNext: boolean,
+  thresholdScale = 1,
 ): 1 | -1 | 0 {
-  const threshold = Math.min(MAX_THRESHOLD, width / 4);
+  const threshold = Math.min(MAX_THRESHOLD, width / 4) * thresholdScale;
   if (offset <= -threshold && canGoNext) return 1;
   if (offset >= threshold && canGoBack) return -1;
   return 0;

@@ -52,4 +52,10 @@ describe("releaseStep", () => {
     expect(releaseStep(-200, width, true, false)).toBe(0);
     expect(releaseStep(200, width, false, true)).toBe(0);
   });
+
+  test("a smaller threshold scale needs a shorter pull", () => {
+    expect(releaseStep(-50, width, true, true, 1)).toBe(0);
+    expect(releaseStep(-50, width, true, true, 0.6)).toBe(1);
+    expect(releaseStep(-70, width, true, true, 1.6)).toBe(0);
+  });
 });

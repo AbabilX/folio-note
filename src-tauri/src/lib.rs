@@ -1,12 +1,14 @@
 mod commands;
 
-use commands::{Db, FilesDir, attachments, nodes, pages, spaces};
+use commands::{Db, FilesDir, app_info, attachments, nodes, pages, spaces};
 use std::sync::Mutex;
 use tauri::Manager;
+use tauri_plugin_autostart::MacosLauncher;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             let files_dir = dir.join("files");
@@ -30,6 +32,7 @@ pub fn run() {
             pages::save_page,
             attachments::save_attachment,
             attachments::get_attachment,
+            app_info::data_dir,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Cairn");

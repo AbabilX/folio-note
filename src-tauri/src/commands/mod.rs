@@ -1,3 +1,4 @@
+pub mod app_info;
 pub mod attachments;
 mod headers;
 pub mod nodes;

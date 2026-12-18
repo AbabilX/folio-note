@@ -1,5 +1,7 @@
 import { useState, type MouseEvent } from "react";
 import type { Space } from "../../../lib/types";
+import { SettingsGearIcon, openSettings } from "../../settings";
+import { useSettingsStore } from "../../../stores/settings-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
 import { Icon } from "../icons";
 import { PopupMenu, type MenuPoint } from "../row-menu/popup-menu";
@@ -9,6 +11,7 @@ import { SpaceMenu } from "./space-menu";
 export function SpaceSwitcher() {
   const spaces = useSpacesStore((state) => state.spaces);
   const activeSpaceId = useSpacesStore((state) => state.activeSpaceId);
+  const showDots = useSettingsStore((state) => state.showSpaceDots);
   const { switchTo, create } = useSpacesStore.getState();
   const [menu, setMenu] = useState<{ space: Space; at: MenuPoint } | null>(null);
   const [newAt, setNewAt] = useState<MenuPoint | null>(null);
@@ -20,7 +23,7 @@ export function SpaceSwitcher() {
 
   return (
     <nav className="sb-spaces" aria-label="Spaces">
-      {spaces.map((space) => (
+      {showDots && spaces.map((space) => (
         <button
           key={space.id}
           className={`sb-space-dot${space.id === activeSpaceId ? " sb-space-dot-active" : ""}`}
@@ -36,6 +39,9 @@ export function SpaceSwitcher() {
       ))}
       <button className="sb-space-dot sb-space-add" title="New space" onClick={(event) => setNewAt(pointAbove(event))}>
         <Icon name="plus" size={13} />
+      </button>
+      <button className="sb-space-dot sb-space-gear" title="Settings (⌘,)" onClick={openSettings}>
+        <SettingsGearIcon size={14} />
       </button>
       {menu && (
         <SpaceMenu space={menu.space} at={menu.at} canDelete={spaces.length > 1} onClose={() => setMenu(null)} />

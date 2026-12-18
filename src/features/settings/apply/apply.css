@@ -1,0 +1,42 @@
+:root {
+  --editor-font: var(--font);
+  --editor-size: 16px;
+  --editor-line: 1.7;
+  --page-width: 760px;
+}
+
+html .page-body .ProseMirror {
+  font-family: var(--editor-font);
+  font-size: var(--editor-size);
+  line-height: var(--editor-line);
+}
+
+html .page-column {
+  max-width: var(--page-width);
+}
+
+html[data-saved-label="off"] .save-status {
+  visibility: hidden;
+}
+
+html[data-sidebar="plain"] {
+  --sidebar-from: var(--bg);
+  --sidebar-to: var(--bg);
+  --sidebar-text: var(--text);
+  --sidebar-muted: var(--text-2);
+  --sidebar-hover: var(--surface-2);
+  --sidebar-active: var(--accent-soft);
+}
+
+html[data-sidebar="plain"] .sb-search,
+html[data-sidebar="plain"] .sb-space-dot-active {
+  background: var(--surface-2);
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}

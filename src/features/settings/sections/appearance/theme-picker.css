@@ -1,0 +1,68 @@
+.st-themes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px 12px;
+  padding: 16px;
+}
+
+.st-theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.st-theme-preview,
+.st-theme-split {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border);
+  transition: box-shadow 0.15s;
+}
+
+.st-theme-preview {
+  padding: 8px 8px 8px 22%;
+}
+
+.st-theme-split > .st-theme-preview {
+  flex: 1;
+  border-radius: 0;
+  box-shadow: none;
+  padding-left: 14%;
+}
+
+.st-theme-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 5px;
+}
+
+.st-theme-line {
+  height: 3px;
+  border-radius: 2px;
+}
+
+.st-theme-on .st-theme-preview,
+.st-theme-on .st-theme-split {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+
+.st-theme-on .st-theme-split > .st-theme-preview {
+  box-shadow: none;
+}
+
+.st-theme-name {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.st-theme-on .st-theme-name {
+  color: var(--text);
+  font-weight: 600;
+}

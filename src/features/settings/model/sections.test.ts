@@ -1,0 +1,23 @@
+import { describe, expect, test } from "bun:test";
+import { SECTIONS, filterSections } from "./sections";
+
+describe("filterSections", () => {
+  test("empty search shows every section", () => {
+    expect(filterSections(SECTIONS, "")).toEqual(SECTIONS);
+    expect(filterSections(SECTIONS, "   ")).toEqual(SECTIONS);
+  });
+
+  test("matches the name, any case", () => {
+    expect(filterSections(SECTIONS, "APPEAR").map((section) => section.id)).toEqual(["appearance"]);
+  });
+
+  test("matches words inside a section", () => {
+    expect(filterSections(SECTIONS, "dark").map((section) => section.id)).toContain("appearance");
+    expect(filterSections(SECTIONS, "login").map((section) => section.id)).toContain("general");
+    expect(filterSections(SECTIONS, "claude").map((section) => section.id)).toContain("agents");
+  });
+
+  test("no match gives nothing", () => {
+    expect(filterSections(SECTIONS, "zzzz")).toEqual([]);
+  });
+});

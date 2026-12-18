@@ -1,0 +1,24 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
+import { CopyButton } from "../../rows/copy-block";
+import { Group } from "../../rows/group";
+import { Row } from "../../rows/row";
+
+export function DataSection() {
+  const [path, setPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    invoke<string>("data_dir")
+      .then(setPath)
+      .catch(() => setPath(null));
+  }, []);
+
+  return (
+    <Group title="Storage" note="Your notes, pages and files stay on this computer. There is no Cairn account and no cloud.">
+      <Row label="Notes folder" description={path ?? "Only shown in the Cairn app."}>
+        {path && <CopyButton text={path} />}
+      </Row>
+    </Group>
+  );
+}

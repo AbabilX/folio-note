@@ -1,0 +1,32 @@
+export type SectionId =
+  | "general"
+  | "appearance"
+  | "editor"
+  | "sidebar"
+  | "agents"
+  | "data"
+  | "shortcuts"
+  | "about";
+
+export interface SectionInfo {
+  id: SectionId;
+  name: string;
+  words: string;
+}
+
+export const SECTIONS: SectionInfo[] = [
+  { id: "general", name: "General", words: "open at login startup start in language" },
+  { id: "appearance", name: "Appearance", words: "theme dark light black paper nord rose accent color sidebar motion size" },
+  { id: "editor", name: "Editor", words: "font serif mono text size line spacing page width spell check saved paste markdown" },
+  { id: "sidebar", name: "Sidebar & spaces", words: "swipe sensitivity space dots folders" },
+  { id: "agents", name: "Agents", words: "mcp claude code gemini codex cursor ai model openrouter deepseek" },
+  { id: "data", name: "Data", words: "storage folder path files database offline" },
+  { id: "shortcuts", name: "Keyboard shortcuts", words: "keys shortcut command" },
+  { id: "about", name: "About", words: "version open source cairn" },
+];
+
+export function filterSections(sections: SectionInfo[], query: string) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return sections;
+  return sections.filter((section) => `${section.name} ${section.words}`.toLowerCase().includes(needle));
+}

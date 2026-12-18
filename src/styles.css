@@ -1,7 +1,11 @@
 @import "@fontsource/noto-sans-bengali/400.css";
 @import "@fontsource/noto-sans-bengali/600.css";
+@import "./features/settings/themes/themes-light.css";
+@import "./features/settings/themes/themes-dark.css";
+@import "./features/settings/apply/apply.css";
 
-:root {
+:root,
+[data-theme="light"] {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Noto Sans Bengali", sans-serif;
   --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
 
@@ -34,19 +38,6 @@
   color: var(--text);
   background: var(--sidebar-from);
   -webkit-font-smoothing: antialiased;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17181c;
-    --surface: #1f2126;
-    --surface-2: #26282e;
-    --text: #e8eaef;
-    --text-2: #a7adb9;
-    --text-3: #6f7583;
-    --border: #2f3239;
-    --accent-soft: rgba(59, 110, 245, 0.22);
-  }
 }
 
 * {

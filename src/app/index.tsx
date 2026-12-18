@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AgentPanel } from "../features/agent-panel";
 import { PageEditor } from "../features/editor";
+import { Settings } from "../features/settings";
 import { Sidebar } from "../features/sidebar";
 import { AttachmentViewer } from "../features/viewers";
 import { useLayoutStore } from "../stores/layout-store";
@@ -43,6 +44,7 @@ export function App() {
         </div>
       </main>
       <AttachmentViewer />
+      <Settings />
       <Toast />
     </div>
   );
