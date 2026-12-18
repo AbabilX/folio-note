@@ -1,3 +1,4 @@
+use super::place::place_line;
 use super::numbered::{numbered, owned_lines, range_label, text_lines};
 use super::target::Target;
 use super::{Context, args, revision};
@@ -29,19 +30,20 @@ fn checked_range(target: &Target, start: usize, end: usize) -> Result<(usize, us
     Ok((start, end.min(total)))
 }
 
-fn show(target: &Target, arguments: &Value) -> Result<String, String> {
+fn show(context: &Context, target: &Target, arguments: &Value) -> Result<String, String> {
     let lines = text_lines(&target.text);
     let total = lines.len();
     let start = line_argument(arguments, "start_line")?.unwrap_or(1);
     let end = line_argument(arguments, "end_line")?.unwrap_or(total);
     let (start, end) = if total == 0 { (1, 0) } else { checked_range(target, start, end)? };
     let mut out = format!(
-        "# {}\n{} {} · {} · revision {}\n",
+        "# {}\n{} {} · {} · revision {}{}\n",
         target.title,
         target.kind(),
         target.id,
         range_label(start, end, total),
-        revision::of(&target.text)
+        revision::of(&target.text),
+        place_line(context, target.id)
     );
     let shown = if total == 0 { &lines[..0] } else { &lines[start - 1..end] };
     if args::optional_bool(arguments, "numbered")?.unwrap_or(true) {
@@ -55,11 +57,11 @@ fn show(target: &Target, arguments: &Value) -> Result<String, String> {
 }
 
 pub fn read_page(context: &Context, arguments: &Value) -> Result<String, String> {
-    show(&Target::page(context, args::id(arguments, "page_id")?)?, arguments)
+    show(context, &Target::page(context, args::id(arguments, "page_id")?)?, arguments)
 }
 
 pub fn read_file(context: &Context, arguments: &Value) -> Result<String, String> {
-    show(&Target::file(context, args::id(arguments, "node_id")?)?, arguments)
+    show(context, &Target::file(context, args::id(arguments, "node_id")?)?, arguments)
 }
 
 fn replace_range(context: &Context, arguments: &Value, new_text: &str, tool: &str) -> Result<String, String> {

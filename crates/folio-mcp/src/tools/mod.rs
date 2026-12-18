@@ -22,6 +22,7 @@ mod summary;
 mod table;
 mod target;
 mod tasks;
+mod place;
 mod text_file;
 mod trash;
 mod write;

@@ -1,4 +1,5 @@
 use super::numbered::{owned_lines, text_lines};
+use super::place::place_line;
 use super::target::Target;
 use super::{Context, args, doc, revision};
 use serde_json::Value;
@@ -50,12 +51,13 @@ pub fn page_outline(context: &Context, arguments: &Value) -> Result<String, Stri
     let target = Target::page(context, args::id(arguments, "page_id")?)?;
     let (found, before) = sections(&target)?;
     let mut out = format!(
-        "# {}\npage {} · {} lines · revision {} · {}\n",
+        "# {}\npage {} · {} lines · revision {} · {}{}\n",
         target.title,
         target.id,
         target.line_count(),
         revision::of(&target.text),
-        plural(found.len(), "heading")
+        plural(found.len(), "heading"),
+        place_line(context, target.id)
     );
     if before > 0 {
         let end = found.first().map(|section| section.first_line - 1).unwrap_or(target.line_count());

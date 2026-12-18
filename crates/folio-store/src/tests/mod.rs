@@ -19,6 +19,7 @@ mod space_theme;
 mod spaces;
 mod trash;
 mod versions;
+mod place;
 
 use super::Store;
 use std::path::PathBuf;
