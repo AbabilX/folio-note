@@ -40,7 +40,7 @@
 }
 
 .ap-thought-busy .ap-thought-label,
-.ap-explored-busy .ap-explored-toggle {
+.ap-explored-busy .ap-explored-label {
   animation: ap-pulse 1.4s ease-in-out infinite;
 }
 
@@ -55,29 +55,18 @@
   color: var(--text-2);
 }
 
-.ap-explored-toggle {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 4px;
-  margin-left: -4px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
+.ap-explored-label {
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--text-3);
-  text-align: left;
-}
-
-.ap-explored-toggle:hover {
-  background: var(--surface-2);
-  color: var(--text-2);
 }
 
 .ap-explored-list {
-  margin-top: 4px;
-  padding-left: 8px;
-  border-left: 2px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
 }
 
 .ap-notice {

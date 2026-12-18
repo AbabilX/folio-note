@@ -1,46 +1,102 @@
 .ap-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   font-size: 13px;
   color: var(--text-2);
+  animation: ap-step-in 0.18s ease-out;
 }
 
 .ap-step-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 3px 6px 3px 2px;
-  border-radius: var(--radius-sm);
-  text-align: left;
-  color: inherit;
+  gap: 7px;
+  min-height: 24px;
+  min-width: 0;
 }
 
-.ap-step-row:hover {
+.ap-step-kind {
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+
+.ap-step-verb {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.ap-step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 60%;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
   background: var(--surface-2);
+  font-size: 12px;
   color: var(--text);
 }
 
-.ap-step-label {
+.ap-step-chip-link {
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.ap-step-chip-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ap-step-chip-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ap-step-arrow {
+.ap-step-chip-emoji {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.ap-step-meta {
+  margin-left: auto;
   flex-shrink: 0;
-  transition: transform 0.15s;
+  padding-left: 6px;
+  font-size: 11.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.ap-step-arrow-open {
-  transform: rotate(90deg);
+.ap-step-status {
+  flex-shrink: 0;
+  color: var(--text-3);
+  opacity: 0.8;
 }
 
-.ap-step-busy .ap-step-label {
-  animation: ap-pulse 1.4s ease-in-out infinite;
+.ap-step-spin {
+  color: var(--accent);
+  opacity: 1;
+  animation: ap-spin 0.9s linear infinite;
 }
 
-.ap-step-failed {
+.ap-step-running .ap-step-verb,
+.ap-step-pending .ap-step-verb {
+  color: var(--text);
+}
+
+.ap-step-failed .ap-step-kind,
+.ap-step-failed .ap-step-status {
   color: var(--danger);
+  opacity: 1;
 }
 
 .ap-step-declined {
@@ -53,46 +109,15 @@
   color: var(--text-3);
 }
 
-.ap-step-summary {
-  margin: 2px 0 6px;
-  font-size: 12px;
-  color: var(--text-2);
-}
-
-.ap-step-lines {
-  padding: 6px 8px;
-  border-left: 2px solid var(--accent);
-  background: var(--surface);
-  border-radius: 4px;
-}
-
-.ap-step-detail {
-  margin: 4px 0 4px 20px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-}
-
-.ap-step-heading {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-.ap-step-detail pre {
-  margin: 2px 0 8px;
-  max-height: 200px;
-  overflow: auto;
-  white-space: pre-wrap;
+.ap-step-error {
+  margin-left: 21px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   overflow-wrap: anywhere;
-  font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--text);
-}
-
-.ap-step-detail pre:last-child {
-  margin-bottom: 0;
+  color: var(--danger);
 }
 
 .ap-dots {
@@ -119,5 +144,25 @@
 @keyframes ap-pulse {
   50% {
     opacity: 0.35;
+  }
+}
+
+@keyframes ap-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ap-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-step,
+  .ap-step-spin {
+    animation: none;
   }
 }

@@ -36,7 +36,7 @@ const WRITE_TOOLS = [
   "attach_file", "trash_node", "restore_node", "batch",
 ];
 
-function fieldsOf(input: unknown): Record<string, unknown> {
+export function fieldsOf(input: unknown): Record<string, unknown> {
   return input && typeof input === "object" && !Array.isArray(input) ? (input as Record<string, unknown>) : {};
 }
 
@@ -77,9 +77,14 @@ export function inputPreview(input: unknown, titleOf: (id: number) => string | u
   return [targetText(fields, titleOf), lineText(fields)].filter(Boolean).join(" · ");
 }
 
+export function toolVerb(tool: ToolCard): string {
+  if (!tool.cairn_tool) return tool.title;
+  return VERBS[tool.cairn_tool] ?? tool.cairn_tool.charAt(0).toUpperCase() + tool.cairn_tool.slice(1).replace(/_/g, " ");
+}
+
 export function toolLabel(tool: ToolCard, titleOf: (id: number) => string | undefined): string {
   if (!tool.cairn_tool) return tool.title;
-  const verb = VERBS[tool.cairn_tool] ?? tool.cairn_tool.charAt(0).toUpperCase() + tool.cairn_tool.slice(1).replace(/_/g, " ");
+  const verb = toolVerb(tool);
   const fields = fieldsOf(tool.input);
   const detail = tool.cairn_tool === "move_node" ? moveTargetText(fields, titleOf) : targetText(fields, titleOf);
   return detail ? `${verb} · ${detail}` : verb;
