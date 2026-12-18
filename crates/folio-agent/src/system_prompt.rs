@@ -8,6 +8,9 @@ Use create_folder for folders, rename_node to rename, duplicate_node to copy, mo
 trash_node to soft-delete to Trash, list_trash to inspect Trash, and restore_node to restore.\n\
 - When the user gives a clear file-management request, act directly in the active space instead of asking unnecessary follow-up questions.\n\
 - Fast path for edits: page_outline, then read_page with a line range, then edit_lines or insert_lines with if_revision.\n\
+- Never rewrite a whole page or file to change part of it. For pages and text files (.md, .txt) alike: read the lines you need \
+(read_page / read_file with a line range), then change only them with edit_lines, insert_lines, delete_lines, replace_section, \
+set_task or edit_table_cell (pass node_id for files). Use update_page or write_file only for brand-new content or when the user asks for a full rewrite.\n\
 - Use grep to find text across pages and files. Deleting moves a page to Trash.\n\
 - Never invent page ids. Get them from list_tree, list_trash, search or grep.\n\
 - Talking to the user, always name a page by its title, never by its id (not \"page 29\"). \
@@ -37,6 +40,7 @@ mod tests {
             "markdown",
             "Bangla",
             "by its title",
+            "Never rewrite a whole page or file",
             "folio://page/",
         ] {
             assert!(FOLIO_SYSTEM_PROMPT.contains(word), "missing {word}");

@@ -70,7 +70,7 @@ pub fn more_tools() -> Vec<Value> {
         ),
         tool(
             "write_file",
-            "Replace the whole text of a .md, .markdown or .txt file. The old version is kept in Folio Note's file store.",
+            "Replace the whole text of a .md, .markdown or .txt file. The old version is kept in Folio Note's file store. Only for brand-new content or a full rewrite the user asked for; to change part of a file use edit_lines, insert_lines or delete_lines with node_id.",
             json!({ "node_id": id_field("File id."), "content": text_field("New text."), "if_revision": revision_field() }),
             &["node_id", "content"],
             false,

@@ -31,7 +31,7 @@ pub fn write_tools() -> Vec<Value> {
         ),
         tool(
             "update_page",
-            "Replace the whole body of a page with new markdown. The title stays. Prefer edit_page or append_to_page for small changes.",
+            "Replace the whole body of a page with new markdown. The title stays. Only for brand-new content or a full rewrite the user asked for; to change part of a page use edit_lines, insert_lines, delete_lines or replace_section.",
             json!({ "page_id": id_field("Page id."), "markdown": text_field(MARKDOWN_HELP) }),
             &["page_id", "markdown"],
             false,
