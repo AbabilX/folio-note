@@ -1,4 +1,5 @@
 use super::write::save_body;
+use super::file_guard::refuse_private_file;
 use super::{Context, args, doc};
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -34,6 +35,7 @@ fn expand_home(path: &str) -> PathBuf {
 
 fn read_local_file(path: &str) -> Result<(String, Vec<u8>), String> {
     let full_path = expand_home(path);
+    refuse_private_file(&full_path)?;
     let metadata = std::fs::metadata(&full_path).map_err(|_| format!("no file at {path}"))?;
     if metadata.is_dir() {
         return Err(format!("{path} is a folder; attach_file takes one file"));

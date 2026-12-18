@@ -9,7 +9,6 @@ fn page_with(cairn: &mut Cairn, title: &str, markdown: &str) -> i64 {
 }
 
 #[test]
-#[ignore = "needs cairn-markdown"]
 fn create_read_update_append() {
     let mut cairn = Cairn::started();
     let page = page_with(&mut cairn, "Notes", "Hello **world**");
@@ -23,7 +22,6 @@ fn create_read_update_append() {
 }
 
 #[test]
-#[ignore = "needs cairn-markdown"]
 fn edit_page_needs_exactly_one_match() {
     let mut cairn = Cairn::started();
     let page = page_with(&mut cairn, "E", "cat dog\n\ncat bird");
@@ -35,7 +33,6 @@ fn edit_page_needs_exactly_one_match() {
 }
 
 #[test]
-#[ignore = "needs cairn-markdown"]
 fn search_finds_body_text_with_snippet() {
     let mut cairn = Cairn::started();
     let page = page_with(&mut cairn, "Trip", "We fly to Sylhet on Friday morning.");
@@ -48,7 +45,6 @@ fn search_finds_body_text_with_snippet() {
 }
 
 #[test]
-#[ignore = "needs cairn-markdown"]
 fn attached_file_shows_in_markdown() {
     let mut cairn = Cairn::started();
     let page = page_with(&mut cairn, "F", "Intro");

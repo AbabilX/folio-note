@@ -1,6 +1,7 @@
 mod args;
 mod doc;
 mod edit;
+mod file_guard;
 mod files;
 mod list;
 mod organize;
