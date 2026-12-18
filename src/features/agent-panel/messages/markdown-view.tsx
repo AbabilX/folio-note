@@ -1,25 +1,32 @@
 import { Fragment } from "react";
 import { useTreeStore } from "../../../stores/tree-store";
+import { openExternalLink } from "../../editor/link-card/open-external-link";
+import { pageIdFromMentionHref } from "../../editor/page-mention/mention-href";
 import { type Block, parseBlocks, parseInline } from "../model/markdown";
+import { PageChip } from "../tool-step/page-chip";
 
-function pageIdFromLink(href: string): number | null {
-  const match = /^cairn:\/\/page\/(\d+)$/.exec(href);
-  return match ? Number(match[1]) : null;
+function LinkPart({ text, href }: { text: string; href: string }) {
+  const nodes = useTreeStore((state) => state.nodes);
+  const pageId = pageIdFromMentionHref(href);
+  if (pageId !== null) {
+    const node = nodes.find((item) => item.id === pageId);
+    return <PageChip text={node?.title || text} node={node} />;
+  }
+  return (
+    <button type="button" className="ap-md-link" title={href} onClick={() => openExternalLink(href)}>
+      {text}
+    </button>
+  );
 }
 
 function InlineText({ text }: { text: string }) {
-  const select = useTreeStore((state) => state.select);
   return (
     <>
       {parseInline(text).map((part, index) => {
         if (part.type === "strong") return <strong key={index}>{part.text}</strong>;
         if (part.type === "em") return <em key={index}>{part.text}</em>;
         if (part.type === "code") return <code key={index}>{part.text}</code>;
-        if (part.type === "link") {
-          const pageId = pageIdFromLink(part.href);
-          if (pageId === null) return <span key={index} className="ap-md-link" title={part.href}>{part.text}</span>;
-          return <button key={index} className="ap-md-link ap-md-page" onClick={() => select(pageId)}>{part.text}</button>;
-        }
+        if (part.type === "link") return <LinkPart key={index} text={part.text} href={part.href} />;
         return <Fragment key={index}>{part.text}</Fragment>;
       })}
     </>
