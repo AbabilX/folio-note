@@ -1,12 +1,3 @@
-.sb .pm-trash-entry {
-  height: 32px;
-  margin: 0 10px 2px;
-  padding: 0 10px;
-  gap: 8px;
-  border-radius: 9px;
-  font-weight: 500;
-}
-
 .sb-bar {
   display: flex;
   align-items: center;

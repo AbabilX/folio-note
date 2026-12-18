@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject, type WheelEvent } from "react";
 import { swipeThresholdScale } from "../../settings/model/editor-style";
 import { useSettingsStore } from "../../../stores/settings-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
-import { followFinger, pickAxis, releaseStep, type Axis } from "./swipe-gesture";
+import { canSwipeSpaces, followFinger, pickAxis, releaseStep, type Axis } from "./swipe-gesture";
 import { useSlide } from "./use-slide";
 
 const GESTURE_END_MS = 90;
@@ -54,7 +54,7 @@ export function useSpaceSwipe(container: RefObject<HTMLElement | null>) {
   function onWheel(event: WheelEvent) {
     window.clearTimeout(endTimer.current);
     endTimer.current = window.setTimeout(finishGesture, GESTURE_END_MS);
-    if (busy.current || !useSettingsStore.getState().swipeEnabled) return;
+    if (busy.current || !canSwipeSpaces(spaces.length) || !useSettingsStore.getState().swipeEnabled) return;
     axis.current = pickAxis(axis.current, event.deltaX, event.deltaY);
     if (axis.current !== "x") return;
     slide.drag(followFinger(slide.current(), event.deltaX, canGoBack, canGoNext, width()));

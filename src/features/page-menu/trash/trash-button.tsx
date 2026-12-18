@@ -10,11 +10,12 @@ export function TrashButton() {
   return (
     <>
       <button
-        className={`pm-trash-entry${open ? " pm-trash-entry-open" : ""}`}
+        className="sb-bar-button"
+        title="Trash"
+        aria-label="Trash"
         onClick={() => setOpen(true)}
       >
-        <HugeiconsIcon icon={Delete02Icon} size={15} strokeWidth={1.6} />
-        <span>Trash</span>
+        <HugeiconsIcon icon={Delete02Icon} size={17} strokeWidth={1.6} />
       </button>
       {open && <TrashDialog onClose={() => setOpen(false)} />}
     </>

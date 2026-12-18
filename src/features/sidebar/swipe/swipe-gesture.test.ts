@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { followFinger, pickAxis, releaseStep } from "./swipe-gesture";
+import { canSwipeSpaces, followFinger, pickAxis, releaseStep } from "./swipe-gesture";
 
 const width = 240;
 
@@ -57,5 +57,17 @@ describe("releaseStep", () => {
     expect(releaseStep(-50, width, true, true, 1)).toBe(0);
     expect(releaseStep(-50, width, true, true, 0.6)).toBe(1);
     expect(releaseStep(-70, width, true, true, 1.6)).toBe(0);
+  });
+});
+
+describe("canSwipeSpaces", () => {
+  test("a single space has nowhere to swipe to", () => {
+    expect(canSwipeSpaces(0)).toBe(false);
+    expect(canSwipeSpaces(1)).toBe(false);
+  });
+
+  test("two or more spaces can be swiped", () => {
+    expect(canSwipeSpaces(2)).toBe(true);
+    expect(canSwipeSpaces(5)).toBe(true);
   });
 });

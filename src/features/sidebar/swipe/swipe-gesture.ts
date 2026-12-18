@@ -4,6 +4,10 @@ const AXIS_PICK_DISTANCE = 4;
 const EDGE_RESISTANCE = 0.3;
 const MAX_THRESHOLD = 70;
 
+export function canSwipeSpaces(spaceCount: number): boolean {
+  return spaceCount > 1;
+}
+
 export function pickAxis(axis: Axis, deltaX: number, deltaY: number): Axis {
   if (axis !== "none") return axis;
   if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < AXIS_PICK_DISTANCE) return "none";

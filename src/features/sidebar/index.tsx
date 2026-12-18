@@ -4,7 +4,6 @@ import { useLayoutStore } from "../../stores/layout-store";
 import { useSpacesStore } from "../../stores/spaces-store";
 import { useToastStore } from "../../stores/toast-store";
 import { useTreeStore } from "../../stores/tree-store";
-import { TrashButton } from "../page-menu";
 import { Essentials } from "./essentials";
 import { useNewItemShortcuts } from "../new-item";
 import { SpaceHeader } from "./space-header/space-header";
@@ -67,7 +66,6 @@ export function Sidebar() {
         <SpaceHeader space={activeSpace} />
         <TreeView />
       </div>
-      <TrashButton />
       <SpaceSwitcher />
       {menuAt && <SidebarContextMenu at={menuAt} onClose={() => setMenuAt(null)} />}
     </aside>

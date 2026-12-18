@@ -4,6 +4,7 @@ import { SettingsGearIcon, openSettings } from "../../settings";
 import { useSettingsStore } from "../../../stores/settings-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
 import { useShortcutLabel } from "../../../lib/shortcuts/use-shortcut-label";
+import { TrashButton } from "../../page-menu";
 import { Icon } from "../icons";
 import { PopupMenu, type MenuPoint } from "../row-menu/popup-menu";
 import { SpaceForm } from "./space-form";
@@ -28,6 +29,7 @@ export function SpaceSwitcher() {
       <button className="sb-bar-button" title={settingsKeys ? `Settings (${settingsKeys})` : "Settings"} onClick={openSettings}>
         <SettingsGearIcon size={17} />
       </button>
+      <TrashButton />
       <div className="sb-dots">
         {showDots && spaces.map((space) => {
           const active = space.id === activeSpaceId;
