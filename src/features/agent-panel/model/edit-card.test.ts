@@ -13,7 +13,7 @@ describe("editCardFor", () => {
   test("parses edit_lines output into line numbers and added/removed counts", () => {
     const card = editCardFor(
       tool({
-        cairn_tool: "edit_lines",
+        folio_tool: "edit_lines",
         input: { page_id: 4, start_line: 2, end_line: 2 },
         output: 'edit_lines: page 4 "Roadmap" lines 2-2 became lines 2-3; now 5 lines; revision r1\n     2\tAlpha\n     3\tBeta\n',
       }),
@@ -37,7 +37,7 @@ describe("editCardFor", () => {
   test("parses edit_page output prefixed with Edited line", () => {
     const card = editCardFor(
       tool({
-        cairn_tool: "edit_page",
+        folio_tool: "edit_page",
         input: { page_id: 4, find: "old", replace: "new" },
         output: 'Edited page 4 "Roadmap".\nedit_page: page 4 "Roadmap" lines 1-1 became lines 1-1; now 3 lines; revision r2\n     1\t# New\n',
       }),
@@ -51,7 +51,7 @@ describe("editCardFor", () => {
   test("parses create_page with markdown lines and created flag", () => {
     const card = editCardFor(
       tool({
-        cairn_tool: "create_page",
+        folio_tool: "create_page",
         input: { title: "Launch Plan", markdown: "# Launch\n- Step 1\n- Step 2" },
         output: 'Created page 12 "Launch Plan" in space 1.',
       }),
@@ -61,8 +61,8 @@ describe("editCardFor", () => {
     expect(card?.lines.length).toBe(3);
   });
 
-  test("ignores read tools and non-cairn tools", () => {
-    expect(editCardFor(tool({ cairn_tool: "read_page", kind: "read" }), titleOf)).toBeNull();
+  test("ignores read tools and non-folio tools", () => {
+    expect(editCardFor(tool({ folio_tool: "read_page", kind: "read" }), titleOf)).toBeNull();
     expect(editCardFor(tool({ title: "Bash" }), titleOf)).toBeNull();
   });
 });
@@ -80,7 +80,7 @@ describe("collectEditedPages", () => {
             type: "tool",
             tool: tool({
               id: "1",
-              cairn_tool: "edit_lines",
+              folio_tool: "edit_lines",
               input: { page_id: 4 },
               output: 'edit_lines: page 4 "Roadmap" lines 2-2 became lines 2-3; now 5 lines; revision r1\n     2\tA\n     3\tB\n',
             }),
@@ -89,7 +89,7 @@ describe("collectEditedPages", () => {
             type: "tool",
             tool: tool({
               id: "2",
-              cairn_tool: "insert_lines",
+              folio_tool: "insert_lines",
               input: { page_id: 4 },
               output: 'insert_lines: page 4 "Roadmap" nothing at line 4 became lines 4-4; now 6 lines; revision r2\n     4\tC\n',
             }),

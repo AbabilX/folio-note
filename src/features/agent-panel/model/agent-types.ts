@@ -74,7 +74,7 @@ export interface ToolCard {
   status: ToolStatus;
   input?: unknown;
   output?: string;
-  cairn_tool?: string;
+  folio_tool?: string;
 }
 
 export type PermissionKind = "allow_once" | "allow_always" | "reject_once" | "reject_always";

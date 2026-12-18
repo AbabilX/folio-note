@@ -1,5 +1,5 @@
 [package]
-name = "cairn"
+name = "folio-note"
 version = "0.1.0"
 description = "Offline board and notes"
 authors = []
@@ -11,7 +11,7 @@ edition = "2024"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "cairn_lib"
+name = "folio_note_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -19,9 +19,9 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = ["protocol-asset"] }
-cairn-store = { path = "../crates/cairn-store" }
-cairn-agent = { path = "../crates/cairn-agent" }
-cairn-agent-protocol = { path = "../crates/cairn-agent-protocol" }
+folio-store = { path = "../crates/folio-store" }
+folio-agent = { path = "../crates/folio-agent" }
+folio-agent-protocol = { path = "../crates/folio-agent-protocol" }
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

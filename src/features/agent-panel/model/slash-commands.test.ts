@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { sessionInfo } from "./fixtures";
 import {
-  CAIRN_COMPACT,
+  FOLIO_COMPACT,
   commandOf,
   commandsFor,
   compactSummary,
@@ -17,14 +17,14 @@ describe("commandsFor", () => {
   test("lists the agent's own commands and adds Folio Note's compact only when missing", () => {
     const session = sessionInfo({ commands: [{ name: "review", description: "Review code" }] });
     expect(commandsFor(session)).toEqual([
-      { name: "review", description: "Review code", cairn: false },
-      CAIRN_COMPACT,
+      { name: "review", description: "Review code", folio: false },
+      FOLIO_COMPACT,
     ]);
   });
 
   test("the agent's own compact wins over Folio Note's", () => {
     const session = sessionInfo({ commands: [{ name: "compact", description: "Clear history but keep a summary" }] });
-    expect(commandsFor(session)).toEqual([{ name: "compact", description: "Clear history but keep a summary", cairn: false }]);
+    expect(commandsFor(session)).toEqual([{ name: "compact", description: "Clear history but keep a summary", folio: false }]);
   });
 
   test("no session means no commands", () => {
@@ -56,7 +56,7 @@ describe("commandOf", () => {
 
   test("finds a known command with its arguments", () => {
     expect(commandOf("/review main.ts", commands)?.name).toBe("review");
-    expect(commandOf("/compact", commands)).toEqual(CAIRN_COMPACT);
+    expect(commandOf("/compact", commands)).toEqual(FOLIO_COMPACT);
   });
 
   test("plain text and unknown commands are ordinary messages", () => {

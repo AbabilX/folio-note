@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-const BINARY: &str = if cfg!(windows) { "cairn-mcp.exe" } else { "cairn-mcp" };
+const BINARY: &str = if cfg!(windows) { "folio-mcp.exe" } else { "folio-mcp" };
 
 pub fn candidates(app_exe: Option<&Path>, workspace: &Path, dev_build: bool) -> Vec<PathBuf> {
     let mut list = Vec::new();
@@ -21,11 +21,11 @@ pub fn resolve() -> Result<PathBuf, String> {
         .into_iter()
         .find(|path| path.is_file())
         .map(|path| path.canonicalize().unwrap_or(path))
-        .ok_or_else(|| "Folio Note's MCP server is missing. Build it with: cargo build -p cairn-mcp --release".to_string())
+        .ok_or_else(|| "Folio Note's MCP server is missing. Build it with: cargo build -p folio-mcp --release".to_string())
 }
 
 #[tauri::command]
-pub fn cairn_mcp_path() -> Result<String, String> {
+pub fn folio_mcp_path() -> Result<String, String> {
     resolve().map(|path| path.to_string_lossy().into_owned())
 }
 
@@ -35,7 +35,7 @@ mod tests {
 
     #[test]
     fn bundled_binary_next_to_the_app_comes_first() {
-        let list = candidates(Some(Path::new("/App/Contents/MacOS/cairn")), Path::new("/ws"), true);
+        let list = candidates(Some(Path::new("/App/Contents/MacOS/folio-note")), Path::new("/ws"), true);
         assert_eq!(list[0], PathBuf::from("/App/Contents/MacOS").join(BINARY));
         assert_eq!(list[1], PathBuf::from("/ws/target/release").join(BINARY));
         assert_eq!(list[2], PathBuf::from("/ws/target/debug").join(BINARY));
@@ -43,7 +43,7 @@ mod tests {
 
     #[test]
     fn release_builds_never_look_in_the_workspace() {
-        let list = candidates(Some(Path::new("/App/cairn")), Path::new("/ws"), false);
+        let list = candidates(Some(Path::new("/App/folio-note")), Path::new("/ws"), false);
         assert_eq!(list.len(), 1);
     }
 }

@@ -3,7 +3,7 @@ export interface LastPage {
   pageId: number;
 }
 
-export const LAST_PAGE_KEY = "cairn-last-page";
+export const LAST_PAGE_KEY = "folio-last-page";
 
 export function parseLastPage(raw: string | null): LastPage | null {
   if (!raw) return null;

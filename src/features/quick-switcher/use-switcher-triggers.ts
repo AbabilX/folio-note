@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useShortcut } from "../../lib/shortcuts/use-shortcut";
 
-export const OPEN_SWITCHER_EVENT = "cairn:open-switcher";
+export const OPEN_SWITCHER_EVENT = "folio:open-switcher";
 
 export function useSwitcherTriggers(toggle: () => void, open: () => void) {
   useShortcut("quick-switcher", toggle);

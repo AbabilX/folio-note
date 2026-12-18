@@ -69,8 +69,8 @@ function queryOf(tool: ToolCard): string {
   return typeof query === "string" ? query : "";
 }
 
-function cairnPreview(tool: ToolCard, lines: string[]): StepPreview | null {
-  switch (tool.cairn_tool) {
+function folioPreview(tool: ToolCard, lines: string[]): StepPreview | null {
+  switch (tool.folio_tool) {
     case "read_page":
     case "read_file":
       return { kind: "lines", rows: readRows(lines) };
@@ -92,10 +92,10 @@ function cairnPreview(tool: ToolCard, lines: string[]): StepPreview | null {
 export function stepPreview(tool: ToolCard): StepPreview | null {
   if (tool.status !== "completed" || !tool.output) return null;
   const lines = outputLines(tool.output);
-  if (!tool.cairn_tool) {
+  if (!tool.folio_tool) {
     return PREVIEW_AGENT_KINDS.includes(tool.kind) ? { kind: "lines", rows: lines.map((text) => ({ text })) } : null;
   }
-  const preview = cairnPreview(tool, lines);
+  const preview = folioPreview(tool, lines);
   return preview && preview.rows.length > 0 ? preview : null;
 }
 

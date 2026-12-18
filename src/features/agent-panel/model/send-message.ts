@@ -53,7 +53,7 @@ export function sendMessage(text: string): boolean {
     return false;
   }
   const command = commandOf(trimmed, commandsFor(store.session));
-  if (command?.cairn && store.thread.messages.length === 0) {
+  if (command?.folio && store.thread.messages.length === 0) {
     useToastStore.getState().show("Nothing to compact yet.");
     return false;
   }
@@ -62,7 +62,7 @@ export function sendMessage(text: string): boolean {
 }
 
 function promptText(ask: string, context: ContextItem[], command: CommandChoice | null, waitingSummary: string | null): string {
-  if (command?.cairn) return SUMMARY_REQUEST;
+  if (command?.folio) return SUMMARY_REQUEST;
   if (command) return ask;
   const prompt = buildPrompt(ask, context, currentWorkspace());
   return waitingSummary ? seededPrompt(waitingSummary, prompt) : prompt;
@@ -97,7 +97,7 @@ async function runTurn(trimmed: string, attachments: PromptAttachment[], command
   const session = await ensureSession();
   const activeThread = useAgentStore.getState().thread;
   const channel = attachTurnChannel(activeThread.id, reply.id);
-  const onEvent = command?.cairn ? continueAfterSummary(reply.id, channel) : channel;
+  const onEvent = command?.folio ? continueAfterSummary(reply.id, channel) : channel;
 
   if (!session) {
     const reason = useAgentStore.getState().exited ?? "Could not start the agent.";

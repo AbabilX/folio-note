@@ -7,7 +7,7 @@ function run(events: AgentEvent[]): AgentReply {
   return events.reduce(applyEvent, emptyReply("r1"));
 }
 
-const readTool: ToolCard = { id: "t1", title: "read page", kind: "read", status: "running", input: { page_id: 4 }, cairn_tool: "read_page" };
+const readTool: ToolCard = { id: "t1", title: "read page", kind: "read", status: "running", input: { page_id: 4 }, folio_tool: "read_page" };
 
 describe("applyEvent", () => {
   test("a compaction from the agent shows as a divider row", () => {

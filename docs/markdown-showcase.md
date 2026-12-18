@@ -59,7 +59,7 @@ console.log(greet("Folio Note"));
 ```
 
 ```bash
-cargo build --release -p cairn-mcp
+cargo build --release -p folio-mcp
 echo "done"
 ```
 

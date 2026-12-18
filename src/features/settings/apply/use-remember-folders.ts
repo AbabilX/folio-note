@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useSettingsStore } from "../../../stores/settings-store";
 import { useTreeStore } from "../../../stores/tree-store";
 
-const OPEN_FOLDERS_KEY = "cairn-open-folders";
+const OPEN_FOLDERS_KEY = "folio-open-folders";
 
 function readOpenFolders(): number[] {
   try {

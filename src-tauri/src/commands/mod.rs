@@ -12,7 +12,7 @@ pub mod spaces;
 pub mod trash;
 pub mod versions;
 
-use cairn_store::Store;
+use folio_store::Store;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 

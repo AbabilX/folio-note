@@ -28,13 +28,13 @@ describe("docx text", () => {
     const { body, links } = await docxParts([
       paragraph(
         text("site", [{ type: "link", attrs: { href: "https://example.com" } }]),
-        text("page", [{ type: "link", attrs: { href: "cairn://page/4" } }]),
+        text("page", [{ type: "link", attrs: { href: "folio://page/4" } }]),
         text("bad", [{ type: "link", attrs: { href: "javascript:alert(1)" } }]),
       ),
     ]);
     expect(body).toContain("<w:hyperlink");
     expect(links).toContain("https://example.com");
-    expect(links).not.toContain("cairn://");
+    expect(links).not.toContain("folio://");
     expect(links).not.toContain("javascript:");
     expect(body).toContain("page");
     expect(body).toContain("bad");

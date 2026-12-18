@@ -4,7 +4,7 @@ import { useAgentStore } from "../../stores/agent-store";
 import { useLayoutStore } from "../../stores/layout-store";
 import { addFiles, carriesFiles } from "./attachments/add-attachments";
 import { Composer } from "./composer/composer";
-import { attachNode, carriesCairnNode, droppedNodeId } from "./context-chips/attach-node";
+import { attachNode, carriesFolioNode, droppedNodeId } from "./context-chips/attach-node";
 import { useAutoMentions } from "./context-chips/use-auto-mentions";
 import { AgentHeader } from "./header/agent-header";
 import { ChangesBar } from "./messages/changes-bar";
@@ -46,7 +46,7 @@ export function AgentPanel() {
 
   function onDragOver(event: DragEvent) {
     const types = event.dataTransfer.types;
-    if (!carriesCairnNode(types) && !carriesFiles(types)) return;
+    if (!carriesFolioNode(types) && !carriesFiles(types)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
     setDropping(true);

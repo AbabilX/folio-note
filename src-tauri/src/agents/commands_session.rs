@@ -1,8 +1,8 @@
 use super::paths::{data_dir, secrets_dir, threads_dir};
 use super::sessions::{AgentSessions, SessionEntry, channel_sink, replace_channel};
 use super::threads::{self, is_thread_id};
-use cairn_agent::{SessionRequest, private_dir, start_session as launch};
-use cairn_agent_protocol::{AccessMode, AgentEvent, Attachment, SessionInfo, SharedAccess};
+use folio_agent::{SessionRequest, private_dir, start_session as launch};
+use folio_agent_protocol::{AccessMode, AgentEvent, Attachment, SessionInfo, SharedAccess};
 use std::sync::{Arc, Mutex};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, State};
@@ -38,7 +38,7 @@ pub fn start_session(
         access: SharedAccess::new(access_mode),
     };
     let channel = Arc::new(Mutex::new(Some(events)));
-    let agent: Arc<dyn cairn_agent_protocol::Agent> = Arc::from(launch(&request, channel_sink(&channel))?);
+    let agent: Arc<dyn folio_agent_protocol::Agent> = Arc::from(launch(&request, channel_sink(&channel))?);
     let session = agent.session();
     sessions.insert(&thread_id, SessionEntry { agent, channel });
     Ok(session)

@@ -1,7 +1,7 @@
 import type { DragEvent } from "react";
 import type { PaneName } from "../model/drop-plan";
 
-const TAB_TYPE = "application/x-cairn-pane-tab";
+const TAB_TYPE = "application/x-folio-pane-tab";
 
 export interface DraggedTab {
   pane: PaneName;

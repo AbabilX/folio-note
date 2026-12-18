@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { GALLERY_ICONS } from "./icon-gallery";
 import { ICON_COLORS } from "./icon-colors";
 
-const RUST_LIST = join(import.meta.dir, "../../../../crates/cairn-store/src/icon_gallery.rs");
+const RUST_LIST = join(import.meta.dir, "../../../../crates/folio-store/src/icon_gallery.rs");
 
 function rustArray(source: string, constName: string): string[] {
   const start = source.indexOf(`pub const ${constName}`);

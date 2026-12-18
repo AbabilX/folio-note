@@ -20,7 +20,7 @@ function node(id: number, parentId: number | null, title: string): TreeNode {
   };
 }
 
-const known = [node(1, null, "Projects"), node(2, 1, "Cairn"), node(3, 2, "Notes")];
+const known = [node(1, null, "Projects"), node(2, 1, "Folio"), node(3, 2, "Notes")];
 
 describe("fromLabel", () => {
   test("a top level item comes from Top level", () => {
@@ -28,7 +28,7 @@ describe("fromLabel", () => {
   });
 
   test("a nested item lists its parents", () => {
-    expect(fromLabel(node(9, 3, "Draft"), known)).toBe("Projects / Cairn / Notes");
+    expect(fromLabel(node(9, 3, "Draft"), known)).toBe("Projects / Folio / Notes");
   });
 
   test("a parent that no longer exists falls back to Top level", () => {

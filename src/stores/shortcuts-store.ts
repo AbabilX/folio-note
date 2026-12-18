@@ -37,7 +37,7 @@ export const useShortcutsStore = create<ShortcutsState>()(
       setRecording: (recording) => set({ recording }),
     }),
     {
-      name: "cairn-shortcuts",
+      name: "folio-shortcuts",
       version: 1,
       partialize: ({ overrides }) => ({ overrides }),
       merge: (stored, current) => ({ ...current, overrides: cleanOverrides((stored as { overrides?: unknown } | undefined)?.overrides) }),

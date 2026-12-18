@@ -78,15 +78,15 @@ export function inputPreview(input: unknown, titleOf: (id: number) => string | u
 }
 
 export function toolVerb(tool: ToolCard): string {
-  if (!tool.cairn_tool) return tool.title;
-  return VERBS[tool.cairn_tool] ?? tool.cairn_tool.charAt(0).toUpperCase() + tool.cairn_tool.slice(1).replace(/_/g, " ");
+  if (!tool.folio_tool) return tool.title;
+  return VERBS[tool.folio_tool] ?? tool.folio_tool.charAt(0).toUpperCase() + tool.folio_tool.slice(1).replace(/_/g, " ");
 }
 
 export function toolLabel(tool: ToolCard, titleOf: (id: number) => string | undefined): string {
-  if (!tool.cairn_tool) return tool.title;
+  if (!tool.folio_tool) return tool.title;
   const verb = toolVerb(tool);
   const fields = fieldsOf(tool.input);
-  const detail = tool.cairn_tool === "move_node" ? moveTargetText(fields, titleOf) : targetText(fields, titleOf);
+  const detail = tool.folio_tool === "move_node" ? moveTargetText(fields, titleOf) : targetText(fields, titleOf);
   return detail ? `${verb} · ${detail}` : verb;
 }
 
@@ -97,7 +97,7 @@ export function changedLines(output: string | undefined): { summary: string; lin
 }
 
 export function isNotesWriteDone(tool: ToolCard): boolean {
-  return tool.status === "completed" && WRITE_TOOLS.includes(tool.cairn_tool ?? "");
+  return tool.status === "completed" && WRITE_TOOLS.includes(tool.folio_tool ?? "");
 }
 
 function duration(seconds: number): string {

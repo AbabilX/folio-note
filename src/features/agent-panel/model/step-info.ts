@@ -11,7 +11,7 @@ export interface StepTarget {
 
 type TitleOf = (id: number) => string | undefined;
 
-const CAIRN_KINDS: Record<string, StepKind> = {
+const FOLIO_KINDS: Record<string, StepKind> = {
   read_page: "read",
   read_file: "read",
   page_outline: "outline",
@@ -41,7 +41,7 @@ const AGENT_KINDS: Record<string, StepKind> = {
 };
 
 export function stepKind(tool: ToolCard): StepKind {
-  if (tool.cairn_tool) return CAIRN_KINDS[tool.cairn_tool] ?? "edit";
+  if (tool.folio_tool) return FOLIO_KINDS[tool.folio_tool] ?? "edit";
   return AGENT_KINDS[tool.kind] ?? "other";
 }
 
@@ -50,7 +50,7 @@ export function stepVerb(tool: ToolCard): string {
 }
 
 export function stepTarget(tool: ToolCard, titleOf: TitleOf): StepTarget | null {
-  if (!tool.cairn_tool) return null;
+  if (!tool.folio_tool) return null;
   const fields = fieldsOf(tool.input);
   if (typeof fields.query === "string") return { text: `“${fields.query}”` };
   const id = fields.page_id ?? fields.node_id;
@@ -88,7 +88,7 @@ function moveMeta(tool: ToolCard, titleOf: TitleOf): string {
 
 export function stepMeta(tool: ToolCard, titleOf: TitleOf): string {
   const output = tool.output ?? "";
-  switch (tool.cairn_tool) {
+  switch (tool.folio_tool) {
     case "read_page":
     case "read_file":
       return readMeta(tool);

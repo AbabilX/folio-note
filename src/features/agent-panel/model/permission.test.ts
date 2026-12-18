@@ -6,7 +6,7 @@ const titleOf = (id: number) => (id === 7 ? "Groceries" : undefined);
 
 const request: PermissionRequest = {
   request_id: "p1",
-  tool: { id: "t", title: "edit lines", kind: "edit", status: "pending", input: { page_id: 7, start_line: 2, end_line: 4 }, cairn_tool: "edit_lines" },
+  tool: { id: "t", title: "edit lines", kind: "edit", status: "pending", input: { page_id: 7, start_line: 2, end_line: 4 }, folio_tool: "edit_lines" },
   options: [
     { id: "a", name: "Allow once", kind: "allow_once" },
     { id: "b", name: "Always allow", kind: "allow_always" },
@@ -34,7 +34,7 @@ describe("permissionCard", () => {
   });
 
   test("a tool without readable input falls back to a short JSON preview", () => {
-    const other = { ...request, tool: { ...request.tool, cairn_tool: undefined, title: "Bash", input: { x: "y".repeat(200) } } };
+    const other = { ...request, tool: { ...request.tool, folio_tool: undefined, title: "Bash", input: { x: "y".repeat(200) } } };
     const card = permissionCard(other, "", titleOf);
     expect(card.title).toBe("Bash");
     expect(card.preview.length).toBeLessThanOrEqual(121);

@@ -26,7 +26,7 @@ export const agentApi = {
     invoke<void>("respond_permission", { threadId, requestId, optionId }),
   authenticate: (threadId: string, methodId: string) => invoke<SessionInfo>("authenticate", { threadId, methodId }),
   closeSession: (threadId: string) => invoke<void>("close_session", { threadId }),
-  mcpPath: () => invoke<string>("cairn_mcp_path"),
+  mcpPath: () => invoke<string>("folio_mcp_path"),
   listThreads: () => invoke<ThreadSummary[]>("list_agent_threads"),
   getThread: (id: string) => invoke<AgentThread>("get_agent_thread", { id }),
   saveThread: (thread: AgentThread) => invoke<void>("save_agent_thread", { thread }),

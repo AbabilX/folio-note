@@ -1,5 +1,5 @@
 import type { PermissionMode } from "@anthropic-ai/claude-agent-sdk";
-import { cairnToolName, kindOf } from "./tools";
+import { folioToolName, kindOf } from "./tools";
 import type { AccessMode } from "./types";
 
 export const PLAN_REASON = "Plan mode is on in Folio Note, so nothing can be changed. Present your plan; the user switches the mode when they want you to edit.";
@@ -15,8 +15,8 @@ const SDK_MODES: Record<AccessMode, PermissionMode> = {
   plan: "plan",
   bypass: "bypassPermissions",
 };
-const CAIRN_READS = ["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"];
-const ASK_ALWAYS_CAIRN = ["attach_file"];
+const FOLIO_READS = ["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"];
+const ASK_ALWAYS_FOLIO = ["attach_file"];
 
 export function sdkModeOf(mode: AccessMode): PermissionMode {
   return SDK_MODES[mode];
@@ -28,13 +28,13 @@ export function accessModeOf(mode: PermissionMode | undefined): AccessMode | und
 }
 
 function isSafeNoteWrite(tool: string, input: unknown): boolean {
-  if (ASK_ALWAYS_CAIRN.includes(tool)) return false;
+  if (ASK_ALWAYS_FOLIO.includes(tool)) return false;
   if (tool !== "batch") return true;
   const calls = (input as { calls?: unknown } | null)?.calls;
   if (!Array.isArray(calls) || calls.length === 0) return false;
   return calls.every((entry) => {
     const inner = (entry as { tool?: unknown } | null)?.tool;
-    return typeof inner === "string" && inner.length > 0 && inner !== "batch" && !ASK_ALWAYS_CAIRN.includes(inner);
+    return typeof inner === "string" && inner.length > 0 && inner !== "batch" && !ASK_ALWAYS_FOLIO.includes(inner);
   });
 }
 
@@ -56,8 +56,8 @@ function decideOtherTool(mode: AccessMode, kind: string): ToolDecision {
 
 export function decideTool(mode: AccessMode, name: string, input: unknown): ToolDecision {
   if (mode === "bypass") return "allow";
-  const cairn = cairnToolName(name);
-  if (cairn && CAIRN_READS.includes(cairn)) return "allow";
-  if (cairn) return decideNoteWrite(mode, cairn, input);
+  const folio = folioToolName(name);
+  if (folio && FOLIO_READS.includes(folio)) return "allow";
+  if (folio) return decideNoteWrite(mode, folio, input);
   return decideOtherTool(mode, kindOf(name));
 }

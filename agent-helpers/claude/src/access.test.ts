@@ -13,21 +13,28 @@ describe("access modes", () => {
     expect(accessModeOf("dontAsk")).toBeUndefined();
   });
 
-  test("cairn reads are allowed in every mode", () => {
+  test("folio reads are allowed in every mode", () => {
     for (const mode of ["auto", "manual", "accept_edits", "plan", "bypass"] as const) {
-      expect(decideTool(mode, "mcp__cairn__read_page", {})).toBe("allow");
+      expect(decideTool(mode, "mcp__folio__read_page", {})).toBe("allow");
     }
   });
 
-  test("cairn writes follow the mode", () => {
-    expect(decideTool("manual", "mcp__cairn__update_page", {})).toBe("ask");
-    expect(decideTool("accept_edits", "mcp__cairn__trash_node", {})).toBe("allow");
-    expect(decideTool("auto", "mcp__cairn__create_page", {})).toBe("allow");
+  test("folio writes follow the mode", () => {
+    expect(decideTool("manual", "mcp__folio__update_page", {})).toBe("ask");
+    expect(decideTool("accept_edits", "mcp__folio__trash_node", {})).toBe("allow");
+    expect(decideTool("auto", "mcp__folio__create_page", {})).toBe("allow");
+    expect(decideTool("plan", "mcp__folio__create_page", {})).toEqual({ deny: PLAN_REASON });
+    expect(decideTool("bypass", "mcp__folio__attach_file", {})).toBe("allow");
+    expect(decideTool("accept_edits", "mcp__folio__attach_file", {})).toBe("ask");
+    expect(decideTool("auto", "mcp__folio__batch", { calls: [{ tool: "create_folder" }, { tool: "trash_node" }] })).toBe("allow");
+    expect(decideTool("auto", "mcp__folio__batch", { calls: [{ tool: "attach_file" }] })).toBe("ask");
+  });
+
+  test("tools from an old cairn registration count as notes tools", () => {
+    expect(decideTool("auto", "mcp__cairn__read_page", {})).toBe("allow");
     expect(decideTool("plan", "mcp__cairn__create_page", {})).toEqual({ deny: PLAN_REASON });
-    expect(decideTool("bypass", "mcp__cairn__attach_file", {})).toBe("allow");
-    expect(decideTool("accept_edits", "mcp__cairn__attach_file", {})).toBe("ask");
-    expect(decideTool("auto", "mcp__cairn__batch", { calls: [{ tool: "create_folder" }, { tool: "trash_node" }] })).toBe("allow");
-    expect(decideTool("auto", "mcp__cairn__batch", { calls: [{ tool: "attach_file" }] })).toBe("ask");
+    expect(decideTool("auto", "mcp__portfolio__read_page", {})).toBe("ask");
+    expect(decideTool("auto", "mcp__xcairn__read_page", {})).toBe("ask");
   });
 
   test("other tools follow the mode", () => {

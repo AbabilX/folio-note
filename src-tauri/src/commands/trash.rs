@@ -1,12 +1,12 @@
 use super::{Db, lock};
-use cairn_store::Node;
+use folio_store::Node;
 use tauri::State;
 
 const DAY_MILLIS: i64 = 24 * 60 * 60 * 1000;
 const KEEP_TRASH_DAYS: i64 = 30;
 
 pub fn trash_cutoff() -> i64 {
-    cairn_store::now_millis() - KEEP_TRASH_DAYS * DAY_MILLIS
+    folio_store::now_millis() - KEEP_TRASH_DAYS * DAY_MILLIS
 }
 
 #[tauri::command]

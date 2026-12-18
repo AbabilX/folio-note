@@ -47,7 +47,7 @@ export const useAgentPrefsStore = create<AgentPrefsState>()(
       setAccessMode: (accessMode) => set({ accessMode }),
     }),
     {
-      name: "cairn-agent-prefs",
+      name: "folio-agent-prefs",
       merge: (saved, current) => {
         const stored = (saved ?? {}) as Record<string, unknown>;
         return {

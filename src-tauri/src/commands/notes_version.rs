@@ -25,13 +25,13 @@ pub fn notes_version(probe: State<VersionProbe>) -> Result<i64, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cairn_store::Store;
+    use folio_store::Store;
     use std::path::PathBuf;
 
     fn temp_db(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("cairn-notes-version-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("folio-notes-version-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        dir.join("cairn.db")
+        dir.join("folio.db")
     }
 
     fn first_space_id(store: &Store) -> i64 {

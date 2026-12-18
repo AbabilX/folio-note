@@ -26,15 +26,15 @@ function quoted(path: string) {
 }
 
 function serversJson(path: string) {
-  return JSON.stringify({ mcpServers: { cairn: { command: path, args: [] } } }, null, 2);
+  return JSON.stringify({ mcpServers: { folio: { command: path, args: [] } } }, null, 2);
 }
 
 export function connectInstructions(agent: AgentId, path: string): ConnectInstructions {
   switch (agent) {
     case "claude":
-      return { where: "Run this in Terminal.", text: `claude mcp add cairn -- ${quoted(path)}` };
+      return { where: "Run this in Terminal.", text: `claude mcp add folio -- ${quoted(path)}` };
     case "codex":
-      return { where: "Run this in Terminal.", text: `codex mcp add cairn -- ${quoted(path)}` };
+      return { where: "Run this in Terminal.", text: `codex mcp add folio -- ${quoted(path)}` };
     case "gemini":
       return { where: "Add this to ~/.gemini/settings.json.", text: serversJson(path) };
     case "cursor":

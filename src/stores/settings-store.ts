@@ -13,7 +13,7 @@ export const useSettingsStore = create<SettingsState>()(
       update: (key, value) => set({ [key]: value } as Partial<Settings>),
     }),
     {
-      name: "cairn-settings",
+      name: "folio-settings",
       version: 1,
       partialize: ({ update: _update, ...settings }) => settings,
       merge: (stored, current) => ({ ...current, ...cleanSettings(stored) }),

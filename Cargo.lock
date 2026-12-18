@@ -394,86 +394,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cairn"
-version = "0.1.0"
-dependencies = [
- "cairn-agent",
- "cairn-agent-protocol",
- "cairn-store",
- "objc2-app-kit",
- "rusqlite",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
-]
-
-[[package]]
-name = "cairn-agent"
-version = "0.1.0"
-dependencies = [
- "cairn-agent-acp",
- "cairn-agent-protocol",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cairn-agent-acp"
-version = "0.1.0"
-dependencies = [
- "cairn-agent-protocol",
- "serde_json",
-]
-
-[[package]]
-name = "cairn-agent-protocol"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cairn-markdown"
-version = "0.1.0"
-dependencies = [
- "pulldown-cmark",
- "serde_json",
-]
-
-[[package]]
-name = "cairn-mcp"
-version = "0.1.0"
-dependencies = [
- "cairn-markdown",
- "cairn-store",
- "pulldown-cmark",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cairn-mcp-load"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "cairn-store"
-version = "0.1.0"
-dependencies = [
- "rusqlite",
- "serde",
- "sha2 0.10.9",
-]
-
-[[package]]
 name = "cairo-rs"
 version = "0.18.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1179,6 +1099,86 @@ name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
+name = "folio-agent"
+version = "0.1.0"
+dependencies = [
+ "folio-agent-acp",
+ "folio-agent-protocol",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "folio-agent-acp"
+version = "0.1.0"
+dependencies = [
+ "folio-agent-protocol",
+ "serde_json",
+]
+
+[[package]]
+name = "folio-agent-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "folio-markdown"
+version = "0.1.0"
+dependencies = [
+ "pulldown-cmark",
+ "serde_json",
+]
+
+[[package]]
+name = "folio-mcp"
+version = "0.1.0"
+dependencies = [
+ "folio-markdown",
+ "folio-store",
+ "pulldown-cmark",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "folio-mcp-load"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "folio-note"
+version = "0.1.0"
+dependencies = [
+ "folio-agent",
+ "folio-agent-protocol",
+ "folio-store",
+ "objc2-app-kit",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+]
+
+[[package]]
+name = "folio-store"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "serde",
+ "sha2 0.10.9",
+]
 
 [[package]]
 name = "foreign-types"

@@ -12,7 +12,7 @@ export function readCommands(onCommand: (command: HelperCommand) => void, onClos
     try {
       onCommand(JSON.parse(line) as HelperCommand);
     } catch (error) {
-      process.stderr.write(`cairn-claude: bad command: ${String(error)}\n`);
+      process.stderr.write(`folio-claude: bad command: ${String(error)}\n`);
     }
   });
   lines.on("close", onClose);

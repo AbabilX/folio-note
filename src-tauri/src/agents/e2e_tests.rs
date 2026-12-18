@@ -1,5 +1,5 @@
-use cairn_agent::{SessionRequest, start_session};
-use cairn_agent_protocol::{AccessMode, Agent, AgentEvent, SharedAccess};
+use folio_agent::{SessionRequest, start_session};
+use folio_agent_protocol::{AccessMode, Agent, AgentEvent, SharedAccess};
 use std::path::PathBuf;
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
@@ -14,14 +14,14 @@ struct Run {
 }
 
 fn start(agent_id: &str, mode: AccessMode) -> Result<Run, String> {
-    let root = std::env::temp_dir().join(format!("cairn-e2e-{agent_id}-{mode:?}-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("folio-e2e-{agent_id}-{mode:?}-{}", std::process::id()));
     let data_dir = root.join("data");
     std::fs::create_dir_all(data_dir.join("files")).unwrap();
-    cairn_store::Store::open(&data_dir.join("cairn.db")).unwrap();
+    folio_store::Store::open(&data_dir.join("folio.db")).unwrap();
     let request = SessionRequest {
         agent_id: agent_id.into(),
         data_dir: data_dir.clone(),
-        work_dir: cairn_agent::private_dir(&root.join("work")).unwrap(),
+        work_dir: folio_agent::private_dir(&root.join("work")).unwrap(),
         mcp_path: super::mcp_path::resolve()?,
         secrets_dir: root.join("secrets"),
         resume: None,
@@ -50,7 +50,7 @@ impl Run {
     }
 
     fn page_made(&self) -> bool {
-        let store = cairn_store::Store::open(&self.data_dir.join("cairn.db")).unwrap();
+        let store = folio_store::Store::open(&self.data_dir.join("folio.db")).unwrap();
         let space = store.list_spaces().unwrap()[0].id;
         store.list_nodes(space).unwrap().into_iter().any(|node| node.title == "Agent panel test")
     }
@@ -64,8 +64,8 @@ impl Drop for Run {
 }
 
 #[test]
-#[ignore = "runs the real Claude Code through the helper; cargo test -p cairn e2e -- --ignored"]
-fn claude_creates_a_page_through_cairn_mcp() {
+#[ignore = "runs the real Claude Code through the helper; cargo test -p folio-note e2e -- --ignored"]
+fn claude_creates_a_page_through_folio_mcp() {
     let run = start("claude", AccessMode::AcceptEdits).unwrap();
     let haiku = run.agent.session().option("model").and_then(|option| option.values.iter().find(|value| value.id.contains("haiku")).cloned());
     if let Some(haiku) = haiku {

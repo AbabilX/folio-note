@@ -1,8 +1,10 @@
 mod agents;
 mod commands;
+mod old_data;
 mod window_buttons;
 
 use commands::{Db, FilesDir, app_info, attachments, export, nodes, notes_version, pages, spaces, trash, versions, web_link};
+use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
 use tauri_plugin_autostart::MacosLauncher;
@@ -14,12 +16,13 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
+            old_data::bring_over_old_notes(&dir)?;
             let files_dir = dir.join("files");
             std::fs::create_dir_all(&files_dir)?;
-            let store = cairn_store::Store::open(&dir.join("cairn.db"))?;
+            let store = folio_store::Store::open(&dir.join(DATABASE_FILE))?;
             store.purge_trash(trash::trash_cutoff())?;
             app.manage(Db(Mutex::new(store)));
-            app.manage(notes_version::open_probe(&dir.join("cairn.db"))?);
+            app.manage(notes_version::open_probe(&dir.join(DATABASE_FILE))?);
             app.manage(FilesDir(files_dir));
             app.manage(agents::sessions::AgentSessions::default());
             Ok(())
@@ -56,7 +59,7 @@ pub fn run() {
             export::export_save,
             web_link::open_web_link,
             app_info::data_dir,
-            agents::mcp_path::cairn_mcp_path,
+            agents::mcp_path::folio_mcp_path,
             agents::commands_setup::list_agents,
             agents::commands_setup::save_agent_secret,
             agents::commands_setup::clear_agent_secret,

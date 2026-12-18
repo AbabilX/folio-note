@@ -13,7 +13,7 @@ export type SessionInfo = {
   access_mode: AccessMode;
 };
 export type ToolStatus = "pending" | "running" | "completed" | "failed" | "declined";
-export type ToolCard = { id: string; title: string; kind: string; status: ToolStatus; input?: unknown; output?: string; cairn_tool?: string };
+export type ToolCard = { id: string; title: string; kind: string; status: ToolStatus; input?: unknown; output?: string; folio_tool?: string };
 export type PermissionKind = "allow_once" | "allow_always" | "reject_once" | "reject_always";
 export type PermissionOption = { id: string; name: string; kind: PermissionKind };
 export type TurnStatus = "completed" | "cancelled" | "failed" | "refused" | "max_tokens";

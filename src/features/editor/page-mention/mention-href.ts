@@ -1,7 +1,8 @@
-const PAGE_LINK_PATTERN = /^cairn:\/\/page\/([1-9]\d*)$/;
+const PAGE_LINK_PATTERN = /^(?:folio|cairn):\/\/page\/([1-9]\d*)$/;
+const OLD_AND_NEW_SCHEMES = ["folio:", "cairn:"];
 
 export function mentionHref(pageId: number): string {
-  return `cairn://page/${pageId}`;
+  return `folio://page/${pageId}`;
 }
 
 export function pageIdFromMentionHref(href: string): number | null {
@@ -11,6 +12,7 @@ export function pageIdFromMentionHref(href: string): number | null {
   return Number.isSafeInteger(pageId) ? pageId : null;
 }
 
-export function isCairnHref(href: string): boolean {
-  return href.trim().toLowerCase().startsWith("cairn:");
+export function isFolioHref(href: string): boolean {
+  const lower = href.trim().toLowerCase();
+  return OLD_AND_NEW_SCHEMES.some((scheme) => lower.startsWith(scheme));
 }

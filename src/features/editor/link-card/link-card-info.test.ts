@@ -34,7 +34,7 @@ describe("linkCardInfo", () => {
       "JavaScript:alert(1)",
       "data:text/html,hi",
       "file:///etc/passwd",
-      "cairn://page/4",
+      "folio://page/4",
       "mailto:a@b.c",
       "ftp://example.com",
       "not a url",

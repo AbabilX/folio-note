@@ -77,7 +77,7 @@ function parseOutputTarget(tool: ToolCard): { kind?: NodeKind; id?: number; titl
 }
 
 function parseTool(tool: ToolCard, titleOf: (id: number) => string | undefined): ParsedTool | null {
-  const name = tool.cairn_tool;
+  const name = tool.folio_tool;
   if (!name || tool.status !== "completed") return null;
   const fields = fieldsOf(tool.input);
   const parsed = parseOutputTarget(tool);
@@ -148,7 +148,7 @@ export function collectTurnChanges(
       if (editedPages.has(change.nodeId)) continue;
       editedPages.add(change.nodeId);
     }
-    rawSteps.push({ nodeId: change.nodeId, kind: change.kind, action: change.action, tool: part.tool.cairn_tool ?? "" });
+    rawSteps.push({ nodeId: change.nodeId, kind: change.kind, action: change.action, tool: part.tool.folio_tool ?? "" });
   }
 
   const items = [...byNode.values()];

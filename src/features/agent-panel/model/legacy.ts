@@ -21,13 +21,20 @@ function oldTool(part: Loose): ToolCard {
     status: part.isError ? "failed" : "completed",
     input: parseInput(part.input),
     output: String(part.output ?? ""),
-    cairn_tool: name,
+    folio_tool: name,
   };
+}
+
+function renamedTool(tool: Loose): ToolCard {
+  const { cairn_tool: oldName, ...rest } = tool;
+  if (typeof oldName === "string" && rest.folio_tool === undefined) rest.folio_tool = oldName;
+  return rest as unknown as ToolCard;
 }
 
 function normalizePart(part: Loose, index: number): ReplyPart {
   if (part.type === "text" && typeof part.itemId !== "string") return { type: "text", itemId: String(index), text: String(part.text ?? "") };
   if (part.type === "tool" && !part.tool) return { type: "tool", tool: oldTool(part) };
+  if (part.type === "tool") return { ...part, tool: renamedTool(part.tool as Loose) } as unknown as ReplyPart;
   return part as unknown as ReplyPart;
 }
 

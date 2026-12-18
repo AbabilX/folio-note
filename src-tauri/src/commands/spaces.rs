@@ -1,5 +1,5 @@
 use super::{Db, lock};
-use cairn_store::{Space, SpaceTheme};
+use folio_store::{Space, SpaceTheme};
 use tauri::State;
 
 #[tauri::command]

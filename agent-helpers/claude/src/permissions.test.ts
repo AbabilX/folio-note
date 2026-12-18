@@ -10,27 +10,27 @@ const signal = new AbortController().signal;
 const hookInput = (tool: string, input: unknown = {}) => ({ hook_event_name: "PreToolUse", tool_name: tool, tool_input: input, tool_use_id: "h" }) as never;
 
 describe("permissions follow the access mode", () => {
-  test("plan mode denies cairn writes in the hook and in canUseTool", async () => {
+  test("plan mode denies folio writes in the hook and in canUseTool", async () => {
     lines.length = 0;
     state.accessMode = "plan";
-    const hook = await writeGuard(hookInput("mcp__cairn__batch"), "h1", { signal });
+    const hook = await writeGuard(hookInput("mcp__folio__batch"), "h1", { signal });
     expect((hook as any).hookSpecificOutput.permissionDecision).toBe("deny");
-    const read = await writeGuard(hookInput("mcp__cairn__read_page"), "h2", { signal });
+    const read = await writeGuard(hookInput("mcp__folio__read_page"), "h2", { signal });
     expect((read as any).hookSpecificOutput.permissionDecision).toBe("allow");
-    const result = await canUseTool("mcp__cairn__edit_lines", {}, { signal, toolUseID: "t1" } as never);
+    const result = await canUseTool("mcp__folio__edit_lines", {}, { signal, toolUseID: "t1" } as never);
     expect(result).toEqual({ behavior: "deny", message: PLAN_REASON });
     expect(events().filter((event) => event.type === "permission_auto_denied").length).toBe(2);
   });
 
-  test("accept edits and auto let cairn writes through the hook", async () => {
+  test("accept edits and auto let folio writes through the hook", async () => {
     state.accessMode = "accept_edits";
-    const hook = await writeGuard(hookInput("mcp__cairn__trash_node", { node_id: 1 }), "h3", { signal });
+    const hook = await writeGuard(hookInput("mcp__folio__trash_node", { node_id: 1 }), "h3", { signal });
     expect((hook as any).hookSpecificOutput.permissionDecision).toBe("allow");
     state.accessMode = "auto";
-    const allowed = await canUseTool("mcp__cairn__create_folder", { title: "Work" }, { signal, toolUseID: "t4" } as never);
+    const allowed = await canUseTool("mcp__folio__create_folder", { title: "Work" }, { signal, toolUseID: "t4" } as never);
     expect(allowed).toEqual({ behavior: "allow", updatedInput: { title: "Work" } });
     state.accessMode = "manual";
-    expect(await writeGuard(hookInput("mcp__cairn__trash_node"), "h4", { signal }) as unknown).toEqual({});
+    expect(await writeGuard(hookInput("mcp__folio__trash_node"), "h4", { signal }) as unknown).toEqual({});
   });
 
   test("auto blocks commands without asking", async () => {

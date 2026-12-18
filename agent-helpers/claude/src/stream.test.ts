@@ -9,9 +9,9 @@ describe("stream", () => {
     readMessage({ type: "stream_event", event: { type: "message_start", message: { id: "m1" } } } as never);
     const delta = readMessage({ type: "stream_event", event: { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Hi" } } } as never);
     expect(delta).toEqual([{ type: "message_delta", item_id: "m1:0", text: "Hi" }]);
-    const assistant = readMessage({ type: "assistant", message: { id: "m1", content: [{ type: "text", text: "Hi" }, { type: "tool_use", id: "t1", name: "mcp__cairn__read_page", input: { id: 3 } }] } } as never);
+    const assistant = readMessage({ type: "assistant", message: { id: "m1", content: [{ type: "text", text: "Hi" }, { type: "tool_use", id: "t1", name: "mcp__folio__read_page", input: { id: 3 } }] } } as never);
     expect(assistant.map((event) => event.type)).toEqual(["tool"]);
-    expect((assistant[0] as any).tool).toMatchObject({ kind: "read", cairn_tool: "read_page", status: "running" });
+    expect((assistant[0] as any).tool).toMatchObject({ kind: "read", folio_tool: "read_page", status: "running" });
     const result = readMessage({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t1", content: [{ type: "text", text: "body" }] }] } } as never);
     expect((result[0] as any).tool).toMatchObject({ status: "completed", output: "body" });
     const end = readMessage({ type: "result", subtype: "success", usage: { input_tokens: 4, output_tokens: 2 }, total_cost_usd: 0.01 } as never);

@@ -1,0 +1,15 @@
+use crate::process::LaunchSpec;
+use folio_agent_protocol::{McpServer, SharedAccess};
+
+#[derive(Clone, Debug, Default)]
+pub struct AcpConfig {
+    pub agent_id: String,
+    pub name: String,
+    pub launch: LaunchSpec,
+    pub auth_method: Option<String>,
+    pub setup_hint: String,
+    pub mcp_servers: Vec<McpServer>,
+    pub system_prompt: String,
+    pub resume: Option<String>,
+    pub access: SharedAccess,
+}

@@ -1,5 +1,5 @@
 use super::{Db, lock};
-use cairn_store::Page;
+use folio_store::Page;
 use tauri::State;
 
 #[tauri::command]

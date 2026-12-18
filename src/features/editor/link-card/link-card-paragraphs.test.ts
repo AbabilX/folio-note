@@ -3,7 +3,7 @@ import { getSchema, type JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { findLinkCardParagraphs, selectionTouches } from "./link-card-paragraphs";
 
-const schema = getSchema([StarterKit.configure({ link: { protocols: ["cairn"] } })]);
+const schema = getSchema([StarterKit.configure({ link: { protocols: ["folio"] } })]);
 
 function link(text: string, href: string, extra: JSONContent["marks"] = []): JSONContent {
   return { type: "text", text, marks: [...extra, { type: "link", attrs: { href } }] };
@@ -46,7 +46,7 @@ describe("findLinkCardParagraphs", () => {
   });
 
   test("unsafe and page links never become cards", () => {
-    const doc = docOf(paragraph(link("x", "javascript:alert(1)")), paragraph(link("Plan", "cairn://page/4")));
+    const doc = docOf(paragraph(link("x", "javascript:alert(1)")), paragraph(link("Plan", "folio://page/4")));
     expect(findLinkCardParagraphs(doc)).toEqual([]);
   });
 

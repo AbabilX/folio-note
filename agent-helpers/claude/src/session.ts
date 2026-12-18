@@ -20,7 +20,7 @@ export function queryOptions(start: HelperStart, resume: string | null): Options
     allowDangerouslySkipPermissions: true,
     includePartialMessages: true,
     canUseTool,
-    hooks: { PreToolUse: [{ matcher: "mcp__cairn__.*", hooks: [writeGuard] }] },
+    hooks: { PreToolUse: [{ matcher: "mcp__(folio|cairn)__.*", hooks: [writeGuard] }] },
     settingSources: ["user", "project", "local"],
     systemPrompt: { type: "preset", preset: "claude_code", append: start.system_prompt },
     mcpServers,

@@ -15,8 +15,8 @@ Folio Note is an offline, Notion-like note app with Arc-style spaces. People wri
 
 Goal: an agent the user already runs (Claude Code, Codex, Cursor, any MCP client) can read and write Folio Note quickly, in Folio Note's own format. Folio Note does not ship its own agent for this.
 
-- The MCP server is a small binary shipped with the app (`cairn-mcp`, stdio). It opens the same `cairn.db` and `files/` folder the app uses.
-- The app has a "Connect an agent" screen. It shows the one command to run, for example `claude mcp add cairn -- <path>/cairn-mcp`, and a Copy button.
+- The MCP server is a small binary shipped with the app (`folio-mcp`, stdio). It opens the same `folio.db` and `files/` folder the app uses.
+- The app has a "Connect an agent" screen. It shows the one command to run, for example `claude mcp add folio -- <path>/folio-mcp`, and a Copy button.
 - Tools:
   - `list_spaces`, `list_tree(space)`, `search(query)` (titles and text)
   - `read_page(id)`, which returns markdown

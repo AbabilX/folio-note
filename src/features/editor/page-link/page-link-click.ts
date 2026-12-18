@@ -1,6 +1,6 @@
 import { Extension } from "@tiptap/react";
 import { Plugin } from "@tiptap/pm/state";
-import { isCairnHref, pageIdFromMentionHref } from "../page-mention/mention-href";
+import { isFolioHref, pageIdFromMentionHref } from "../page-mention/mention-href";
 import { openMentionedPage } from "../page-mention/open-mentioned-page";
 import { openExternalLink } from "../link-card/open-external-link";
 
@@ -8,10 +8,10 @@ function mentionChipAt(target: EventTarget | null): HTMLElement | null {
   return (target as HTMLElement | null)?.closest?.<HTMLElement>("[data-mention-page-id]") ?? null;
 }
 
-function cairnLinkAt(target: EventTarget | null): string | null {
+function folioLinkAt(target: EventTarget | null): string | null {
   const link = (target as HTMLElement | null)?.closest?.("a[href]");
   const href = link?.getAttribute("href") ?? "";
-  return isCairnHref(href) ? href : null;
+  return isFolioHref(href) ? href : null;
 }
 
 function openFromChip(event: MouseEvent): boolean {
@@ -23,7 +23,7 @@ function openFromChip(event: MouseEvent): boolean {
 }
 
 function openFromLink(event: MouseEvent): boolean {
-  const href = cairnLinkAt(event.target);
+  const href = folioLinkAt(event.target);
   if (href === null) return false;
   event.preventDefault();
   const pageId = pageIdFromMentionHref(href);

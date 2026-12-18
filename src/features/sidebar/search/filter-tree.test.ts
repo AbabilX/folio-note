@@ -4,7 +4,7 @@ import { visibleIds } from "./filter-tree";
 
 const nodes = [
   makeNode(1, null, 0, { title: "Projects", kind: "folder" }),
-  makeNode(2, 1, 0, { title: "Cairn roadmap" }),
+  makeNode(2, 1, 0, { title: "Folio roadmap" }),
   makeNode(3, 2, 0, { title: "বাংলা নোট" }),
   makeNode(4, null, 1, { title: "Recipes" }),
 ];

@@ -25,7 +25,7 @@ describe("normalizeMessages", () => {
       end: { status: "cancelled", seconds: 5, steps: 1 },
       parts: [
         { type: "text", itemId: "0", text: "Hello" },
-        { type: "tool", tool: { id: "t", title: "read page", status: "completed", input: { page_id: 3 }, output: "x", cairn_tool: "read_page" } },
+        { type: "tool", tool: { id: "t", title: "read page", status: "completed", input: { page_id: 3 }, output: "x", folio_tool: "read_page" } },
         { type: "tool", tool: { status: "failed" } },
       ],
     });
@@ -35,6 +35,13 @@ describe("normalizeMessages", () => {
     const reply = { role: "agent", id: "a", running: true, parts: [{ type: "text", itemId: "x", text: "Hi" }] };
     const [result] = normalizeMessages([reply]);
     expect(result).toMatchObject({ running: false, parts: [{ itemId: "x" }] });
+  });
+
+  test("a tool saved with the old cairn_tool field gets folio_tool", () => {
+    const tool = { id: "t", title: "read page", kind: "read", status: "completed", cairn_tool: "read_page" };
+    const [reply] = normalizeMessages([{ role: "agent", id: "a", parts: [{ type: "tool", tool }] }]);
+    expect(reply).toMatchObject({ parts: [{ type: "tool", tool: { folio_tool: "read_page" } }] });
+    expect(JSON.stringify(reply)).not.toContain("cairn_tool");
   });
 
   test("anything that is not a list gives no messages", () => {

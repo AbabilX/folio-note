@@ -1,5 +1,5 @@
 use super::{Db, lock};
-use cairn_store::{Node, Page, PageVersion, PageVersionBody};
+use folio_store::{Node, Page, PageVersion, PageVersionBody};
 use tauri::State;
 
 #[tauri::command]

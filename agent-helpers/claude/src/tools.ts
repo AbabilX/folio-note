@@ -1,10 +1,11 @@
 import type { ToolCard, ToolStatus } from "./types";
 
-const CAIRN_PREFIX = "mcp__cairn__";
-const CAIRN_READ_TOOLS = ["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"];
+const NOTES_PREFIXES = ["mcp__folio__", "mcp__cairn__"];
+const FOLIO_READ_TOOLS = ["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"];
 
-export function cairnToolName(name: string): string | undefined {
-  return name.startsWith(CAIRN_PREFIX) ? name.slice(CAIRN_PREFIX.length) : undefined;
+export function folioToolName(name: string): string | undefined {
+  const prefix = NOTES_PREFIXES.find((start) => name.startsWith(start));
+  return prefix ? name.slice(prefix.length) : undefined;
 }
 
 export function kindOf(name: string): string {
@@ -13,19 +14,19 @@ export function kindOf(name: string): string {
   if (["Grep", "Glob", "ToolSearch"].includes(name)) return "search";
   if (["Bash", "PowerShell"].includes(name)) return "execute";
   if (["WebFetch", "WebSearch"].includes(name)) return "fetch";
-  const cairn = cairnToolName(name);
-  if (cairn) {
-    if (CAIRN_READ_TOOLS.includes(cairn)) return "read";
-    if (cairn === "trash_node") return "delete";
-    if (cairn === "move_node") return "move";
+  const folio = folioToolName(name);
+  if (folio) {
+    if (FOLIO_READ_TOOLS.includes(folio)) return "read";
+    if (folio === "trash_node") return "delete";
+    if (folio === "move_node") return "move";
     return "edit";
   }
   return "other";
 }
 
 export function titleOf(name: string, input: any): string {
-  const cairn = cairnToolName(name);
-  if (cairn) return cairn.replace(/_/g, " ");
+  const folio = folioToolName(name);
+  if (folio) return folio.replace(/_/g, " ");
   if (name === "Bash") return String(input?.command ?? "Run a command");
   if (input?.file_path) return `${name} ${input.file_path}`;
   return name.replace(/^mcp__/, "").replace(/__/g, ": ");
@@ -34,8 +35,8 @@ export function titleOf(name: string, input: any): string {
 export function toolCard(id: string, name: string, input: unknown, status: ToolStatus, output = ""): ToolCard {
   const card: ToolCard = { id, title: titleOf(name, input), kind: kindOf(name), status, input };
   if (output) card.output = output.length > 20000 ? output.slice(0, 20000) + "…" : output;
-  const cairn = cairnToolName(name);
-  if (cairn) card.cairn_tool = cairn;
+  const folio = folioToolName(name);
+  if (folio) card.folio_tool = folio;
   return card;
 }
 

@@ -5,7 +5,7 @@ You are working on **Folio Note**, an offline Notion-like note app ("Cursor, but
 ## Read first
 - `CONTRACT.md`: especially the **"Agents"** section, which lists the exact Tauri commands, their arguments and the event JSON.
 - `ROADMAP.md` and `README.md` (it covers building the Claude helper).
-- Backend: `src-tauri/src/agents/`, `crates/cairn-agent`, `crates/cairn-agent-acp`, `crates/cairn-agent-protocol`, `agent-helpers/claude/`.
+- Backend: `src-tauri/src/agents/`, `crates/folio-agent`, `crates/folio-agent-acp`, `crates/folio-agent-protocol`, `agent-helpers/claude/`.
 - Panel UI: `src/features/agent-panel/**`, `src/stores/agent-store.ts`, `src/stores/agent-prefs-store.ts`.
 - Run `git status` first. A previous run was stopped mid-way and may have left half-edited, uncommitted files in `src/features/agent-panel/`. Check them, then keep or revert them.
 
@@ -33,7 +33,7 @@ Change:
 5. **Events:**
    - Text deltas.
    - A collapsible "Thinking…" row.
-   - Tool cards: status, input/output on expand, and the changed lines for cairn edit tools.
+   - Tool cards: status, input/output on expand, and the changed lines for folio edit tools.
    - Plan and usage, if the agent sends them.
    - Errors.
    - Turn end with duration and step count.
@@ -52,7 +52,7 @@ Change:
 
 ## Verify before each commit
 - `cargo test --workspace`
-- `cargo build -p cairn` (zero warnings)
+- `cargo build -p folio-note` (zero warnings)
 - `bunx tsc --noEmit`
 - `bun test src`
 - `bun run build`
@@ -67,4 +67,4 @@ Open `target/debug/bundle/macos/Folio Note.app` and ask Claude in the panel a **
 
 ## After the panel works (if time allows)
 - Icon gallery for pages, folders and files: right-click → "Change icon". It is a Hugeicons set with colors, stored as `hi:<IconName>:<color>` and validated against a fixed list.
-- Ship `cairn-mcp`, Bun and the Claude helper inside the app bundle (see the README notes).
+- Ship `folio-mcp`, Bun and the Claude helper inside the app bundle (see the README notes).

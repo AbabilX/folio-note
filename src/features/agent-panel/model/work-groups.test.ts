@@ -3,31 +3,31 @@ import type { ToolCard } from "./agent-types";
 import type { ReplyPart } from "./types";
 import { exploredSummary, groupReplyParts } from "./work-groups";
 
-function toolPart(id: string, cairn_tool: string, status: ToolCard["status"] = "completed", kind = "read"): ReplyPart {
-  return { type: "tool", tool: { id, title: cairn_tool, kind, status, cairn_tool } };
+function toolPart(id: string, folio_tool: string, status: ToolCard["status"] = "completed", kind = "read"): ReplyPart {
+  return { type: "tool", tool: { id, title: folio_tool, kind, status, folio_tool } };
 }
 
 describe("exploredSummary", () => {
   test("counts pages, files, searches, and spaces cleanly", () => {
     expect(
       exploredSummary([
-        { id: "1", title: "read", kind: "read", status: "completed", cairn_tool: "read_page" },
-        { id: "2", title: "read", kind: "read", status: "completed", cairn_tool: "read_page" },
-        { id: "3", title: "search", kind: "search", status: "completed", cairn_tool: "search" },
+        { id: "1", title: "read", kind: "read", status: "completed", folio_tool: "read_page" },
+        { id: "2", title: "read", kind: "read", status: "completed", folio_tool: "read_page" },
+        { id: "3", title: "search", kind: "search", status: "completed", folio_tool: "search" },
       ]),
     ).toBe("Explored 2 pages, 1 search");
     expect(
       exploredSummary([
-        { id: "1", title: "list", kind: "read", status: "completed", cairn_tool: "list_spaces" },
-        { id: "2", title: "tree", kind: "read", status: "completed", cairn_tool: "list_tree" },
-        { id: "3", title: "trash", kind: "read", status: "completed", cairn_tool: "list_trash" },
+        { id: "1", title: "list", kind: "read", status: "completed", folio_tool: "list_spaces" },
+        { id: "2", title: "tree", kind: "read", status: "completed", folio_tool: "list_tree" },
+        { id: "3", title: "trash", kind: "read", status: "completed", folio_tool: "list_trash" },
       ]),
     ).toBe("Explored 3 lists");
   });
 
   test("handles running state with present participle", () => {
     expect(
-      exploredSummary([{ id: "1", title: "read", kind: "read", status: "running", cairn_tool: "read_page" }]),
+      exploredSummary([{ id: "1", title: "read", kind: "read", status: "running", folio_tool: "read_page" }]),
     ).toBe("Exploring 1 page…");
   });
 });

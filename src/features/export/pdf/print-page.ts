@@ -2,7 +2,7 @@ import type { Editor } from "@tiptap/react";
 import { fillAttachments } from "./print-attachments";
 import "./print.css";
 
-const PRINT_ROOT_ID = "cairn-print-root";
+const PRINT_ROOT_ID = "folio-print-root";
 
 let restoreTitle: string | null = null;
 

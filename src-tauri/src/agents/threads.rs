@@ -1,4 +1,4 @@
-use cairn_agent_protocol::AccessMode;
+use folio_agent_protocol::AccessMode;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -42,7 +42,7 @@ pub fn save(dir: &Path, thread: &AgentThread) -> Result<(), String> {
     if text.len() > MAX_THREAD_BYTES {
         return Err("This thread is too long to save. Start a new thread.".into());
     }
-    cairn_agent::private_dir(dir)?;
+    folio_agent::private_dir(dir)?;
     let file = thread_file(dir, &thread.id)?;
     let partial = file.with_extension("json.partial");
     std::fs::write(&partial, text).map_err(|error| error.to_string())?;
@@ -100,7 +100,7 @@ mod tests {
     }
 
     fn temp_dir(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("cairn-threads-{name}-{}", std::process::id()))
+        std::env::temp_dir().join(format!("folio-threads-{name}-{}", std::process::id()))
     }
 
     #[test]
@@ -143,6 +143,6 @@ mod tests {
 
     #[test]
     fn missing_folder_lists_nothing() {
-        assert!(list(Path::new("/nonexistent/cairn-threads")).is_empty());
+        assert!(list(Path::new("/nonexistent/folio-threads")).is_empty());
     }
 }

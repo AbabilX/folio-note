@@ -4,8 +4,8 @@ import { inlineRuns } from "./inline-runs";
 import { paragraphStyle } from "./paragraph-style";
 import type { BlockContext, DocxBlock } from "./docx-types";
 
-export const BULLET_LIST = "cairn-bullets";
-export const ORDERED_LIST = "cairn-numbers";
+export const BULLET_LIST = "folio-bullets";
+export const ORDERED_LIST = "folio-numbers";
 
 interface ListKind {
   type: string;

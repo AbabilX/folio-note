@@ -5,7 +5,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { keyTransaction, textInputTransaction } from "./mention-keys-plugin";
 import { mentionViewPlugin } from "./mention-view-plugin";
 
-const schema = getSchema([StarterKit.configure({ link: { protocols: ["cairn"], autolink: true } })]);
+const schema = getSchema([StarterKit.configure({ link: { protocols: ["folio"], autolink: true } })]);
 const MENTION_FROM = 5;
 const MENTION_TO = 9;
 
@@ -17,7 +17,7 @@ function stateWithCursor(position: number) {
         type: "paragraph",
         content: [
           { type: "text", text: "See " },
-          { type: "text", text: "Plan", marks: [{ type: "link", attrs: { href: "cairn://page/5" } }] },
+          { type: "text", text: "Plan", marks: [{ type: "link", attrs: { href: "folio://page/5" } }] },
           { type: "text", text: " ok" },
         ],
       },

@@ -22,7 +22,7 @@ export const SECTIONS: SectionInfo[] = [
   { id: "agents", name: "Agents", words: "mcp claude code gemini codex cursor ai model openrouter deepseek" },
   { id: "data", name: "Data", words: "storage folder path files database offline" },
   { id: "shortcuts", name: "Keyboard shortcuts", words: "keys shortcut command" },
-  { id: "about", name: "About", words: "version open source folio note cairn" },
+  { id: "about", name: "About", words: "version open source folio note folio" },
 ];
 
 export function filterSections(sections: SectionInfo[], query: string) {

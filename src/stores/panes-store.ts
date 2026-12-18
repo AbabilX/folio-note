@@ -95,6 +95,6 @@ export const usePanesStore = create<PanesState>()(
       resetRatio: () => set({ ratio: DEFAULT_RATIO }),
       setFocused: (focused) => set({ focused }),
     }),
-    { name: "cairn-panes", partialize: (state) => ({ ratio: state.ratio }) },
+    { name: "folio-panes", partialize: (state) => ({ ratio: state.ratio }) },
   ),
 );

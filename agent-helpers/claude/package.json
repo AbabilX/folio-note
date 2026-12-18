@@ -1,10 +1,10 @@
 {
-  "name": "cairn-claude-helper",
+  "name": "folio-claude-helper",
   "private": true,
   "type": "module",
   "description": "Folio Note's Claude Code helper: drives the user's installed Claude Code through the Claude Agent SDK and speaks Folio Note's agent events over stdio.",
   "scripts": {
-    "build": "bun build src/main.ts --target=node --minify --outfile dist/cairn-claude.mjs",
+    "build": "bun build src/main.ts --target=node --minify --outfile dist/folio-claude.mjs",
     "typecheck": "tsc -p .",
     "test": "bun test src"
   },

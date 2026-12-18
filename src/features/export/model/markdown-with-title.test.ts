@@ -6,5 +6,5 @@ test("puts the title as the first heading", () => {
 });
 
 test("leaves the body alone without a title", () => {
-  expect(markdownWithTitle("[Other](cairn://page/4)", " ")).toBe("[Other](cairn://page/4)");
+  expect(markdownWithTitle("[Other](folio://page/4)", " ")).toBe("[Other](folio://page/4)");
 });

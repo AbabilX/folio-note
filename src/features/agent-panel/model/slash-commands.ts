@@ -4,13 +4,13 @@ import type { AgentReply, ThreadMessage } from "./types";
 export interface CommandChoice {
   name: string;
   description: string;
-  cairn: boolean;
+  folio: boolean;
 }
 
-export const CAIRN_COMPACT: CommandChoice = {
+export const FOLIO_COMPACT: CommandChoice = {
   name: "compact",
   description: "Summarize this thread and continue in a fresh session",
-  cairn: true,
+  folio: true,
 };
 
 export const COMPACTED_TEXT = "Conversation compacted";
@@ -24,9 +24,9 @@ export const SUMMARY_REQUEST = [
 
 export function commandsFor(session: SessionInfo | null): CommandChoice[] {
   if (!session) return [];
-  const own = session.commands.map((command) => ({ name: command.name, description: command.description ?? "", cairn: false }));
-  if (own.some((command) => command.name === CAIRN_COMPACT.name)) return own;
-  return [...own, CAIRN_COMPACT];
+  const own = session.commands.map((command) => ({ name: command.name, description: command.description ?? "", folio: false }));
+  if (own.some((command) => command.name === FOLIO_COMPACT.name)) return own;
+  return [...own, FOLIO_COMPACT];
 }
 
 export function slashQuery(text: string): string | null {

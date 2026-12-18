@@ -28,7 +28,7 @@ export const useLayoutStore = create<LayoutState>()(
         set(side === "left" ? { leftWidth: sanitizeWidth("left", width) } : { rightWidth: sanitizeWidth("right", width) }),
     }),
     {
-      name: "cairn-layout",
+      name: "folio-layout",
       merge: (saved, current) => {
         const stored = (saved ?? {}) as Partial<LayoutState>;
         return {

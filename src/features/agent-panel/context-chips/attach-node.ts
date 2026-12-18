@@ -1,7 +1,7 @@
 import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useTreeStore } from "../../../stores/tree-store";
 
-const NODE_TYPE = "application/x-cairn-node";
+const NODE_TYPE = "application/x-folio-node";
 
 export function attachNode(id: number): boolean {
   const node = useTreeStore.getState().nodes.find((item) => item.id === id);
@@ -10,7 +10,7 @@ export function attachNode(id: number): boolean {
   return true;
 }
 
-export function carriesCairnNode(types: readonly string[]): boolean {
+export function carriesFolioNode(types: readonly string[]): boolean {
   return types.includes(NODE_TYPE);
 }
 

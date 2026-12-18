@@ -1,5 +1,5 @@
 use super::paths::secrets_dir;
-use cairn_agent::{AgentStatus, CATALOG, clear_secret, list_agents as statuses, save_secret};
+use folio_agent::{AgentStatus, CATALOG, clear_secret, list_agents as statuses, save_secret};
 use tauri::AppHandle;
 
 fn known_secret(name: &str) -> Result<(), String> {

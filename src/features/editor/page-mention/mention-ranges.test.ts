@@ -3,7 +3,7 @@ import { getSchema, type JSONContent } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { findMentionRanges, mentionRangeAround } from "./mention-ranges";
 
-const schema = getSchema([StarterKit.configure({ link: { protocols: ["cairn"] } })]);
+const schema = getSchema([StarterKit.configure({ link: { protocols: ["folio"] } })]);
 
 function link(text: string, href: string, extra: JSONContent["marks"] = []): JSONContent {
   return { type: "text", text, marks: [...extra, { type: "link", attrs: { href } }] };
@@ -15,22 +15,22 @@ function docWith(content: JSONContent[]) {
 
 describe("findMentionRanges", () => {
   test("finds a page link and its id", () => {
-    const doc = docWith([{ type: "text", text: "See " }, link("Plan", "cairn://page/5")]);
+    const doc = docWith([{ type: "text", text: "See " }, link("Plan", "folio://page/5")]);
     expect(findMentionRanges(doc)).toEqual([{ from: 5, to: 9, pageId: 5 }]);
   });
 
   test("joins pieces of one link that carry different marks", () => {
-    const doc = docWith([link("Pl", "cairn://page/5"), link("an", "cairn://page/5", [{ type: "bold" }])]);
+    const doc = docWith([link("Pl", "folio://page/5"), link("an", "folio://page/5", [{ type: "bold" }])]);
     expect(findMentionRanges(doc)).toEqual([{ from: 1, to: 5, pageId: 5 }]);
   });
 
   test("keeps two different page links apart", () => {
-    const doc = docWith([link("A", "cairn://page/1"), link("B", "cairn://page/2")]);
+    const doc = docWith([link("A", "folio://page/1"), link("B", "folio://page/2")]);
     expect(findMentionRanges(doc).map((range) => range.pageId)).toEqual([1, 2]);
   });
 
-  test("ignores web links and malformed cairn links", () => {
-    const doc = docWith([link("web", "https://example.com"), { type: "text", text: " " }, link("bad", "cairn://page/0x1")]);
+  test("ignores web links and malformed folio links", () => {
+    const doc = docWith([link("web", "https://example.com"), { type: "text", text: " " }, link("bad", "folio://page/0x1")]);
     expect(findMentionRanges(doc)).toEqual([]);
   });
 });

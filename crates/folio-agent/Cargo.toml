@@ -1,0 +1,17 @@
+[package]
+name = "folio-agent"
+version = "0.1.0"
+edition = "2024"
+description = "Folio Note's agent catalog: detection, setup hints, secrets and launching Claude Code and ACP agents"
+
+[dependencies]
+folio-agent-protocol = { path = "../folio-agent-protocol" }
+folio-agent-acp = { path = "../folio-agent-acp" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bin]]
+name = "folio-fake-claude-helper"
+path = "tests/fake/fake_claude_helper.rs"
+test = false
+doc = false

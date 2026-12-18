@@ -17,6 +17,6 @@ export const useRecentStore = create<RecentState>()(
         set({ bySpace: { ...get().bySpace, [spaceId]: pushRecent(current, nodeId) } });
       },
     }),
-    { name: "cairn-recent-opens" },
+    { name: "folio-recent-opens" },
   ),
 );

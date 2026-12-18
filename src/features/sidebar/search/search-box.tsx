@@ -3,7 +3,7 @@ import { Icon } from "../icons";
 import { useSearchStore } from "./search-store";
 
 function openSwitcher() {
-  window.dispatchEvent(new CustomEvent("cairn:open-switcher"));
+  window.dispatchEvent(new CustomEvent("folio:open-switcher"));
 }
 
 export function SearchBox() {

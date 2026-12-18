@@ -20,7 +20,7 @@ describe("collectTurnChanges", () => {
         title: "create folder",
         kind: "edit",
         status: "completed",
-        cairn_tool: "create_folder",
+        folio_tool: "create_folder",
         input: { space_id: 1, title: "Archive" },
         output: 'Created folder 20 "Archive" in space 1.',
       },
@@ -29,7 +29,7 @@ describe("collectTurnChanges", () => {
         title: "move node",
         kind: "move",
         status: "completed",
-        cairn_tool: "move_node",
+        folio_tool: "move_node",
         input: { node_id: 5, parent_id: 20 },
         output: 'Moved page 5 "Notes" inside 20 at position 0.',
       },
@@ -38,7 +38,7 @@ describe("collectTurnChanges", () => {
         title: "rename node",
         kind: "edit",
         status: "completed",
-        cairn_tool: "rename_node",
+        folio_tool: "rename_node",
         input: { node_id: 5, title: "2026 Notes" },
         output: 'Renamed page 5 to "2026 Notes".',
       },
@@ -64,7 +64,7 @@ describe("collectTurnChanges", () => {
         title: "duplicate",
         kind: "edit",
         status: "completed",
-        cairn_tool: "duplicate_node",
+        folio_tool: "duplicate_node",
         input: { node_id: 5 },
         output: 'Duplicated page 5 as page 21 "Notes (copy)".',
       },
@@ -73,7 +73,7 @@ describe("collectTurnChanges", () => {
         title: "trash",
         kind: "delete",
         status: "completed",
-        cairn_tool: "trash_node",
+        folio_tool: "trash_node",
         input: { node_id: 5 },
         output: 'Moved page 5 "Notes" to Trash. Nothing was deleted.',
       },
@@ -82,7 +82,7 @@ describe("collectTurnChanges", () => {
         title: "restore",
         kind: "edit",
         status: "completed",
-        cairn_tool: "restore_node",
+        folio_tool: "restore_node",
         input: { node_id: 8 },
         output: 'Restored file 8 "todo.md" at the top level.',
       },
@@ -91,7 +91,7 @@ describe("collectTurnChanges", () => {
         title: "move",
         kind: "move",
         status: "completed",
-        cairn_tool: "move_node",
+        folio_tool: "move_node",
         input: { node_id: 8, parent_id: null, space_id: 2 },
         output: 'Moved file 8 "todo.md" to space 2 to the top level at position 0.',
       },
@@ -112,10 +112,10 @@ describe("collectTurnChanges", () => {
   });
 
   test("returns null while running or when only read tools ran", () => {
-    expect(collectTurnChanges(agentReply([{ id: "t1", title: "r", kind: "read", status: "completed", cairn_tool: "read_page" }]), titleOf)).toBeNull();
+    expect(collectTurnChanges(agentReply([{ id: "t1", title: "r", kind: "read", status: "completed", folio_tool: "read_page" }]), titleOf)).toBeNull();
     expect(
       collectTurnChanges(
-        agentReply([{ id: "t1", title: "c", kind: "edit", status: "completed", cairn_tool: "create_folder", output: 'Created folder 2 "X" in space 1.' }], true),
+        agentReply([{ id: "t1", title: "c", kind: "edit", status: "completed", folio_tool: "create_folder", output: 'Created folder 2 "X" in space 1.' }], true),
         titleOf,
       ),
     ).toBeNull();

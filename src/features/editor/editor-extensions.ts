@@ -22,7 +22,7 @@ function placeholderText({ node }: { node: { type: { name: string }; attrs: Reco
 
 export function buildExtensions(pickFile: (accept: string) => void) {
   return [
-    StarterKit.configure({ link: { openOnClick: false, autolink: true, protocols: ["cairn"] } }),
+    StarterKit.configure({ link: { openOnClick: false, autolink: true, protocols: ["folio", "cairn"] } }),
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: { resizable: false } }),

@@ -1,4 +1,4 @@
-use cairn_agent_protocol::{Agent, AgentEvent, EventSink};
+use folio_agent_protocol::{Agent, AgentEvent, EventSink};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use tauri::ipc::Channel;

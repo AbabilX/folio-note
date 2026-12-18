@@ -9,7 +9,7 @@ export type GroupedReplyItem =
 
 function isExplorable(tool: ToolCard): boolean {
   if (tool.status === "failed" || tool.status === "declined") return false;
-  if (tool.cairn_tool) return EXPLORE_TOOLS.has(tool.cairn_tool);
+  if (tool.folio_tool) return EXPLORE_TOOLS.has(tool.folio_tool);
   return tool.kind === "read" || tool.kind === "search";
 }
 
@@ -23,9 +23,9 @@ export function exploredSummary(tools: ToolCard[]): string {
   let searches = 0;
   let lists = 0;
   for (const tool of tools) {
-    if (tool.cairn_tool === "read_page" || tool.cairn_tool === "page_outline") pages += 1;
-    else if (tool.cairn_tool === "read_file" || (!tool.cairn_tool && tool.kind === "read")) files += 1;
-    else if (tool.cairn_tool === "search" || tool.cairn_tool === "grep" || tool.kind === "search") searches += 1;
+    if (tool.folio_tool === "read_page" || tool.folio_tool === "page_outline") pages += 1;
+    else if (tool.folio_tool === "read_file" || (!tool.folio_tool && tool.kind === "read")) files += 1;
+    else if (tool.folio_tool === "search" || tool.folio_tool === "grep" || tool.kind === "search") searches += 1;
     else lists += 1;
   }
   const chunks: string[] = [];

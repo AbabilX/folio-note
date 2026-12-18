@@ -30,7 +30,7 @@ mod tests {
 
     #[test]
     fn refuses_other_schemes_and_bad_input() {
-        for bad in ["javascript:alert(1)", "file:///etc/passwd", "cairn://page/1", "data:text/html,hi", "mailto:a@b.c", "ftp://x.y", "", "https://", "https:///path", "https://a b.com", "https://x.com/\nopen", "//x.com"] {
+        for bad in ["javascript:alert(1)", "file:///etc/passwd", "folio://page/1", "data:text/html,hi", "mailto:a@b.c", "ftp://x.y", "", "https://", "https:///path", "https://a b.com", "https://x.com/\nopen", "//x.com"] {
             assert!(checked_web_link(bad).is_none(), "{bad}");
         }
         assert!(checked_web_link(&format!("https://x.com/{}", "a".repeat(5000))).is_none());

@@ -4,7 +4,7 @@ import { EditorState, TextSelection } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import { linkCardPlugin } from "./link-card-plugin";
 
-const schema = getSchema([StarterKit.configure({ link: { protocols: ["cairn"] } })]);
+const schema = getSchema([StarterKit.configure({ link: { protocols: ["folio"] } })]);
 const LINK_PARAGRAPH_START = 7;
 
 function stateWithCursor(position: number) {

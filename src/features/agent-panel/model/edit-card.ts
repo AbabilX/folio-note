@@ -91,7 +91,7 @@ function extractIdAndTitle(
   const outputMatch = tool.output?.match(/(page|file)\s+(\d+)\s+"([^"]+)"/i);
   const inputId = typeof fields.page_id === "number" ? fields.page_id : typeof fields.node_id === "number" ? fields.node_id : null;
   const pageId = inputId ?? (outputMatch ? Number(outputMatch[2]) : null);
-  const isFile = tool.cairn_tool === "create_file" || tool.cairn_tool === "write_file" || outputMatch?.[1]?.toLowerCase() === "file";
+  const isFile = tool.folio_tool === "create_file" || tool.folio_tool === "write_file" || outputMatch?.[1]?.toLowerCase() === "file";
   const title =
     (pageId !== null ? titleOf(pageId) : undefined) ||
     outputMatch?.[3] ||
@@ -102,11 +102,11 @@ function extractIdAndTitle(
 }
 
 export function editCardFor(tool: ToolCard, titleOf: (id: number) => string | undefined): EditCardModel | null {
-  if (!tool.cairn_tool || !EDIT_TOOLS.has(tool.cairn_tool)) return null;
+  if (!tool.folio_tool || !EDIT_TOOLS.has(tool.folio_tool)) return null;
   if (tool.status === "failed" || tool.status === "declined") return null;
   const fields = fieldsOf(tool.input);
   const { pageId, title, kind } = extractIdAndTitle(tool, fields, titleOf);
-  const created = tool.cairn_tool === "create_page" || tool.cairn_tool === "create_file";
+  const created = tool.folio_tool === "create_page" || tool.folio_tool === "create_file";
 
   const parsed = changedLines(tool.output);
   if (parsed) {
