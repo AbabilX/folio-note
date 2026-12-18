@@ -1,18 +1,24 @@
 import { useMemo } from "react";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useRootDrop } from "../drag-drop/use-root-drop";
+import { useEssentialsStore } from "../essentials/essentials-store";
 import { FavoritesSection } from "../favorites/favorites-section";
 import { visibleIds } from "../search/filter-tree";
 import { useSearchStore } from "../search/search-store";
 import { buildTree } from "./build-tree";
 import { EmptySpace } from "./empty-space";
+import { visibleTreeNodes } from "./hide-pinned";
 import { TreeBranch } from "./tree-branch";
 
 export function TreeView() {
   const nodes = useTreeStore((state) => state.nodes);
   const query = useSearchStore((state) => state.query);
-  const tree = useMemo(() => buildTree(nodes), [nodes]);
+  const pins = useEssentialsStore((state) => state.pins);
   const visible = useMemo(() => visibleIds(nodes, query), [nodes, query]);
+  const tree = useMemo(() => {
+    const pinnedIds = pins.map((pin) => pin.id);
+    return buildTree(visible === null ? visibleTreeNodes(nodes, pinnedIds) : nodes);
+  }, [nodes, pins, visible]);
   const { active, rootDropProps } = useRootDrop();
 
   return (

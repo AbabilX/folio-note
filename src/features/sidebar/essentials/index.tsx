@@ -4,7 +4,6 @@ import { useTreeStore } from "../../../stores/tree-store";
 import { useLiveSyncStore } from "../../live-sync/live-sync-store";
 import { carriesNode } from "../drag-drop/drag-data";
 import { useDragStore } from "../drag-drop/drag-store";
-import { carriesTile } from "./drag/tile-drag";
 import { EssentialTile } from "./essential-tile";
 import { useEssentialsStore } from "./essentials-store";
 import { MAX_ESSENTIALS } from "./model/essentials-rules";
@@ -13,25 +12,19 @@ import "./essentials.css";
 
 function EssentialsGrid({ pins }: { pins: TreeNode[] }) {
   function onDragOver(event: DragEvent) {
-    const rowFits = carriesNode(event) && pins.length < MAX_ESSENTIALS;
-    if (!carriesTile(event) && !rowFits) return;
+    if (!carriesNode(event) || pins.length >= MAX_ESSENTIALS) return;
     event.preventDefault();
     event.stopPropagation();
   }
 
   function onDrop(event: DragEvent) {
-    if (carriesNode(event)) return pinDraggedRow(event);
-    if (!carriesTile(event)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const essentials = useEssentialsStore.getState();
-    if (essentials.draggingTileId !== null) essentials.move(essentials.draggingTileId, pins.length - 1);
+    if (carriesNode(event)) pinDraggedRow(event);
   }
 
   return (
     <div className="es-grid" onDragOver={onDragOver} onDrop={onDrop}>
       {pins.map((node, index) => (
-        <EssentialTile key={node.id} node={node} index={index} />
+        <EssentialTile key={node.id} node={node} index={index} count={pins.length} />
       ))}
     </div>
   );

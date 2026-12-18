@@ -2,16 +2,15 @@ import { create } from "zustand";
 import { notes } from "../../../lib/api-notes";
 import type { TreeNode } from "../../../lib/types";
 import { useToastStore } from "../../../stores/toast-store";
+import { reorder } from "./drag/sort-math";
 import { pinRefusal } from "./model/essentials-rules";
 
 interface EssentialsState {
   pins: TreeNode[];
-  draggingTileId: number | null;
   load: () => Promise<void>;
   pin: (nodeId: number) => Promise<void>;
   unpin: (nodeId: number) => Promise<void>;
   move: (nodeId: number, index: number) => Promise<void>;
-  setDraggingTile: (nodeId: number | null) => void;
 }
 
 function report(error: unknown) {
@@ -20,7 +19,6 @@ function report(error: unknown) {
 
 export const useEssentialsStore = create<EssentialsState>((set, get) => ({
   pins: [],
-  draggingTileId: null,
 
   load: async () => {
     try {
@@ -41,20 +39,26 @@ export const useEssentialsStore = create<EssentialsState>((set, get) => ({
   },
 
   unpin: async (nodeId) => {
+    const before = get().pins;
+    set({ pins: before.filter((pin) => pin.id !== nodeId) });
     try {
       set({ pins: await notes.unpinEssential(nodeId) });
     } catch (error) {
+      set({ pins: before });
       report(error);
     }
   },
 
   move: async (nodeId, index) => {
+    const before = get().pins;
+    const from = before.findIndex((pin) => pin.id === nodeId);
+    if (from === -1 || from === index) return;
+    set({ pins: reorder(before, from, index) });
     try {
       set({ pins: await notes.moveEssential(nodeId, index) });
     } catch (error) {
+      set({ pins: before });
       report(error);
     }
   },
-
-  setDraggingTile: (nodeId) => set({ draggingTileId: nodeId }),
 }));

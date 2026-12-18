@@ -11,17 +11,27 @@ async function showSpaceOf(node: TreeNode) {
   await useTreeStore.getState().load(node.space_id);
 }
 
-function needsItsSpace(node: TreeNode, beside: boolean): boolean {
-  return node.kind === "folder" || (node.kind === "page" && !beside);
+function report(error: unknown) {
+  useToastStore.getState().show(String(error));
 }
 
 export async function openEssential(node: TreeNode, beside: boolean) {
   try {
-    if (needsItsSpace(node, beside)) await showSpaceOf(node);
+    if (node.kind === "page" && !beside) await showSpaceOf(node);
     const current = useTreeStore.getState().nodes.find((item) => item.id === node.id) ?? node;
     openNode(current, beside);
-    if (node.kind === "folder") useTreeStore.getState().setTarget(node.id);
   } catch (error) {
-    useToastStore.getState().show(String(error));
+    report(error);
+  }
+}
+
+export async function prepareFolder(node: TreeNode): Promise<boolean> {
+  try {
+    await showSpaceOf(node);
+    useTreeStore.getState().setTarget(node.id);
+    return true;
+  } catch (error) {
+    report(error);
+    return false;
   }
 }

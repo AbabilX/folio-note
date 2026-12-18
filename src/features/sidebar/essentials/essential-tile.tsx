@@ -1,64 +1,67 @@
 import { PinOffIcon } from "@hugeicons/core-free-icons";
-import { useState, type DragEvent, type MouseEvent } from "react";
+import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import type { PopupAnchor } from "../../../lib/popup-position/place-popup";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { MenuRow, type MenuPoint } from "../../page-menu";
 import { MenuFrame } from "../../page-menu/menu/menu-frame";
 import { NodeIcon } from "../icons";
 import { rowIcon } from "../tree-row/row-icon";
-import { carriesTile, finishTileDrag, startTileDrag } from "./drag/tile-drag";
+import { nextKeyboardIndex } from "./drag/sort-math";
+import { pressTile, takeSkippedClick } from "./drag/tile-sort";
 import { useEssentialsStore } from "./essentials-store";
-import { openEssential } from "./open-essential";
+import { FolderPopover } from "./folder-popover";
+import { openEssential, prepareFolder } from "./open-essential";
 
 interface EssentialTileProps {
   node: TreeNode;
   index: number;
+  count: number;
 }
 
 function wantsBeside(event: MouseEvent): boolean {
   return event.metaKey || event.ctrlKey || event.altKey;
 }
 
-export function EssentialTile({ node, index }: EssentialTileProps) {
+function keyboardStep(event: KeyboardEvent): number {
+  if (!event.altKey) return 0;
+  if (event.key === "ArrowLeft") return -1;
+  if (event.key === "ArrowRight") return 1;
+  return 0;
+}
+
+export function EssentialTile({ node, index, count }: EssentialTileProps) {
   const [menuAt, setMenuAt] = useState<MenuPoint | null>(null);
-  const [dropHere, setDropHere] = useState(false);
+  const [folderAt, setFolderAt] = useState<PopupAnchor | null>(null);
   const selected = useTreeStore((state) => state.selectedId === node.id);
-  const dragging = useEssentialsStore((state) => state.draggingTileId === node.id);
 
-  function onDragOver(event: DragEvent) {
-    if (!carriesTile(event)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    setDropHere(true);
+  async function onClick(event: MouseEvent<HTMLButtonElement>) {
+    if (takeSkippedClick()) return;
+    if (node.kind !== "folder") return openEssential(node, wantsBeside(event));
+    const box = event.currentTarget.getBoundingClientRect();
+    if (await prepareFolder(node)) setFolderAt({ x: box.left, y: box.top, width: box.width, height: box.height });
   }
 
-  function onDrop(event: DragEvent) {
-    if (!carriesTile(event)) return;
+  function onKeyDown(event: KeyboardEvent) {
+    const step = keyboardStep(event);
+    if (step === 0) return;
     event.preventDefault();
-    event.stopPropagation();
-    setDropHere(false);
-    const essentials = useEssentialsStore.getState();
-    if (essentials.draggingTileId !== null) essentials.move(essentials.draggingTileId, index);
+    const target = nextKeyboardIndex(index, step, count);
+    if (target !== index) useEssentialsStore.getState().move(node.id, target);
   }
-
-  const classes = ["es-tile", selected && "es-tile-selected", dragging && "es-tile-dragging", dropHere && "es-tile-drop"];
 
   return (
     <button
-      className={classes.filter(Boolean).join(" ")}
+      className={selected ? "es-tile es-tile-selected" : "es-tile"}
       title={node.title || "Untitled"}
       aria-label={node.title || "Untitled"}
-      draggable
-      onClick={(event) => openEssential(node, wantsBeside(event))}
+      onPointerDown={(event) => pressTile(event, node.id, index)}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
       onContextMenu={(event) => {
         event.preventDefault();
         setMenuAt({ x: event.clientX, y: event.clientY });
       }}
-      onDragStart={(event) => startTileDrag(event, node.id)}
-      onDragEnd={() => finishTileDrag(node.id)}
-      onDragOver={onDragOver}
-      onDragLeave={() => setDropHere(false)}
-      onDrop={onDrop}
     >
       <NodeIcon icon={rowIcon(node, false)} size={20} emojiClassName="es-tile-emoji" />
       {menuAt && (
@@ -73,6 +76,7 @@ export function EssentialTile({ node, index }: EssentialTileProps) {
           />
         </MenuFrame>
       )}
+      {folderAt && <FolderPopover folder={node} anchor={folderAt} onClose={() => setFolderAt(null)} />}
     </button>
   );
 }
