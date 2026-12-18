@@ -8,11 +8,13 @@ export function Topbar() {
 
   return (
     <div className={`topbar ${leftOpen ? "" : "topbar-left-closed"}`} data-tauri-drag-region>
-      {!leftOpen && (
-        <button className="topbar-button" title="Show sidebar (⌘B)" onClick={() => toggle("left")}>
-          <PanelIcon side="left" />
-        </button>
-      )}
+      <button
+        className={`topbar-button ${leftOpen ? "topbar-button-on" : ""}`}
+        title={leftOpen ? "Hide sidebar (⌘B)" : "Show sidebar (⌘B)"}
+        onClick={() => toggle("left")}
+      >
+        <PanelIcon side="left" />
+      </button>
       <div className="topbar-space" data-tauri-drag-region />
       <button
         className={`topbar-button ${rightOpen ? "topbar-button-on" : ""}`}
