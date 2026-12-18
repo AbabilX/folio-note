@@ -1,0 +1,62 @@
+.mention-menu .slash-menu-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.mention-menu-heading {
+  padding: 4px 8px 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.mention-menu .slash-menu-title {
+  overflow: hidden;
+  max-width: 200px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-body .ProseMirror .page-mention-source {
+  display: none;
+}
+
+.page-body .ProseMirror .page-mention {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  vertical-align: baseline;
+  cursor: pointer;
+  user-select: none;
+}
+
+.page-body .ProseMirror .page-mention:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page-body .ProseMirror .page-mention-icon {
+  flex: none;
+  font-size: 0.95em;
+}
+
+.page-body .ProseMirror .page-mention-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-body .ProseMirror .page-mention-missing {
+  background: var(--surface-2);
+  color: var(--text-3);
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.page-body .ProseMirror .page-mention-missing:hover {
+  text-decoration: line-through;
+}

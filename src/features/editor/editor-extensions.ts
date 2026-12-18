@@ -10,6 +10,7 @@ import { CalloutNode } from "./callout-node/callout-node";
 import { FileDrop } from "./upload/file-drop-extension";
 import { MarkdownPaste } from "./markdown/markdown-paste-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
+import { PageMention } from "./page-mention/mention-extension";
 import { SlashCommand } from "./slash-menu/slash-extension";
 
 function placeholderText({ node }: { node: { type: { name: string }; attrs: Record<string, unknown> } }) {
@@ -32,6 +33,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     FileDrop,
     MarkdownPaste,
     PageLinkClick,
+    PageMention,
     SlashCommand.configure({ pickFile }),
   ];
 }

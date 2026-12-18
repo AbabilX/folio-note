@@ -7,6 +7,7 @@ import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
 import { usePageEditor } from "./hooks/use-page-editor";
 import { PageHeader } from "./page-header";
+import { MentionMenu } from "./page-mention/mention-menu";
 import { PageTitle } from "./page-title/page-title";
 import { SlashMenu } from "./slash-menu/slash-menu";
 import { insertFiles } from "./upload/insert-files";
@@ -46,6 +47,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
       </div>
       <TextBubbleMenu editor={editor} pageId={pageId} />
       <SlashMenu editor={editor} />
+      <MentionMenu editor={editor} />
       <input {...inputProps} />
     </div>
   );

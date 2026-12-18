@@ -1,15 +1,32 @@
 import { Extension } from "@tiptap/react";
 import { Plugin } from "@tiptap/pm/state";
-import { useTreeStore } from "../../../stores/tree-store";
-import { pageIdFromLink } from "../../page-menu/model/page-link";
+import { isCairnHref, pageIdFromMentionHref } from "../page-mention/mention-href";
+import { openMentionedPage } from "../page-mention/open-mentioned-page";
 
-function openLinkedPage(target: EventTarget | null): boolean {
+function mentionChipAt(target: EventTarget | null): HTMLElement | null {
+  return (target as HTMLElement | null)?.closest?.<HTMLElement>("[data-mention-page-id]") ?? null;
+}
+
+function cairnLinkAt(target: EventTarget | null): string | null {
   const link = (target as HTMLElement | null)?.closest?.("a[href]");
-  const pageId = link ? pageIdFromLink(link.getAttribute("href") ?? "") : null;
-  if (pageId === null) return false;
-  const tree = useTreeStore.getState();
-  if (!tree.nodes.some((node) => node.id === pageId && node.kind === "page")) return false;
-  tree.select(pageId);
+  const href = link?.getAttribute("href") ?? "";
+  return isCairnHref(href) ? href : null;
+}
+
+function openFromChip(event: MouseEvent): boolean {
+  const chip = mentionChipAt(event.target);
+  if (!chip || event.button !== 0) return false;
+  event.preventDefault();
+  openMentionedPage(Number(chip.dataset.mentionPageId), event.metaKey || event.ctrlKey);
+  return true;
+}
+
+function openFromLink(event: MouseEvent): boolean {
+  const href = cairnLinkAt(event.target);
+  if (href === null) return false;
+  event.preventDefault();
+  const pageId = pageIdFromMentionHref(href);
+  if (pageId !== null) openMentionedPage(pageId, event.metaKey || event.ctrlKey);
   return true;
 }
 
@@ -19,7 +36,10 @@ export const PageLinkClick = Extension.create({
     return [
       new Plugin({
         props: {
-          handleClick: (_view, _position, event) => openLinkedPage(event.target),
+          handleDOMEvents: {
+            mousedown: (_view, event) => openFromChip(event),
+            click: (_view, event) => openFromLink(event) || mentionChipAt(event.target) !== null,
+          },
         },
       }),
     ];

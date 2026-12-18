@@ -50,3 +50,9 @@ fn editor_documents_round_trip() {
     let doc = parse("- a\n\n- b");
     assert_round_trip(&cairn_markdown::doc_to_markdown(&doc));
 }
+
+#[test]
+fn page_mention_links_are_written_back_unchanged() {
+    let markdown = "See [Project plan](cairn://page/42) for details.";
+    assert_eq!(doc_to_markdown(&parse(markdown)).trim(), markdown);
+}
