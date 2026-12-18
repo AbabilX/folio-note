@@ -14,7 +14,10 @@ import { useSpacesStore } from "../stores/spaces-store";
 import { useToastStore } from "../stores/toast-store";
 import { useTreeStore } from "../stores/tree-store";
 import { EmptyPage } from "./empty-page";
-import { AGENT_CARD_PADDING, type PanelSide } from "./resize/panel-limits";
+import { useNoSideScroll } from "./panel-motion/use-no-side-scroll";
+import { useRightPanel } from "./panel-motion/use-right-panel";
+import { rightSlotWidth } from "./panel-motion/slot-width";
+import { type PanelSide } from "./resize/panel-limits";
 import { ResizeHandle } from "./resize/resize-handle";
 import { usePanelWidths } from "./resize/use-panel-widths";
 import { useLayoutShortcuts } from "./shortcuts/use-layout-shortcuts";
@@ -25,6 +28,7 @@ import { EmptyHeader, PanelToggles, SidebarToggleWhenHidden } from "./topbar";
 import "./app.css";
 import "../features/space-theme/apply/chrome.css";
 import "./sidebar-peek/peek.css";
+import "./panel-motion/panel-motion.css";
 
 export function App() {
   const loadSpaces = useSpacesStore((state) => state.load);
@@ -37,6 +41,8 @@ export function App() {
   const panels = usePanelWidths();
   const sizeStyle = { "--sidebar-width": `${panels.widths.left}px`, "--agent-width": `${panels.widths.right}px` } as CSSProperties;
   const peek = useSidebarPeek(leftOpen);
+  const rightPanel = useRightPanel(rightOpen);
+  useNoSideScroll();
   useWindowButtons(leftOpen || peek.shown);
   useLayoutShortcuts();
   useLiveSync();
@@ -58,8 +64,9 @@ export function App() {
         </div>
       </main>
       <div
-        className={`app-side app-side-right ${rightOpen ? "app-side-open" : ""}`}
-        style={rightOpen ? { width: panels.widths.right + AGENT_CARD_PADDING } : undefined}
+        className={`app-side app-side-right ${rightSideClass(rightOpen, rightPanel.reserved)}`}
+        style={{ width: rightSlotWidth(rightPanel.reserved, panels.widths.right) }}
+        inert={!rightOpen}
       >
         <div className="app-card" style={{ width: panels.widths.right }}>
           <AgentPanel />
@@ -94,6 +101,11 @@ function PanelHandle({ side, label, panels }: { side: PanelSide; label: string; 
 function sideClass(open: boolean, peeking: boolean) {
   if (open) return "app-side-open";
   return peeking ? "app-side-floating app-side-peeking" : "app-side-floating";
+}
+
+function rightSideClass(open: boolean, reserved: boolean) {
+  if (open) return "app-side-open app-side-reserved";
+  return reserved ? "app-side-reserved" : "";
 }
 
 function MainPage({ pageId }: { pageId: number }) {

@@ -1,0 +1,24 @@
+.app-side-left {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.app-card {
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.16s ease-out;
+}
+
+.app-side-right:not(.app-side-open) .app-card {
+  transform: translateX(calc(100% + 8px));
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-side-left,
+  .app-card,
+  .sv-side,
+  .sv-side-leaving {
+    transition: none;
+    animation: none;
+  }
+}

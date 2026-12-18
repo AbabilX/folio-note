@@ -4,7 +4,7 @@ import { Divider } from "./divider/divider";
 import { DropOverlay } from "./drop-overlay/drop-overlay";
 import { useContentDrop } from "./drop-overlay/use-content-drop";
 import { useElementWidth } from "./layout/use-element-width";
-import { usePresence } from "./layout/use-presence";
+import { usePresence } from "../../lib/motion/use-presence";
 import { useUniqueMainPage } from "./layout/use-unique-main-page";
 import { clampRatio } from "./model/ratio";
 import { useSplitShortcuts } from "./shortcuts/use-split-shortcuts";
@@ -25,7 +25,7 @@ export function SplitView({ main }: { main: ReactNode }) {
   useSplitShortcuts();
   useUniqueMainPage();
 
-  const mainShare = shown && !leaving ? clampRatio(ratio, width) : 1;
+  const mainShare = shown ? clampRatio(ratio, width) : 1;
 
   return (
     <div className="sv" ref={containerRef} {...dropProps}>

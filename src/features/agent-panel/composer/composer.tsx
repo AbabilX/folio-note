@@ -24,7 +24,7 @@ export function Composer() {
 
   useEffect(() => {
     if (focusTick === 0) return;
-    const frame = requestAnimationFrame(() => field.current?.focus());
+    const frame = requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(frame);
   }, [focusTick]);
 

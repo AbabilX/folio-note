@@ -8,7 +8,8 @@
 
 .sv-side-leaving {
   opacity: 0;
-  transition: opacity 0.18s ease-out;
+  transform: translateX(12px);
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
 }
 
 @keyframes sv-side-in {

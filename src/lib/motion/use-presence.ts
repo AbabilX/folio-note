@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-
-const LEAVE_TIME = 220;
-
-function leaveTime() {
-  return document.documentElement.classList.contains("reduce-motion") ? 0 : LEAVE_TIME;
-}
+import { motionTime, wantsLessMotion } from "./motion";
 
 export function usePresence(open: boolean) {
   const [mounted, setMounted] = useState(open);
@@ -14,7 +9,7 @@ export function usePresence(open: boolean) {
       setMounted(true);
       return;
     }
-    const timer = window.setTimeout(() => setMounted(false), leaveTime());
+    const timer = window.setTimeout(() => setMounted(false), motionTime(wantsLessMotion()));
     return () => window.clearTimeout(timer);
   }, [open]);
 
