@@ -1,0 +1,22 @@
+import { useLayoutStore } from "../../stores/layout-store";
+import "./agent-panel.css";
+
+export function AgentPanel() {
+  const toggle = useLayoutStore((state) => state.toggle);
+
+  return (
+    <aside className="agent-panel">
+      <header className="agent-panel-head">
+        <span className="agent-panel-title">Agent</span>
+        <button className="agent-panel-close" title="Hide (⌘L)" onClick={() => toggle("right")}>
+          ×
+        </button>
+      </header>
+      <div className="agent-panel-empty">
+        <div className="agent-panel-mark">✦</div>
+        <p className="agent-panel-lead">Your agent works here soon.</p>
+        <p>Connect Claude Code or any MCP agent, or add your own AI model. Drag pages and files here to give it context.</p>
+      </div>
+    </aside>
+  );
+}

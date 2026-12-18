@@ -1,0 +1,35 @@
+.topbar {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+}
+
+.topbar-left-closed {
+  padding-left: 78px;
+}
+
+.topbar-space {
+  flex: 1;
+  height: 100%;
+}
+
+.topbar-button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
+.topbar-button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.topbar-button-on {
+  color: var(--accent);
+}

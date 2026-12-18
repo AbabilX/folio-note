@@ -4,21 +4,51 @@
   background: linear-gradient(165deg, var(--sidebar-from), var(--sidebar-to));
 }
 
+.app-side {
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  width: 0;
+}
+
+.app-side-left.app-side-open {
+  width: 264px;
+}
+
+.app-side-right.app-side-open {
+  width: 340px;
+}
+
+.app-side-left > * {
+  width: 264px;
+  height: 100%;
+}
+
+.app-side-right > * {
+  width: 340px;
+}
+
 .app-main {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
   margin: 8px 8px 8px 0;
   background: var(--bg);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   overflow: hidden;
+  transition: margin 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.app-topbar {
-  height: 36px;
-  flex-shrink: 0;
+.app-left-closed .app-main {
+  margin-left: 8px;
+}
+
+.app-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .app-content {
