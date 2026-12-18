@@ -4,7 +4,7 @@ import { CopyBlock } from "../../rows/copy-block";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
 import { AGENTS, connectInstructions } from "./connect-command";
-import { MCP_SERVER_PATH } from "./mcp-path";
+import { useMcpPath } from "./mcp-path";
 import "./agents.css";
 
 const COMING_MODELS = [
@@ -16,7 +16,8 @@ const COMING_MODELS = [
 export function AgentsSection() {
   const agent = useSettingsStore((state) => state.agent);
   const update = useSettingsStore((state) => state.update);
-  const instructions = connectInstructions(agent, MCP_SERVER_PATH);
+  const mcpPath = useMcpPath();
+  const instructions = connectInstructions(agent, mcpPath);
 
   return (
     <>

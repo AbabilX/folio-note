@@ -1,0 +1,100 @@
+.ap-step {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.ap-step-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 6px 3px 2px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  color: inherit;
+}
+
+.ap-step-row:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.ap-step-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap-step-arrow {
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+.ap-step-arrow-open {
+  transform: rotate(90deg);
+}
+
+.ap-step-busy .ap-step-label {
+  animation: ap-pulse 1.4s ease-in-out infinite;
+}
+
+.ap-step-failed {
+  color: var(--danger);
+}
+
+.ap-step-detail {
+  margin: 4px 0 4px 20px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.ap-step-heading {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.ap-step-detail pre {
+  margin: 2px 0 8px;
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.ap-step-detail pre:last-child {
+  margin-bottom: 0;
+}
+
+.ap-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ap-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: ap-pulse 1.2s ease-in-out infinite;
+}
+
+.ap-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.ap-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ap-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

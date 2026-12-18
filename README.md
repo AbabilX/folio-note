@@ -18,3 +18,19 @@ bun run tauri dev
 bun test src
 cd src-tauri && cargo test --lib
 ```
+
+## Agent panel
+
+The right panel runs the agent CLI you already have (Claude Code or Gemini CLI) with Cairn's MCP server attached. In development it uses `target/release/cairn-mcp` (or `target/debug`), so build it first:
+
+```bash
+cargo build -p cairn-mcp --release
+```
+
+For a release build, copy the binary next to the app binary (`Cairn.app/Contents/MacOS/cairn-mcp`), for example as a Tauri sidecar: build `cairn-mcp`, copy it to `src-tauri/binaries/cairn-mcp-<target-triple>` (`rustc -vV | grep host`), and add `"externalBin": ["binaries/cairn-mcp"]` to `bundle` in `tauri.conf.json`.
+
+Real end-to-end checks (they call the CLI and use a temporary notes folder):
+
+```bash
+cargo test -p cairn e2e -- --ignored
+```

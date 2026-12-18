@@ -1,28 +1,58 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
-import { useLayoutStore } from "../../stores/layout-store";
-import { AttachedPages } from "./attached-pages";
+import { type DragEvent, useEffect, useState } from "react";
+import { useAgentPrefsStore } from "../../stores/agent-prefs-store";
+import { useAgentStore } from "../../stores/agent-store";
+import { Composer } from "./composer/composer";
+import { attachNode, carriesCairnNode, droppedNodeId } from "./context-chips/attach-node";
+import { AgentHeader } from "./header/agent-header";
+import { MessageList } from "./messages/message-list";
+import { pickAgent } from "./model/pick-agent";
 import "./agent-panel.css";
+import "./agent-panel-parts.css";
+import "./agent-picker.css";
+
+function useDetectAgents() {
+  const detect = useAgentStore((state) => state.detect);
+  const loadSummaries = useAgentStore((state) => state.loadSummaries);
+
+  useEffect(() => {
+    detect().then((found) => {
+      const prefs = useAgentPrefsStore.getState();
+      prefs.setAgent(pickAgent(prefs.agent, found));
+    });
+    void loadSummaries();
+  }, [detect, loadSummaries]);
+}
 
 export function AgentPanel() {
-  const toggle = useLayoutStore((state) => state.toggle);
+  const wide = useAgentStore((state) => state.wide);
+  const [dropping, setDropping] = useState(false);
+  useDetectAgents();
+
+  function onDragOver(event: DragEvent) {
+    if (!carriesCairnNode(event.dataTransfer.types)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    setDropping(true);
+  }
+
+  function onDrop(event: DragEvent) {
+    setDropping(false);
+    const id = droppedNodeId(event.dataTransfer);
+    if (id === null) return;
+    event.preventDefault();
+    attachNode(id);
+  }
 
   return (
-    <aside className="agent-panel">
-      <header className="agent-panel-head">
-        <span className="agent-panel-title">Agent</span>
-        <button className="agent-panel-close" title="Hide (⌘L)" onClick={() => toggle("right")}>
-          <HugeiconsIcon icon={Cancel01Icon} size={15} strokeWidth={1.8} />
-        </button>
-      </header>
-      <AttachedPages />
-      <div className="agent-panel-empty">
-        <div className="agent-panel-mark">
-          <HugeiconsIcon icon={SparklesIcon} size={26} strokeWidth={1.5} />
-        </div>
-        <p className="agent-panel-lead">Your agent works here soon.</p>
-        <p>Connect Claude Code or any MCP agent, or add your own AI model. Drag pages and files here to give it context.</p>
-      </div>
+    <aside
+      className={`agent-panel${wide ? " agent-panel-wide" : ""}${dropping ? " agent-panel-dropping" : ""}`}
+      onDragOver={onDragOver}
+      onDragLeave={() => setDropping(false)}
+      onDrop={onDrop}
+    >
+      <AgentHeader />
+      <MessageList />
+      <Composer />
     </aside>
   );
 }

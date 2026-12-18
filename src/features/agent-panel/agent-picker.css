@@ -1,0 +1,174 @@
+.ap-chip-holder {
+  min-width: 0;
+}
+
+.ap-model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.ap-model-chip:hover,
+.ap-model-chip-on {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.ap-model-chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap-model-chip-tag {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.ap-picker {
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% - 2px);
+  max-height: min(460px, 70vh);
+  display: flex;
+  flex-direction: column;
+}
+
+.ap-picker-columns {
+  display: grid;
+  grid-template-columns: minmax(120px, 44%) 1fr;
+  min-height: 0;
+}
+
+.ap-pick-agents {
+  padding: 6px;
+  border-right: 1px solid var(--border);
+}
+
+.ap-pick-agent {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.ap-pick-agent-on {
+  background: var(--surface-2);
+}
+
+.ap-pick-agent-off {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.ap-pick-agent-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ap-pick-agent-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.ap-pick-agent-status,
+.ap-pick-model-note,
+.ap-picker-hint {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.ap-pick-current {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10.5px;
+}
+
+.ap-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+  opacity: 0.5;
+}
+
+.ap-dot-ready {
+  background: #2fb46b;
+  opacity: 1;
+}
+
+.ap-pick-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--border);
+}
+
+.ap-pick-soon {
+  padding: 2px 8px 4px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.ap-pick-models {
+  padding: 6px;
+  overflow: auto;
+}
+
+.ap-pick-model {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.ap-pick-model:hover {
+  background: var(--surface-2);
+}
+
+.ap-pick-model-on {
+  background: var(--accent-soft);
+}
+
+.ap-pick-help {
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.ap-pick-help p {
+  margin: 4px 4px 8px;
+}
+
+.ap-pick-help code {
+  display: block;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

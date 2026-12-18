@@ -1,0 +1,80 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Add01Icon, ArrowUp02Icon, StopIcon } from "@hugeicons/core-free-icons";
+import { useAgentStore } from "../../../stores/agent-store";
+import { useTreeStore } from "../../../stores/tree-store";
+import { ContextChips } from "../context-chips/context-chips";
+import { attachNode } from "../context-chips/attach-node";
+import { ModelChip } from "../model-picker/model-chip";
+import { sendMessage, stopRun } from "../model/send-message";
+import { PagePicker } from "./page-picker";
+import { useMentionPicker } from "./use-mention-picker";
+import "./composer.css";
+
+export function Composer() {
+  const [text, setText] = useState("");
+  const running = useAgentStore((state) => state.running);
+  const selectedId = useTreeStore((state) => state.selectedId);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const picker = useMentionPicker(text, setText);
+
+  useLayoutEffect(() => {
+    const element = field.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${Math.min(element.scrollHeight, 200)}px`;
+  }, [text]);
+
+  function send() {
+    if (running || !text.trim()) return;
+    void sendMessage(text);
+    setText("");
+  }
+
+  return (
+    <div className="ap-composer">
+      {picker.open && <PagePicker pages={picker.pages} activeIndex={picker.activeIndex} choose={picker.choose} />}
+      <div className="ap-field">
+        <ContextChips />
+        <textarea
+          ref={field}
+          rows={1}
+          value={text}
+          placeholder="Ask your agent… @ to add a page"
+          onChange={(event) => {
+            setText(event.target.value);
+            picker.track(event.target.value, event.target.selectionStart);
+          }}
+          onKeyDown={(event) => {
+            if (picker.onKeyDown(event)) return;
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              send();
+            }
+          }}
+        />
+        <div className="ap-field-bar">
+          <button
+            className="ap-icon-button"
+            title="Attach the open page"
+            aria-label="Attach the open page"
+            disabled={selectedId === null}
+            onClick={() => selectedId !== null && attachNode(selectedId)}
+          >
+            <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.8} />
+          </button>
+          <ModelChip />
+          {running ? (
+            <button className="ap-send ap-send-stop" title="Stop" aria-label="Stop" onClick={stopRun}>
+              <HugeiconsIcon icon={StopIcon} size={14} strokeWidth={2} />
+            </button>
+          ) : (
+            <button className="ap-send" title="Send" aria-label="Send" disabled={!text.trim()} onClick={send}>
+              <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={2} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
