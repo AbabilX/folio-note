@@ -40,7 +40,7 @@ pub fn inside(root: &Path, params: &Value) -> Result<PathBuf, String> {
     if full.starts_with(&root_real) {
         Ok(full)
     } else {
-        Err("Cairn only lets the agent use files in its own work folder".into())
+        Err("Folio Note only lets the agent use files in its own work folder".into())
     }
 }
 

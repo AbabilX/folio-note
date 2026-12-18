@@ -59,6 +59,6 @@ pub fn too_deep_message() -> String {
     format!("Pages can be nested {MAX_DEPTH} levels deep at most")
 }
 
-pub const LOCKED_MESSAGE: &str = "This page is locked in Cairn";
+pub const LOCKED_MESSAGE: &str = "This page is locked in Folio Note";
 
 pub const MAX_LAYOUT_CHARS: usize = 500;

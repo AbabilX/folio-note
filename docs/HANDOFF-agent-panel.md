@@ -1,6 +1,6 @@
-# Handoff: finish the Cairn agent panel
+# Handoff: finish the Folio Note agent panel
 
-You are working on **Cairn**, an offline Notion-like note app ("Cursor, but for notes"). Repo: `/Users/murad/Developer/lazyhumans/others/cairn` (git, branch `main`). Tauri 2 + React 19 + TypeScript + Zustand + Hugeicons; Rust workspace (`crates/*`, `src-tauri`).
+You are working on **Folio Note**, an offline Notion-like note app ("Cursor, but for notes"). Repo: `/Users/murad/Developer/lazyhumans/others/cairn` (git, branch `main`). Tauri 2 + React 19 + TypeScript + Zustand + Hugeicons; Rust workspace (`crates/*`, `src-tauri`).
 
 ## Read first
 - `CONTRACT.md`: especially the **"Agents"** section, which lists the exact Tauri commands, their arguments and the event JSON.
@@ -46,7 +46,7 @@ Change:
 - **No code comments.** Every file under **200 lines**. Small, folder-per-feature modules.
 - State in Zustand. Icons from Hugeicons only. Theme tokens only (all 7 themes must work). No new dependencies.
 - TDD: write tests first for pure logic (event reducer, options → picker rows, permission card model, setup state).
-- Never use the name "chad" anywhere; `grep -rni chad` must return nothing.
+- Never copy any name from the reference agent project (code, env vars, docs); behaviour may follow it, names may not.
 - Never commit secrets. No Claude co-author line in commits. Commit once per feature on `main`.
 - UI style: Cursor-like, clean. Every list or picker opens in the centered dialog (`src/components/center-dialog`), except anchored menus. Popups must stay inside the window (`src/lib/popup-position`).
 
@@ -63,7 +63,7 @@ Then build and open the app:
 bun run tauri build --debug --bundles app
 ```
 
-Open `target/debug/bundle/macos/Cairn.app` and ask Claude in the panel a **read-only** question (writes off), for example "list my spaces". Report what really happened, and say clearly what you did not check.
+Open `target/debug/bundle/macos/Folio Note.app` and ask Claude in the panel a **read-only** question (writes off), for example "list my spaces". Report what really happened, and say clearly what you did not check.
 
 ## After the panel works (if time allows)
 - Icon gallery for pages, folders and files: right-click → "Change icon". It is a Hugeicons set with colors, stored as `hi:<IconName>:<color>` and validated against a fixed list.

@@ -51,7 +51,7 @@ pub fn line_tools() -> Vec<Value> {
         ),
         tool(
             "read_file",
-            "Read a .md, .markdown or .txt file stored in Cairn, with line numbers and a revision, like read_page.",
+            "Read a .md, .markdown or .txt file stored in Folio Note, with line numbers and a revision, like read_page.",
             range_reading("node_id", "File id from list_tree or grep."),
             &["node_id"],
             true,

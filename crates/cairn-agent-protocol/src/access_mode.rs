@@ -17,9 +17,9 @@ pub enum AccessMode {
 
 pub const ACCESS_MODES: [AccessMode; 5] = [AccessMode::Auto, AccessMode::Manual, AccessMode::AcceptEdits, AccessMode::Plan, AccessMode::Bypass];
 
-pub const PLAN_REASON: &str = "Plan mode is on in Cairn, so nothing can be changed. Present your plan; the user switches the mode when they want you to edit.";
+pub const PLAN_REASON: &str = "Plan mode is on in Folio Note, so nothing can be changed. Present your plan; the user switches the mode when they want you to edit.";
 pub const AUTO_BLOCKED_REASON: &str =
-    "Auto mode in Cairn blocks commands, web access and file changes outside the notes. The user can switch to Manual to be asked instead.";
+    "Auto mode in Folio Note blocks commands, web access and file changes outside the notes. The user can switch to Manual to be asked instead.";
 
 impl AccessMode {
     fn number(self) -> u8 {

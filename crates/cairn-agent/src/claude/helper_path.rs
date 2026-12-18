@@ -43,7 +43,7 @@ pub fn helper_launch() -> Result<HelperLaunch, String> {
     let exe_dir = std::env::current_exe().ok().and_then(|exe| exe.parent().map(Path::to_path_buf));
     let dev_root = cfg!(debug_assertions).then(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."));
     let helper = helper_candidates(exe_dir.as_deref(), dev_root.as_deref()).into_iter().find(|path| path.is_file());
-    let helper = helper.ok_or("Cairn's Claude helper is missing. Build it with: cd agent-helpers/claude && bun install && bun run build")?;
+    let helper = helper.ok_or("Folio Note's Claude helper is missing. Build it with: cd agent-helpers/claude && bun install && bun run build")?;
     let runtime = runtime_candidates(exe_dir.as_deref()).into_iter().find(|path| path.is_file());
     let runtime = match runtime {
         Some(bun) => bun,
@@ -54,4 +54,4 @@ pub fn helper_launch() -> Result<HelperLaunch, String> {
     Ok(HelperLaunch { program: runtime, args: vec![helper.to_string_lossy().into_owned()] })
 }
 
-const NO_RUNTIME: &str = "Cairn needs Bun to run Claude Code. Install it from https://bun.sh, then try again.";
+const NO_RUNTIME: &str = "Folio Note needs Bun to run Claude Code. Install it from https://bun.sh, then try again.";

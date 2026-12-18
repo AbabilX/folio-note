@@ -11,6 +11,7 @@ fn initialize_answers_with_the_clients_known_version() {
     assert_eq!(reply["jsonrpc"], "2.0");
     assert_eq!(result["protocolVersion"], "2025-03-26");
     assert_eq!(result["serverInfo"]["name"], "cairn");
+    assert_eq!(result["serverInfo"]["title"], "Folio Note");
     assert!(result["serverInfo"]["version"].is_string());
     assert!(result["capabilities"]["tools"].is_object());
     assert!(result["instructions"].as_str().unwrap().contains("read_page"));

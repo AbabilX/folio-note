@@ -2,9 +2,9 @@ import type { PermissionMode } from "@anthropic-ai/claude-agent-sdk";
 import { cairnToolName, kindOf } from "./tools";
 import type { AccessMode } from "./types";
 
-export const PLAN_REASON = "Plan mode is on in Cairn, so nothing can be changed. Present your plan; the user switches the mode when they want you to edit.";
+export const PLAN_REASON = "Plan mode is on in Folio Note, so nothing can be changed. Present your plan; the user switches the mode when they want you to edit.";
 export const AUTO_BLOCKED_REASON =
-  "Auto mode in Cairn blocks commands, web access and file changes outside the notes. The user can switch to Manual to be asked instead.";
+  "Auto mode in Folio Note blocks commands, web access and file changes outside the notes. The user can switch to Manual to be asked instead.";
 
 export type ToolDecision = "allow" | "ask" | { deny: string };
 

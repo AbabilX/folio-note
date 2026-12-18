@@ -22,7 +22,7 @@ export function pageMarkdown(editor: Editor, title: string): string {
 }
 
 export function aiText(markdown: string, pageId: number): string {
-  return `${markdown.trimEnd()}\n\n---\nCairn page id: ${pageId}. An MCP agent can read it with read_page ${pageId}.\n`;
+  return `${markdown.trimEnd()}\n\n---\nFolio Note page id: ${pageId}. An MCP agent can read it with read_page ${pageId}.\n`;
 }
 
 export function copyLink(node: TreeNode) {

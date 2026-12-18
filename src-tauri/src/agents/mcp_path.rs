@@ -21,7 +21,7 @@ pub fn resolve() -> Result<PathBuf, String> {
         .into_iter()
         .find(|path| path.is_file())
         .map(|path| path.canonicalize().unwrap_or(path))
-        .ok_or_else(|| "Cairn's MCP server is missing. Build it with: cargo build -p cairn-mcp --release".to_string())
+        .ok_or_else(|| "Folio Note's MCP server is missing. Build it with: cargo build -p cairn-mcp --release".to_string())
 }
 
 #[tauri::command]

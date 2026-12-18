@@ -49,7 +49,7 @@ pub fn write_tools() -> Vec<Value> {
             json!({
                 "node_id": id_field("Id of the page, folder or file."),
                 "title": text_field("New title."),
-                "icon": text_field("Optional icon: an emoji, or a gallery icon written hi:<Name>:<color> (for example hi:Rocket01:blue; colors: gray, red, orange, yellow, green, teal, blue, purple, pink, brown). Unknown gallery names are refused. An uploaded picture is written img:<attachment id> and must name an image already saved in Cairn (PNG, JPEG, WebP or GIF); you cannot upload new pictures here. Leave out to keep the current one; \"\" removes it.")
+                "icon": text_field("Optional icon: an emoji, or a gallery icon written hi:<Name>:<color> (for example hi:Rocket01:blue; colors: gray, red, orange, yellow, green, teal, blue, purple, pink, brown). Unknown gallery names are refused. An uploaded picture is written img:<attachment id> and must name an image already saved in Folio Note (PNG, JPEG, WebP or GIF); you cannot upload new pictures here. Leave out to keep the current one; \"\" removes it.")
             }),
             &["node_id", "title"],
             false,
@@ -75,7 +75,7 @@ pub fn write_tools() -> Vec<Value> {
         ),
         tool(
             "attach_file",
-            "Copy a file from this computer into Cairn and add it as a file block at the end of a page. Give an absolute path. Max 200 MB; folders are refused.",
+            "Copy a file from this computer into Folio Note and add it as a file block at the end of a page. Give an absolute path. Max 200 MB; folders are refused.",
             json!({
                 "page_id": id_field("Page to add the file to."),
                 "path": text_field("Absolute path of the local file, e.g. /Users/me/Desktop/report.pdf.")

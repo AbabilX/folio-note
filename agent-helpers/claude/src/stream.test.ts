@@ -19,7 +19,7 @@ describe("stream", () => {
     expect(state.turn).toBeNull();
   });
 
-  test("a mode change made inside Claude Code reaches Cairn", () => {
+  test("a mode change made inside Claude Code reaches Folio Note", () => {
     state.accessMode = "plan";
     const events = readMessage({ type: "system", subtype: "status", status: null, permissionMode: "default" } as never);
     expect(events).toMatchObject([{ type: "session_updated", session: { access_mode: "manual" } }]);

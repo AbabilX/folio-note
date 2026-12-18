@@ -82,7 +82,7 @@ impl Server {
         let (text, is_error) = match outcome {
             Ok(Ok(text)) => (text, false),
             Ok(Err(message)) => (message, true),
-            Err(_) => (format!("{name} failed inside Cairn; nothing more is known"), true),
+            Err(_) => (format!("{name} failed inside Folio Note; nothing more is known"), true),
         };
         success(id, json!({ "content": [{ "type": "text", "text": text }], "isError": is_error }))
     }

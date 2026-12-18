@@ -26,7 +26,7 @@ pub fn chosen_dir(args: &[String], env_value: Option<String>) -> Result<Option<P
 fn app_dir() -> Result<PathBuf, String> {
     base_dir()
         .map(|base| base.join(APP_ID))
-        .ok_or_else(|| "cannot find the Cairn data folder; pass --data-dir <path>".to_string())
+        .ok_or_else(|| "cannot find the Folio Note data folder; pass --data-dir <path>".to_string())
 }
 
 fn env_path(name: &str) -> Option<PathBuf> {

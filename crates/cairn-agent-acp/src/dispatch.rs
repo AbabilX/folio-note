@@ -54,7 +54,7 @@ fn request(shared: &Shared, id: Value, method: &str, params: &Value) {
         "session/request_permission" => return permission_request(shared, id, params),
         "fs/read_text_file" => fs::read(&root, params),
         "fs/write_text_file" => fs::write(&root, params),
-        _ => Err("Cairn does not support that request".to_string()),
+        _ => Err("Folio Note does not support that request".to_string()),
     };
     let _ = match reply {
         Ok(result) => shared.rpc.respond(&id, result),

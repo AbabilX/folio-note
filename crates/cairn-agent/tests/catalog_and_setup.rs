@@ -90,7 +90,7 @@ fn acp_sessions_get_cairn_mcp_and_the_prompt() {
     assert_eq!(config.launch.args, ["acp"]);
     assert_eq!(config.auth_method, None);
     assert_eq!(config.mcp_servers[0], cairn_mcp_server(Path::new("/bin/cairn-mcp"), Path::new("/data")));
-    assert!(config.system_prompt.contains("Cairn"));
+    assert!(config.system_prompt.contains("Folio Note"));
     assert_eq!(config.resume.as_deref(), Some("s9"));
     assert!(start_session(&SessionRequest { agent_id: "nope".into(), ..request }, std::sync::Arc::new(|_| {})).is_err());
 }

@@ -28,7 +28,7 @@ describe("switching the access mode", () => {
     expect(state.accessMode).toBe("manual");
   });
 
-  test("auto stays auto with Cairn's own rule when Claude Code has no auto mode", async () => {
+  test("auto stays auto with Folio Note's own rule when Claude Code has no auto mode", async () => {
     fakeQuery(async () => ({ mode: "default" }));
     await applyAccessMode("auto");
     expect(state.accessMode).toBe("auto");

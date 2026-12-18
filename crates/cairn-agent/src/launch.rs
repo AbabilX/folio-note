@@ -20,7 +20,7 @@ pub struct SessionRequest {
 }
 
 pub fn start_session(request: &SessionRequest, sink: EventSink) -> Result<Box<dyn Agent>, String> {
-    let spec = find_spec(&request.agent_id).ok_or_else(|| format!("Cairn does not know the agent {}", request.agent_id))?;
+    let spec = find_spec(&request.agent_id).ok_or_else(|| format!("Folio Note does not know the agent {}", request.agent_id))?;
     let program = find_program(spec.program).ok_or_else(|| format!("{} is not installed. {}", spec.name, spec.setup))?;
     let mut env = vec![("PATH".to_string(), child_path_env())];
     env.extend(secret_env(&request.secrets_dir, spec.env_secrets));

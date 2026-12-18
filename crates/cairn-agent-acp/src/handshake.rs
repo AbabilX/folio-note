@@ -10,7 +10,7 @@ pub fn initialize(rpc: &RpcProcess) -> Result<Value, String> {
     let params = json!({
         "protocolVersion": 1,
         "clientCapabilities": { "fs": { "readTextFile": true, "writeTextFile": true }, "terminal": false },
-        "clientInfo": { "name": "cairn", "title": "Cairn", "version": env!("CARGO_PKG_VERSION") },
+        "clientInfo": { "name": "cairn", "title": "Folio Note", "version": env!("CARGO_PKG_VERSION") },
     });
     let init = rpc.call("initialize", params, Some(INIT_WAIT)).map_err(|error| error.message)?;
     match init["protocolVersion"].as_u64() {

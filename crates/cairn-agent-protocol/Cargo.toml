@@ -2,7 +2,7 @@
 name = "cairn-agent-protocol"
 version = "0.1.0"
 edition = "2024"
-description = "The typed events and commands between Cairn and every agent adapter"
+description = "The typed events and commands between Folio Note and every agent adapter"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

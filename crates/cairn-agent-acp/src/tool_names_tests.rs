@@ -34,7 +34,7 @@ fn plain_strings_stay_as_they_are() {
 fn reading_an_antigravity_tool_schema_is_a_lookup_not_a_call() {
     let call = schema_read();
     assert_eq!(schema_lookup(&call), Some(ToolLookup { server: "cairn".into(), tool: "create_page".into() }));
-    assert!(names_of(&call).is_empty(), "a schema read must never count as a Cairn write");
+    assert!(names_of(&call).is_empty(), "a schema read must never count as a Folio Note write");
     assert!(is_safe_cairn_lookup(&call));
 }
 

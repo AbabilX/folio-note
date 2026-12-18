@@ -2,7 +2,7 @@
 name = "cairn-agent"
 version = "0.1.0"
 edition = "2024"
-description = "Cairn's agent catalog: detection, setup hints, secrets and launching Claude Code and ACP agents"
+description = "Folio Note's agent catalog: detection, setup hints, secrets and launching Claude Code and ACP agents"
 
 [dependencies]
 cairn-agent-protocol = { path = "../cairn-agent-protocol" }

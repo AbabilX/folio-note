@@ -60,7 +60,7 @@ describe("permissions follow the access mode", () => {
     state.accessMode = "manual";
   });
 
-  test("approving the plan moves Cairn to manual", async () => {
+  test("approving the plan moves Folio Note to manual", async () => {
     lines.length = 0;
     state.accessMode = "plan";
     const pending = canUseTool("ExitPlanMode", { plan: "1. edit" }, { signal, toolUseID: "t7" } as never);

@@ -72,7 +72,7 @@ impl Shared {
             std::thread::sleep(CANCEL_GRACE);
             let stuck = shared.state().turn.as_ref().is_some_and(|turn| turn.key == key);
             if stuck {
-                shared.finish_turn(&key, Err(RpcError::plain("The agent did not stop in time, so Cairn stopped it.")));
+                shared.finish_turn(&key, Err(RpcError::plain("The agent did not stop in time, so Folio Note stopped it.")));
                 shared.rpc.stop();
             }
         });

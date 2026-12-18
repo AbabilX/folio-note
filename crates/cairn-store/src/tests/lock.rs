@@ -1,6 +1,6 @@
 use super::{first_space, new_store};
 
-const LOCKED: &str = "This page is locked in Cairn";
+const LOCKED: &str = "This page is locked in Folio Note";
 
 #[test]
 fn a_locked_page_refuses_body_and_title_changes() {

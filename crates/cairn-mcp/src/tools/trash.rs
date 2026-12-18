@@ -28,7 +28,7 @@ pub fn trash_node(context: &Context, arguments: &Value) -> Result<String, String
         count => format!(" and {count} items inside it"),
     };
     Ok(format!(
-        "Moved {} {node_id} \"{}\"{inside} to Trash. Nothing was deleted: the user can restore it from Trash in Cairn for 30 days.",
+        "Moved {} {node_id} \"{}\"{inside} to Trash. Nothing was deleted: the user can restore it from Trash in Folio Note for 30 days.",
         node.kind, node.title
     ))
 }

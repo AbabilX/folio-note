@@ -28,7 +28,7 @@ fn edit_page_tool() -> Value {
 fn trash_tool() -> Value {
     let mut trash = tool(
         "trash_node",
-        "Move a page, folder or file (with everything inside it) to Cairn's Trash. Nothing is deleted: the user can restore it for 30 days. Locked pages are refused.",
+        "Move a page, folder or file (with everything inside it) to Folio Note's Trash. Nothing is deleted: the user can restore it for 30 days. Locked pages are refused.",
         json!({ "node_id": id_field("Id of the page, folder or file.") }),
         &["node_id"],
         false,
@@ -70,7 +70,7 @@ pub fn more_tools() -> Vec<Value> {
         ),
         tool(
             "write_file",
-            "Replace the whole text of a .md, .markdown or .txt file. The old version is kept in Cairn's file store.",
+            "Replace the whole text of a .md, .markdown or .txt file. The old version is kept in Folio Note's file store.",
             json!({ "node_id": id_field("File id."), "content": text_field("New text."), "if_revision": revision_field() }),
             &["node_id", "content"],
             false,
@@ -78,7 +78,7 @@ pub fn more_tools() -> Vec<Value> {
         trash_tool(),
         tool(
             "restore_node",
-            "Restore a trashed page, folder or file (and items trashed with it) from Cairn's Trash back to its space.",
+            "Restore a trashed page, folder or file (and items trashed with it) from Folio Note's Trash back to its space.",
             json!({ "node_id": id_field("Id of the trashed item from list_trash.") }),
             &["node_id"],
             false,

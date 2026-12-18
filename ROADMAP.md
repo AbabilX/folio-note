@@ -1,6 +1,6 @@
-# Cairn roadmap
+# Folio Note roadmap
 
-Cairn is an offline, Notion-like note app with Arc-style spaces. People write notes here, and agents work in the same notes. This page lists what comes after the first version, in the order we plan to build it. Each phase ships on its own.
+Folio Note is an offline, Notion-like note app with Arc-style spaces. People write notes here, and agents work in the same notes. This page lists what comes after the first version, in the order we plan to build it. Each phase ships on its own.
 
 ## Now (phase 1, in progress)
 
@@ -13,7 +13,7 @@ Cairn is an offline, Notion-like note app with Arc-style spaces. People write no
 
 ## Phase 2: MCP server for agents
 
-Goal: an agent the user already runs (Claude Code, Codex, Cursor, any MCP client) can read and write Cairn quickly, in Cairn's own format. Cairn does not ship its own agent for this.
+Goal: an agent the user already runs (Claude Code, Codex, Cursor, any MCP client) can read and write Folio Note quickly, in Folio Note's own format. Folio Note does not ship its own agent for this.
 
 - The MCP server is a small binary shipped with the app (`cairn-mcp`, stdio). It opens the same `cairn.db` and `files/` folder the app uses.
 - The app has a "Connect an agent" screen. It shows the one command to run, for example `claude mcp add cairn -- <path>/cairn-mcp`, and a Copy button.
@@ -25,7 +25,7 @@ Goal: an agent the user already runs (Claude Code, Codex, Cursor, any MCP client
   - `edit_page(id, find, replace)` for small, exact edits
   - `move`, `rename`, `delete` (delete asks the user first; see below)
   - `attach_file(page, path)`, which copies the file into `files/` and adds a file block
-- Format: agents read and write markdown. Cairn converts it to and from its block format in one place, `markdown <-> TipTap JSON` in Rust, so the app and the MCP server always agree. Pinned test vectors cover tables, to-do lists, code, callouts and file blocks.
+- Format: agents read and write markdown. Folio Note converts it to and from its block format in one place, `markdown <-> TipTap JSON` in Rust, so the app and the MCP server always agree. Pinned test vectors cover tables, to-do lists, code, callouts and file blocks.
 - Live updates: the app watches the database (SQLite `data_version` or a change table). A page an agent changed reloads in the app. If the user is editing that same page, the agent's change arrives as a suggestion to accept or reject, and never overwrites what the user is typing.
 - Safety:
   - Every agent write is logged in an `agent_changes` table, with the page, the before and after, and the time.
@@ -34,7 +34,7 @@ Goal: an agent the user already runs (Claude Code, Codex, Cursor, any MCP client
 
 ## Phase 3: bring your own AI model (opt-in)
 
-Some features need a model. The user picks one; Cairn never ships a key or calls a model on its own.
+Some features need a model. The user picks one; Folio Note never ships a key or calls a model on its own.
 
 - Providers:
   - OpenRouter
@@ -67,7 +67,7 @@ The goal is for writing with AI to feel like coding in Cursor: fast and inline, 
   - turn a spreadsheet into a page and back
 - Two engines behind one panel:
   1. The user's own model from phase 3, with tool calling over the same tools as the MCP server.
-  2. An external agent connected over MCP. Text sent from Cairn lands in an "inbox" the agent reads, and its edits come back through the MCP tools.
+  2. An external agent connected over MCP. Text sent from Folio Note lands in an "inbox" the agent reads, and its edits come back through the MCP tools.
 - Every agent action appears in the panel as a step the user can see, undo or stop.
 
 ## Later
@@ -76,15 +76,15 @@ The goal is for writing with AI to feel like coding in Cursor: fast and inline, 
 - Page history and Trash.
 - Export a page or folder to Markdown or PDF; import Notion and Markdown exports.
 - Database views (table, board, calendar) on top of pages.
-- Sync between the user's own devices (LAN or a folder they choose). This is never a Cairn server.
+- Sync between the user's own devices (LAN or a folder they choose). This is never a Folio Note server.
 - An encrypted database (SQLCipher) with an app lock.
 
 ## Rules that do not change
 
 - Offline first. A network call happens only for a provider the user added, and only to that provider.
-- The user's agent does the agent work. Cairn gives it good tools and gets out of the way.
+- The user's agent does the agent work. Folio Note gives it good tools and gets out of the way.
 - Every AI or agent change can be seen and undone.
 - Code style: simple, beginner-readable, every file under 200 lines, folders by feature, state in Zustand.
-- Open source, no Cairn cloud. The repo holds no credential of any kind: no API key, token, signing key, or default provider. Every user brings their own provider and key.
+- Open source, no Folio Note cloud. The repo holds no credential of any kind: no API key, token, signing key, or default provider. Every user brings their own provider and key.
 - A user's keys live only in the OS keychain. They are never written to the database, logs, crash output, exports, or the MCP server, and the webview never sees them.
 - `.gitignore` blocks `.env*`, key files, databases and `files/`. Before every release, run a secret scan (gitleaks) over the whole history.

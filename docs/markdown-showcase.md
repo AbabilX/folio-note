@@ -1,4 +1,4 @@
-এই পাতায় Cairn-এর সব markdown স্টাইল একসাথে দেখানো হয়েছে। This page shows every markdown style Cairn supports.
+এই পাতায় Folio Note-এর সব markdown স্টাইল একসাথে দেখানো হয়েছে। This page shows every markdown style Folio Note supports.
 
 # Heading 1 — শিরোনাম ১
 
@@ -42,20 +42,20 @@ second line after a hard break.
 
 ## Callout
 
-> 💡 টিপ: Cairn সম্পূর্ণ অফলাইনে কাজ করে। Tip: Cairn works fully offline.
+> 💡 টিপ: Folio Note সম্পূর্ণ অফলাইনে কাজ করে। Tip: Folio Note works fully offline.
 
 ## Code blocks
 
 ```rust
 fn main() {
-    let name = "Cairn";
+    let name = "Folio Note";
     println!("Hello, {name}!");
 }
 ```
 
 ```typescript
 const greet = (name: string): string => `Hello, ${name}!`;
-console.log(greet("Cairn"));
+console.log(greet("Folio Note"));
 ```
 
 ```bash

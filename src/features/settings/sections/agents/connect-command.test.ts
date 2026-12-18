@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { AGENTS, connectInstructions } from "./connect-command";
 
-const path = "/Applications/Cairn.app/Contents/MacOS/cairn-mcp";
+const path = "/Applications/Folio Note.app/Contents/MacOS/cairn-mcp";
 
 describe("connectInstructions", () => {
   test("claude code is one command", () => {

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { buildPrompt, threadTitle } from "./prompt";
 
 describe("buildPrompt", () => {
-  test("a plain message is sent as typed, the agent already has Cairn's prompt", () => {
+  test("a plain message is sent as typed, the agent already has Folio Note's prompt", () => {
     expect(buildPrompt("  Summarize my week ", [])).toBe("Summarize my week");
   });
 

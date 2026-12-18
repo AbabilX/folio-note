@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { AUTO_BLOCKED_REASON, PLAN_REASON, accessModeOf, decideTool, sdkModeOf } from "./access";
 
 describe("access modes", () => {
-  test("every Cairn mode maps to the SDK's own permission mode", () => {
+  test("every Folio Note mode maps to the SDK's own permission mode", () => {
     expect(sdkModeOf("auto")).toBe("auto");
     expect(sdkModeOf("manual")).toBe("default");
     expect(sdkModeOf("accept_edits")).toBe("acceptEdits");

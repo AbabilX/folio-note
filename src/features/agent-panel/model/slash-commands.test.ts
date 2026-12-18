@@ -14,7 +14,7 @@ import {
 import type { AgentReply, ThreadMessage } from "./types";
 
 describe("commandsFor", () => {
-  test("lists the agent's own commands and adds Cairn's compact only when missing", () => {
+  test("lists the agent's own commands and adds Folio Note's compact only when missing", () => {
     const session = sessionInfo({ commands: [{ name: "review", description: "Review code" }] });
     expect(commandsFor(session)).toEqual([
       { name: "review", description: "Review code", cairn: false },
@@ -22,7 +22,7 @@ describe("commandsFor", () => {
     ]);
   });
 
-  test("the agent's own compact wins over Cairn's", () => {
+  test("the agent's own compact wins over Folio Note's", () => {
     const session = sessionInfo({ commands: [{ name: "compact", description: "Clear history but keep a summary" }] });
     expect(commandsFor(session)).toEqual([{ name: "compact", description: "Clear history but keep a summary", cairn: false }]);
   });
@@ -77,7 +77,7 @@ describe("compactSummary and seededPrompt", () => {
   };
   const user: ThreadMessage = { role: "user", id: "u", text: "next", context: [] };
 
-  test("a summary is waiting only right after a Cairn compaction", () => {
+  test("a summary is waiting only right after a Folio Note compaction", () => {
     expect(compactSummary([user, compacted])).toBe("We planned the trip.");
     expect(compactSummary([compacted, user])).toBeNull();
     expect(compactSummary([])).toBeNull();

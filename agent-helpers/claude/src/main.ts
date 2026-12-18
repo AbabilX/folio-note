@@ -17,5 +17,5 @@ readCommands(
 );
 
 function report(error: unknown): void {
-  emit({ type: "notice", text: `Cairn's Claude helper hit an error: ${String((error as Error)?.message ?? error)}` });
+  emit({ type: "notice", text: `Folio Note's Claude helper hit an error: ${String((error as Error)?.message ?? error)}` });
 }

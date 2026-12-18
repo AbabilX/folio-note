@@ -56,7 +56,7 @@ fn reading_a_tool_schema_shows_a_lookup_without_paths() {
         "rawInput": { "Path": "\"/Users/sam/.gemini/antigravity-cli/mcp/cairn/create_page.json\"" }
     });
     let card = merged(&call);
-    assert_eq!(card.title, "Looked up Cairn tool · create_page");
+    assert_eq!(card.title, "Looked up Folio Note tool · create_page");
     assert_eq!((card.kind.as_str(), card.cairn_tool.as_ref(), card.input.as_ref()), ("read", None, None));
 }
 

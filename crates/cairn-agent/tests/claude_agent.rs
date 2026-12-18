@@ -117,7 +117,7 @@ fn attachments_reach_the_helper_and_bad_ones_stop_here() {
     assert!(agent.session().prompt_support.images && agent.session().prompt_support.pdfs);
     let png = Attachment { kind: AttachmentKind::Image, name: "a.png".into(), media_type: "image/png".into(), data: "iVBORw0KGgoAAAAN".into() };
     let fake = Attachment { data: "JVBERi0xLjQK".into(), ..png.clone() };
-    assert!(agent.prompt_with("hi", &[fake]).is_err(), "a PDF dressed as a PNG never leaves Cairn");
+    assert!(agent.prompt_with("hi", &[fake]).is_err(), "a PDF dressed as a PNG never leaves Folio Note");
     agent.prompt_with("hi", &[png]).unwrap();
     assert!(text(&until(&events, ended)).contains("attachments=image"));
 }

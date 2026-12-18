@@ -6,7 +6,7 @@ import { toolCard } from "./tools";
 import type { PermissionOption } from "./types";
 import { emit } from "./wire";
 
-export const ASK_IN_CHAT = "Cairn cannot show question forms. Ask the user in plain text in your reply instead.";
+export const ASK_IN_CHAT = "Folio Note cannot show question forms. Ask the user in plain text in your reply instead.";
 
 function reportDenied(id: string, name: string, input: unknown, reason: string): void {
   emit({ type: "permission_auto_denied", tool: toolCard(id, name, input, "declined"), reason });

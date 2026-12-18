@@ -119,7 +119,7 @@ fn new_tools_respect_locks() {
     let mut cairn = Cairn::started();
     let page = page_with(&mut cairn, "- [ ] a");
     cairn.store().set_locked(page, true).unwrap();
-    let locked = "This page is locked in Cairn";
+    let locked = "This page is locked in Folio Note";
     let calls: Vec<(&str, Value)> = vec![
         ("edit_lines", json!({"page_id": page, "start_line": 1, "end_line": 1, "new_markdown": "x"})),
         ("insert_lines", json!({"page_id": page, "after_line": 0, "markdown": "x"})),

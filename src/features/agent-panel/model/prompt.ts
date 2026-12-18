@@ -11,7 +11,7 @@ export function buildPrompt(text: string, context: ContextItem[], workspace?: Wo
   if (context.length === 0 && !workspace) return trimmed;
   const lines: string[] = [];
   if (workspace) {
-    lines.push("Current Cairn view:");
+    lines.push("Current Folio Note view:");
     lines.push(`- Active space: [space ${workspace.spaceId}] ${workspace.spaceName || "Space"}`);
     if (workspace.openNode) {
       const node = workspace.openNode;
@@ -20,7 +20,7 @@ export function buildPrompt(text: string, context: ContextItem[], workspace?: Wo
   }
   if (context.length > 0) {
     if (lines.length > 0) lines.push("");
-    lines.push("The user attached these (read them with the cairn tools):");
+    lines.push("The user attached these (read them with the Folio Note tools):");
     for (const item of context) {
       const label = `${item.title || "Untitled"} (${item.kind ?? "page"} id ${item.id})`;
       if (item.excerpt) {

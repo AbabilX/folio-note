@@ -50,7 +50,7 @@ pub fn merge(card: &mut ToolCard, call: &Value) {
         card.output = clip(&raw_text(&call["rawOutput"]));
     }
     if let Some(lookup) = schema_lookup(call) {
-        let owner = if lookup.server == "cairn" { "Cairn".to_string() } else { lookup.server };
+        let owner = if lookup.server == "cairn" { "Folio Note".to_string() } else { lookup.server };
         card.title = format!("Looked up {owner} tool · {}", lookup.tool);
         card.kind = "read".into();
         card.input = None;

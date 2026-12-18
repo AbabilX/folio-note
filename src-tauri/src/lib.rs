@@ -74,7 +74,7 @@ pub fn run() {
             agents::commands_threads::delete_agent_thread,
         ])
         .build(tauri::generate_context!())
-        .expect("error while running Cairn")
+        .expect("error while running Folio Note")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 app.state::<agents::sessions::AgentSessions>().close_all();

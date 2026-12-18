@@ -44,7 +44,7 @@ const CLAUDE: AgentSpec = AgentSpec {
         InstallHint { label: "npm", command: "npm install -g @anthropic-ai/claude-code", recommended: false },
     ],
     login_command: "claude",
-    setup: "Install Claude Code, run `claude` once in Terminal and sign in with /login. Cairn then uses that sign-in.",
+    setup: "Install Claude Code, run `claude` once in Terminal and sign in with /login. Folio Note then uses that sign-in.",
     docs_url: "https://docs.anthropic.com/en/docs/claude-code",
     env_secrets: &[],
 };
@@ -61,7 +61,7 @@ const GEMINI: AgentSpec = AgentSpec {
         InstallHint { label: "Install script", command: "curl -fsSL https://antigravity.google/cli/install.sh | bash", recommended: true },
     ],
     login_command: "agy login",
-    setup: "Install Antigravity CLI, run `agy login` once in Terminal and sign in with your Google account. Cairn then uses that sign-in.",
+    setup: "Install Antigravity CLI, run `agy login` once in Terminal and sign in with your Google account. Folio Note then uses that sign-in.",
     docs_url: "https://antigravity.google/docs",
     env_secrets: &[],
 };

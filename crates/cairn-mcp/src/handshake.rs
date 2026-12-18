@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 const KNOWN_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const LATEST_VERSION: &str = "2025-06-18";
 
-const INSTRUCTIONS: &str = "Cairn is the user's offline note app. Notes live in spaces; each space holds a tree of folders, pages and files (.md/.txt files can be edited as text). \
+const INSTRUCTIONS: &str = "Folio Note is the user's offline note app. Notes live in spaces; each space holds a tree of folders, pages and files (.md/.txt files can be edited as text). \
 Never invent ids: take them from list_spaces, list_tree, search or grep. \
 Fast path for edits: page_outline to find the section, read_page with start_line/end_line to read only that part (lines come numbered, plus a revision), \
 then edit_lines / insert_lines / delete_lines with if_revision set to that revision. Every edit answers with the changed lines, their new numbers and the new revision, so read again only when told the page changed. \
@@ -18,7 +18,7 @@ pub fn initialize_result(params: &Value) -> Value {
     json!({
         "protocolVersion": version,
         "capabilities": { "tools": {} },
-        "serverInfo": { "name": "cairn", "version": env!("CARGO_PKG_VERSION") },
+        "serverInfo": { "name": "cairn", "title": "Folio Note", "version": env!("CARGO_PKG_VERSION") },
         "instructions": INSTRUCTIONS
     })
 }

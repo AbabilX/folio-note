@@ -103,7 +103,7 @@ fn a_locked_page_refuses_every_agent_write() {
     let space = cairn.home_space();
     let page = first_number(&cairn.ok("create_page", json!({"space_id": space, "title": "Signed", "markdown": "Final text"})));
     cairn.store().set_locked(page, true).unwrap();
-    let locked = "This page is locked in Cairn";
+    let locked = "This page is locked in Folio Note";
     assert!(cairn.refused("update_page", json!({"page_id": page, "markdown": "x"})).contains(locked));
     assert!(cairn.refused("append_to_page", json!({"page_id": page, "markdown": "x"})).contains(locked));
     assert!(cairn.refused("edit_page", json!({"page_id": page, "find": "Final", "replace": "Draft"})).contains(locked));
