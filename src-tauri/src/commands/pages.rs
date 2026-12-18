@@ -1,5 +1,5 @@
 use super::{Db, lock};
-use crate::store::Page;
+use cairn_store::Page;
 use tauri::State;
 
 #[tauri::command]

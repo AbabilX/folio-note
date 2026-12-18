@@ -1,4 +1,4 @@
-use crate::store::files::{clean_mime, clean_name, extension_of, kind_of};
+use crate::files::{clean_mime, clean_name, extension_of, kind_of};
 
 #[test]
 fn cleans_names() {

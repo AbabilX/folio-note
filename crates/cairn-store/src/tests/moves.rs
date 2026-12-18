@@ -1,5 +1,5 @@
 use super::{first_space, new_store};
-use crate::store::Store;
+use crate::Store;
 
 fn titles_under(store: &Store, space: i64, parent: Option<i64>) -> Vec<(String, i64)> {
     store

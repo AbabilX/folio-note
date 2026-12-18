@@ -1,6 +1,6 @@
 use super::headers::{header_text, percent_decode};
 use super::{Db, FilesDir, lock};
-use crate::store::Attachment;
+use cairn_store::Attachment;
 use tauri::State;
 use tauri::ipc::{InvokeBody, Request};
 

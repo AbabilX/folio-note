@@ -4,7 +4,7 @@ pub mod nodes;
 pub mod pages;
 pub mod spaces;
 
-use crate::store::Store;
+use cairn_store::Store;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
 

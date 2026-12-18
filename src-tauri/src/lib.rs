@@ -1,5 +1,4 @@
 mod commands;
-mod store;
 
 use commands::{Db, FilesDir, attachments, nodes, pages, spaces};
 use std::sync::Mutex;
@@ -12,7 +11,7 @@ pub fn run() {
             let dir = app.path().app_data_dir()?;
             let files_dir = dir.join("files");
             std::fs::create_dir_all(&files_dir)?;
-            let store = store::Store::open(&dir.join("cairn.db"))?;
+            let store = cairn_store::Store::open(&dir.join("cairn.db"))?;
             app.manage(Db(Mutex::new(store)));
             app.manage(FilesDir(files_dir));
             Ok(())

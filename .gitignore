@@ -38,6 +38,6 @@ dist-ssr
 *.db-shm
 *.sqlite
 files/
-src-tauri/target
+target/
 src-tauri/gen/schemas
 .tauri/

@@ -1,5 +1,5 @@
 mod attachments;
-pub(crate) mod files;
+pub mod files;
 mod node_moves;
 mod nodes;
 mod pages;
@@ -28,7 +28,7 @@ pub(crate) fn db_err(e: rusqlite::Error) -> String {
     format!("database: {e}")
 }
 
-pub(crate) fn now_millis() -> i64 {
+pub fn now_millis() -> i64 {
     let since_epoch = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default();
