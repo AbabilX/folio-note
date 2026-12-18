@@ -1,22 +1,57 @@
+import type { DropZone } from "./drop-zone";
 import { tabKey, type PaneTab, type TabList } from "./pane-tabs";
 
 export type PaneName = "main" | "side";
+export type SidePlace = "left" | "right" | "keep";
 
-export type DropPlan =
-  | { type: "focus-main" }
-  | { type: "focus-side"; key: string }
+export type DropAction =
+  | { type: "none" }
   | { type: "open-main"; nodeId: number }
-  | { type: "open-side"; tab: PaneTab };
+  | { type: "open-side"; tab: PaneTab; place: SidePlace };
 
-export function zoneFromPointer(offsetX: number, width: number, kind: PaneTab["kind"]): PaneName {
-  if (kind === "file") return "side";
-  return offsetX < width / 2 ? "main" : "side";
+export interface Highlight {
+  pane: PaneName;
+  part: DropZone;
 }
 
-export function planDrop(zone: PaneName, tab: PaneTab, mainPageId: number | null, list: TabList): DropPlan {
-  if (tab.kind === "page" && tab.nodeId === mainPageId) return { type: "focus-main" };
-  const key = tabKey(tab);
-  if (list.tabs.some((item) => tabKey(item) === key)) return { type: "focus-side", key };
-  if (zone === "main" && tab.kind === "page") return { type: "open-main", nodeId: tab.nodeId };
-  return { type: "open-side", tab };
+export interface DropPlan {
+  action: DropAction;
+  highlight: Highlight | null;
+}
+
+export interface DropInput {
+  zone: DropZone;
+  pane: PaneName;
+  tab: PaneTab;
+  mainPageId: number | null;
+  list: TabList;
+  sideOpen: boolean;
+}
+
+const NOTHING: DropPlan = { action: { type: "none" }, highlight: null };
+
+function openSide(tab: PaneTab, place: SidePlace, highlight: Highlight): DropPlan {
+  return { action: { type: "open-side", tab, place }, highlight };
+}
+
+function planSplit({ zone, tab }: DropInput): DropPlan {
+  if (zone === "center" && tab.kind === "page") {
+    return { action: { type: "open-main", nodeId: tab.nodeId }, highlight: { pane: "main", part: "center" } };
+  }
+  const side = zone === "left" ? "left" : "right";
+  return openSide(tab, side, { pane: "main", part: side });
+}
+
+function planReplace({ pane, tab, list }: DropInput): DropPlan {
+  if (pane === "main" && tab.kind === "page") {
+    return { action: { type: "open-main", nodeId: tab.nodeId }, highlight: { pane: "main", part: "center" } };
+  }
+  if (pane === "side" && list.activeKey === tabKey(tab)) return NOTHING;
+  return openSide(tab, "keep", { pane: "side", part: "center" });
+}
+
+export function planDrop(input: DropInput): DropPlan {
+  const { tab, mainPageId, sideOpen } = input;
+  if (tab.kind === "page" && tab.nodeId === mainPageId) return NOTHING;
+  return sideOpen ? planReplace(input) : planSplit(input);
 }

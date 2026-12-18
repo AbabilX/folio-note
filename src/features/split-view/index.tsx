@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { usePanesStore } from "../../stores/panes-store";
 import { Divider } from "./divider/divider";
-import { DropOverlay } from "./drop-overlay/drop-overlay";
+import { DropHighlight } from "./drop-overlay/drop-highlight";
 import { useContentDrop } from "./drop-overlay/use-content-drop";
 import { useElementWidth } from "./layout/use-element-width";
 import { usePresence } from "../../lib/motion/use-presence";
@@ -20,18 +20,20 @@ export function SplitView({ main }: { main: ReactNode }) {
   const sideOpen = usePanesStore((state) => state.sideOpen);
   const ratio = usePanesStore((state) => state.ratio);
   const setFocused = usePanesStore((state) => state.setFocused);
+  const sideOnLeft = usePanesStore((state) => state.sideOnLeft);
   const { shown, leaving } = usePresence(sideOpen);
-  const { target, dropProps } = useContentDrop(containerRef);
+  const { box, dropProps } = useContentDrop(containerRef);
   useSplitShortcuts();
   useUniqueMainPage();
 
   const mainShare = shown ? clampRatio(ratio, width) : 1;
 
   return (
-    <div className="sv" ref={containerRef} {...dropProps}>
+    <div className={`sv${sideOnLeft ? " sv-side-first" : ""}`} ref={containerRef} {...dropProps}>
       <section
         className="sv-pane sv-main"
         aria-label="Main pane"
+        data-pane="main"
         style={{ flexBasis: `${mainShare * 100}%` }}
         onPointerDownCapture={() => setFocused("main")}
         onFocusCapture={() => setFocused("main")}
@@ -40,7 +42,7 @@ export function SplitView({ main }: { main: ReactNode }) {
       </section>
       {shown && <Divider containerRef={containerRef} />}
       {shown && <SidePane leaving={leaving} />}
-      {target && <DropOverlay target={target} />}
+      {box && <DropHighlight box={box} />}
     </div>
   );
 }

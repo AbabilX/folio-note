@@ -18,7 +18,8 @@ export function Divider({ containerRef }: { containerRef: RefObject<HTMLDivEleme
     const container = containerRef.current;
     if (!container || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
     const box = container.getBoundingClientRect();
-    setRatio(ratioAt(event.clientX - box.left, box.width));
+    const mainEdge = usePanesStore.getState().sideOnLeft ? box.right - event.clientX : event.clientX - box.left;
+    setRatio(ratioAt(mainEdge, box.width));
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
@@ -27,8 +28,9 @@ export function Divider({ containerRef }: { containerRef: RefObject<HTMLDivEleme
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const step = event.key === "ArrowLeft" ? -KEY_STEP : event.key === "ArrowRight" ? KEY_STEP : 0;
-    if (step === 0) return;
+    const keyStep = event.key === "ArrowLeft" ? -KEY_STEP : event.key === "ArrowRight" ? KEY_STEP : 0;
+    if (keyStep === 0) return;
+    const step = usePanesStore.getState().sideOnLeft ? -keyStep : keyStep;
     event.preventDefault();
     const width = containerRef.current?.clientWidth ?? 0;
     setRatio(clampRatio(usePanesStore.getState().ratio + step, width));

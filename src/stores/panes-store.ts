@@ -1,7 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { closePage, closeTab, focusTab, openTab, type PaneTab, type TabList } from "../features/split-view/model/pane-tabs";
+import type { SidePlace } from "../features/split-view/model/drop-plan";
 import { DEFAULT_RATIO } from "../features/split-view/model/ratio";
+import { sideOnLeftAfter } from "../features/split-view/model/side-place";
 
 export type PaneFocus = "main" | "side";
 
@@ -9,7 +11,8 @@ interface PanesState extends TabList {
   sideOpen: boolean;
   ratio: number;
   focused: PaneFocus;
-  openSide: (tab: PaneTab) => void;
+  sideOnLeft: boolean;
+  openSide: (tab: PaneTab, place?: SidePlace) => void;
   closeTab: (key: string) => void;
   focusTab: (key: string) => void;
   closePage: (nodeId: number) => void;
@@ -31,7 +34,13 @@ export const usePanesStore = create<PanesState>()(
       sideOpen: false,
       ratio: DEFAULT_RATIO,
       focused: "main",
-      openSide: (tab) => set({ ...withTabs(openTab(get(), tab), true), focused: "side" }),
+      sideOnLeft: false,
+      openSide: (tab, place = "keep") =>
+        set({
+          ...withTabs(openTab(get(), tab), true),
+          focused: "side",
+          sideOnLeft: sideOnLeftAfter(place, get()),
+        }),
       closeTab: (key) => set(withTabs(closeTab(get(), key), get().sideOpen)),
       focusTab: (key) => set({ ...focusTab(get(), key), sideOpen: true, focused: "side" }),
       closePage: (nodeId) => {

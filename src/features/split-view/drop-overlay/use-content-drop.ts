@@ -1,18 +1,14 @@
-import { useEffect, useState, type DragEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type DragEvent, type RefObject } from "react";
 import { useTreeStore } from "../../../stores/tree-store";
 import { carriesNode } from "../../sidebar/drag-drop/drag-data";
 import { useDragStore } from "../../sidebar/drag-drop/drag-store";
-import { zoneFromPointer, type PaneName } from "../model/drop-plan";
 import type { PaneTab } from "../model/pane-tabs";
 import { applyDrop } from "./apply-drop";
 import { tabForNode } from "./dragged-tab";
+import { previewAt, type DropPreview } from "./drop-preview";
 
-export interface DropTarget {
-  zone: PaneName;
-  tab: PaneTab;
-}
-
-function draggedTab(): PaneTab | null {
+function draggedTab(event: DragEvent): PaneTab | null {
+  if (!carriesNode(event)) return null;
   const draggedId = useDragStore.getState().draggedId;
   return tabForNode(useTreeStore.getState().nodes.find((node) => node.id === draggedId));
 }
@@ -23,44 +19,58 @@ function isOutside(event: DragEvent, element: HTMLElement) {
   return x <= box.left || x >= box.right || y <= box.top || y >= box.bottom;
 }
 
+function sameBox(a: DropPreview | null, b: DropPreview | null) {
+  return JSON.stringify(a?.box ?? null) === JSON.stringify(b?.box ?? null);
+}
+
 export function useContentDrop(containerRef: RefObject<HTMLDivElement | null>) {
-  const [target, setTarget] = useState<DropTarget | null>(null);
+  const [preview, setPreview] = useState<DropPreview | null>(null);
+  const previewRef = useRef<DropPreview | null>(null);
   const dragging = useDragStore((state) => state.draggedId !== null);
 
-  useEffect(() => {
-    if (!dragging) setTarget(null);
-  }, [dragging]);
-
-  function targetAt(event: DragEvent): DropTarget | null {
-    const container = containerRef.current;
-    const tab = draggedTab();
-    if (!container || !tab || !carriesNode(event)) return null;
-    const box = container.getBoundingClientRect();
-    return { zone: zoneFromPointer(event.clientX - box.left, box.width, tab.kind), tab };
+  function show(next: DropPreview | null) {
+    const changed = !sameBox(previewRef.current, next);
+    previewRef.current = next;
+    if (changed) setPreview(next);
   }
 
+  useEffect(() => {
+    if (!dragging) show(null);
+  }, [dragging]);
+
   function onDragOver(event: DragEvent) {
-    const next = targetAt(event);
-    if (!next) return;
+    const container = containerRef.current;
+    const tab = draggedTab(event);
+    if (!container || !tab) return;
     event.preventDefault();
-    event.dataTransfer.dropEffect = "move";
-    if (next.zone !== target?.zone) setTarget(next);
+    event.stopPropagation();
+    const next = previewAt(event, container, tab) ?? previewRef.current;
+    event.dataTransfer.dropEffect = next?.box ? "move" : "none";
+    show(next);
   }
 
   function onDragLeave(event: DragEvent) {
     const container = containerRef.current;
-    if (container && isOutside(event, container)) setTarget(null);
+    if (container && isOutside(event, container)) show(null);
   }
 
   function onDrop(event: DragEvent) {
-    const next = targetAt(event);
-    if (!next) return;
+    const container = containerRef.current;
+    const tab = draggedTab(event);
+    if (!container || !tab) return;
     event.preventDefault();
     event.stopPropagation();
-    setTarget(null);
+    const last = previewAt(event, container, tab) ?? previewRef.current;
+    show(null);
     useDragStore.getState().end();
-    applyDrop(next.zone, next.tab);
+    if (last) applyDrop(last.plan.action);
   }
 
-  return { target, dropProps: { onDragOver, onDragLeave, onDrop } };
+  const dropProps = {
+    onDragEnterCapture: onDragOver,
+    onDragOverCapture: onDragOver,
+    onDropCapture: onDrop,
+    onDragLeave,
+  };
+  return { box: preview?.box ?? null, dropProps };
 }

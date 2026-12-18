@@ -14,6 +14,7 @@ export function SidePane({ leaving }: { leaving: boolean }) {
     <section
       className={`sv-pane sv-side${leaving ? " sv-side-leaving" : ""}`}
       aria-label="Side pane"
+      data-pane="side"
       onPointerDownCapture={() => setFocused("side")}
       onFocusCapture={() => setFocused("side")}
     >

@@ -5,6 +5,10 @@
   display: flex;
 }
 
+.sv-side-first {
+  flex-direction: row-reverse;
+}
+
 .sv-pane {
   position: relative;
   min-width: 0;
