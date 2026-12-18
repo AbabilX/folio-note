@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Side } from "../app/shortcuts/layout-shortcut";
+
+export type Side = "left" | "right";
 
 interface LayoutState {
   leftOpen: boolean;

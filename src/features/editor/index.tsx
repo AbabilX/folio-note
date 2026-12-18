@@ -1,5 +1,5 @@
 import { EditorContent } from "@tiptap/react";
-import { useMemo, useRef, type CSSProperties } from "react";
+import { useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { usePageReloadStore } from "../../stores/page-reload-store";
 import { useTreeStore } from "../../stores/tree-store";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
@@ -21,7 +21,13 @@ function usePageLook(pageId: number) {
   return { style, locked };
 }
 
-function PageEditorBody({ pageId }: { pageId: number }) {
+interface PageEditorProps {
+  pageId: number;
+  leading?: ReactNode;
+  trailing?: ReactNode;
+}
+
+function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
   const pickFileRef = useRef<(accept: string) => void>(() => {});
   const { style, locked } = usePageLook(pageId);
   const { editor, status } = usePageEditor(pageId, locked, (accept) => pickFileRef.current(accept));
@@ -30,7 +36,7 @@ function PageEditorBody({ pageId }: { pageId: number }) {
 
   return (
     <div className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style}>
-      <PageHeader editor={editor} pageId={pageId} status={status} />
+      <PageHeader editor={editor} pageId={pageId} status={status} leading={leading} trailing={trailing} />
       <div className="page-column">
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />
@@ -42,7 +48,7 @@ function PageEditorBody({ pageId }: { pageId: number }) {
   );
 }
 
-export function PageEditor({ pageId }: { pageId: number }) {
+export function PageEditor({ pageId, leading, trailing }: PageEditorProps) {
   const revision = usePageReloadStore((state) => state.revisions[pageId] ?? 0);
-  return <PageEditorBody key={`${pageId}:${revision}`} pageId={pageId} />;
+  return <PageEditorBody key={`${pageId}:${revision}`} pageId={pageId} leading={leading} trailing={trailing} />;
 }

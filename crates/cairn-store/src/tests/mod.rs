@@ -11,6 +11,7 @@ mod nodes;
 mod open;
 mod pages;
 mod search;
+mod space_theme;
 mod spaces;
 mod trash;
 mod versions;

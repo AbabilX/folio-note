@@ -1,5 +1,5 @@
 use super::{Db, lock};
-use cairn_store::Space;
+use cairn_store::{Space, SpaceTheme};
 use tauri::State;
 
 #[tauri::command]
@@ -20,4 +20,9 @@ pub fn update_space(db: State<Db>, id: i64, name: String, icon: String) -> Resul
 #[tauri::command]
 pub fn delete_space(db: State<Db>, id: i64) -> Result<(), String> {
     lock(&db)?.delete_space(id)
+}
+
+#[tauri::command]
+pub fn set_space_theme(db: State<Db>, id: i64, theme: SpaceTheme) -> Result<Space, String> {
+    lock(&db)?.set_space_theme(id, &theme)
 }

@@ -11,6 +11,7 @@ mod pages;
 mod rules;
 mod schema;
 mod search;
+mod space_theme;
 mod spaces;
 mod trash;
 mod versions;
@@ -23,6 +24,7 @@ pub use attachments::Attachment;
 pub use nodes::Node;
 pub use pages::Page;
 pub use search::SearchCandidate;
+pub use space_theme::SpaceTheme;
 pub use spaces::Space;
 pub use versions::{PageVersion, PageVersionBody};
 

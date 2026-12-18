@@ -8,6 +8,7 @@ pub struct Space {
     pub name: String,
     pub icon: String,
     pub position: i64,
+    pub theme: String,
 }
 
 fn space_from_row(row: &Row) -> rusqlite::Result<Space> {
@@ -16,6 +17,7 @@ fn space_from_row(row: &Row) -> rusqlite::Result<Space> {
         name: row.get(1)?,
         icon: row.get(2)?,
         position: row.get(3)?,
+        theme: row.get(4)?,
     })
 }
 
@@ -47,7 +49,7 @@ impl Store {
     pub fn list_spaces(&self) -> Result<Vec<Space>> {
         let mut statement = self
             .conn
-            .prepare("SELECT id, name, icon, position FROM spaces ORDER BY position, id")
+            .prepare("SELECT id, name, icon, position, theme FROM spaces ORDER BY position, id")
             .map_err(db_err)?;
         let rows = statement.query_map([], space_from_row).map_err(db_err)?;
         rows.collect::<rusqlite::Result<Vec<_>>>().map_err(db_err)
@@ -56,7 +58,7 @@ impl Store {
     pub fn get_space(&self, id: i64) -> Result<Space> {
         self.conn
             .query_row(
-                "SELECT id, name, icon, position FROM spaces WHERE id = ?1",
+                "SELECT id, name, icon, position, theme FROM spaces WHERE id = ?1",
                 [id],
                 space_from_row,
             )

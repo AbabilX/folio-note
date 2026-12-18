@@ -1,0 +1,113 @@
+.sb .pm-trash-entry {
+  height: 32px;
+  margin: 0 10px 2px;
+  padding: 0 10px;
+  gap: 8px;
+  border-radius: 9px;
+  font-weight: 500;
+}
+
+.sb-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 10px 8px;
+}
+
+.sb-bar-button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--sidebar-muted);
+  flex-shrink: 0;
+}
+
+.sb-bar-button:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text);
+}
+
+.sb-dots {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.sb-dot {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.sb-dot:hover {
+  background: var(--sidebar-hover);
+}
+
+.sb-dot-active {
+  width: 28px;
+  height: 28px;
+  background: var(--sidebar-active);
+  box-shadow: var(--sidebar-active-shadow, none);
+}
+
+.sb-dot-mark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sidebar-muted);
+  transition: transform 0.15s;
+}
+
+.sb-dot:hover .sb-dot-mark {
+  transform: scale(1.35);
+  background: var(--sidebar-text);
+}
+
+.sb-empty {
+  margin: 8px 0 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--sidebar-fill);
+  border: 1px dashed var(--sidebar-line-strong);
+}
+
+.sb-empty-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.sb-empty-text {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sidebar-muted);
+}
+
+.sb-empty-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.sb-empty-actions button {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--sidebar-fill-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sb-empty-actions button:hover {
+  background: var(--sidebar-line-strong);
+}

@@ -1,4 +1,6 @@
 import { useSettingsStore } from "../../../../stores/settings-store";
+import { SpaceColorsButton } from "../../../space-theme";
+import { Row } from "../../rows/row";
 import { ColorRow } from "../../rows/color-row";
 import { Group } from "../../rows/group";
 import { SegmentedRow } from "../../rows/segmented-row";
@@ -19,7 +21,7 @@ export function AppearanceSection() {
         <ColorRow label="Accent color" value={settings.accent} onChange={(id) => update("accent", id as typeof settings.accent)} />
         <SegmentedRow
           label="Sidebar"
-          description="A colored gradient, or the same color as the theme."
+          description="Space colors, or the same color as the theme."
           value={settings.sidebarStyle}
           options={[
             { value: "gradient", label: "Gradient" },
@@ -27,6 +29,9 @@ export function AppearanceSection() {
           ]}
           onChange={(value) => update("sidebarStyle", value)}
         />
+        <Row label="Space colors" description="Each space has its own sidebar colors. Pages keep the theme above.">
+          <SpaceColorsButton />
+        </Row>
         <SegmentedRow
           label="Interface size"
           value={settings.interfaceSize}

@@ -55,18 +55,21 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
       {...dragProps}
       draggable={!renaming}
     >
-      <button
-        className={`sb-chevron${isOpen ? " sb-chevron-open" : ""}`}
-        style={{ visibility: hasChildren ? "visible" : "hidden" }}
-        onClick={(event) => {
-          event.stopPropagation();
-          toggleFolder(node.id);
-        }}
-        aria-label={isOpen ? "Collapse" : "Expand"}
-      >
-        <Icon name="chevron" size={12} />
-      </button>
-      <span className="sb-row-icon"><NodeIcon icon={rowIcon(node, isOpen)} /></span>
+      <span className={`sb-row-icon${hasChildren ? " sb-row-icon-folds" : ""}`}>
+        <span className="sb-row-glyph"><NodeIcon icon={rowIcon(node, isOpen)} /></span>
+        {hasChildren && (
+          <button
+            className={`sb-chevron${isOpen ? " sb-chevron-open" : ""}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleFolder(node.id);
+            }}
+            aria-label={isOpen ? "Collapse" : "Expand"}
+          >
+            <Icon name="chevron" size={13} />
+          </button>
+        )}
+      </span>
       {renaming ? (
         <RenameInput initial={node.title} onDone={finishRename} />
       ) : (
@@ -80,14 +83,14 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
       <span className="sb-row-actions" onClick={(event) => event.stopPropagation()}>
         {roomInside && (
           <button className="sb-icon-button" title="New page inside" onClick={() => create(node.id, "page", "Untitled")}>
-            <Icon name="plus" size={13} />
+            <Icon name="plus" size={15} />
           </button>
         )}
         <button className="sb-icon-button" title="More" onClick={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
           setMenuAt({ x: box.left, y: box.bottom + 4 });
         }}>
-          <Icon name="more" size={13} />
+          <Icon name="more" size={15} />
         </button>
       </span>
       {menuAt && <RowMenu node={node} at={menuAt} onRename={() => setRenaming(true)} onClose={() => setMenuAt(null)} />}

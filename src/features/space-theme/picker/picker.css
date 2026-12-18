@@ -1,0 +1,136 @@
+.tp {
+  position: fixed;
+  z-index: 300;
+  padding: 12px;
+  overflow-y: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  animation: tp-in 0.14s ease-out;
+}
+
+@keyframes tp-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.tp-modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.tp-mode {
+  flex: 1;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--text-2);
+}
+
+.tp-mode-on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.14);
+}
+
+.tp-count {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tp-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.tp-round {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.tp-round:disabled,
+.tp-page:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tp-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 12px;
+}
+
+.tp-page {
+  width: 20px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+
+.tp-swatch {
+  flex: 1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.12);
+}
+
+.tp-swatch-on {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+
+.tp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.tp-actions button {
+  padding: 6px 14px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.tp-cancel {
+  background: var(--surface-2);
+}
+
+.tp-done {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tp-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  font-weight: 500;
+}
+
+.tp-open-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.12);
+}

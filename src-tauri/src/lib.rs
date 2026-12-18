@@ -1,4 +1,6 @@
+mod agent_runner;
 mod commands;
+mod window_buttons;
 
 use commands::{Db, FilesDir, app_info, attachments, nodes, pages, spaces, trash, versions};
 use std::sync::Mutex;
@@ -17,6 +19,7 @@ pub fn run() {
             store.purge_trash(trash::trash_cutoff())?;
             app.manage(Db(Mutex::new(store)));
             app.manage(FilesDir(files_dir));
+            app.manage(agent_runner::run::Runs::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -24,6 +27,8 @@ pub fn run() {
             spaces::create_space,
             spaces::update_space,
             spaces::delete_space,
+            spaces::set_space_theme,
+            window_buttons::set_window_buttons_visible,
             nodes::list_nodes,
             nodes::create_node,
             nodes::rename_node,
@@ -44,6 +49,14 @@ pub fn run() {
             attachments::save_attachment,
             attachments::get_attachment,
             app_info::data_dir,
+            agent_runner::detect::detect_agents,
+            agent_runner::mcp_path::cairn_mcp_path,
+            agent_runner::commands::run_agent,
+            agent_runner::commands::stop_agent,
+            agent_runner::commands::list_agent_threads,
+            agent_runner::commands::get_agent_thread,
+            agent_runner::commands::save_agent_thread,
+            agent_runner::commands::delete_agent_thread,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Cairn");

@@ -4,7 +4,7 @@ import { applyNativeWindow, applySettings } from "./apply-settings";
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
-function usePrefersDark() {
+export function usePrefersDark() {
   const [prefersDark, setPrefersDark] = useState(() => window.matchMedia(DARK_QUERY).matches);
 
   useEffect(() => {

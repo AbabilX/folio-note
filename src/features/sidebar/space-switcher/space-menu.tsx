@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Space } from "../../../lib/types";
 import { useSpacesStore } from "../../../stores/spaces-store";
+import { openThemePicker } from "../../space-theme";
 import { ConfirmDelete } from "../row-menu/confirm-delete";
 import { MenuItem, PopupMenu, type MenuPoint } from "../row-menu/popup-menu";
 import { SpaceForm } from "./space-form";
@@ -17,10 +18,17 @@ export function SpaceMenu({ space, at, canDelete, onClose }: SpaceMenuProps) {
   const { update, remove } = useSpacesStore.getState();
 
   return (
-    <PopupMenu at={at} onClose={onClose}>
+    <PopupMenu at={at} preferred="above" onClose={onClose}>
       {mode === "menu" && (
         <>
           <MenuItem label="Rename space" onPick={() => setMode("rename")} />
+          <MenuItem
+            label="Edit theme…"
+            onPick={() => {
+              onClose();
+              openThemePicker(space.id, at);
+            }}
+          />
           {canDelete && <MenuItem label="Delete space…" danger onPick={() => setMode("delete")} />}
         </>
       )}

@@ -1,0 +1,39 @@
+.app-peek-edge {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  z-index: 40;
+}
+
+.app-side-left.app-side-floating {
+  position: fixed;
+  z-index: 45;
+  top: 8px;
+  bottom: 8px;
+  left: 8px;
+  width: 264px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(calc(-100% - 16px));
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-sidebar="gradient"] .app-side-floating {
+  background-color: var(--chrome-1);
+  background-image: var(--chrome-grain, none), linear-gradient(var(--chrome-angle), var(--chrome-1), var(--chrome-2), var(--chrome-3));
+}
+
+html[data-sidebar="plain"] .app-side-floating {
+  background: var(--bg);
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--border);
+}
+
+.app-side-left.app-side-floating.app-side-peeking {
+  transform: none;
+}
+
+.app-side-floating .sb-drag {
+  height: 36px;
+}

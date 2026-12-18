@@ -3,6 +3,14 @@ export interface Space {
   name: string;
   icon: string;
   position: number;
+  theme: string;
+}
+
+export interface SpaceThemeInput {
+  mode: "auto" | "light" | "dark";
+  colors: string[];
+  grain: number;
+  angle: number;
 }
 
 export type NodeKind = "folder" | "page" | "file";

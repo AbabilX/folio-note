@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { Attachment, NodeKind, Page, PageVersion, PageVersionBody, Space, TreeNode } from "./types";
+import type { Attachment, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TreeNode } from "./types";
 
 export const notes = {
   listSpaces: () => invoke<Space[]>("list_spaces"),
@@ -7,6 +7,7 @@ export const notes = {
   updateSpace: (id: number, name: string, icon: string) =>
     invoke<Space>("update_space", { id, name, icon }),
   deleteSpace: (id: number) => invoke<void>("delete_space", { id }),
+  setSpaceTheme: (id: number, theme: SpaceThemeInput) => invoke<Space>("set_space_theme", { id, theme }),
 
   listNodes: (spaceId: number) => invoke<TreeNode[]>("list_nodes", { spaceId }),
   createNode: (

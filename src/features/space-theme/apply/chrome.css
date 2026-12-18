@@ -1,0 +1,52 @@
+@property --chrome-1 { syntax: "<color>"; inherits: true; initial-value: #d4ccf2; }
+@property --chrome-2 { syntax: "<color>"; inherits: true; initial-value: #ddd1f2; }
+@property --chrome-3 { syntax: "<color>"; inherits: true; initial-value: #e6daf2; }
+@property --chrome-angle { syntax: "<angle>"; inherits: true; initial-value: 162deg; }
+
+html {
+  --chrome-text: var(--sidebar-text);
+  --chrome-muted: var(--sidebar-muted);
+  --chrome-hover: var(--sidebar-hover);
+  --chrome-active: var(--sidebar-active);
+  --chrome-field: var(--sidebar-fill);
+  --chrome-field-strong: var(--sidebar-fill-strong);
+  --chrome-line: var(--sidebar-line);
+}
+
+html[data-sidebar="gradient"] .app {
+  background-color: var(--chrome-1);
+  background-image: var(--chrome-grain, none), linear-gradient(var(--chrome-angle), var(--chrome-1), var(--chrome-2), var(--chrome-3));
+  transition: --chrome-1 0.45s ease, --chrome-2 0.45s ease, --chrome-3 0.45s ease, --chrome-angle 0.45s ease;
+}
+
+html[data-sidebar="plain"] .app {
+  background: var(--bg);
+}
+
+html[data-sidebar="gradient"][data-chrome-tone="dark"] {
+  --sidebar-text: #1e2130;
+  --sidebar-muted: rgba(30, 33, 48, 0.55);
+  --sidebar-hover: rgba(255, 255, 255, 0.36);
+  --sidebar-active: rgba(255, 255, 255, 0.7);
+  --sidebar-active-shadow: 0 1px 2px rgba(30, 33, 48, 0.08);
+  --sidebar-fill: rgba(255, 255, 255, 0.42);
+  --sidebar-fill-strong: rgba(255, 255, 255, 0.72);
+  --sidebar-line: rgba(30, 33, 48, 0.08);
+  --sidebar-line-strong: rgba(30, 33, 48, 0.2);
+  --sidebar-drop: rgba(30, 33, 48, 0.7);
+  --sidebar-scroll: rgba(30, 33, 48, 0.16);
+}
+
+html[data-sidebar="gradient"][data-chrome-tone="light"] {
+  --sidebar-text: #f3f4fa;
+  --sidebar-muted: rgba(243, 244, 250, 0.62);
+  --sidebar-hover: rgba(255, 255, 255, 0.09);
+  --sidebar-active: rgba(255, 255, 255, 0.17);
+  --sidebar-active-shadow: none;
+  --sidebar-fill: rgba(255, 255, 255, 0.1);
+  --sidebar-fill-strong: rgba(255, 255, 255, 0.2);
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-line-strong: rgba(255, 255, 255, 0.26);
+  --sidebar-drop: rgba(255, 255, 255, 0.85);
+  --sidebar-scroll: rgba(255, 255, 255, 0.2);
+}

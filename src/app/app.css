@@ -1,7 +1,6 @@
 .app {
   display: flex;
   height: 100vh;
-  background: linear-gradient(165deg, var(--sidebar-from), var(--sidebar-to));
 }
 
 .app-side {
@@ -15,17 +14,33 @@
   width: 264px;
 }
 
-.app-side-right.app-side-open {
-  width: 340px;
-}
-
 .app-side-left > * {
   width: 264px;
   height: 100%;
 }
 
-.app-side-right > * {
+.app-side-right {
+  padding: 8px 0;
+}
+
+.app-side-right.app-side-open {
+  width: 348px;
+  padding-right: 8px;
+}
+
+.app-card {
   width: 340px;
+  height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.app-card > * {
+  height: 100%;
 }
 
 .app-main {
@@ -49,4 +64,17 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+.app-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-empty > .empty-page {
+  flex: 1;
+  height: auto;
+  min-height: 0;
 }

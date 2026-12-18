@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS spaces (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
     icon TEXT NOT NULL DEFAULT '',
-    position INTEGER NOT NULL
+    position INTEGER NOT NULL,
+    theme TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS attachments (
@@ -76,10 +77,12 @@ fn has_column(conn: &Connection, table: &str, column: &str) -> Result<bool> {
     statement.exists([column]).map_err(db_err)
 }
 
-fn add_missing_node_columns(conn: &Connection) -> Result<()> {
-    for (column, definition) in ADDED_NODE_COLUMNS {
-        if !has_column(conn, "nodes", column)? {
-            conn.execute_batch(&format!("ALTER TABLE nodes ADD COLUMN {column} {definition}"))
+const ADDED_SPACE_COLUMNS: [(&str, &str); 1] = [("theme", "TEXT NOT NULL DEFAULT ''")];
+
+fn add_missing_columns(conn: &Connection, table: &str, columns: &[(&str, &str)]) -> Result<()> {
+    for (column, definition) in columns {
+        if !has_column(conn, table, column)? {
+            conn.execute_batch(&format!("ALTER TABLE {table} ADD COLUMN {column} {definition}"))
                 .map_err(db_err)?;
         }
     }
@@ -88,5 +91,6 @@ fn add_missing_node_columns(conn: &Connection) -> Result<()> {
 
 pub fn create_tables(conn: &Connection) -> Result<()> {
     conn.execute_batch(TABLES).map_err(db_err)?;
-    add_missing_node_columns(conn)
+    add_missing_columns(conn, "nodes", &ADDED_NODE_COLUMNS)?;
+    add_missing_columns(conn, "spaces", &ADDED_SPACE_COLUMNS)
 }

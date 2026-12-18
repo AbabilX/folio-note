@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { useState, type CSSProperties, type MouseEvent } from "react";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useViewerStore } from "../../../stores/viewer-store";
@@ -23,7 +23,7 @@ export function FavoriteRow({ node }: { node: TreeNode }) {
   return (
     <div
       className={classes.filter(Boolean).join(" ")}
-      style={{ paddingLeft: 26 }}
+      style={{ "--depth": 0 } as CSSProperties}
       onClick={open}
       onContextMenu={(event) => {
         event.preventDefault();

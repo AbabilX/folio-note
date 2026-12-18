@@ -254,6 +254,7 @@ name = "cairn"
 version = "0.1.0"
 dependencies = [
  "cairn-store",
+ "objc2-app-kit",
  "serde",
  "serde_json",
  "tauri",

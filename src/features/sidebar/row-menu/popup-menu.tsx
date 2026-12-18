@@ -1,14 +1,19 @@
-import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, type ReactNode, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
+import type { PopupSide } from "../../../lib/popup-position/place-popup";
+import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
 
 export interface MenuPoint {
   x: number;
   y: number;
+  width?: number;
+  height?: number;
 }
 
 interface PopupMenuProps {
   at: MenuPoint;
   onClose: () => void;
+  preferred?: PopupSide;
   children: ReactNode;
 }
 
@@ -18,8 +23,8 @@ function stop(event: SyntheticEvent) {
   event.stopPropagation();
 }
 
-export function PopupMenu({ at, onClose, children }: PopupMenuProps) {
-  const menuRef = useRef<HTMLDivElement>(null);
+export function PopupMenu({ at, onClose, preferred, children }: PopupMenuProps) {
+  const { popupRef: menuRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(at, { preferred });
 
   useEffect(() => {
     function closeOnOutside(event: MouseEvent) {
@@ -36,14 +41,11 @@ export function PopupMenu({ at, onClose, children }: PopupMenuProps) {
     };
   }, [onClose]);
 
-  const left = Math.min(at.x, window.innerWidth - MENU_WIDTH - 8);
-  const top = Math.max(8, Math.min(at.y, window.innerHeight - 240));
-
   return createPortal(
     <div
       ref={menuRef}
       className="sb-menu"
-      style={{ left, top, width: MENU_WIDTH }}
+      style={{ ...hiddenStyle, width: MENU_WIDTH }}
       onClick={stop}
       onDoubleClick={stop}
       onContextMenu={(event) => {
@@ -52,7 +54,7 @@ export function PopupMenu({ at, onClose, children }: PopupMenuProps) {
       }}
       onDragStart={stop}
     >
-      {children}
+      <div className="sb-menu-list">{children}</div>
     </div>,
     document.body,
   );

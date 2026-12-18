@@ -12,11 +12,11 @@ export function FavoritesSection() {
 
   return (
     <div className="sb-favorites" role="group" aria-label="Favorites">
-      <button className="sb-section-title" onClick={() => setOpen(!open)}>
-        <span className={`sb-chevron${open ? " sb-chevron-open" : ""}`}>
-          <Icon name="chevron" size={12} />
-        </span>
+      <button className="sb-section-title" aria-expanded={open} onClick={() => setOpen(!open)}>
         Favorites
+        <span className={`sb-section-chevron${open ? " sb-section-chevron-open" : ""}`}>
+          <Icon name="chevron" size={11} />
+        </span>
       </button>
       {open && favorites.map((node) => <FavoriteRow key={node.id} node={node} />)}
     </div>

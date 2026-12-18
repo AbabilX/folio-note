@@ -17,7 +17,7 @@ export function Breadcrumb({ pageId }: { pageId: number }) {
   }
 
   return (
-    <nav className="ph-crumbs" aria-label="Page path">
+    <nav className="ph-crumbs" aria-label="Page path" data-tauri-drag-region>
       {crumbs.map((node, index) => (
         <Fragment key={node ? node.id : "gap"}>
           {index > 0 && <span className="ph-crumb-slash">/</span>}

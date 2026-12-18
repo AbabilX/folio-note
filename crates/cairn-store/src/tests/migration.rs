@@ -23,6 +23,7 @@ fn an_old_database_gains_the_new_columns() {
     let nodes = store.list_nodes(1).unwrap();
     assert_eq!(nodes[0].title, "Old page");
     assert!(!nodes[0].locked);
+    assert_eq!(store.list_spaces().unwrap()[0].theme, "");
     assert_eq!(nodes[0].layout, "");
     store.save_page(1, "kept").unwrap();
     assert_eq!(store.list_versions(1).unwrap().len(), 1);
