@@ -17,6 +17,7 @@ mod schemas_lines;
 mod schemas_more;
 mod schemas_write;
 mod search;
+mod search_pages;
 mod sections;
 mod summary;
 mod table;

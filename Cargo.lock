@@ -1180,9 +1180,11 @@ dependencies = [
 name = "folio-store"
 version = "0.1.0"
 dependencies = [
+ "folio-markdown",
  "getrandom 0.3.4",
  "rusqlite",
  "serde",
+ "serde_json",
  "sha2 0.10.9",
 ]
 

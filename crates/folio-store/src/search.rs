@@ -41,4 +41,16 @@ impl Store {
             .map_err(db_err)?;
         rows.collect::<rusqlite::Result<Vec<_>>>().map_err(db_err)
     }
+
+    pub fn search_folder_and_file_titles(&self, query: &str, space_id: Option<i64>) -> Result<Vec<Node>> {
+        let sql = format!(
+            "SELECT {NODE_COLUMNS} FROM nodes
+             WHERE trashed_at IS NULL AND kind != 'page' AND (?2 IS NULL OR space_id = ?2)
+               AND title LIKE ?1 ESCAPE '\\'
+             ORDER BY updated_at DESC, id"
+        );
+        let mut statement = self.conn.prepare(&sql).map_err(db_err)?;
+        let rows = statement.query_map(params![like_pattern(query), space_id], node_from_row).map_err(db_err)?;
+        rows.collect::<rusqlite::Result<Vec<_>>>().map_err(db_err)
+    }
 }

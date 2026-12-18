@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useTreeStore } from "../../../stores/tree-store";
+import { usePageTextSearch } from "../../page-search";
 import { useRootDrop } from "../drag-drop/use-root-drop";
 import { useEssentialsStore } from "../essentials/essentials-store";
 import { FavoritesSection } from "../favorites/favorites-section";
@@ -13,8 +14,13 @@ import { TreeBranch } from "./tree-branch";
 export function TreeView() {
   const nodes = useTreeStore((state) => state.nodes);
   const query = useSearchStore((state) => state.query);
+  const spaceId = useTreeStore((state) => state.spaceId);
   const pins = useEssentialsStore((state) => state.pins);
-  const visible = useMemo(() => visibleIds(nodes, query), [nodes, query]);
+  const textMatches = usePageTextSearch(query, spaceId, 50);
+  const visible = useMemo(
+    () => visibleIds(nodes, query, textMatches.map((match) => match.node_id)),
+    [nodes, query, textMatches],
+  );
   const tree = useMemo(() => {
     const pinnedIds = pins.map((pin) => pin.id);
     return buildTree(visible === null ? visibleTreeNodes(nodes, pinnedIds) : nodes);

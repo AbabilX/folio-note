@@ -27,4 +27,9 @@ describe("visibleIds", () => {
   test("no match gives an empty set", () => {
     expect(visibleIds(nodes, "zzz")?.size).toBe(0);
   });
+
+  test("also keeps pages found by their text, with their folders", () => {
+    const ids = visibleIds(nodes, "nothing-in-titles", [3]);
+    expect(ids && [...ids].sort()).toEqual([1, 2, 3]);
+  });
 });

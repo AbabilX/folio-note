@@ -31,6 +31,14 @@ export interface TreeNode {
   layout: string;
 }
 
+export interface TextMatch {
+  node_id: number;
+  title: string;
+  space_id: number;
+  snippet: string;
+  rank: number;
+}
+
 export interface Page {
   id: number;
   title: string;

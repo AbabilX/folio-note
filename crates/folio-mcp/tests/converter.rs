@@ -45,6 +45,27 @@ fn search_finds_body_text_with_snippet() {
 }
 
 #[test]
+fn search_ranks_pages_and_still_finds_folders_and_word_parts() {
+    let mut folio = Folio::started();
+    let space = folio.home_space();
+    let page = page_with(&mut folio, "গান", "আমার সোনার বাংলা, আমি তোমায় ভালোবাসি।");
+    let folder = first_number(&folio.ok("create_folder", json!({"space_id": space, "title": "সোনার ফসল"})));
+    let found = folio.ok("search", json!({"query": "সোনার"}));
+    assert!(found.contains(&format!("[page {page}] গান")), "{found}");
+    assert!(found.contains(&format!("[folder {folder}]")), "{found}");
+    assert!(found.contains("আমার সোনার বাংলা"), "{found}");
+    assert!(!found.contains('\u{1}'), "{found}");
+    let inside_word = folio.ok("search", json!({"query": "োবাস"}));
+    assert!(inside_word.contains(&format!("[page {page}]")), "{inside_word}");
+    let titled = page_with(&mut folio, "Budget", "numbers");
+    let mentioned = page_with(&mut folio, "Notes", "a long note that mentions the budget once");
+    let ranked = folio.ok("search", json!({"query": "budget"}));
+    let title_at = ranked.find(&format!("[page {titled}]")).unwrap();
+    let body_at = ranked.find(&format!("[page {mentioned}]")).unwrap();
+    assert!(title_at < body_at, "{ranked}");
+}
+
+#[test]
 fn attached_file_shows_in_markdown() {
     let mut folio = Folio::started();
     let page = page_with(&mut folio, "F", "Intro");

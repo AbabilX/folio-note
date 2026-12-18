@@ -11,6 +11,7 @@ pub mod nodes;
 pub mod notes_version;
 pub mod pages;
 pub mod profile;
+pub mod search;
 pub mod spaces;
 pub mod trash;
 pub mod versions;

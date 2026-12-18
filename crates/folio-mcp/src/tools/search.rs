@@ -1,4 +1,4 @@
-use super::{Context, args, doc, outline};
+use super::{Context, args, doc, outline, search_pages};
 use serde_json::Value;
 
 const DEFAULT_LIMIT: i64 = 20;
@@ -49,6 +49,17 @@ pub fn search(context: &Context, arguments: &Value) -> Result<String, String> {
         context.store.get_space(space_id)?;
     }
     let limit = args::optional_integer(arguments, "limit")?.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
+    let results = match search_pages::ranked_results(context, query, space_id, limit) {
+        Some(results) => results,
+        None => substring_results(context, query, space_id, limit)?,
+    };
+    if results.is_empty() {
+        return Ok(format!("No matches for \"{query}\"."));
+    }
+    Ok(format!("Results for \"{query}\":\n{}", results.join("\n")))
+}
+
+fn substring_results(context: &Context, query: &str, space_id: Option<i64>, limit: i64) -> Result<Vec<String>, String> {
     let mut results = Vec::new();
     for candidate in context.store.search_nodes(query, space_id)? {
         let text = doc::to_text(&candidate.content)?;
@@ -59,10 +70,7 @@ pub fn search(context: &Context, arguments: &Value) -> Result<String, String> {
             break;
         }
     }
-    if results.is_empty() {
-        return Ok(format!("No matches for \"{query}\"."));
-    }
-    Ok(format!("Results for \"{query}\":\n{}", results.join("\n")))
+    Ok(results)
 }
 
 #[cfg(test)]

@@ -45,3 +45,14 @@ fn limits_to_one_space() {
     assert_eq!(ids(store.search_nodes("plan", Some(work)).unwrap()), vec![in_work.id]);
     assert_eq!(store.search_nodes("plan", None).unwrap().len(), 2);
 }
+
+#[test]
+fn folder_and_file_titles_skip_pages() {
+    let store = new_store();
+    let space = first_space(&store);
+    let folder = store.create_node(space, None, "folder", "Plan 100%", None).unwrap();
+    store.create_node(space, None, "page", "Plan page", None).unwrap();
+    let found = store.search_folder_and_file_titles("plan", None).unwrap();
+    assert_eq!(found.into_iter().map(|node| node.id).collect::<Vec<_>>(), vec![folder.id]);
+    assert_eq!(store.search_folder_and_file_titles("%", None).unwrap().len(), 1);
+}

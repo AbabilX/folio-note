@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { AgentChange, Attachment, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TreeNode } from "./types";
+import type { AgentChange, Attachment, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TextMatch, TreeNode } from "./types";
 
 export const notes = {
   listSpaces: () => invoke<Space[]>("list_spaces"),
@@ -44,6 +44,8 @@ export const notes = {
 
   getPage: (id: number) => invoke<Page>("get_page", { id }),
   savePage: (id: number, content: string) => invoke<void>("save_page", { id, content }),
+  searchPages: (query: string, spaceId: number | null, limit = 20) =>
+    invoke<TextMatch[]>("search_pages", { query, spaceId, limit }),
 
   saveAttachment: async (file: File) =>
     invoke<Attachment>("save_attachment", new Uint8Array(await file.arrayBuffer()), {
