@@ -26,26 +26,3 @@
 .live-banner-button:hover {
   text-decoration: underline;
 }
-
-.live-changed {
-  animation: live-changed-fade 1.5s ease-out;
-}
-
-@keyframes live-changed-fade {
-  from {
-    background: var(--accent-soft);
-  }
-  to {
-    background: transparent;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-changed {
-    animation: none;
-  }
-}
-
-html.reduce-motion .live-changed {
-  animation: none;
-}

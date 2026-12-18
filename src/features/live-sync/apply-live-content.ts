@@ -1,23 +1,44 @@
 import type { Editor } from "@tiptap/react";
 import { parsePageContent } from "../editor/content/parse-page-content";
-import { changedBlockIndexes } from "./block-diff";
+import { diffBlocks, type BlockDiff } from "./block-diff";
+import { jumpDirection, type JumpDirection } from "./changed-jump";
+import { clearLiveChanges, markLiveChanges } from "./live-changes-plugin";
+import "./live-changes.css";
 
-const HIGHLIGHT_CLASS = "live-changed";
-const HIGHLIGHT_MILLIS = 1600;
+export interface ChangedSpot {
+  element: Element;
+  direction: JumpDirection;
+}
+
+const SHIMMER_MILLIS = 1600;
+const clearTimers = new WeakMap<Editor, ReturnType<typeof setTimeout>>();
 
 function scrollerOf(editor: Editor): Element | null {
   return editor.view.dom.closest(".page-editor");
 }
 
-function highlightBlocks(editor: Editor, indexes: number[]) {
-  const blocks = indexes.map((index) => editor.view.dom.children[index]).filter((block): block is Element => Boolean(block));
-  for (const block of blocks) block.classList.add(HIGHLIGHT_CLASS);
-  setTimeout(() => {
-    for (const block of blocks) block.classList.remove(HIGHLIGHT_CLASS);
-  }, HIGHLIGHT_MILLIS);
+function showChanges(editor: Editor, diff: BlockDiff) {
+  clearTimeout(clearTimers.get(editor));
+  editor.view.dispatch(markLiveChanges(editor.state.tr, diff));
+  const timer = setTimeout(() => {
+    if (!editor.isDestroyed) editor.view.dispatch(clearLiveChanges(editor.state.tr));
+  }, SHIMMER_MILLIS);
+  clearTimers.set(editor, timer);
 }
 
-export function applyLiveContent(editor: Editor, content: string) {
+function blockNear(element: Element): Element {
+  if (!element.classList.contains("live-removed")) return element;
+  return element.nextElementSibling ?? element.previousElementSibling ?? element;
+}
+
+function firstChangedSpot(editor: Editor, scroller: Element | null): ChangedSpot | null {
+  const element = editor.view.dom.querySelector(".live-changed, .live-removed");
+  if (!element || !scroller) return null;
+  const direction = jumpDirection(element.getBoundingClientRect(), scroller.getBoundingClientRect());
+  return direction ? { element: blockNear(element), direction } : null;
+}
+
+export function applyLiveContent(editor: Editor, content: string): ChangedSpot | null {
   const oldDoc = editor.getJSON();
   const newDoc = parsePageContent(content);
   const { from, to } = editor.state.selection;
@@ -30,5 +51,6 @@ export function applyLiveContent(editor: Editor, content: string) {
   requestAnimationFrame(() => {
     if (scroller) scroller.scrollTop = scrollTop;
   });
-  highlightBlocks(editor, changedBlockIndexes(oldDoc, newDoc));
+  showChanges(editor, diffBlocks(oldDoc, newDoc));
+  return firstChangedSpot(editor, scroller);
 }

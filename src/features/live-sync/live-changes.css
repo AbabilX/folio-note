@@ -1,0 +1,131 @@
+.page-body .ProseMirror > .live-changed {
+  border-radius: var(--radius-sm);
+  background-image: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, var(--accent) 22%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: 0% 0;
+  animation: live-shimmer 1.4s ease-in-out;
+}
+
+.page-body .ProseMirror > .live-removed {
+  position: relative;
+  height: 0;
+  margin-top: 0;
+  pointer-events: none;
+}
+
+.page-body .ProseMirror > .live-removed:first-child + * {
+  margin-top: 0;
+}
+
+.page-body .ProseMirror > .live-removed::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--danger);
+  opacity: 0;
+  animation: live-removed-flash 1.4s ease-out;
+}
+
+@keyframes live-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes live-removed-flash {
+  15% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes live-tint-fade {
+  from {
+    background-color: var(--accent-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes live-removed-fade {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-body .ProseMirror > .live-changed {
+    background-image: none;
+    animation: live-tint-fade 1.4s ease-out;
+  }
+
+  .page-body .ProseMirror > .live-removed::after {
+    animation: live-removed-fade 1.4s ease-out;
+  }
+}
+
+html.reduce-motion .page-body .ProseMirror > .live-changed {
+  background-image: none;
+  animation: live-tint-fade 1.4s ease-out !important;
+}
+
+html.reduce-motion .page-body .ProseMirror > .live-removed::after {
+  animation: live-removed-fade 1.4s ease-out !important;
+}
+
+.live-pill-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.live-pill {
+  position: absolute;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  color: var(--accent);
+  font-size: 12.5px;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: live-pill-in 0.18s ease-out;
+}
+
+.live-pill:hover {
+  background: var(--accent-soft);
+}
+
+@keyframes live-pill-in {
+  from {
+    opacity: 0;
+  }
+}

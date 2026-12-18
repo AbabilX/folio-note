@@ -1,0 +1,34 @@
+.ap-step-writing .ap-step-chip {
+  background-image: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, var(--accent) 24%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  animation: ap-step-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes ap-step-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-step-writing .ap-step-chip {
+    background-image: none;
+    background-color: var(--accent-soft);
+    animation: none;
+  }
+}
+
+html.reduce-motion .ap-step-writing .ap-step-chip {
+  background-image: none;
+  background-color: var(--accent-soft);
+}

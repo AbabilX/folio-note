@@ -1,8 +1,8 @@
 import type { Editor } from "@tiptap/react";
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { notes } from "../../lib/api-notes";
 import type { SaveStatus } from "../editor/hooks/save-scheduler";
-import { applyLiveContent } from "./apply-live-content";
+import { applyLiveContent, type ChangedSpot } from "./apply-live-content";
 import { useLiveSyncStore } from "./live-sync-store";
 import { decideReload } from "./reload-decision";
 
@@ -22,6 +22,8 @@ export function useLivePageSync({ editor, pageId, status, loaded, syncedContent 
   const tick = useLiveSyncStore((state) => state.tick);
   const conflict = useLiveSyncStore((state) => state.conflicts[pageId]);
   const lastTick = useRef(tick);
+  const [changedSpot, setChangedSpot] = useState<ChangedSpot | null>(null);
+  const clearChangedSpot = useCallback(() => setChangedSpot(null), []);
   const statusRef = useRef(status);
   statusRef.current = status;
 
@@ -43,7 +45,7 @@ export function useLivePageSync({ editor, pageId, status, loaded, syncedContent 
         if (decision === "ignore") store.clearConflict(pageId);
         if (decision === "ask") store.setConflict(pageId, page.content);
         if (decision === "reload") {
-          applyLiveContent(editor, page.content);
+          setChangedSpot(applyLiveContent(editor, page.content));
           syncedContent.current = page.content;
           store.clearConflict(pageId);
         }
@@ -56,7 +58,7 @@ export function useLivePageSync({ editor, pageId, status, loaded, syncedContent 
 
   function reload() {
     if (conflict === undefined) return;
-    applyLiveContent(editor, conflict);
+    setChangedSpot(applyLiveContent(editor, conflict));
     syncedContent.current = conflict;
     useLiveSyncStore.getState().clearConflict(pageId);
   }
@@ -67,5 +69,5 @@ export function useLivePageSync({ editor, pageId, status, loaded, syncedContent 
     useLiveSyncStore.getState().clearConflict(pageId);
   }
 
-  return { hasConflict: conflict !== undefined, reload, keepMine };
+  return { hasConflict: conflict !== undefined, reload, keepMine, changedSpot, clearChangedSpot };
 }

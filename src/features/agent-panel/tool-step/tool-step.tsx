@@ -6,8 +6,10 @@ import { stepPreview } from "../model/step-preview";
 import { PageChip } from "./page-chip";
 import { StepKindIcon, StepStatusIcon } from "./step-icon";
 import { StepPreviewCard } from "./step-preview-card";
+import { isWritingToPage } from "./writing-step";
 import "./tool-step.css";
 import "./step-preview.css";
+import "./writing-step.css";
 
 function errorText(tool: ToolCard): string {
   if (tool.status !== "failed") return "";
@@ -24,7 +26,7 @@ function ToolStepRow({ tool }: { tool: ToolCard }) {
   const error = errorText(tool);
 
   return (
-    <div className={`ap-step ap-step-${tool.status}`}>
+    <div className={`ap-step ap-step-${tool.status}${isWritingToPage(tool) ? " ap-step-writing" : ""}`}>
       <div className="ap-step-row">
         <StepKindIcon kind={stepKind(tool)} />
         <span className="ap-step-verb" title={stepVerb(tool)}>{stepVerb(tool)}</span>

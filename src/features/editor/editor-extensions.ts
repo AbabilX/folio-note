@@ -5,6 +5,7 @@ import { TableKit } from "@tiptap/extension-table";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { Highlight } from "@tiptap/extension-highlight";
 import { Markdown } from "@tiptap/markdown";
+import { LiveChanges } from "../live-sync/live-changes-extension";
 import { AttachmentNode } from "./attachment-node/attachment-node";
 import { CalloutNode } from "./callout-node/callout-node";
 import { LinkCard } from "./link-card/link-card-extension";
@@ -37,5 +38,6 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     LinkCard,
     PageMention,
     SlashCommand.configure({ pickFile }),
+    LiveChanges,
   ];
 }

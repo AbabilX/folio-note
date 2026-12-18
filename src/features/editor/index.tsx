@@ -2,7 +2,7 @@ import { EditorContent } from "@tiptap/react";
 import { useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { usePageReloadStore } from "../../stores/page-reload-store";
 import { useTreeStore } from "../../stores/tree-store";
-import { AgentChangeBanner, useLivePageSync } from "../live-sync";
+import { AgentChangeBanner, ChangedPill, useLivePageSync } from "../live-sync";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
 import { usePageEditor } from "./hooks/use-page-editor";
@@ -49,6 +49,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
       <SlashMenu editor={editor} />
       <MentionMenu editor={editor} />
       <input {...inputProps} />
+      {live.changedSpot && <ChangedPill spot={live.changedSpot} onDone={live.clearChangedSpot} />}
     </div>
   );
 }
