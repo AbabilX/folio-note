@@ -76,8 +76,8 @@ export function playBreezeSound(): () => void {
     band.frequency.exponentialRampToValueAtTime(310, now + BREEZE_SECONDS);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.62, now + 0.28);
-    gain.gain.exponentialRampToValueAtTime(0.34, now + 0.62);
+    gain.gain.exponentialRampToValueAtTime(0.31, now + 0.28);
+    gain.gain.exponentialRampToValueAtTime(0.17, now + 0.62);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + BREEZE_SECONDS);
 
     source.connect(band);
