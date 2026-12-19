@@ -39,5 +39,6 @@ html[data-sidebar="plain"] .app-side-floating {
 }
 
 .app-side-floating .sb-drag-mac {
-  padding-left: 70px;
+  height: 32px;
+  padding: 0 10px 4px 74px;
 }

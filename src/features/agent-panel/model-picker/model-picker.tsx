@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Search01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
+import { RefreshIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
 import type { PopupAnchor } from "../../../lib/popup-position/place-popup";
 import { PickerList } from "./picker-list";
@@ -16,7 +16,12 @@ interface ModelPickerProps {
 
 export function ModelPicker({ anchor, close }: ModelPickerProps) {
   const state = usePickerState(close);
-  const { popupRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(anchor, { preferred: "above", maxHeightLimit: 420 });
+  const { popupRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(anchor, { preferred: "above", maxHeightLimit: 440 });
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    containerRef.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     function onPointer(event: PointerEvent) {
@@ -27,33 +32,37 @@ export function ModelPicker({ anchor, close }: ModelPickerProps) {
   }, [close]);
 
   return createPortal(
-    <div onKeyDown={state.onKeyDown}>
+    <div ref={containerRef} tabIndex={-1} className="mp-root" onKeyDown={state.onKeyDown}>
       <div className="mp-popover mp-main" data-model-picker ref={popupRef} style={hiddenStyle}>
-        <label className="mp-search">
-          <HugeiconsIcon icon={Search01Icon} size={14} strokeWidth={1.8} />
-          <input
-            autoFocus
-            placeholder="Search models"
-            value={state.query}
-            onChange={(event) => state.changeQuery(event.target.value)}
-          />
-        </label>
+        <div className="mp-topbar">
+          <span className="mp-topbar-title">Model</span>
+          <button
+            type="button"
+            className={`mp-refresh${state.refreshing ? " mp-refresh-spin" : ""}`}
+            disabled={!state.canRefresh}
+            aria-label="Refresh models"
+            title={state.canRefresh ? "Refresh models" : "Cannot refresh while agent is busy"}
+            onClick={() => void state.refreshModels()}
+          >
+            <HugeiconsIcon icon={RefreshIcon} size={14} strokeWidth={1.8} />
+          </button>
+        </div>
         <PickerList
           rows={state.rows}
           active={state.active}
-          canReset={state.canReset}
+          submenuRowIndex={state.submenuRowIndex}
           listRef={state.listRef}
           rowRefs={state.rowRefs}
-          hover={state.setActive}
+          hover={state.hoverRow}
           chooseValue={state.chooseValue}
           chooseAgent={state.chooseAgent}
-          edit={state.openEdit}
-          reset={state.resetRow}
         />
         <div className="mp-foot">
           <button type="button" className="mp-row mp-foot-btn" onClick={state.openSetup}>
-            <HugeiconsIcon icon={Settings01Icon} size={13} strokeWidth={1.8} />
-            <span className="mp-row-name">Agent setup & keys</span>
+            <span className="mp-brand-slot" style={{ width: 15, height: 15 }} aria-hidden="true">
+              <HugeiconsIcon icon={Settings01Icon} size={14} strokeWidth={1.8} />
+            </span>
+            <span className="mp-row-label">Agent setup & keys</span>
           </button>
         </div>
       </div>
@@ -63,6 +72,7 @@ export function ModelPicker({ anchor, close }: ModelPickerProps) {
           rows={state.sideRows}
           activeIndex={state.sideIndex}
           hover={state.setSideIndex}
+          onPointerEnter={state.enterSidePopover}
           apply={state.applySide}
         />
       )}

@@ -1,10 +1,10 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
-import { applyOption, resetAgentOptions } from "../model/session-actions";
-import { switchAgent } from "../model/session-lifecycle";
+import { applyOption } from "../model/session-actions";
+import { restartSession, switchAgent } from "../model/session-lifecycle";
 import { buildRows, stepIndex, type PickerRow } from "./picker-rows";
-import { buildSideRows, hasSideOptions } from "./side-rows";
+import { buildSideRows, type SideRow } from "./side-rows";
 
 export interface EditAnchor {
   x: number;
@@ -17,6 +17,28 @@ type ValueRow = Extract<PickerRow, { kind: "value" }>;
 type AgentRow = Extract<PickerRow, { kind: "agent" }>;
 
 const SIDE_SELECTABLE = ["value"];
+const HOVER_OPEN_DELAY_MS = 110;
+const HOVER_CLOSE_DELAY_MS = 160;
+
+function sideRowsForValue(row: ValueRow | null, sessionSideRows: SideRow[]): SideRow[] {
+  if (!row || !row.editable) return [];
+  if (row.variants.length > 0) {
+    return [
+      { kind: "header", key: `header-${row.key}`, name: row.name },
+      ...row.variants.map(
+        (variant): SideRow => ({
+          kind: "value",
+          key: `${row.optionId}-${variant.id}`,
+          optionId: row.optionId,
+          valueId: variant.id,
+          name: variant.label,
+          selected: variant.selected,
+        }),
+      ),
+    ];
+  }
+  return row.selected ? sessionSideRows : [];
+}
 
 export function usePickerState(close: () => void) {
   const agentId = useAgentPrefsStore((state) => state.agent);
@@ -24,27 +46,104 @@ export function usePickerState(close: () => void) {
   const session = useAgentStore((state) => state.session);
   const exited = useAgentStore((state) => state.exited);
   const running = useAgentStore((state) => state.running);
-  const [query, setQuery] = useState("");
-  const rows = useMemo(() => buildRows({ agents, agentId, session, query, exited }), [agents, agentId, session, query, exited]);
-  const sideRows = useMemo(() => buildSideRows(session), [session]);
+  const starting = useAgentStore((state) => state.starting);
+
+  const rows = useMemo(() => buildRows({ agents, agentId, session, query: "", exited }), [agents, agentId, session, exited]);
+  const sessionSideRows = useMemo(() => buildSideRows(session), [session]);
   const selectedIndex = rows.findIndex((row) => row.kind === "value" && row.selected);
+
   const [active, setActive] = useState(selectedIndex >= 0 ? selectedIndex : stepIndex(rows, -1, 1));
+  const [submenuRowIndex, setSubmenuRowIndex] = useState<number | null>(null);
   const [editAnchor, setEditAnchor] = useState<EditAnchor | null>(null);
-  const [sideIndex, setSideIndex] = useState(() => stepIndex(sideRows, -1, 1, SIDE_SELECTABLE));
+  const [sideIndex, setSideIndex] = useState(-1);
+  const [refreshing, setRefreshing] = useState(false);
+
   const listRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<Record<number, HTMLElement | null>>({});
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
   const activeRow = rows[active] ?? null;
-  const canReset = hasSideOptions(session);
+  const submenuRow = submenuRowIndex !== null ? rows[submenuRowIndex] : null;
+  const sideRows = useMemo(
+    () => sideRowsForValue(submenuRow?.kind === "value" ? submenuRow : null, sessionSideRows),
+    [submenuRow, sessionSideRows],
+  );
 
-  function changeQuery(value: string) {
-    setQuery(value);
-    const next = buildRows({ agents, agentId, session, query: value, exited });
-    setActive(stepIndex(next, -1, 1));
+  function clearHoverTimers() {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
   }
 
-  function chooseValue(row: ValueRow) {
-    if (row.optionId && !row.selected) void applyOption(row.optionId, row.valueId);
+  useEffect(() => () => clearHoverTimers(), []);
+
+  function closeSubmenu() {
+    clearHoverTimers();
+    setSubmenuRowIndex(null);
+    setEditAnchor(null);
+  }
+
+  function openSubmenu(index: number) {
+    const row = rows[index];
+    const rowElement = rowRefs.current[index];
+    const listElement = listRef.current;
+    if (row?.kind !== "value" || !row.editable || !rowElement || !listElement) {
+      closeSubmenu();
+      return;
+    }
+    const items = sideRowsForValue(row, sessionSideRows);
+    if (items.length === 0) {
+      closeSubmenu();
+      return;
+    }
+    const rowRect = rowElement.getBoundingClientRect();
+    const listRect = listElement.getBoundingClientRect();
+    const current = items.findIndex((item) => item.kind === "value" && item.selected);
+    setActive(index);
+    setSubmenuRowIndex(index);
+    setSideIndex(current >= 0 ? current : stepIndex(items, -1, 1, SIDE_SELECTABLE));
+    setEditAnchor({ x: listRect.left, y: rowRect.top, width: listRect.width, height: rowRect.height });
+  }
+
+  function hoverRow(index: number) {
+    if (index !== active) setActive(index);
+    clearHoverTimers();
+    const row = rows[index];
+    if (row?.kind === "value" && row.editable) {
+      if (submenuRowIndex === index && editAnchor) return;
+      openTimerRef.current = window.setTimeout(() => {
+        openTimerRef.current = null;
+        openSubmenu(index);
+      }, HOVER_OPEN_DELAY_MS);
+    } else if (editAnchor) {
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        setSubmenuRowIndex(null);
+        setEditAnchor(null);
+      }, HOVER_CLOSE_DELAY_MS);
+    }
+  }
+
+  function enterSidePopover() {
+    clearHoverTimers();
+  }
+
+  function chooseValue(row: ValueRow, index: number) {
+    if (row.optionId && row.valueId && !row.selected) {
+      void applyOption(row.optionId, row.valueId);
+      close();
+      return;
+    }
+    if (row.editable) {
+      openSubmenu(index);
+      return;
+    }
     close();
   }
 
@@ -58,26 +157,22 @@ export function usePickerState(close: () => void) {
     close();
   }
 
-  function openEdit(index: number) {
-    const row = rows[index];
-    const rowElement = rowRefs.current[index];
-    const listElement = listRef.current;
-    if (row?.kind !== "value" || !row.editable || sideRows.length === 0 || !rowElement || !listElement) return;
-    const rowRect = rowElement.getBoundingClientRect();
-    const listRect = listElement.getBoundingClientRect();
-    const current = sideRows.findIndex((item) => item.kind === "value" && item.selected);
-    setActive(index);
-    setSideIndex(current >= 0 ? current : stepIndex(sideRows, -1, 1, SIDE_SELECTABLE));
-    setEditAnchor({ x: listRect.left, y: rowRect.top, width: listRect.width, height: rowRect.height });
-  }
-
   function applySide(index: number) {
     const row = sideRows[index];
-    if (row?.kind === "value") void applyOption(row.optionId, row.valueId);
+    if (row?.kind !== "value") return;
+    void applyOption(row.optionId, row.valueId);
+    close();
   }
 
-  function resetRow() {
-    void resetAgentOptions();
+  async function refreshModels() {
+    if (running || starting || refreshing) return;
+    setRefreshing(true);
+    try {
+      await useAgentStore.getState().loadAgents();
+      await restartSession();
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   function openSetup() {
@@ -86,7 +181,7 @@ export function usePickerState(close: () => void) {
   }
 
   function keyInSide(event: KeyboardEvent) {
-    if (event.key === "Escape" || event.key === "ArrowLeft") setEditAnchor(null);
+    if (event.key === "Escape" || event.key === "ArrowLeft") closeSubmenu();
     else if (event.key === "ArrowDown") setSideIndex(stepIndex(sideRows, sideIndex, 1, SIDE_SELECTABLE));
     else if (event.key === "ArrowUp") setSideIndex(stepIndex(sideRows, sideIndex, -1, SIDE_SELECTABLE));
     else if (event.key === "Enter") applySide(sideIndex);
@@ -97,22 +192,36 @@ export function usePickerState(close: () => void) {
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (editAnchor) return keyInSide(event);
-    const input = event.target as HTMLInputElement;
-    const atEnd = typeof input.selectionStart === "number" ? input.selectionStart === input.value.length : true;
-    const wantsEdit = event.key === "ArrowRight" ? atEnd : (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "e";
     if (event.key === "Escape") close();
     else if (event.key === "ArrowDown") setActive(stepIndex(rows, active, 1));
     else if (event.key === "ArrowUp") setActive(stepIndex(rows, active, -1));
-    else if (event.key === "Enter" && activeRow?.kind === "value") chooseValue(activeRow);
+    else if (event.key === "Enter" && activeRow?.kind === "value") chooseValue(activeRow, active);
     else if (event.key === "Enter" && activeRow?.kind === "agent") chooseAgent(activeRow);
-    else if (wantsEdit) openEdit(active);
+    else if (event.key === "ArrowRight") openSubmenu(active);
     else return;
     event.preventDefault();
   }
 
   return {
-    rows, sideRows, query, active, canReset, editAnchor, sideIndex, listRef, rowRefs,
-    changeQuery, setActive, chooseValue, chooseAgent, openEdit, resetRow, applySide, setSideIndex,
-    openSetup, onKeyDown,
+    rows,
+    sideRows,
+    active,
+    submenuRowIndex,
+    editAnchor,
+    sideIndex,
+    refreshing,
+    canRefresh: !running && !starting && !refreshing,
+    listRef,
+    rowRefs,
+    hoverRow,
+    enterSidePopover,
+    chooseValue,
+    chooseAgent,
+    openSubmenu,
+    applySide,
+    setSideIndex,
+    refreshModels,
+    openSetup,
+    onKeyDown,
   };
 }

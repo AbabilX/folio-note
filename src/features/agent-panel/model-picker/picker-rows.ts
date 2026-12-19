@@ -1,12 +1,25 @@
 import type { AgentStatus, SessionInfo } from "../model/agent-types";
 import { currentName, firstOption } from "../model/options";
+import { detectModelBrand, groupModelValues, type ModelBrand, type ModelVariantItem } from "./model-brand";
 import { hasSideOptions } from "./side-rows";
 
 export type PickerRow =
   | { kind: "header"; key: string; name: string }
   | { kind: "note"; key: string; text: string }
-  | { kind: "value"; key: string; optionId: string; valueId: string; name: string; variant: string; selected: boolean; editable: boolean }
-  | { kind: "agent"; key: string; agentId: string; name: string; note: string };
+  | {
+      kind: "value";
+      key: string;
+      optionId: string;
+      valueId: string;
+      name: string;
+      variant: string;
+      brand: ModelBrand;
+      description?: string;
+      selected: boolean;
+      editable: boolean;
+      variants: ModelVariantItem[];
+    }
+  | { kind: "agent"; key: string; agentId: string; name: string; note: string; brand: ModelBrand };
 
 interface BuildInput {
   agents: AgentStatus[];
@@ -39,38 +52,79 @@ function modelRows(agent: AgentStatus, input: BuildInput, query: string): Picker
   if (note) return query ? [] : [{ kind: "note", key: "status", text: note }];
   const session = input.session!;
   const model = firstOption(session, "model");
-  const variant = effortVariant(session);
+  const effort = effortVariant(session);
   const canEdit = hasSideOptions(session);
   if (!model) {
     if (query && !matches(agent.name, query)) return [];
-    return [{ kind: "value", key: "only", optionId: "", valueId: "", name: agent.name, variant, selected: true, editable: canEdit }];
+    return [
+      {
+        kind: "value",
+        key: "only",
+        optionId: "",
+        valueId: "",
+        name: agent.name,
+        variant: effort,
+        brand: detectModelBrand(agent.name, agent.id),
+        selected: true,
+        editable: canEdit,
+        variants: [],
+      },
+    ];
   }
   const agentMatches = matches(agent.name, query);
-  return model.values
-    .filter((value) => agentMatches || matches(value.name, query))
-    .map((value): PickerRow => {
-      const selected = value.id === model.current;
-      return { kind: "value", key: `model-${value.id}`, optionId: model.id, valueId: value.id, name: value.name, variant: selected ? variant : "", selected, editable: selected && canEdit };
+  const groups = groupModelValues(model.values, model.current, agent.id);
+  return groups
+    .filter(
+      (group) =>
+        !query ||
+        agentMatches ||
+        matches(group.name, query) ||
+        group.variants.some((item) => matches(item.fullName, query)),
+    )
+    .map((group): PickerRow => {
+      const hasVariants = group.variants.length > 0;
+      const variant = hasVariants ? group.activeVariant : group.selected ? effort : "";
+      const editable = hasVariants || (group.selected && canEdit);
+      return {
+        kind: "value",
+        key: group.key,
+        optionId: model.id,
+        valueId: group.activeValueId,
+        name: group.name,
+        variant,
+        brand: group.brand,
+        description: group.description,
+        selected: group.selected,
+        editable,
+        variants: group.variants,
+      };
     });
 }
 
 function otherAgentRow(agent: AgentStatus): PickerRow {
   const note = !agent.found ? "Not installed" : agent.ready ? "" : "Needs setup";
-  return { kind: "agent", key: `agent-${agent.id}`, agentId: agent.id, name: `Use ${agent.name}`, note };
-}
-
-function agentRows(agent: AgentStatus, input: BuildInput, query: string): PickerRow[] {
-  const header: PickerRow = { kind: "header", key: `header-${agent.id}`, name: agent.name };
-  const rows = agent.id === input.agentId ? modelRows(agent, input, query) : [otherAgentRow(agent)];
-  const shown = agent.id === input.agentId || !query || matches(agent.name, query) ? rows : [];
-  return shown.length === 0 ? [] : [header, ...shown];
+  return {
+    kind: "agent",
+    key: `agent-${agent.id}`,
+    agentId: agent.id,
+    name: agent.name,
+    note,
+    brand: detectModelBrand(agent.name, agent.id),
+  };
 }
 
 export function buildRows(input: BuildInput): PickerRow[] {
   const query = input.query.trim().toLowerCase();
-  const current = input.agents.filter((agent) => agent.id === input.agentId);
+  const current = input.agents.find((agent) => agent.id === input.agentId);
   const others = input.agents.filter((agent) => agent.id !== input.agentId);
-  return [...current, ...others].flatMap((agent) => agentRows(agent, input, query));
+
+  const currentRows = current ? modelRows(current, input, query) : [];
+  const otherRows = others
+    .filter((agent) => !query || matches(agent.name, query))
+    .map((agent) => otherAgentRow(agent));
+
+  if (otherRows.length === 0) return currentRows;
+  return [...currentRows, { kind: "header", key: "header-agents", name: "Agents" }, ...otherRows];
 }
 
 export function moveInList(count: number, from: number, delta: number): number {

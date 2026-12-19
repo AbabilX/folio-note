@@ -1,6 +1,6 @@
 import { type ClipboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowUp02Icon, Attachment01Icon, StopIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon, ArrowRight02Icon, StopIcon } from "@hugeicons/core-free-icons";
 import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useAgentAttachmentsStore } from "../../../stores/agent-attachments-store";
@@ -87,9 +87,7 @@ export function Composer() {
           }}
         />
         <div className="ap-field-bar">
-          <ModelChip />
-          <div className="ap-field-right">
-            <ContextRing />
+          <div className="ap-field-left">
             <input
               ref={filePicker}
               type="file"
@@ -103,21 +101,25 @@ export function Composer() {
             />
             <button
               type="button"
-              className="ap-icon-button"
+              className="ap-bar-btn"
               title="Attach images or PDFs"
               aria-label="Attach images or PDFs"
               onClick={() => filePicker.current?.click()}
             >
-              <HugeiconsIcon icon={Attachment01Icon} size={15} strokeWidth={1.8} />
+              <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.8} />
             </button>
+            <ModelChip />
+          </div>
+          <div className="ap-field-right">
+            <ContextRing />
             <AccessModeChip />
             {running ? (
               <button type="button" className="ap-send ap-send-stop" title="Cancel" aria-label="Cancel" onClick={cancelTurn}>
-                <HugeiconsIcon icon={StopIcon} size={14} strokeWidth={2} />
+                <HugeiconsIcon icon={StopIcon} size={13} strokeWidth={2} />
               </button>
             ) : (
               <button type="button" className="ap-send" title="Send" aria-label="Send" disabled={!canSend} onClick={send}>
-                <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={2} />
+                <HugeiconsIcon icon={ArrowRight02Icon} size={16} strokeWidth={2.1} />
               </button>
             )}
           </div>

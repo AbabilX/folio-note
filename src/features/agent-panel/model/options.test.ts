@@ -14,7 +14,31 @@ describe("firstOption and currentName", () => {
 
 describe("chipParts", () => {
   test("shows the agent's model name and its effort", () => {
-    expect(chipParts(sessionInfo(), "Claude Code")).toEqual({ name: "Default (Opus)", variant: "High", agent: "Claude Code" });
+    expect(chipParts(sessionInfo(), "Claude Code")).toEqual({ name: "Default (Opus)", variant: "High", agent: "Claude Code", brand: "claude" });
+  });
+
+  test("splits multi-variant parenthetical model names into family and variant", () => {
+    const session = sessionInfo({
+      agent: "antigravity",
+      options: [
+        {
+          id: "model",
+          name: "Model",
+          category: "model",
+          current: "neon-high",
+          values: [
+            { id: "neon-high", name: "Gemini Neon (High)" },
+            { id: "neon-med", name: "Gemini Neon (Medium)" },
+          ],
+        },
+      ],
+    });
+    expect(chipParts(session, "Antigravity")).toEqual({
+      name: "Gemini Neon",
+      variant: "High",
+      agent: "Antigravity",
+      brand: "gemini",
+    });
   });
 
   test("a default effort is not shown", () => {
@@ -24,8 +48,8 @@ describe("chipParts", () => {
   });
 
   test("without a session or model it shows the agent name", () => {
-    expect(chipParts(null, "Antigravity")).toEqual({ name: "Antigravity", variant: "", agent: "" });
-    expect(chipParts(sessionInfo({ options: [] }), "Antigravity")).toEqual({ name: "Antigravity", variant: "", agent: "" });
+    expect(chipParts(null, "Antigravity")).toEqual({ name: "Antigravity", variant: "", agent: "", brand: "generic" });
+    expect(chipParts(sessionInfo({ options: [] }), "Antigravity")).toEqual({ name: "Antigravity", variant: "", agent: "", brand: "generic" });
   });
 });
 

@@ -18,10 +18,17 @@
   align-items: center;
   gap: 4px;
   padding: 0 10px;
+  transition: padding-left 0.16s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-drag {
+    transition: none;
+  }
 }
 
 .sb-drag-mac {
-  padding-left: 78px;
+  padding-left: 82px;
 }
 
 .sb-drag-group {

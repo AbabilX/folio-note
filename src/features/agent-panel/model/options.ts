@@ -1,4 +1,5 @@
 import type { AgentOption, OptionCategory, SessionInfo } from "./agent-types";
+import { detectModelBrand, groupModelValues, type ModelBrand } from "../model-picker/model-brand";
 
 export interface OptionChoice {
   optionId: string;
@@ -13,11 +14,27 @@ export function currentName(option: AgentOption | undefined): string {
   return option?.values.find((value) => value.id === option.current)?.name ?? "";
 }
 
-export function chipParts(session: SessionInfo | null, agentName: string): { name: string; variant: string; agent: string } {
-  const model = currentName(firstOption(session, "model"));
+export function chipParts(
+  session: SessionInfo | null,
+  agentName: string,
+): { name: string; variant: string; agent: string; brand: ModelBrand } {
+  const modelOption = firstOption(session, "model");
+  const model = currentName(modelOption);
   const effort = firstOption(session, "thought_level");
   const effortName = effort && effort.current !== "default" ? currentName(effort) : "";
-  return { name: model || agentName, variant: effortName, agent: model ? agentName : "" };
+  if (!modelOption || !model) {
+    return { name: agentName, variant: effortName, agent: "", brand: detectModelBrand(agentName) };
+  }
+  const activeGroup = groupModelValues(modelOption.values, modelOption.current, session?.agent).find((group) => group.selected);
+  if (activeGroup && activeGroup.variants.length > 0) {
+    return {
+      name: activeGroup.name,
+      variant: effortName || activeGroup.activeVariant,
+      agent: agentName,
+      brand: activeGroup.brand,
+    };
+  }
+  return { name: model, variant: effortName, agent: agentName, brand: detectModelBrand(model, session?.agent) };
 }
 
 function categoryOrder(option: AgentOption): number {

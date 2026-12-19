@@ -6,6 +6,7 @@ import { useSpacesStore } from "../../../stores/spaces-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { Icon } from "../icons";
 import { useSearchStore } from "../search/search-store";
+import { useIsFullscreen } from "./use-is-fullscreen";
 
 function withHint(text: string, hint?: string): string {
   return hint ? `${text} (${hint})` : text;
@@ -44,6 +45,8 @@ export function SidebarTopBar() {
 
   const hasBack = useNavHistoryStore(canGoBack);
   const hasForward = useNavHistoryStore(canGoForward);
+  const isFullscreen = useIsFullscreen();
+  const showMacInset = IS_MAC && !isFullscreen;
 
   function handleBack() {
     if (!hasBack) return;
@@ -58,7 +61,7 @@ export function SidebarTopBar() {
   }
 
   return (
-    <div className={`sb-drag${IS_MAC ? " sb-drag-mac" : ""}`} data-tauri-drag-region>
+    <div className={`sb-drag${showMacInset ? " sb-drag-mac" : ""}`} data-tauri-drag-region>
       <div className="sb-drag-group">
         <button
           type="button"

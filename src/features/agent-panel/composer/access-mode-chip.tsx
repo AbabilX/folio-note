@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Alert02Icon, ArrowDown01Icon, Shield01Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Shield01Icon } from "@hugeicons/core-free-icons";
 import type { PopupAnchor } from "../../../lib/popup-position/place-popup";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
@@ -24,7 +24,7 @@ export function AccessModeChip() {
   function toggle(button: HTMLButtonElement) {
     if (anchor) return setAnchor(null);
     const rect = button.getBoundingClientRect();
-    setAnchor({ x: rect.left, y: rect.top - 4, width: rect.width, height: 0 });
+    setAnchor({ x: rect.left, y: rect.top - 6, width: rect.width, height: 0 });
   }
 
   function pick(next: AccessMode) {
@@ -45,13 +45,13 @@ export function AccessModeChip() {
         type="button"
         data-access-popover
         className={`ap-access-chip${chip.warning ? " ap-access-chip-warning" : ""}${anchor ? " ap-access-chip-on" : ""}`}
+        aria-haspopup="menu"
         aria-expanded={anchor !== null}
+        aria-label={`Permissions: ${chip.label}`}
         title={`Permissions: ${chip.label}`}
         onClick={(event) => toggle(event.currentTarget)}
       >
-        <HugeiconsIcon icon={chip.warning ? Alert02Icon : Shield01Icon} size={12} strokeWidth={1.9} />
-        <span className="ap-access-chip-label">{chip.label}</span>
-        <HugeiconsIcon icon={ArrowDown01Icon} size={11} strokeWidth={2} />
+        <HugeiconsIcon icon={chip.warning ? Alert02Icon : Shield01Icon} size={16} strokeWidth={1.8} />
       </button>
       {anchor && <AccessModePopover anchor={anchor} mode={mode} onPick={pick} close={() => setAnchor(null)} />}
       <BypassConfirm open={askingBypass} onCancel={() => setAskingBypass(false)} onConfirm={confirmBypass} />
