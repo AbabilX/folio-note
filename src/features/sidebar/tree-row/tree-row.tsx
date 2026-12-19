@@ -51,7 +51,14 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
     rename(node.id, node.title, icon);
   }
 
-  const classes = ["sb-row", selected && "sb-row-selected", menuAt && "sb-row-menu-open", hover && `sb-drop-${hover}`];
+  const useNestedDot = depth > 0 && node.kind === "page" && !node.icon && !hasChildren;
+  const classes = [
+    "sb-row",
+    node.kind === "folder" && "sb-row-folder",
+    selected && "sb-row-selected",
+    menuAt && "sb-row-menu-open",
+    hover && `sb-drop-${hover}`,
+  ];
 
   return (
     <>
@@ -62,13 +69,20 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
         onDoubleClick={() => node.kind !== "file" && setRenaming(true)}
         onContextMenu={(event) => {
           event.preventDefault();
+          event.stopPropagation();
           setMenuAt({ x: event.clientX, y: event.clientY });
         }}
         {...dragProps}
         draggable={!renaming}
       >
         <span className={`sb-row-icon${hasChildren ? " sb-row-icon-folds" : ""}`}>
-          <span className="sb-row-glyph"><NodeIcon icon={rowIcon(node, isOpen)} /></span>
+          <span className="sb-row-glyph">
+            {useNestedDot ? (
+              <span className={`sb-row-dot${selected ? " sb-row-dot-active" : ""}`} aria-hidden="true" />
+            ) : (
+              <NodeIcon icon={rowIcon(node, isOpen)} />
+            )}
+          </span>
           {hasChildren && (
             <button
               className={`sb-chevron${isOpen ? " sb-chevron-open" : ""}`}

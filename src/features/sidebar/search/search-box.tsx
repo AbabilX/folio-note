@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useShortcutLabel } from "../../../lib/shortcuts/use-shortcut-label";
 import { Icon } from "../icons";
 import { useSearchStore } from "./search-store";
@@ -8,26 +9,54 @@ function openSwitcher() {
 
 export function SearchBox() {
   const query = useSearchStore((state) => state.query);
+  const open = useSearchStore((state) => state.open);
   const setQuery = useSearchStore((state) => state.setQuery);
+  const closeSearch = useSearchStore((state) => state.closeSearch);
   const switcherKeys = useShortcutLabel("quick-switcher");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  if (!open && !query) return null;
 
   return (
-    <label className="sb-search" onClick={openSwitcher}>
-      <span className="sb-search-icon"><Icon name="search" size={15} /></span>
+    <div className="sb-search" role="search" aria-label="Filter pages">
+      <span className="sb-search-icon" aria-hidden="true">
+        <Icon name="search" size={14} />
+      </span>
       <input
+        ref={inputRef}
         value={query}
-        placeholder="Search"
+        placeholder="Filter pages…"
+        aria-label="Filter pages"
         spellCheck={false}
         onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => event.key === "Escape" && setQuery("")}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeSearch();
+          }
+        }}
       />
       {query ? (
-        <button className="sb-search-clear" onClick={() => setQuery("")} aria-label="Clear search">
+        <button type="button" className="sb-search-clear" onClick={() => setQuery("")} aria-label="Clear filter">
           <Icon name="close" size={13} />
         </button>
       ) : (
-        switcherKeys && <kbd className="sb-search-hint">{switcherKeys}</kbd>
+        switcherKeys && (
+          <button
+            type="button"
+            className="sb-search-hint"
+            title={`Quick switcher (${switcherKeys})`}
+            aria-label={`Open quick switcher (${switcherKeys})`}
+            onClick={openSwitcher}
+          >
+            {switcherKeys}
+          </button>
+        )
       )}
-    </label>
+    </div>
   );
 }

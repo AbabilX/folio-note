@@ -14,13 +14,14 @@ interface SpaceMenuProps {
 }
 
 export function SpaceMenu({ space, at, canDelete, onClose }: SpaceMenuProps) {
-  const [mode, setMode] = useState<"menu" | "rename" | "delete">("menu");
-  const { update, remove } = useSpacesStore.getState();
+  const [mode, setMode] = useState<"menu" | "rename" | "create" | "delete">("menu");
+  const { create, update, remove } = useSpacesStore.getState();
 
   return (
     <PopupMenu at={at} preferred="above" onClose={onClose}>
       {mode === "menu" && (
         <>
+          <MenuItem label="New space…" onPick={() => setMode("create")} />
           <MenuItem label="Rename space" onPick={() => setMode("rename")} />
           <MenuItem
             label="Edit theme…"
@@ -32,6 +33,16 @@ export function SpaceMenu({ space, at, canDelete, onClose }: SpaceMenuProps) {
           {canDelete && <MenuItem label="Delete space…" danger onPick={() => setMode("delete")} />}
         </>
       )}
+      {mode === "create" && (
+        <SpaceForm
+          submitLabel="Create"
+          onCancel={onClose}
+          onSubmit={(name, icon) => {
+            onClose();
+            void create(name, icon);
+          }}
+        />
+      )}
       {mode === "rename" && (
         <SpaceForm
           initialName={space.name}
@@ -40,7 +51,7 @@ export function SpaceMenu({ space, at, canDelete, onClose }: SpaceMenuProps) {
           onCancel={onClose}
           onSubmit={(name, icon) => {
             onClose();
-            update(space.id, name, icon);
+            void update(space.id, name, icon);
           }}
         />
       )}
@@ -51,7 +62,7 @@ export function SpaceMenu({ space, at, canDelete, onClose }: SpaceMenuProps) {
           onCancel={onClose}
           onConfirm={() => {
             onClose();
-            remove(space.id);
+            void remove(space.id);
           }}
         />
       )}

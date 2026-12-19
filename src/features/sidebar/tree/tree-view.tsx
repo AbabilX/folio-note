@@ -1,17 +1,20 @@
 import { useMemo } from "react";
+import type { Space } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { usePageTextSearch } from "../../page-search";
 import { useRootDrop } from "../drag-drop/use-root-drop";
 import { useEssentialsStore } from "../essentials/essentials-store";
 import { FavoritesSection } from "../favorites/favorites-section";
+import { ProjectsSection } from "../projects/projects-section";
 import { visibleIds } from "../search/filter-tree";
 import { useSearchStore } from "../search/search-store";
+import { SpaceHeader } from "../space-header/space-header";
 import { buildTree } from "./build-tree";
 import { EmptySpace } from "./empty-space";
 import { visibleTreeNodes } from "./hide-pinned";
 import { TreeBranch } from "./tree-branch";
 
-export function TreeView() {
+export function TreeView({ space }: { space: Space | null }) {
   const nodes = useTreeStore((state) => state.nodes);
   const query = useSearchStore((state) => state.query);
   const spaceId = useTreeStore((state) => state.spaceId);
@@ -29,9 +32,13 @@ export function TreeView() {
 
   return (
     <div className={`sb-tree${active ? " sb-tree-drop" : ""}`} {...rootDropProps}>
+      {visible === null && <ProjectsSection />}
       {visible === null && <FavoritesSection />}
+      <SpaceHeader space={space} />
       {nodes.length === 0 && <EmptySpace />}
-      <TreeBranch items={tree} depth={0} visible={visible} />
+      <div role="tree" aria-label={space?.name ?? "Pages"}>
+        <TreeBranch items={tree} depth={0} visible={visible} />
+      </div>
       {visible?.size === 0 && <p className="sb-note">No pages match “{query.trim()}”</p>}
       <div className="sb-tree-rest" />
     </div>

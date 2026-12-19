@@ -1,71 +1,116 @@
 import { useState, type MouseEvent } from "react";
 import type { Space } from "../../../lib/types";
-import { ProfileButton } from "../../profile";
-import { openProfileSettings } from "../../settings";
-import { useSettingsStore } from "../../../stores/settings-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
-import { FileMapButton } from "../../file-map";
-import { TrashButton } from "../../page-menu";
-import { Icon } from "../icons";
-import { PopupMenu, type MenuPoint } from "../row-menu/popup-menu";
+import { MenuItem, PopupMenu, type MenuPoint } from "../row-menu/popup-menu";
 import { SpaceForm } from "./space-form";
 import { SpaceMenu } from "./space-menu";
+
+const MAX_VISIBLE_STACK = 4;
 
 function anchorOf(event: MouseEvent): MenuPoint {
   const box = event.currentTarget.getBoundingClientRect();
   return { x: box.left, y: box.top, width: box.width, height: box.height };
 }
 
+function pickStackedSpaces(spaces: Space[], activeSpaceId: number | null): { shown: Space[]; overflow: number } {
+  if (spaces.length <= MAX_VISIBLE_STACK) return { shown: spaces, overflow: 0 };
+  const active = spaces.find((space) => space.id === activeSpaceId);
+  const rest = spaces.filter((space) => space.id !== activeSpaceId).slice(0, active ? MAX_VISIBLE_STACK - 1 : MAX_VISIBLE_STACK);
+  const shown = active ? [...rest, active] : rest;
+  return { shown, overflow: spaces.length - shown.length };
+}
+
 export function SpaceSwitcher() {
   const spaces = useSpacesStore((state) => state.spaces);
   const activeSpaceId = useSpacesStore((state) => state.activeSpaceId);
-  const showDots = useSettingsStore((state) => state.showSpaceDots);
   const { switchTo, create } = useSpacesStore.getState();
   const [menu, setMenu] = useState<{ space: Space; at: MenuPoint } | null>(null);
-  const [newAt, setNewAt] = useState<MenuPoint | null>(null);
+  const [listAt, setListAt] = useState<MenuPoint | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  if (spaces.length === 0) return null;
+
+  const { shown, overflow } = pickStackedSpaces(spaces, activeSpaceId);
+
+  function closeList() {
+    setListAt(null);
+    setCreating(false);
+  }
 
   return (
-    <nav className="sb-bar" aria-label="Spaces">
-      <ProfileButton className="sb-bar-button" onOpen={openProfileSettings} />
-      <TrashButton />
-      <FileMapButton />
-      <div className="sb-dots">
-        {showDots && spaces.map((space) => {
-          const active = space.id === activeSpaceId;
-          return (
-            <button
-              key={space.id}
-              className={`sb-dot${active ? " sb-dot-active" : ""}`}
-              title={space.name}
-              aria-label={space.name}
-              aria-current={active}
-              onClick={() => switchTo(space.id)}
-              onContextMenu={(event) => {
-                event.preventDefault();
-                setMenu({ space, at: anchorOf(event) });
-              }}
-            >
-              {active ? space.icon : <span className="sb-dot-mark" />}
-            </button>
-          );
-        })}
-      </div>
-      <button className="sb-bar-button" title="New space" onClick={(event) => setNewAt(anchorOf(event))}>
-        <Icon name="plus" size={17} />
-      </button>
+    <nav className="sb-space-stack" aria-label="Spaces">
+      {shown.map((space, index) => {
+        const active = space.id === activeSpaceId;
+        return (
+          <button
+            key={space.id}
+            type="button"
+            className={`sb-space-chip${active ? " sb-space-chip-active" : ""}`}
+            style={{ zIndex: active ? shown.length + 1 : index + 1 }}
+            title={space.name}
+            aria-label={space.name}
+            aria-current={active ? "page" : undefined}
+            onClick={(event) => {
+              if (active) {
+                setCreating(false);
+                setListAt(anchorOf(event));
+              } else {
+                switchTo(space.id);
+              }
+            }}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              setMenu({ space, at: anchorOf(event) });
+            }}
+          >
+            <span className="sb-space-chip-glyph" aria-hidden="true">{space.icon || "·"}</span>
+          </button>
+        );
+      })}
+      {overflow > 0 && (
+        <button
+          type="button"
+          className="sb-space-chip sb-space-chip-more"
+          title={`${overflow} more spaces`}
+          aria-label={`Show ${overflow} more spaces`}
+          onClick={(event) => {
+            setCreating(false);
+            setListAt(anchorOf(event));
+          }}
+        >
+          +{overflow}
+        </button>
+      )}
       {menu && (
         <SpaceMenu space={menu.space} at={menu.at} canDelete={spaces.length > 1} onClose={() => setMenu(null)} />
       )}
-      {newAt && (
-        <PopupMenu at={newAt} preferred="above" onClose={() => setNewAt(null)}>
-          <SpaceForm
-            submitLabel="Create"
-            onCancel={() => setNewAt(null)}
-            onSubmit={(name, icon) => {
-              setNewAt(null);
-              create(name, icon);
-            }}
-          />
+      {listAt && (
+        <PopupMenu at={listAt} preferred="above" onClose={closeList}>
+          {creating ? (
+            <SpaceForm
+              submitLabel="Create"
+              onCancel={closeList}
+              onSubmit={(name, icon) => {
+                closeList();
+                void create(name, icon);
+              }}
+            />
+          ) : (
+            <>
+              {spaces.map((space) => (
+                <MenuItem
+                  key={space.id}
+                  label={`${space.icon ? `${space.icon} ` : ""}${space.name}${space.id === activeSpaceId ? " ✓" : ""}`}
+                  onPick={() => {
+                    closeList();
+                    switchTo(space.id);
+                  }}
+                />
+              ))}
+              <MenuItem label="+ New space…" onPick={() => setCreating(true)} />
+            </>
+          )}
         </PopupMenu>
       )}
     </nav>
