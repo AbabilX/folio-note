@@ -29,8 +29,9 @@ export function Sidebar() {
   const toggleLayout = useLayoutStore((state) => state.toggle);
   const sidebarKeys = useShortcutLabel("toggle-sidebar");
   const sidebarRef = useRef<HTMLElement>(null);
+  const slideRef = useRef<HTMLDivElement>(null);
   const [menuAt, setMenuAt] = useState<MenuPoint | null>(null);
-  const { onWheel, offset, animating } = useSpaceSwipe(sidebarRef);
+  useSpaceSwipe(sidebarRef, slideRef);
   useNewItemShortcuts();
 
   useEffect(() => {
@@ -39,13 +40,23 @@ export function Sidebar() {
     loadTree(activeSpaceId).catch((error) => useToastStore.getState().show(String(error)));
   }, [activeSpaceId, loadTree, clearSearch]);
 
+  useEffect(() => {
+    if (activeSpaceId === null || spaces.length < 2) return;
+    const index = spaces.findIndex((space) => space.id === activeSpaceId);
+    if (index === -1) return;
+    const prefetch = useTreeStore.getState().prefetch;
+    const prev = spaces[index - 1];
+    const next = spaces[index + 1];
+    if (prev) void prefetch(prev.id);
+    if (next) void prefetch(next.id);
+  }, [spaces, activeSpaceId]);
+
   const activeSpace = spaces.find((space) => space.id === activeSpaceId) ?? null;
 
   return (
     <aside
       className="sb"
       ref={sidebarRef}
-      onWheel={onWheel}
       onContextMenu={(event) => {
         if (event.defaultPrevented || (event.target as HTMLElement).closest("input, textarea")) return;
         event.preventDefault();
@@ -59,10 +70,7 @@ export function Sidebar() {
       </div>
       <SearchBox />
       <Essentials />
-      <div
-        className={`sb-slide ${animating ? "sb-slide-animating" : ""}`}
-        style={{ transform: `translateX(${offset}px)` }}
-      >
+      <div className="sb-slide" ref={slideRef}>
         <SpaceHeader space={activeSpace} />
         <TreeView />
       </div>

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { notes } from "../lib/api-notes";
 import type { Space } from "../lib/types";
 import { useToastStore } from "./toast-store";
+import { useTreeStore } from "./tree-store";
 
 interface SpacesState {
   spaces: Space[];
@@ -25,13 +26,18 @@ export const useSpacesStore = create<SpacesState>((set, get) => ({
     set({ spaces, activeSpaceId: stillThere ? current : (spaces[0]?.id ?? null) });
   },
 
-  switchTo: (id) => set({ activeSpaceId: id }),
+  switchTo: (id) => {
+    useTreeStore.getState().applyCached(id);
+    set({ activeSpaceId: id });
+  },
 
   step: (direction) => {
     const { spaces, activeSpaceId } = get();
     const index = spaces.findIndex((space) => space.id === activeSpaceId);
     const next = spaces[index + direction];
-    if (next) set({ activeSpaceId: next.id });
+    if (!next) return;
+    useTreeStore.getState().applyCached(next.id);
+    set({ activeSpaceId: next.id });
   },
 
   create: async (name, icon) => {

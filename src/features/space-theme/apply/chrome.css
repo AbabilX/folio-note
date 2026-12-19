@@ -16,7 +16,7 @@ html {
 html[data-sidebar="gradient"] .app {
   background-color: var(--chrome-1);
   background-image: var(--chrome-grain, none), linear-gradient(var(--chrome-angle), var(--chrome-1), var(--chrome-2), var(--chrome-3));
-  transition: --chrome-1 0.45s ease, --chrome-2 0.45s ease, --chrome-3 0.45s ease, --chrome-angle 0.45s ease;
+  transition: --chrome-1 0.25s ease, --chrome-2 0.25s ease, --chrome-3 0.25s ease, --chrome-angle 0.25s ease;
 }
 
 html[data-sidebar="plain"] .app {

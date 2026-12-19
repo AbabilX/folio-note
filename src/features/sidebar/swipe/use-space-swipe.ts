@@ -1,64 +1,85 @@
-import { useEffect, useRef, type RefObject, type WheelEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { swipeThresholdScale } from "../../settings/model/editor-style";
 import { useSettingsStore } from "../../../stores/settings-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
-import { canSwipeSpaces, followFinger, pickAxis, releaseStep, type Axis } from "./swipe-gesture";
+import { canSwipeSpaces, createSwipeState, endSwipeGesture, stepSwipeWheel } from "./swipe-gesture";
 import { useSlide } from "./use-slide";
 
-const GESTURE_END_MS = 90;
+const GESTURE_END_MS = 80;
+const FALLBACK_WIDTH = 240;
 
-export function useSpaceSwipe(container: RefObject<HTMLElement | null>) {
+export function useSpaceSwipe(
+  container: RefObject<HTMLElement | null>,
+  slideRef: RefObject<HTMLDivElement | null>,
+) {
   const spaces = useSpacesStore((state) => state.spaces);
   const activeSpaceId = useSpacesStore((state) => state.activeSpaceId);
-  const step = useSpacesStore((state) => state.step);
-  const slide = useSlide();
-  const axis = useRef<Axis>("none");
-  const busy = useRef(false);
+  const slide = useSlide(slideRef);
+  const tracker = useRef(createSwipeState());
   const endTimer = useRef<number | undefined>(undefined);
   const lastIndex = useRef(-1);
 
   const index = spaces.findIndex((space) => space.id === activeSpaceId);
-  const canGoBack = index > 0;
-  const canGoNext = index >= 0 && index < spaces.length - 1;
+  const navRef = useRef({
+    spacesLength: spaces.length,
+    canGoBack: index > 0,
+    canGoNext: index >= 0 && index < spaces.length - 1,
+  });
+  navRef.current = {
+    spacesLength: spaces.length,
+    canGoBack: index > 0,
+    canGoNext: index >= 0 && index < spaces.length - 1,
+  };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === -1) return;
     const before = lastIndex.current;
     lastIndex.current = index;
-    if (busy.current || before === -1 || before === index) return;
-    slide.enterFrom(index > before ? 1 : -1, width());
-  }, [index]);
+    if (before === -1 || before === index) return;
+    if (tracker.current.lockedDirection === 0) tracker.current = createSwipeState();
+    slide.enterFrom(index > before ? 1 : -1, container.current?.offsetWidth ?? FALLBACK_WIDTH);
+  }, [index, container, slide]);
 
-  function width() {
-    return container.current?.offsetWidth ?? 240;
-  }
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
 
-  function finishGesture() {
-    axis.current = "none";
-    if (busy.current) return;
-    const scale = swipeThresholdScale(useSettingsStore.getState().swipeSensitivity);
-    const direction = releaseStep(slide.current(), width(), canGoBack, canGoNext, scale);
-    if (direction === 0) {
-      slide.settle();
-      return;
+    function finishGesture() {
+      endTimer.current = undefined;
+      const ended = endSwipeGesture(tracker.current);
+      tracker.current = ended.state;
+      if (ended.action === "settle") slide.settle();
     }
-    busy.current = true;
-    slide.leaveTo(direction, width(), () => {
-      step(direction);
-      slide.enterFrom(direction, width(), () => {
-        busy.current = false;
+
+    function handleWheel(event: WheelEvent) {
+      window.clearTimeout(endTimer.current);
+      endTimer.current = window.setTimeout(finishGesture, GESTURE_END_MS);
+      const nav = navRef.current;
+      const settings = useSettingsStore.getState();
+      if (!canSwipeSpaces(nav.spacesLength) || !settings.swipeEnabled) return;
+
+      const result = stepSwipeWheel(tracker.current, {
+        deltaX: event.deltaX,
+        deltaY: event.deltaY,
+        now: performance.now(),
+        width: element?.offsetWidth ?? FALLBACK_WIDTH,
+        canGoBack: nav.canGoBack,
+        canGoNext: nav.canGoNext,
+        thresholdScale: swipeThresholdScale(settings.swipeSensitivity),
       });
-    });
-  }
+      tracker.current = result.state;
+      if (result.preventDefault) event.preventDefault();
+      if (result.action === "drag") {
+        slide.drag(result.state.offset);
+      } else if (result.action === "commit" && result.direction !== 0) {
+        useSpacesStore.getState().step(result.direction);
+      }
+    }
 
-  function onWheel(event: WheelEvent) {
-    window.clearTimeout(endTimer.current);
-    endTimer.current = window.setTimeout(finishGesture, GESTURE_END_MS);
-    if (busy.current || !canSwipeSpaces(spaces.length) || !useSettingsStore.getState().swipeEnabled) return;
-    axis.current = pickAxis(axis.current, event.deltaX, event.deltaY);
-    if (axis.current !== "x") return;
-    slide.drag(followFinger(slide.current(), event.deltaX, canGoBack, canGoNext, width()));
-  }
-
-  return { onWheel, offset: slide.offset, animating: slide.animating };
+    element.addEventListener("wheel", handleWheel, { passive: false });
+    return () => {
+      element.removeEventListener("wheel", handleWheel);
+      window.clearTimeout(endTimer.current);
+    };
+  }, [container, slide]);
 }

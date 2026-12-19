@@ -7,10 +7,15 @@ import { useToastStore } from "./toast-store";
 interface TreeState {
   spaceId: number | null;
   nodes: TreeNode[];
+  nodesBySpace: Record<number, TreeNode[]>;
   selectedId: number | null;
   targetId: number | null;
   openFolders: number[];
+  renamingId: number | null;
   load: (spaceId: number) => Promise<void>;
+  applyCached: (spaceId: number) => boolean;
+  prefetch: (spaceId: number) => Promise<void>;
+  syncLive: (spaceId: number, nodes: TreeNode[], selectedId: number | null, openFolders: number[]) => void;
   select: (id: number | null) => void;
   setTarget: (id: number | null) => void;
   toggleFolder: (id: number) => void;
@@ -20,11 +25,12 @@ interface TreeState {
   trash: (id: number) => Promise<void>;
   setFavorite: (id: number, favorite: boolean) => Promise<void>;
   duplicate: (id: number) => Promise<void>;
-  renamingId: number | null;
   setRenaming: (id: number | null) => void;
   replace: (node: TreeNode) => void;
   uploadFiles: (parentId: number | null, files: File[]) => Promise<void>;
 }
+
+let loadSeq = 0;
 
 function subtreeIds(nodes: TreeNode[], rootId: number): number[] {
   const children = nodes.filter((node) => node.parent_id === rootId);
@@ -35,24 +41,60 @@ function report(error: unknown) {
   useToastStore.getState().show(String(error));
 }
 
+function replaceInList(nodes: TreeNode[], updated: TreeNode): TreeNode[] {
+  return nodes.map((item) => (item.id === updated.id ? updated : item));
+}
+
 export const useTreeStore = create<TreeState>((set, get) => ({
   spaceId: null,
   nodes: [],
+  nodesBySpace: {},
   selectedId: null,
   targetId: null,
   openFolders: [],
   renamingId: null,
 
+  applyCached: (spaceId) => {
+    const cached = get().nodesBySpace[spaceId];
+    if (!cached) return false;
+    if (get().spaceId !== spaceId) set({ spaceId, nodes: cached, selectedId: null, targetId: null });
+    return true;
+  },
+
+  prefetch: async (spaceId) => {
+    try {
+      const nodes = await notes.listNodes(spaceId);
+      set((state) => ({ nodesBySpace: { ...state.nodesBySpace, [spaceId]: nodes } }));
+    } catch {
+      return;
+    }
+  },
+
+  syncLive: (spaceId, nodes, selectedId, openFolders) =>
+    set((state) => ({
+      nodes,
+      nodesBySpace: { ...state.nodesBySpace, [spaceId]: nodes },
+      selectedId,
+      openFolders,
+    })),
+
   load: async (spaceId) => {
+    const token = ++loadSeq;
+    const cached = get().nodesBySpace[spaceId];
+    if (cached && get().spaceId !== spaceId) set({ spaceId, nodes: cached, selectedId: null, targetId: null });
     const nodes = await notes.listNodes(spaceId);
-    const changedSpace = get().spaceId !== spaceId;
-    if (changedSpace) set({ spaceId, nodes, selectedId: null, targetId: null });
-    else set({ nodes });
+    set((state) => {
+      const nodesBySpace = { ...state.nodesBySpace, [spaceId]: nodes };
+      if (token !== loadSeq) return { nodesBySpace };
+      if (state.spaceId !== spaceId) return { spaceId, nodes, nodesBySpace, selectedId: null, targetId: null };
+      if (JSON.stringify(state.nodes) === JSON.stringify(nodes)) return { nodesBySpace };
+      return { nodes, nodesBySpace };
+    });
   },
 
   select: (id) => set({ selectedId: id, targetId: id }),
-
   setTarget: (id) => set({ targetId: id }),
+  setRenaming: (id) => set({ renamingId: id }),
 
   toggleFolder: (id) => {
     const open = get().openFolders;
@@ -76,8 +118,7 @@ export const useTreeStore = create<TreeState>((set, get) => ({
 
   rename: async (id, title, icon) => {
     try {
-      const node = await notes.renameNode(id, title, icon);
-      set({ nodes: get().nodes.map((item) => (item.id === id ? node : item)) });
+      get().replace(await notes.renameNode(id, title, icon));
     } catch (error) {
       report(error);
     }
@@ -128,9 +169,16 @@ export const useTreeStore = create<TreeState>((set, get) => ({
     }
   },
 
-  setRenaming: (id) => set({ renamingId: id }),
-
-  replace: (node) => set({ nodes: get().nodes.map((item) => (item.id === node.id ? node : item)) }),
+  replace: (node) =>
+    set((state) => {
+      const cached = state.nodesBySpace[node.space_id];
+      return {
+        nodes: replaceInList(state.nodes, node),
+        nodesBySpace: cached
+          ? { ...state.nodesBySpace, [node.space_id]: replaceInList(cached, node) }
+          : state.nodesBySpace,
+      };
+    }),
 
   uploadFiles: async (parentId, files) => {
     const spaceId = get().spaceId;

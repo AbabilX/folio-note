@@ -1,38 +1,76 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { wantsLessMotion } from "../../../lib/motion/motion";
 
-const SLIDE_MS = 220;
+const SLIDE_MS = 150;
+const MAX_ENTER_OFFSET = 72;
+const ENTER_WIDTH_RATIO = 0.3;
+const ENTER_OPACITY = "0.2";
+const ANIMATING_CLASS = "sb-slide-animating";
 
-export function useSlide() {
-  const [offset, setOffset] = useState(0);
-  const [animating, setAnimating] = useState(false);
-  const offsetRef = useRef(0);
+function resetStyles(element: HTMLElement) {
+  element.classList.remove(ANIMATING_CLASS);
+  element.style.transform = "";
+  element.style.opacity = "";
+}
 
-  function place(value: number, animate: boolean) {
-    offsetRef.current = value;
-    setAnimating(animate);
-    setOffset(value);
-  }
+export function useSlide(slideRef: RefObject<HTMLDivElement | null>) {
+  const timerRef = useRef<number | undefined>(undefined);
 
-  function nextFrame(run: () => void) {
-    requestAnimationFrame(() => requestAnimationFrame(run));
-  }
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
-  return {
-    offset,
-    animating,
-    current: () => offsetRef.current,
-    drag: (value: number) => place(value, false),
-    settle: () => place(0, true),
-    leaveTo: (direction: 1 | -1, width: number, done: () => void) => {
-      place(-direction * width, true);
-      window.setTimeout(done, SLIDE_MS);
-    },
-    enterFrom: (direction: 1 | -1, width: number, done?: () => void) => {
-      place(direction * width, false);
-      nextFrame(() => {
-        place(0, true);
-        if (done) window.setTimeout(done, SLIDE_MS);
-      });
-    },
-  };
+  return useMemo(() => {
+    function clearTimer() {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+    }
+
+    function scheduleReset(element: HTMLElement) {
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = undefined;
+        resetStyles(element);
+      }, SLIDE_MS);
+    }
+
+    return {
+      drag: (value: number) => {
+        clearTimer();
+        const element = slideRef.current;
+        if (!element) return;
+        element.classList.remove(ANIMATING_CLASS);
+        element.style.opacity = "";
+        element.style.transform = `translateX(${value}px)`;
+      },
+      settle: () => {
+        clearTimer();
+        const element = slideRef.current;
+        if (!element) return;
+        if (wantsLessMotion()) {
+          resetStyles(element);
+          return;
+        }
+        element.classList.add(ANIMATING_CLASS);
+        element.style.transform = "translateX(0px)";
+        element.style.opacity = "1";
+        scheduleReset(element);
+      },
+      enterFrom: (direction: 1 | -1, width: number) => {
+        clearTimer();
+        const element = slideRef.current;
+        if (!element) return;
+        if (wantsLessMotion()) {
+          resetStyles(element);
+          return;
+        }
+        const distance = Math.round(Math.min(MAX_ENTER_OFFSET, width * ENTER_WIDTH_RATIO));
+        element.classList.remove(ANIMATING_CLASS);
+        element.style.transform = `translateX(${direction * distance}px)`;
+        element.style.opacity = ENTER_OPACITY;
+        void element.getBoundingClientRect();
+        element.classList.add(ANIMATING_CLASS);
+        element.style.transform = "translateX(0px)";
+        element.style.opacity = "1";
+        scheduleReset(element);
+      },
+    };
+  }, [slideRef]);
 }

@@ -23,11 +23,7 @@ export function useLiveTree() {
         if (reconciled.removedSelected && current.selectedId !== null) {
           usePanesStore.getState().closePage(current.selectedId);
         }
-        useTreeStore.setState({
-          nodes,
-          selectedId: reconciled.selectedId,
-          openFolders: reconciled.openFolders,
-        });
+        current.syncLive(spaceId, nodes, reconciled.selectedId, reconciled.openFolders);
       })
       .catch(() => undefined);
   }, [tick]);
