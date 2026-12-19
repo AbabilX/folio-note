@@ -1,5 +1,9 @@
 {
   "bundle": {
-    "externalBin": ["binaries/folio-mcp"]
+    "externalBin": ["binaries/folio-mcp"],
+    "resources": {
+      "../agent-helpers/claude/dist/folio-claude.mjs": "agents/claude/folio-claude.mjs",
+      "bundled/runtime/*": "runtime/"
+    }
   }
 }

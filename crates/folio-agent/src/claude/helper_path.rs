@@ -1,4 +1,4 @@
-use crate::detect::{find_in, current_search_dirs};
+use crate::detect::{current_search_dirs, find_in, is_executable};
 use std::path::{Path, PathBuf};
 
 const HELPER_FILE: &str = "folio-claude.mjs";
@@ -39,12 +39,20 @@ pub fn runtime_candidates(exe_dir: Option<&Path>) -> Vec<PathBuf> {
     list
 }
 
+fn missing_helper_message() -> &'static str {
+    if cfg!(debug_assertions) {
+        MISSING_HELPER_DEV
+    } else {
+        MISSING_HELPER_RELEASE
+    }
+}
+
 pub fn helper_launch() -> Result<HelperLaunch, String> {
     let exe_dir = std::env::current_exe().ok().and_then(|exe| exe.parent().map(Path::to_path_buf));
     let dev_root = cfg!(debug_assertions).then(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."));
     let helper = helper_candidates(exe_dir.as_deref(), dev_root.as_deref()).into_iter().find(|path| path.is_file());
-    let helper = helper.ok_or("Folio Note's Claude helper is missing. Build it with: cd agent-helpers/claude && bun install && bun run build")?;
-    let runtime = runtime_candidates(exe_dir.as_deref()).into_iter().find(|path| path.is_file());
+    let helper = helper.ok_or_else(missing_helper_message)?;
+    let runtime = runtime_candidates(exe_dir.as_deref()).into_iter().find(|path| is_executable(path));
     let runtime = match runtime {
         Some(bun) => bun,
         None if helper.extension().is_some_and(|ext| ext == "mjs") => find_in(&current_search_dirs(), "node").ok_or(NO_RUNTIME)?,
@@ -54,4 +62,6 @@ pub fn helper_launch() -> Result<HelperLaunch, String> {
     Ok(HelperLaunch { program: runtime, args: vec![helper.to_string_lossy().into_owned()] })
 }
 
-const NO_RUNTIME: &str = "Folio Note needs Bun to run Claude Code. Install it from https://bun.sh, then try again.";
+const MISSING_HELPER_DEV: &str = "Folio Note's Claude helper is missing. Build it with: cd agent-helpers/claude && bun install && bun run build";
+const MISSING_HELPER_RELEASE: &str = "Folio Note's Claude helper is missing from this installation. Reinstall Folio Note, then try again.";
+const NO_RUNTIME: &str = "Folio Note needs Bun or Node to run Claude Code. Install Bun from https://bun.sh, then try again.";

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { envValue } from "./env.mjs";
 import { macEntry, stableName } from "./manifest.mjs";
 import { BUNDLE_CONFIG, buildMcpSidecar } from "./build-mcp.mjs";
+import { buildClaudeBundle } from "./build-claude-bundle.mjs";
 import { DEFAULT_PUBLIC_BASE } from "./r2-layout.mjs";
 import { RELEASE_DIR, ROOT, fail, packageVersion, productName, sha256Of, sizeOf } from "./paths.mjs";
 import { addPlatforms, prepareReleaseFolder } from "./release-folder.mjs";
@@ -35,6 +36,7 @@ function collectPlatform(version, platform) {
   const bundleDir = join(ROOT, "target", TRIPLES[platform], "release", "bundle");
   if (!skipBuild) {
     buildMcpSidecar(TRIPLES[platform]);
+    buildClaudeBundle(TRIPLES[platform]);
     run("bun", ["tauri", "build", "--bundles", "app,dmg", "--target", TRIPLES[platform], "--config", BUNDLE_CONFIG]);
   }
   const appName = `${productName()}.app`;

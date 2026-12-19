@@ -41,6 +41,7 @@ files/
 target/
 src-tauri/gen/schemas
 src-tauri/binaries/
+src-tauri/bundled/
 .tauri/
 
 # Release builds, collected locally before publishing

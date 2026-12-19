@@ -76,6 +76,17 @@ fn helper_is_looked_for_in_the_bundle_then_the_repo() {
 }
 
 #[test]
+fn runtime_looks_for_bundled_bun_before_path() {
+    let list = helper_path::runtime_candidates(Some(Path::new("/App/Contents/MacOS")));
+    let bun = format!("bun{}", std::env::consts::EXE_SUFFIX);
+    let mac_resources = PathBuf::from("/App/Contents/MacOS/../Resources/runtime").join(&bun);
+    let win_resources = PathBuf::from("/App/Contents/MacOS/runtime").join(&bun);
+    let mac_pos = list.iter().position(|path| *path == mac_resources).unwrap();
+    let win_pos = list.iter().position(|path| *path == win_resources).unwrap();
+    assert!(mac_pos < win_pos);
+}
+
+#[test]
 fn acp_sessions_get_folio_mcp_and_the_prompt() {
     let request = SessionRequest {
         agent_id: "gemini".into(),
