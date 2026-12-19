@@ -46,6 +46,12 @@ folio-note/
 
 `size` is the size of the `.dmg` or setup `.exe`. The app and the install scripts keep only the file name of each `url_*` and rebuild the address as `https://assetsbox.ababilx.com/folio-note/v<version>/<name>`, so a manifest can never send them to another server.
 
+## Pre-release versions
+
+A version may carry a pre-release suffix such as `0.0.1-beta` or `0.0.2-beta.1`. The R2 folder is `v0.0.1-beta/`, the app and the install scripts accept it, and a pre-release counts as older than the same version without the suffix (`0.0.1-beta` < `0.0.1`; `beta.2` < `beta.10`). The macOS app is named after `productName` in `tauri.conf.json` (`Folio Note-beta.app` for the beta). The in-app updater in `install_mac.rs` has the same name as a constant: change both together when the beta label goes away.
+
+Known limit: the AbabilX Control Zone server only accepts `x.y.z`, so a pre-release does not appear in its Folio Note tab until the server is deployed with the same rule.
+
 ## Credentials
 
 Only `release:publish` and `release:clean` need them. Set them in the shell, or in a git-ignored `.env.release` file at the repo root (`FOLIO_RELEASE_ENV_FILE` points somewhere else):
@@ -76,7 +82,7 @@ These are the same names AbabilX Talk's desktop scripts use. Never commit them.
    ```
    RELEASE_NOTES="What changed" bun run release:collect
    ```
-   This runs `bun tauri build` for this Mac's chip, zips `Folio Note.app` and copies the DMG into `release/`. Add `-- --both` to also build the other chip (needs `rustup target add x86_64-apple-darwin` or `aarch64-apple-darwin`). `-- --skip-build` collects an existing build.
+   This runs `bun tauri build` for this Mac's chip, zips the `.app` named by `productName` and copies the DMG into `release/`. Add `-- --both` to also build the other chip (needs `rustup target add x86_64-apple-darwin` or `aarch64-apple-darwin`). `-- --skip-build` collects an existing build.
 4. **Fetch the Windows build** once the workflow is green (needs the `gh` CLI, logged in):
    ```
    bun run release:collect-windows

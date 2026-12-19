@@ -1,4 +1,4 @@
-# Handoff: Folio Note releases, updates and install (paused 2026-12-19)
+# Handoff: Folio Note releases, updates and install (first beta shipped 2026-12-19)
 
 Give this file to the next session and say "finish this". Everything needed is here.
 
@@ -77,7 +77,11 @@ Rules the server enforces (so the scripts must follow them):
   - **Committed locally only, NOT pushed** — pushing `main` deploys both to
     production. Ask the owner before pushing.
 
-## What is unfinished (drafts committed with this file)
+## Status 2026-12-19
+
+`0.0.1-beta` is built (mac on this Mac, Windows by the workflow on tag `v0.0.1-beta`) and uploaded to R2. The scripts below are finished and were used for it. Pre-release versions work end to end (`version.mjs`, `version.rs`). Still open: the Control Zone server accepts only `x.y.z`, so the beta is invisible in its Folio Note tab until the server learns the same rule.
+
+## What was unfinished before the first release (kept for history)
 
 `scripts/release/` was written by an agent that was stopped mid-way. Treat it
 as an untested draft:
