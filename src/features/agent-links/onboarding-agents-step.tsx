@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { readyToConnect } from "./model/planned-changes";
+import { formatAgentNames, readyToConnect } from "./model/planned-changes";
 import { useAgentLinks } from "./model/use-agent-links";
 import { ConnectDialog } from "./connect-dialog";
 import "./agent-links.css";
@@ -14,8 +14,9 @@ export function OnboardingAgentsStep({ onDone }: { onDone: () => void }) {
   }, [links, ready.length, onDone]);
 
   async function confirmConnect() {
-    await connect(ready.map((link) => link.id));
-    onDone();
+    const connected = await connect(ready.map((link) => link.id));
+    if (connected) onDone();
+    else setAsking(false);
   }
 
   if (links === null || ready.length === 0) return null;
@@ -24,7 +25,7 @@ export function OnboardingAgentsStep({ onDone }: { onDone: () => void }) {
       <div className="onboarding-card">
         <h1 className="onboarding-title">Connect your agents?</h1>
         <p className="onboarding-hint">
-          We found {ready.map((link) => link.name).join(" and ")} on this computer. Connect them so they can keep project notes in Folio Note.
+          We found {formatAgentNames(ready)} on this computer. Connect them so they can keep project notes in Folio Note.
         </p>
         <button type="button" className="onboarding-continue" onClick={() => setAsking(true)}>
           Connect

@@ -22,3 +22,10 @@ export function linkState(link: AgentLink): string {
 export function readyToConnect(links: AgentLink[]): AgentLink[] {
   return links.filter((link) => link.installed && !link.connected);
 }
+
+export function formatAgentNames(links: AgentLink[]): string {
+  const names = links.map((link) => link.name);
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}

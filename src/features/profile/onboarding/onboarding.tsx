@@ -19,10 +19,10 @@ export function Onboarding() {
 
   if (askAboutAgents && profile) return <OnboardingAgentsStep onDone={finishAgentsStep} />;
   if (!loaded || profile) return null;
-  return <WelcomeForm onSaved={() => setAskAboutAgents(true)} />;
+  return <WelcomeForm onAskAgents={setAskAboutAgents} />;
 }
 
-function WelcomeForm({ onSaved }: { onSaved: () => void }) {
+function WelcomeForm({ onAskAgents }: { onAskAgents: (ask: boolean) => void }) {
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const picker = useAvatarPicker(null);
@@ -33,9 +33,10 @@ function WelcomeForm({ onSaved }: { onSaved: () => void }) {
     if (problem || saving) return;
     setSaving(true);
     try {
-      onSaved();
+      onAskAgents(true);
       await useProfileStore.getState().save(name, picker.imageId);
     } catch (error) {
+      onAskAgents(false);
       useToastStore.getState().show(String(error));
       setSaving(false);
     }

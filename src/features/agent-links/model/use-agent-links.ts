@@ -24,13 +24,20 @@ export function useAgentLinks() {
     void refresh();
   }, [refresh]);
 
-  async function runEach(ids: string[], action: (id: string) => Promise<AgentLink>) {
+  async function runEach(ids: string[], action: (id: string) => Promise<AgentLink>): Promise<boolean> {
     setBusy(true);
+    let allSucceeded = true;
     for (const id of ids) {
-      await action(id).catch(showError);
+      try {
+        await action(id);
+      } catch (error) {
+        allSucceeded = false;
+        showError(error);
+      }
     }
     await refresh();
     setBusy(false);
+    return allSucceeded;
   }
 
   return {

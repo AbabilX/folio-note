@@ -12,17 +12,17 @@ interface ConnectDialogProps {
 export function ConnectDialog({ links, busy, onConnect, onCancel }: ConnectDialogProps) {
   const footer = (
     <>
-      <button className="cd-button" onClick={onCancel} disabled={busy}>
+      <button type="button" className="cd-button" onClick={onCancel} disabled={busy}>
         Cancel
       </button>
-      <button className="cd-button al-primary" autoFocus onClick={onConnect} disabled={busy}>
+      <button type="button" className="cd-button al-primary" autoFocus onClick={onConnect} disabled={busy}>
         {busy ? "Connecting…" : "Connect"}
       </button>
     </>
   );
 
   return (
-    <CenterDialog open title="Connect Folio Note to your agents" onClose={onCancel} footer={footer}>
+    <CenterDialog open title="Connect Folio Note to your agents" onClose={busy ? () => {} : onCancel} footer={footer}>
       <div className="al-dialog">
         <p className="al-dialog-lead">{WHAT_AGENTS_WILL_DO}</p>
         {links.map((link) => (

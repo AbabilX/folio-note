@@ -23,7 +23,7 @@ fn register_server(context: &LinkContext, target: &LinkTarget, program: &Path) -
     let add = target.add_args(&context.mcp_path);
     match run(context, program, &add) {
         Ok(_) => Ok(()),
-        Err(error) if error.contains("already exists") => {
+        Err(error) if error.to_lowercase().contains("already exists") => {
             run(context, program, &target.remove_args())?;
             run(context, program, &add).map(|_| ())
         }

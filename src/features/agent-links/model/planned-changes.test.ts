@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { AgentLink } from "./agent-link-types";
-import { linkState, plannedChanges, readyToConnect } from "./planned-changes";
+import { formatAgentNames, linkState, plannedChanges, readyToConnect } from "./planned-changes";
 
 const claude: AgentLink = {
   id: "claude",
@@ -42,5 +42,16 @@ describe("readyToConnect", () => {
   test("keeps installed agents that are not connected yet", () => {
     const links = [claude, { ...claude, id: "a", installed: false }, { ...claude, id: "b", connected: true }];
     expect(readyToConnect(links).map((link) => link.id)).toEqual(["claude"]);
+  });
+});
+
+describe("formatAgentNames", () => {
+  test("joins zero, one, two and three agent names cleanly", () => {
+    const agy = { ...claude, id: "antigravity", name: "Antigravity" };
+    const gemini = { ...claude, id: "gemini-cli", name: "Gemini CLI" };
+    expect(formatAgentNames([])).toBe("");
+    expect(formatAgentNames([claude])).toBe("Claude Code");
+    expect(formatAgentNames([claude, agy])).toBe("Claude Code and Antigravity");
+    expect(formatAgentNames([claude, agy, gemini])).toBe("Claude Code, Antigravity and Gemini CLI");
   });
 });
