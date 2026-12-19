@@ -1,6 +1,6 @@
 [package]
 name = "folio-note"
-version = "0.0.1-beta"
+version = "0.0.2-beta"
 description = "Offline board and notes"
 authors = []
 edition = "2024"
