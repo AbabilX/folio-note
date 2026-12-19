@@ -32,10 +32,28 @@ fn text_chunk(state: &mut State, update: &Value, thought: bool) -> Vec<AgentEven
     }
 }
 
+fn is_question_tool(update: &Value, card: &ToolCard) -> bool {
+    let name = update["name"].as_str().unwrap_or("");
+    if matches!(name, "ask_question" | "AskUserQuestion") {
+        return true;
+    }
+    let title = update["title"].as_str().unwrap_or(card.title.as_str());
+    matches!(title, "Run ask_question" | "ask_question" | "AskUserQuestion")
+}
+
 fn tool_event(state: &mut State, update: &Value) -> Vec<AgentEvent> {
     let Some(id) = update["toolCallId"].as_str() else { return Vec::new() };
     let Some(turn) = state.turn.as_mut() else { return Vec::new() };
     turn.close_text();
+    if state.suppressed_tools.contains(id) {
+        return Vec::new();
+    }
+    let existing = state.tools.get(id);
+    if is_question_tool(update, existing.unwrap_or(&ToolCard::default())) {
+        // Rendered interactively via elicitation/create (QuestionCard); suppress noisy raw wrench rows.
+        state.suppressed_tools.insert(id.to_string());
+        return Vec::new();
+    }
     let card = state.tools.entry(id.to_string()).or_insert_with(|| {
         turn.steps += 1;
         ToolCard { id: id.to_string(), ..ToolCard::default() }

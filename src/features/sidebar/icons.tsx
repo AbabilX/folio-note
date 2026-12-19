@@ -7,7 +7,6 @@ import {
   BotIcon,
   Cancel01Icon,
   ChartNetworkIcon,
-  CubeIcon,
   Delete02Icon,
   FilterHorizontalIcon,
   FolderAddIcon,
@@ -36,7 +35,6 @@ const ICONS = {
   fileMap: ChartNetworkIcon,
   trash: Delete02Icon,
   settings: Settings01Icon,
-  cube: CubeIcon,
 } satisfies Record<string, IconSvgElement>;
 
 export type IconName = keyof typeof ICONS;

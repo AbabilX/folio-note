@@ -1,7 +1,7 @@
 use crate::client::Shared;
 use crate::rpc::RpcError;
 use crate::state::Turn;
-use crate::{auth, permission, prompt, updates};
+use crate::{auth, prompt, updates};
 use folio_agent_protocol::{AgentEvent, Attachment, SetupIssue, SetupKind, TurnEnd, TurnStatus, check_attachments};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -60,11 +60,14 @@ impl Shared {
             let Some(turn) = state.turn.as_mut() else { return Ok(()) };
             turn.cancelled = true;
             let key = turn.key.clone();
-            let waiting: Vec<Value> = state.permissions.drain().map(|(_, pending)| pending.rpc_id).collect();
+            let waiting: Vec<(Value, Value)> = state.permissions.drain().map(|(_, pending)| {
+                let reply = pending.cancel_reply();
+                (pending.rpc_id, reply)
+            }).collect();
             (state.session_id(), key, waiting)
         };
-        for rpc_id in waiting {
-            let _ = self.rpc.respond(&rpc_id, permission::cancelled());
+        for (rpc_id, reply) in waiting {
+            let _ = self.rpc.respond(&rpc_id, reply);
         }
         self.rpc.notify("session/cancel", json!({ "sessionId": session_id }))?;
         let shared = self.clone();
@@ -85,12 +88,16 @@ impl Shared {
             if state.turn.as_ref().is_none_or(|turn| turn.key != key) {
                 return;
             }
-            let waiting: Vec<Value> = state.permissions.drain().map(|(_, pending)| pending.rpc_id).collect();
+            let waiting: Vec<(Value, Value)> = state.permissions.drain().map(|(_, pending)| {
+                let reply = pending.cancel_reply();
+                (pending.rpc_id, reply)
+            }).collect();
             state.tools.clear();
+            state.suppressed_tools.clear();
             (state.turn.take().unwrap_or_else(|| Turn::new(0)), waiting)
         };
-        for rpc_id in waiting {
-            let _ = self.rpc.respond(&rpc_id, permission::cancelled());
+        for (rpc_id, reply) in waiting {
+            let _ = self.rpc.respond(&rpc_id, reply);
         }
         let mut events = Vec::new();
         let (status, message) = match answer {

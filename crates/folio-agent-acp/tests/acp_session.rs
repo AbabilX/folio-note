@@ -143,3 +143,29 @@ fn slash_commands_go_alone_and_the_system_prompt_waits_for_the_next_message() {
     harness.client.prompt("hello").unwrap();
     assert!(text_of(&harness.turn()).contains("system:yes"));
 }
+
+#[test]
+fn elicitation_questions_bridge_to_question_card_and_suppress_raw_tool_rows() {
+    let harness = start(AccessMode::Auto, vec![]);
+    harness.client.prompt("ask").unwrap();
+    let seen = harness.until(|event| matches!(event, AgentEvent::PermissionRequested { .. }));
+    assert!(!seen.iter().any(|event| matches!(event, AgentEvent::Tool { .. })), "raw Run ask_question row must be suppressed");
+    let AgentEvent::PermissionRequested { request } = seen.last().unwrap() else { panic!() };
+    assert_eq!(request.tool.title, "AskUserQuestion");
+    let payload = serde_json::json!({
+        "answers": { "Pick mode": "Fast", "Targets": "Web, Mobile" },
+        "selections": {
+            "Pick mode": { "labels": ["Fast"] },
+            "Targets": { "labels": ["Web"], "other": "Mobile" }
+        }
+    })
+    .to_string();
+    harness.client.answer_permission(&request.request_id, &payload).unwrap();
+    let rest = harness.turn();
+    assert!(!rest.iter().any(|event| matches!(event, AgentEvent::Tool { .. })), "follow-up tool_call_update must also stay suppressed");
+    let reply = text_of(&rest);
+    assert!(reply.contains(r#""action":"accept""#), "{reply}");
+    assert!(reply.contains(r#""q1":"2""#), "{reply}");
+    assert!(reply.contains(r#""q2":["1"]"#), "{reply}");
+    assert!(reply.contains(r#""q2_other":"Mobile""#), "{reply}");
+}

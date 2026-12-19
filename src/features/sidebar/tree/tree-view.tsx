@@ -5,7 +5,6 @@ import { usePageTextSearch } from "../../page-search";
 import { useRootDrop } from "../drag-drop/use-root-drop";
 import { useEssentialsStore } from "../essentials/essentials-store";
 import { FavoritesSection } from "../favorites/favorites-section";
-import { ProjectsSection } from "../projects/projects-section";
 import { visibleIds } from "../search/filter-tree";
 import { useSearchStore } from "../search/search-store";
 import { SpaceHeader } from "../space-header/space-header";
@@ -32,7 +31,6 @@ export function TreeView({ space }: { space: Space | null }) {
 
   return (
     <div className={`sb-tree${active ? " sb-tree-drop" : ""}`} {...rootDropProps}>
-      {visible === null && <ProjectsSection />}
       {visible === null && <FavoritesSection />}
       <SpaceHeader space={space} />
       {nodes.length === 0 && <EmptySpace />}

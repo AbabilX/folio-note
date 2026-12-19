@@ -39,7 +39,14 @@ describe("question helpers", () => {
 
   test("encodes and summarizes answered, skipped, and withdrawn states", () => {
     const items = parseQuestionRequest(questionRequest(sampleInput))!;
-    const encoded = encodeQuestionAnswers({ "How should I translate your notes?": "Keep originals" });
+    const encoded = encodeQuestionAnswers(
+      { "How should I translate your notes?": "Keep originals" },
+      { "How should I translate your notes?": { labels: ["Keep originals"] } },
+    );
+    expect(JSON.parse(encoded)).toEqual({
+      answers: { "How should I translate your notes?": "Keep originals" },
+      selections: { "How should I translate your notes?": { labels: ["Keep originals"] } },
+    });
     expect(summarizeQuestionAnswer(items, encoded)).toEqual({
       status: "answered",
       entries: [{ question: "How should I translate your notes?", header: "Approach", answer: "Keep originals" }],
@@ -57,6 +64,14 @@ describe("question helpers", () => {
         kind: "other",
         status: "failed",
         output: "Folio Note cannot show question forms. Ask the user in plain text in your reply instead.",
+      }),
+    ).toBe(true);
+    expect(
+      isLegacyAskQuestionError({
+        id: "t1b",
+        title: "Run ask_question",
+        kind: "other",
+        status: "failed",
       }),
     ).toBe(true);
     expect(isLegacyAskQuestionError({ id: "t2", title: "Bash", kind: "execute", status: "failed", output: "err" })).toBe(false);

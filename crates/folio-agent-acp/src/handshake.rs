@@ -9,7 +9,11 @@ const SESSION_WAIT: Duration = Duration::from_secs(90);
 pub fn initialize(rpc: &RpcProcess) -> Result<Value, String> {
     let params = json!({
         "protocolVersion": 1,
-        "clientCapabilities": { "fs": { "readTextFile": true, "writeTextFile": true }, "terminal": false },
+        "clientCapabilities": {
+            "fs": { "readTextFile": true, "writeTextFile": true },
+            "terminal": false,
+            "elicitation": { "form": {} },
+        },
         "clientInfo": { "name": "folio", "title": "Folio Note", "version": env!("CARGO_PKG_VERSION") },
     });
     let init = rpc.call("initialize", params, Some(INIT_WAIT)).map_err(|error| error.message)?;

@@ -7,9 +7,14 @@ describe("buildPrompt", () => {
   });
 
   test("attached pages are listed by id so the agent can read them", () => {
-    const prompt = buildPrompt("Fix typos", [{ id: 12, title: "Launch", kind: "page" }, { id: 4, title: "a.pdf", kind: "file" }]);
+    const prompt = buildPrompt("Fix typos", [
+      { id: 12, title: "Launch", kind: "page" },
+      { id: 4, title: "a.pdf", kind: "file" },
+      { id: 8, title: "Notes", kind: "folder" },
+    ]);
     expect(prompt).toContain("Launch (page id 12)");
     expect(prompt).toContain("a.pdf (file id 4)");
+    expect(prompt).toContain("Notes (folder id 8)");
   });
 
   test("attached selections include the exact excerpt along with the page id", () => {

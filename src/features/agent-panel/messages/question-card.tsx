@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { HelpCircleIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { PeachMascot } from "../../../components/peach-mascot";
 import type { PermissionRequest } from "../model/agent-types";
-import { encodeQuestionAnswers, summarizeQuestionAnswer, type QuestionItem } from "../model/question";
+import { encodeQuestionAnswers, summarizeQuestionAnswer, type QuestionItem, type QuestionSelection } from "../model/question";
 import { answerToolPermission } from "../model/send-message";
 import "./cards.css";
 
@@ -21,13 +21,16 @@ interface DraftAnswer {
   otherText: string;
 }
 
+function resolvedSelection(draft: DraftAnswer | undefined): QuestionSelection {
+  if (!draft) return { labels: [] };
+  const labels = draft.selected.filter((value) => value !== OTHER_SENTINEL);
+  const other = draft.selected.includes(OTHER_SENTINEL) ? draft.otherText.trim() : "";
+  return other ? { labels, other } : { labels };
+}
+
 function resolvedAnswer(item: QuestionItem, draft: DraftAnswer | undefined): string {
-  if (!draft) return "";
-  const picks = draft.selected.flatMap((value) => {
-    if (value !== OTHER_SENTINEL) return [value];
-    const custom = draft.otherText.trim();
-    return custom ? [custom] : [];
-  });
+  const { labels, other } = resolvedSelection(draft);
+  const picks = other ? [...labels, other] : labels;
   return item.multiSelect ? picks.join(", ") : (picks[0] ?? "");
 }
 
@@ -91,11 +94,13 @@ export function QuestionCard({ replyId, request, questions, answer }: QuestionCa
     event.preventDefault();
     if (busy || !allAnswered) return;
     const answers: Record<string, string> = {};
+    const selections: Record<string, QuestionSelection> = {};
     for (const item of questions) {
       answers[item.question] = resolvedAnswer(item, drafts[item.question]);
+      selections[item.question] = resolvedSelection(drafts[item.question]);
     }
     setBusy(true);
-    await answerToolPermission(replyId, request.request_id, encodeQuestionAnswers(answers));
+    await answerToolPermission(replyId, request.request_id, encodeQuestionAnswers(answers, selections));
     setBusy(false);
   }
 

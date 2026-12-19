@@ -1,12 +1,27 @@
+use crate::elicitation::ElicitationField;
 use crate::options::ParsedOptions;
 use folio_agent_protocol::{AuthMethod, SessionInfo, ToolCard};
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::Instant;
+
+pub enum PendingKind {
+    Permission { options: Vec<Value> },
+    Elicitation { fields: Vec<ElicitationField> },
+}
 
 pub struct PendingPermission {
     pub rpc_id: Value,
-    pub options: Vec<Value>,
+    pub kind: PendingKind,
+}
+
+impl PendingPermission {
+    pub fn cancel_reply(&self) -> Value {
+        match &self.kind {
+            PendingKind::Permission { .. } => crate::permission::cancelled(),
+            PendingKind::Elicitation { .. } => crate::elicitation::cancelled(),
+        }
+    }
 }
 
 pub struct Turn {
@@ -58,6 +73,7 @@ pub struct State {
     pub session: SessionInfo,
     pub legacy_options: bool,
     pub tools: HashMap<String, ToolCard>,
+    pub suppressed_tools: HashSet<String>,
     pub permissions: HashMap<String, PendingPermission>,
     pub turn: Option<Turn>,
     pub turns_started: u64,

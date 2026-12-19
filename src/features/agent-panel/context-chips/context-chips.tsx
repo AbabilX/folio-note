@@ -1,5 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon, File01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, File01Icon, Folder01Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { autoContextItems } from "../model/auto-mentions";
@@ -12,12 +12,18 @@ interface ChipProps {
   onRemove: () => void;
 }
 
+function chipIcon(kind?: string) {
+  if (kind === "folder") return Folder01Icon;
+  if (kind === "file") return File01Icon;
+  return Note01Icon;
+}
+
 function ContextChip({ page, automatic, onRemove }: ChipProps) {
   const label = contextChipLabel(page);
   const hint = automatic ? `${label} (open page)` : page.excerpt || label;
   return (
     <span className={`ap-chip${automatic ? " ap-chip-auto" : ""}`} title={hint}>
-      <HugeiconsIcon icon={page.kind === "file" ? File01Icon : Note01Icon} size={13} strokeWidth={1.7} />
+      <HugeiconsIcon icon={chipIcon(page.kind)} size={13} strokeWidth={1.7} />
       <span className="ap-chip-title">{label}</span>
       <button type="button" title="Remove" aria-label="Remove" onClick={onRemove}>
         <HugeiconsIcon icon={Cancel01Icon} size={11} strokeWidth={2} />

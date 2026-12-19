@@ -4,9 +4,11 @@ import { useTreeStore } from "../../../stores/tree-store";
 const NODE_TYPE = "application/x-folio-node";
 
 export function attachNode(id: number): boolean {
-  const node = useTreeStore.getState().nodes.find((item) => item.id === id);
-  if (!node || node.kind === "folder") return false;
-  useAgentContextStore.getState().attach({ id: node.id, title: node.title, kind: node.kind });
+  const node = useTreeStore.getState().nodes.find((item) => item.id === id && item.trashed_at === null);
+  if (!node) return false;
+  const context = useAgentContextStore.getState();
+  context.attach({ id: node.id, title: node.title, kind: node.kind });
+  context.requestFocus();
   return true;
 }
 

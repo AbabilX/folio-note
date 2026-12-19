@@ -1,4 +1,5 @@
 use crate::client::Shared;
+use crate::elicitation::{self, ElicitationStep};
 use crate::permission::{self, PermissionStep};
 use crate::rpc::Incoming;
 use crate::{fs, updates};
@@ -52,6 +53,7 @@ fn request(shared: &Shared, id: Value, method: &str, params: &Value) {
     let root = shared.config.launch.cwd.clone();
     let reply = match method {
         "session/request_permission" => return permission_request(shared, id, params),
+        "elicitation/create" => return elicitation_request(shared, id, params),
         "fs/read_text_file" => fs::read(&root, params),
         "fs/write_text_file" => fs::write(&root, params),
         _ => Err("Folio Note does not support that request".to_string()),
@@ -73,5 +75,14 @@ fn permission_request(shared: &Shared, id: Value, params: &Value) {
             let _ = shared.rpc.respond(&id, reply);
             shared.emit(vec![event]);
         }
+    }
+}
+
+fn elicitation_request(shared: &Shared, id: Value, params: &Value) {
+    match elicitation::handle(&mut shared.state(), id.clone(), params) {
+        ElicitationStep::Reply(reply) => {
+            let _ = shared.rpc.respond(&id, reply);
+        }
+        ElicitationStep::Ask(event) => shared.emit(vec![event]),
     }
 }

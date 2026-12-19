@@ -1,14 +1,34 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { File01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+import { File01Icon, Folder01Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { useTreeStore } from "../../../stores/tree-store";
+import { useViewerStore } from "../../../stores/viewer-store";
 import { contextChipLabel, contextKey } from "../model/selection-context";
-import type { UserMessage as UserMessageData } from "../model/types";
+import type { ContextItem, UserMessage as UserMessageData } from "../model/types";
 import { UserAttachments } from "./user-attachments";
 import "../attachments/attachments.css";
 
-export function UserMessage({ message }: { message: UserMessageData }) {
-  const select = useTreeStore((state) => state.select);
+function itemIcon(kind?: string) {
+  if (kind === "folder") return Folder01Icon;
+  if (kind === "file") return File01Icon;
+  return Note01Icon;
+}
 
+function openContextItem(item: ContextItem) {
+  const tree = useTreeStore.getState();
+  if (item.kind === "folder") {
+    if (!tree.openFolders.includes(item.id)) tree.toggleFolder(item.id);
+    tree.setTarget(item.id);
+    return;
+  }
+  if (item.kind === "file") {
+    const node = tree.nodes.find((entry) => entry.id === item.id);
+    if (node?.attachment_id) useViewerStore.getState().openById(node.attachment_id);
+    return;
+  }
+  tree.select(item.id);
+}
+
+export function UserMessage({ message }: { message: UserMessageData }) {
   return (
     <div className="ap-user">
       <div className="ap-user-card">
@@ -22,9 +42,9 @@ export function UserMessage({ message }: { message: UserMessageData }) {
                   type="button"
                   className="ap-user-context-item"
                   title={item.excerpt || label}
-                  onClick={() => select(item.id)}
+                  onClick={() => openContextItem(item)}
                 >
-                  <HugeiconsIcon icon={item.kind === "file" ? File01Icon : Note01Icon} size={12} strokeWidth={1.8} />
+                  <HugeiconsIcon icon={itemIcon(item.kind)} size={12} strokeWidth={1.8} />
                   <span>{label}</span>
                 </button>
               );

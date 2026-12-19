@@ -1,4 +1,4 @@
-use crate::state::{PendingPermission, State};
+use crate::state::{PendingKind, PendingPermission, State};
 use crate::tool_map::merge;
 use crate::tool_names::{is_safe_folio_lookup, names_of};
 use folio_agent_protocol::{
@@ -53,7 +53,7 @@ pub fn decide(state: &mut State, mode: AccessMode, rpc_id: Value, params: &Value
     }
     let request_id = state.next_permission_id();
     let choices = options.iter().filter_map(option_of).collect();
-    state.permissions.insert(request_id.clone(), PendingPermission { rpc_id, options });
+    state.permissions.insert(request_id.clone(), PendingPermission { rpc_id, kind: PendingKind::Permission { options } });
     PermissionStep::Ask(AgentEvent::PermissionRequested { request: PermissionRequest { request_id, tool, options: choices } })
 }
 
@@ -71,11 +71,16 @@ fn option_of(option: &Value) -> Option<PermissionOption> {
 }
 
 pub fn answer(pending: &PendingPermission, option_id: &str) -> Result<Value, String> {
-    let known = pending.options.iter().any(|option| option["optionId"] == option_id);
-    if !known {
-        return Err("That choice is not one the agent offered".into());
+    match &pending.kind {
+        PendingKind::Elicitation { fields } => crate::elicitation::answer(fields, option_id),
+        PendingKind::Permission { options } => {
+            let known = options.iter().any(|option| option["optionId"] == option_id);
+            if !known {
+                return Err("That choice is not one the agent offered".into());
+            }
+            Ok(json!({ "outcome": { "outcome": "selected", "optionId": option_id } }))
+        }
     }
-    Ok(json!({ "outcome": { "outcome": "selected", "optionId": option_id } }))
 }
 
 pub fn reject(options: &[Value]) -> Value {

@@ -3,6 +3,7 @@ mod auth;
 mod client;
 mod config;
 mod dispatch;
+mod elicitation;
 mod fs;
 mod handshake;
 mod options;

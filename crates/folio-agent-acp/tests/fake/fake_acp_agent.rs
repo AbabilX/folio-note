@@ -135,6 +135,53 @@ impl Fake {
                 ask_permission("Run ls", "shell", "execute");
                 self.waiting_for = Some("permission");
             }
+            "ask" => {
+                update(json!({
+                    "sessionUpdate": "tool_call",
+                    "toolCallId": "call-ask-1",
+                    "name": "ask_question",
+                    "title": "Run ask_question",
+                    "kind": "other",
+                    "status": "in_progress"
+                }));
+                send(json!({
+                    "jsonrpc": "2.0",
+                    "id": "elicit-1",
+                    "method": "elicitation/create",
+                    "params": {
+                        "sessionId": "fake-1",
+                        "toolCallId": "call-ask-1",
+                        "mode": "form",
+                        "message": "The agent has 2 questions.",
+                        "requestedSchema": {
+                            "type": "object",
+                            "properties": {
+                                "q1": {
+                                    "type": "string",
+                                    "title": "Pick mode",
+                                    "oneOf": [
+                                        { "const": "1", "title": "Safe" },
+                                        { "const": "2", "title": "Fast" }
+                                    ]
+                                },
+                                "q1_other": { "type": "string", "title": "Other" },
+                                "q2": {
+                                    "type": "array",
+                                    "title": "Targets",
+                                    "items": {
+                                        "anyOf": [
+                                            { "const": "1", "title": "Web" },
+                                            { "const": "2", "title": "Desktop" }
+                                        ]
+                                    }
+                                },
+                                "q2_other": { "type": "string", "title": "Other" }
+                            }
+                        }
+                    }
+                }));
+                self.waiting_for = Some("elicitation");
+            }
             "wait" => self.waiting_for = Some("cancel"),
             "leave_plan" => {
                 self.mode = "default".into();
@@ -162,6 +209,17 @@ impl Fake {
     }
 
     fn answer(&mut self, message: &Value) {
+        if self.waiting_for == Some("elicitation") {
+            let result = &message["result"];
+            update(json!({
+                "sessionUpdate": "tool_call_update",
+                "toolCallId": "call-ask-1",
+                "status": "completed"
+            }));
+            chunk(&format!("elicitation:{}", result));
+            self.end("end_turn");
+            return;
+        }
         if self.waiting_for != Some("permission") {
             return;
         }

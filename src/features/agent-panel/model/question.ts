@@ -50,8 +50,16 @@ export function parseQuestionRequest(request: PermissionRequest): QuestionItem[]
   return items.length === input.questions.length ? items : null;
 }
 
-export function encodeQuestionAnswers(answers: Record<string, string>): string {
-  return JSON.stringify({ answers });
+export interface QuestionSelection {
+  labels: string[];
+  other?: string;
+}
+
+export function encodeQuestionAnswers(
+  answers: Record<string, string>,
+  selections?: Record<string, QuestionSelection>,
+): string {
+  return JSON.stringify(selections ? { answers, selections } : { answers });
 }
 
 export function summarizeQuestionAnswer(questions: QuestionItem[], rawAnswer: string): QuestionAnswerSummary | null {
@@ -76,6 +84,9 @@ export function summarizeQuestionAnswer(questions: QuestionItem[], rawAnswer: st
 }
 
 export function isLegacyAskQuestionError(tool: ToolCard): boolean {
+  if (tool.title === "Run ask_question" || tool.title === "ask_question") {
+    return tool.status === "failed" || tool.status === "declined";
+  }
   if (tool.title !== "AskUserQuestion") return false;
   if (tool.status === "failed" && (tool.output ?? "").includes("Folio Note cannot show question forms")) return true;
   return false;
