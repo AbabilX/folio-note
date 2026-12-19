@@ -21,6 +21,11 @@
   color: var(--sidebar-text);
 }
 
+.sb-bar-button-active {
+  background: var(--sidebar-active);
+  color: var(--sidebar-text);
+}
+
 .sb-dots {
   flex: 1;
   min-width: 0;

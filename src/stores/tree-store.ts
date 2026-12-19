@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { notes } from "../lib/api-notes";
 import type { NodeKind, TreeNode } from "../lib/types";
+import { useFileMapStore } from "./file-map-store";
 import { usePanesStore } from "./panes-store";
 import { useToastStore } from "./toast-store";
 
@@ -92,7 +93,10 @@ export const useTreeStore = create<TreeState>((set, get) => ({
     });
   },
 
-  select: (id) => set({ selectedId: id, targetId: id }),
+  select: (id) => {
+    if (id !== null && useFileMapStore.getState().open) useFileMapStore.getState().closeMap();
+    set({ selectedId: id, targetId: id });
+  },
   setTarget: (id) => set({ targetId: id }),
   setRenaming: (id) => set({ renamingId: id }),
 
@@ -108,7 +112,8 @@ export const useTreeStore = create<TreeState>((set, get) => ({
       const node = await notes.createNode(spaceId, parentId, kind, title);
       if (parentId !== null && !get().openFolders.includes(parentId)) get().toggleFolder(parentId);
       await get().load(spaceId);
-      set(kind === "page" ? { selectedId: node.id, targetId: node.id } : { targetId: node.id });
+      if (kind === "page") get().select(node.id);
+      else set({ targetId: node.id });
       return node;
     } catch (error) {
       report(error);
@@ -117,11 +122,7 @@ export const useTreeStore = create<TreeState>((set, get) => ({
   },
 
   rename: async (id, title, icon) => {
-    try {
-      get().replace(await notes.renameNode(id, title, icon));
-    } catch (error) {
-      report(error);
-    }
+    try { get().replace(await notes.renameNode(id, title, icon)); } catch (error) { report(error); }
   },
 
   move: async (id, parentId, index) => {
@@ -172,12 +173,8 @@ export const useTreeStore = create<TreeState>((set, get) => ({
   replace: (node) =>
     set((state) => {
       const cached = state.nodesBySpace[node.space_id];
-      return {
-        nodes: replaceInList(state.nodes, node),
-        nodesBySpace: cached
-          ? { ...state.nodesBySpace, [node.space_id]: replaceInList(cached, node) }
-          : state.nodesBySpace,
-      };
+      const nodesBySpace = cached ? { ...state.nodesBySpace, [node.space_id]: replaceInList(cached, node) } : state.nodesBySpace;
+      return { nodes: replaceInList(state.nodes, node), nodesBySpace };
     }),
 
   uploadFiles: async (parentId, files) => {

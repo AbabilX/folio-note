@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { AgentPanel } from "../features/agent-panel";
 import { PageEditor } from "../features/editor";
+import { FileMapView } from "../features/file-map";
 import { useLiveSync } from "../features/live-sync";
 import { PageMenuLayer } from "../features/page-menu";
 import { Onboarding } from "../features/profile";
@@ -11,6 +12,7 @@ import { ThemePickerPopover, useChromeStyle } from "../features/space-theme";
 import { SplitView } from "../features/split-view";
 import { useAutoUpdateCheck } from "../features/updates";
 import { AttachmentLightbox, AttachmentViewer } from "../features/viewers";
+import { useFileMapStore } from "../stores/file-map-store";
 import { useLayoutStore } from "../stores/layout-store";
 import { useSpacesStore } from "../stores/spaces-store";
 import { useToastStore } from "../stores/toast-store";
@@ -39,6 +41,7 @@ export function App() {
   const nodes = useTreeStore((state) => state.nodes);
   const leftOpen = useLayoutStore((state) => state.leftOpen);
   const rightOpen = useLayoutStore((state) => state.rightOpen);
+  const fileMapOpen = useFileMapStore((state) => state.open);
   const selected = nodes.find((node) => node.id === selectedId && node.kind === "page");
   const chromeStyle = useChromeStyle();
   const panels = usePanelWidths();
@@ -65,7 +68,7 @@ export function App() {
       <main className="app-main">
         <div className="app-center">
           <SplitView
-            main={selected ? <MainPage pageId={selected.id} /> : <EmptyMain />}
+            main={fileMapOpen ? <FileMapView /> : selected ? <MainPage pageId={selected.id} /> : <EmptyMain />}
             leading={<SidebarToggleWhenHidden />}
             trailing={<PanelToggles />}
           />

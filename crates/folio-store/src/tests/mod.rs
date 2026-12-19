@@ -5,6 +5,7 @@ mod depth;
 mod duplicate;
 mod essentials;
 mod favorites;
+mod file_map;
 mod files;
 mod lock;
 mod match_query;

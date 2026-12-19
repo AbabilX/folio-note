@@ -4,6 +4,7 @@ pub mod attachments;
 pub mod essentials;
 pub mod export;
 mod export_name;
+pub mod file_map;
 pub mod web_link;
 mod web_link_rule;
 mod headers;

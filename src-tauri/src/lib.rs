@@ -6,7 +6,7 @@ mod old_data;
 mod updates;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachment_copy, attachments, essentials, export, nodes, notes_version, pages, profile, search, spaces, trash, versions, web_link};
+use commands::{Db, FilesDir, app_info, attachment_copy, attachments, essentials, export, file_map, nodes, notes_version, pages, profile, search, spaces, trash, versions, web_link};
 use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -68,6 +68,7 @@ pub fn run() {
             versions::get_version,
             versions::restore_version,
             notes_version::notes_version,
+            file_map::get_file_map,
             pages::get_page,
             pages::save_page,
             search::search_pages,

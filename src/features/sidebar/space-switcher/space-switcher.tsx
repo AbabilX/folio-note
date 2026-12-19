@@ -4,6 +4,7 @@ import { ProfileButton } from "../../profile";
 import { openProfileSettings } from "../../settings";
 import { useSettingsStore } from "../../../stores/settings-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
+import { FileMapButton } from "../../file-map";
 import { TrashButton } from "../../page-menu";
 import { Icon } from "../icons";
 import { PopupMenu, type MenuPoint } from "../row-menu/popup-menu";
@@ -27,6 +28,7 @@ export function SpaceSwitcher() {
     <nav className="sb-bar" aria-label="Spaces">
       <ProfileButton className="sb-bar-button" onOpen={openProfileSettings} />
       <TrashButton />
+      <FileMapButton />
       <div className="sb-dots">
         {showDots && spaces.map((space) => {
           const active = space.id === activeSpaceId;

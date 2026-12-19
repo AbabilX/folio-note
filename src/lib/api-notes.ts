@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { AgentChange, Attachment, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TextMatch, TreeNode } from "./types";
+import type { AgentChange, Attachment, FileMap, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TextMatch, TreeNode } from "./types";
 
 export const notes = {
   listSpaces: () => invoke<Space[]>("list_spaces"),
@@ -41,6 +41,7 @@ export const notes = {
   restoreVersion: (id: number) => invoke<Page>("restore_version", { id }),
 
   notesVersion: () => invoke<number>("notes_version"),
+  getFileMap: (spaceId: number | null) => invoke<FileMap>("get_file_map", { spaceId }),
 
   getPage: (id: number) => invoke<Page>("get_page", { id }),
   savePage: (id: number, content: string) => invoke<void>("save_page", { id, content }),

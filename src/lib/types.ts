@@ -79,3 +79,26 @@ export interface AgentChange {
   after: string;
   created_at: number;
 }
+
+export interface MapNode {
+  id: number;
+  space_id: number;
+  parent_id: number | null;
+  kind: NodeKind;
+  title: string;
+  icon: string;
+  attachment_id: string | null;
+}
+
+export type MapEdgeKind = "link" | "folder";
+
+export interface MapEdge {
+  source: number;
+  target: number;
+  kind: MapEdgeKind;
+}
+
+export interface FileMap {
+  nodes: MapNode[];
+  edges: MapEdge[];
+}
