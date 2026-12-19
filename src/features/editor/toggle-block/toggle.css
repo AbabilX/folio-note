@@ -24,8 +24,10 @@
   color: var(--text);
 }
 
-.toggle-button svg {
-  transition: transform 0.15s ease;
+@media (prefers-reduced-motion: no-preference) {
+  .toggle-button svg {
+    transition: transform 0.15s ease;
+  }
 }
 
 .toggle-block[data-open] > .toggle-button svg {
