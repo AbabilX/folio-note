@@ -1,6 +1,7 @@
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { useViewerStore } from "../../../stores/viewer-store";
 import { saveAttachmentCopy } from "../../viewers/lightbox/save-attachment-copy";
+import { resolveAttachmentKind } from "../../viewers/file-info/file-info";
 import { KindIcon } from "../../viewers/file-info/kind-icon";
 import { AttachmentMenu } from "../attachment-menu";
 import { useMenuPoint } from "../attachment-menu/use-menu-point";
@@ -20,16 +21,18 @@ export function AttachmentView(props: ReactNodeViewProps) {
     return <ImageBlock {...props} attachment={attachment} onOpen={openLightbox} />;
   }
 
+  const displayKind = resolveAttachmentKind(attachment?.kind ?? attrs.kind, attrs.name);
+
   return (
     <NodeViewWrapper className={`attachment-block${selected ? " is-selected" : ""}`} data-drag-handle>
       <button className="attachment-card" onClick={openLightbox} onContextMenu={menu.openMenu} disabled={!attachment} contentEditable={false}>
         <span className="attachment-card-icon">
-          <KindIcon kind={attrs.kind} size={22} />
+          <KindIcon kind={displayKind} size={22} />
         </span>
         <span className="attachment-card-text">
           <span className="attachment-card-name">{attrs.name}</span>
           <span className="attachment-card-meta">
-            {missing ? "File not found" : `${kindLabel(attrs.kind)} · ${formatFileSize(attrs.size)}`}
+            {missing ? "File not found" : `${kindLabel(displayKind)} · ${formatFileSize(attrs.size)}`}
           </span>
         </span>
       </button>

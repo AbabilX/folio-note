@@ -110,8 +110,18 @@ fn add_missing_columns(conn: &Connection, table: &str, columns: &[(&str, &str)])
     Ok(())
 }
 
+fn backfill_attachment_kinds(conn: &Connection) -> Result<()> {
+    conn.execute(
+        "UPDATE attachments SET kind = 'doc' WHERE ext = 'docx' AND kind = 'other'",
+        [],
+    )
+    .map_err(db_err)?;
+    Ok(())
+}
+
 pub fn create_tables(conn: &Connection) -> Result<()> {
     conn.execute_batch(TABLES).map_err(db_err)?;
     add_missing_columns(conn, "nodes", &ADDED_NODE_COLUMNS)?;
-    add_missing_columns(conn, "spaces", &ADDED_SPACE_COLUMNS)
+    add_missing_columns(conn, "spaces", &ADDED_SPACE_COLUMNS)?;
+    backfill_attachment_kinds(conn)
 }

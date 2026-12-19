@@ -45,7 +45,7 @@ export interface Page {
   content: string;
 }
 
-export type AttachmentKind = "image" | "pdf" | "sheet" | "other";
+export type AttachmentKind = "image" | "pdf" | "sheet" | "doc" | "other";
 
 export interface Attachment {
   id: string;

@@ -53,3 +53,31 @@ fn svg_is_not_image() {
     let att = store.save_attachment(b"<svg/>", "x.svg", "image/svg+xml", &temp_dir()).unwrap();
     assert_eq!(att.kind, "other");
 }
+
+#[test]
+fn docx_saves_as_doc_and_backfills_legacy_rows() {
+    let dir = temp_dir();
+    std::fs::create_dir_all(&dir).unwrap();
+    let db = dir.join("folio.db");
+    let store = crate::Store::open(&db).unwrap();
+    let att = store
+        .save_attachment(
+            b"PK\x03\x04",
+            "Assignment Cover Template.docx",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            &dir,
+        )
+        .unwrap();
+    assert_eq!(att.kind, "doc");
+
+    // Simulate an older DB row saved before Word preview existed.
+    let conn = rusqlite::Connection::open(&db).unwrap();
+    conn.execute("UPDATE attachments SET kind = 'other' WHERE id = ?1", [&att.id])
+        .unwrap();
+    drop(conn);
+    drop(store);
+
+    let reopened = crate::Store::open(&db).unwrap();
+    let migrated = reopened.get_attachment(&att.id, &dir).unwrap();
+    assert_eq!(migrated.kind, "doc");
+}

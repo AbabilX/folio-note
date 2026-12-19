@@ -18,6 +18,7 @@ const LABELS: Record<AttachmentKind, string> = {
   image: "Image",
   pdf: "PDF",
   sheet: "Spreadsheet",
+  doc: "Word document",
   other: "File",
 };
 

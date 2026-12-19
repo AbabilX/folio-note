@@ -47,12 +47,36 @@
   flex: 1;
 }
 
-.vw-pdf {
+.vw-pdf,
+.vw-docx {
   container-type: inline-size;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+.vw-docx-pages {
+  text-align: left;
+}
+
+.vw-docx-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  background: var(--surface-2);
+}
+
+.vw-docx-sizer {
+  position: relative;
+  margin: 0 auto;
+}
+
+.vw-docx-host-ready {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 @container (max-width: 380px) {

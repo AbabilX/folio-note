@@ -37,6 +37,7 @@ pub fn kind_of(ext: &str) -> &'static str {
         "png" | "jpg" | "jpeg" | "gif" | "webp" => "image",
         "pdf" => "pdf",
         "xlsx" | "xls" | "csv" | "ods" => "sheet",
+        "docx" => "doc",
         _ => "other",
     }
 }

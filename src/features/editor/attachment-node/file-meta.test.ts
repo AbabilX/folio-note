@@ -14,6 +14,7 @@ describe("kindLabel", () => {
   test("labels", () => {
     expect(kindLabel("pdf")).toBe("PDF");
     expect(kindLabel("sheet")).toBe("Spreadsheet");
+    expect(kindLabel("doc")).toBe("Word document");
     expect(kindLabel("other")).toBe("File");
   });
 });

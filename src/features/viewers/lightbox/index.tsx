@@ -4,6 +4,8 @@ import { wrapTab } from "../../../components/center-dialog/model/wrap-tab";
 import { useRestoreFocus } from "../../../components/center-dialog/use-dialog-keys";
 import type { Attachment } from "../../../lib/types";
 import { useViewerStore } from "../../../stores/viewer-store";
+import { DocxViewer } from "../docx-viewer/docx-viewer";
+import { resolveAttachmentKind } from "../file-info/file-info";
 import { isSafeImage } from "../image-viewer/safe-image";
 import { PdfViewer } from "../pdf-viewer/pdf-viewer";
 import { ViewerBody } from "../viewer-body";
@@ -14,8 +16,10 @@ import "./lightbox.css";
 const FOCUSABLE = "button:not(:disabled), input, select, [tabindex='0']";
 
 function LightboxBody({ attachment }: { attachment: Attachment }) {
-  if (attachment.kind === "image" && isSafeImage(attachment)) return <ZoomImage attachment={attachment} />;
-  if (attachment.kind === "pdf") return <PdfViewer attachment={attachment} zoomKeys />;
+  const kind = resolveAttachmentKind(attachment.kind, attachment.name);
+  if (kind === "image" && isSafeImage(attachment)) return <ZoomImage attachment={attachment} />;
+  if (kind === "pdf") return <PdfViewer attachment={attachment} zoomKeys />;
+  if (kind === "doc") return <DocxViewer key={attachment.id} attachment={attachment} zoomKeys />;
   return <ViewerBody attachment={attachment} />;
 }
 

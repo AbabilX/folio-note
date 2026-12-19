@@ -30,6 +30,7 @@ fn picks_kind() {
     for ext in ["xlsx", "xls", "csv", "ods"] {
         assert_eq!(kind_of(ext), "sheet");
     }
+    assert_eq!(kind_of("docx"), "doc");
     assert_eq!(kind_of("bin"), "other");
 }
 
