@@ -32,6 +32,8 @@
   --accent: #3b6ef5;
   --accent-soft: rgba(59, 110, 245, 0.12);
   --danger: #e5484d;
+  --scrollbar-thumb: rgba(29, 33, 48, 0.24);
+  --scrollbar-track: transparent;
 
   --radius-sm: 6px;
   --radius: 10px;

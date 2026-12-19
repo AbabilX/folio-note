@@ -5,7 +5,9 @@ import { PeachMascot } from "../../../components/peach-mascot";
 import { useTreeStore } from "../../../stores/tree-store";
 import type { PermissionRequest } from "../model/agent-types";
 import { permissionCard } from "../model/permission";
+import { parseQuestionRequest } from "../model/question";
 import { answerToolPermission } from "../model/send-message";
+import { QuestionCard } from "./question-card";
 import "./cards.css";
 
 interface PermissionCardProps {
@@ -17,6 +19,10 @@ interface PermissionCardProps {
 export function PermissionCard({ replyId, request, answer }: PermissionCardProps) {
   const nodes = useTreeStore((state) => state.nodes);
   const [busy, setBusy] = useState(false);
+  const questions = parseQuestionRequest(request);
+  if (questions) {
+    return <QuestionCard replyId={replyId} request={request} questions={questions} answer={answer} />;
+  }
   const card = permissionCard(request, answer, (id) => nodes.find((node) => node.id === id)?.title);
 
   async function choose(optionId: string) {

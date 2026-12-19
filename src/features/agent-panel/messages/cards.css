@@ -137,3 +137,194 @@
   border-color: var(--accent);
   background: var(--accent);
 }
+
+.ap-q {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.ap-q-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ap-q-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ap-q-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ap-q-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  margin-bottom: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.ap-q-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ap-q-prompt {
+  font-weight: 500;
+}
+
+.ap-q-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ap-q-opt {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.ap-q-opt:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.ap-q-opt-on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.ap-q-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ap-q-opt:has(.ap-q-input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ap-q-mark {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-3);
+  background: transparent;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.ap-q-mark-box {
+  border-radius: 4px;
+}
+
+.ap-q-opt-on .ap-q-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--surface);
+}
+
+.ap-q-opt-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ap-q-opt-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.ap-q-opt-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.ap-q-other-input {
+  width: 100%;
+  margin-top: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.ap-q-other-input:focus-visible {
+  outline: 1.5px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.ap-q-done {
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.ap-q-done-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.ap-q-done-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ap-q-done-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.ap-q-done-val {
+  color: var(--text-2);
+}

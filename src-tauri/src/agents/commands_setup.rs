@@ -1,5 +1,5 @@
 use super::paths::secrets_dir;
-use folio_agent::{AgentStatus, CATALOG, clear_secret, list_agents as statuses, save_secret};
+use folio_agent::{AgentStatus, CATALOG, clear_secret, install_agent as run_install, list_agents as statuses, save_secret, sign_in_agent as run_sign_in};
 use tauri::AppHandle;
 
 fn known_secret(name: &str) -> Result<(), String> {
@@ -10,6 +10,16 @@ fn known_secret(name: &str) -> Result<(), String> {
 #[tauri::command(async)]
 pub fn list_agents(app: AppHandle) -> Result<Vec<AgentStatus>, String> {
     Ok(statuses(&secrets_dir(&app)?))
+}
+
+#[tauri::command(async)]
+pub fn install_agent(app: AppHandle, agent: String) -> Result<AgentStatus, String> {
+    run_install(&agent, &secrets_dir(&app)?)
+}
+
+#[tauri::command(async)]
+pub fn sign_in_agent(app: AppHandle, agent: String) -> Result<AgentStatus, String> {
+    run_sign_in(&agent, &secrets_dir(&app)?)
 }
 
 #[tauri::command]

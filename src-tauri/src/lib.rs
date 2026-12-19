@@ -90,6 +90,8 @@ pub fn run() {
             updates::commands::restart_to_update,
             agents::mcp_path::folio_mcp_path,
             agents::commands_setup::list_agents,
+            agents::commands_setup::install_agent,
+            agents::commands_setup::sign_in_agent,
             agents::commands_links::list_agent_links,
             agents::commands_links::connect_agent_link,
             agents::commands_links::disconnect_agent_link,

@@ -1,15 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import { agentStatus, sessionInfo } from "./fixtures";
-import { agentName, authMethodView, orderAuthMethods, pickAgent, secretFieldMeta, setupFor } from "./setup";
+import { agentName, authMethodView, orderAuthMethods, orderedSetupAgents, pickAgent, secretFieldMeta, setupFor } from "./setup";
 
 describe("setupFor", () => {
   test("a missing program shows how to install it", () => {
-    const status = agentStatus({ found: false, ready: false, problem: "Claude Code is not installed." });
+    const status = agentStatus({ found: false, ready: false, signed_in: null, problem: "Claude Code is not installed." });
     expect(setupFor(status, null)).toMatchObject({ status: "not_installed", install: status.install });
   });
 
   test("an installed agent that cannot start shows its problem", () => {
-    expect(setupFor(agentStatus({ ready: false, problem: "Bun is missing" }), null)).toEqual({ status: "problem", message: "Bun is missing" });
+    expect(setupFor(agentStatus({ ready: false, signed_in: null, problem: "Bun is missing" }), null)).toEqual({
+      status: "problem",
+      message: "Bun is missing",
+    });
   });
 
   test("a session that needs sign-in lists the agent's methods", () => {
@@ -19,25 +22,49 @@ describe("setupFor", () => {
     expect(setup).toMatchObject({ status: "needs_sign_in", methods, secrets: status.secrets, loginCommand: "claude" });
   });
 
+  test("an agent reported as signed_in=false exposes quick sign-in even before a session opens", () => {
+    const gemini = agentStatus({ id: "gemini", name: "Antigravity", signed_in: false, login_command: "agy login" });
+    expect(setupFor(gemini, null)).toMatchObject({
+      status: "needs_sign_in",
+      methods: [{ id: "oauth-personal", name: "Continue with Google" }],
+      loginCommand: "agy login",
+    });
+    const claude = agentStatus({ id: "claude", signed_in: false, login_command: "claude auth login" });
+    expect(setupFor(claude, null)).toMatchObject({
+      status: "needs_sign_in",
+      methods: [{ id: "claude-browser", name: "Sign in with Claude" }],
+    });
+  });
+
   test("sign-in of another agent's session does not count", () => {
     expect(setupFor(agentStatus({}), sessionInfo({ agent: "gemini", needs_sign_in: true }))).toEqual({ status: "ready" });
   });
 });
 
 describe("pickAgent", () => {
-  const agents = [agentStatus({ ready: false }), agentStatus({ id: "gemini", name: "Gemini CLI" })];
+  const agents = [agentStatus({ ready: false, signed_in: null }), agentStatus({ id: "gemini", name: "Antigravity", signed_in: true })];
 
-  test("keeps the saved agent when it is ready", () => {
+  test("keeps the saved agent when it is ready and signed in", () => {
     expect(pickAgent([agentStatus({}), agents[1]], "gemini")).toBe("gemini");
+    expect(pickAgent([agentStatus({}), agents[1]], "claude")).toBe("claude");
+  });
+
+  test("prefers Antigravity for quick Google login when freshly installed and none are signed in", () => {
+    const fresh = [
+      agentStatus({ id: "claude", ready: true, signed_in: false }),
+      agentStatus({ id: "gemini", name: "Antigravity", ready: true, signed_in: false }),
+    ];
+    expect(pickAgent(fresh, "claude")).toBe("gemini");
+    expect(orderedSetupAgents(fresh).map((agent) => agent.id)).toEqual(["gemini", "claude"]);
   });
 
   test("falls back to the first ready agent", () => {
     expect(pickAgent(agents, "claude")).toBe("gemini");
   });
 
-  test("keeps the saved agent when none is ready", () => {
-    expect(pickAgent([agentStatus({ ready: false })], "claude")).toBe("claude");
-    expect(pickAgent([], "")).toBe("claude");
+  test("keeps the saved agent or defaults to Antigravity when none is ready", () => {
+    expect(pickAgent([agentStatus({ ready: false, signed_in: null })], "claude")).toBe("claude");
+    expect(pickAgent([], "")).toBe("gemini");
   });
 });
 

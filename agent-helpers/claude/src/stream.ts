@@ -7,7 +7,8 @@ import { resultText, toolCard } from "./tools";
 import type { AgentEvent, TurnStatus } from "./types";
 
 const SIGN_IN_ERRORS = ["authentication_failed", "oauth_org_not_allowed", "billing_error"];
-const SIGN_IN_TEXT = "Claude Code is not signed in. Run `claude` in Terminal and use /login.";
+const SIGN_IN_TEXT = "Claude Code is not signed in. Click Sign in with Claude to connect your account.";
+const HIDDEN_TOOL_ROWS = new Set(["AskUserQuestion"]);
 
 export function readMessage(message: SDKMessage): AgentEvent[] {
   const m = message as any;
@@ -68,7 +69,9 @@ function assistantEvents(m: any): AgentEvent[] {
     if (block.type === "tool_use") {
       state.tools.set(block.id, { name: block.name, input: block.input });
       if (state.turn) state.turn.steps += 1;
-      events.push({ type: "tool", tool: toolCard(block.id, block.name, block.input, "running") });
+      if (!HIDDEN_TOOL_ROWS.has(block.name)) {
+        events.push({ type: "tool", tool: toolCard(block.id, block.name, block.input, "running") });
+      }
     }
   });
   const usage = m.message?.usage;
@@ -81,10 +84,11 @@ function toolResults(content: unknown): AgentEvent[] {
   if (!Array.isArray(content)) return [];
   return content
     .filter((block: any) => block?.type === "tool_result")
-    .map((block: any): AgentEvent => {
+    .flatMap((block: any): AgentEvent[] => {
       const known = state.tools.get(block.tool_use_id) ?? { name: "tool", input: undefined };
+      if (HIDDEN_TOOL_ROWS.has(known.name)) return [];
       const status = block.is_error ? "failed" : "completed";
-      return { type: "tool", tool: toolCard(block.tool_use_id, known.name, known.input, status, resultText(block.content)) };
+      return [{ type: "tool", tool: toolCard(block.tool_use_id, known.name, known.input, status, resultText(block.content)) }];
     });
 }
 

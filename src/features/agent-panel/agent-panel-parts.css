@@ -2,10 +2,31 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   padding: 6px 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+@supports not (scrollbar-color: auto) {
+  .ap-messages {
+    scrollbar-width: auto;
+  }
+
+  .ap-messages::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .ap-messages::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  .ap-messages::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 
 .ap-user {

@@ -123,7 +123,7 @@ async function applySavedChoices(threadId: string, agentId: string, generation: 
 export function startThreadSession(agentId: string, threadId: string): Promise<SessionInfo | null> {
   const store = useAgentStore.getState();
   const status = store.agents.find((agent) => agent.id === agentId);
-  if (!status || !status.ready) {
+  if (!status || !status.ready || status.signed_in === false) {
     startCounter += 1;
     inFlight = null;
     agentApi.closeSession(threadId).catch(() => undefined);

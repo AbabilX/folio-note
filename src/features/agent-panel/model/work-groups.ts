@@ -1,4 +1,5 @@
 import type { ToolCard } from "./agent-types";
+import { isLegacyAskQuestionError } from "./question";
 import type { ReplyPart } from "./types";
 
 const EXPLORE_TOOLS = new Set(["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"]);
@@ -51,6 +52,9 @@ export function groupReplyParts(parts: ReplyPart[]): GroupedReplyItem[] {
   }
 
   parts.forEach((part, index) => {
+    if (part.type === "tool" && isLegacyAskQuestionError(part.tool)) {
+      return;
+    }
     if (part.type === "tool" && isExplorable(part.tool)) {
       bucket.push(part.tool);
       return;

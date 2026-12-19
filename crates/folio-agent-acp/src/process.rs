@@ -5,6 +5,17 @@ use std::sync::{Arc, Mutex, mpsc};
 
 const STDERR_LIMIT: usize = 8 * 1024;
 
+fn hide_console_window(command: &mut Command) {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    #[cfg(not(target_os = "windows"))]
+    let _ = command;
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct LaunchSpec {
     pub program: PathBuf,
@@ -21,15 +32,16 @@ pub struct ChildProcess {
 
 impl ChildProcess {
     pub fn spawn(spec: &LaunchSpec) -> Result<(Self, mpsc::Receiver<String>), String> {
-        let mut child = Command::new(&spec.program)
+        let mut command = Command::new(&spec.program);
+        command
             .args(&spec.args)
             .current_dir(&spec.cwd)
             .envs(spec.env.iter().map(|(key, value)| (key.as_str(), value.as_str())))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .map_err(|error| format!("Could not start {}: {error}", spec.program.display()))?;
+            .stderr(Stdio::piped());
+        hide_console_window(&mut command);
+        let mut child = command.spawn().map_err(|error| format!("Could not start {}: {error}", spec.program.display()))?;
         let stdin = child.stdin.take().ok_or("cannot write to the agent")?;
         let stdout = child.stdout.take().ok_or("cannot read the agent's output")?;
         let stderr = child.stderr.take().ok_or("cannot read the agent's errors")?;

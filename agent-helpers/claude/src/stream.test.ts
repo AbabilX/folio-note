@@ -55,4 +55,18 @@ describe("stream", () => {
     expect(state.commands).toEqual([{ name: "review", description: "Review" }]);
     expect(events[0]).toMatchObject({ type: "session_updated", session: { commands: [{ name: "review", description: "Review" }] } });
   });
+
+  test("AskUserQuestion does not emit noisy raw tool rows", () => {
+    state.turn = { started: Date.now(), steps: 0, interrupted: false };
+    const useEvents = readMessage({
+      type: "assistant",
+      message: { id: "m2", content: [{ type: "tool_use", id: "q1", name: "AskUserQuestion", input: { questions: [] } }] },
+    } as never);
+    expect(useEvents).toEqual([]);
+    const resultEvents = readMessage({
+      type: "user",
+      message: { content: [{ type: "tool_result", tool_use_id: "q1", is_error: true, content: [{ type: "text", text: "denied" }] }] },
+    } as never);
+    expect(resultEvents).toEqual([]);
+  });
 });

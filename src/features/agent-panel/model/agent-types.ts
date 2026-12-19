@@ -15,6 +15,7 @@ export interface AgentStatus {
   path: string;
   version: string | null;
   ready: boolean;
+  signed_in: boolean | null;
   problem: string | null;
   install: InstallOption[];
   login_command: string;

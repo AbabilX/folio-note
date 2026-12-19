@@ -1,3 +1,4 @@
+use crate::auth_cli::check_signed_in;
 use crate::catalog::{AgentSpec, CATALOG, InstallHint, Transport};
 use crate::claude::helper_path;
 use crate::detect::{child_path_env, find_program};
@@ -22,6 +23,7 @@ pub struct AgentStatus {
     pub path: String,
     pub version: Option<String>,
     pub ready: bool,
+    pub signed_in: Option<bool>,
     pub problem: Option<String>,
     pub install: Vec<InstallHint>,
     pub login_command: String,
@@ -32,7 +34,17 @@ pub struct AgentStatus {
 
 pub fn list_agents(secrets_dir: &Path) -> Vec<AgentStatus> {
     let path_env = child_path_env();
-    CATALOG.iter().map(|spec| status_of(spec, secrets_dir, &path_env)).collect()
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = CATALOG
+            .iter()
+            .map(|spec| scope.spawn(|| status_of(spec, secrets_dir, &path_env)))
+            .collect();
+        handles
+            .into_iter()
+            .zip(CATALOG.iter())
+            .map(|(handle, spec)| handle.join().unwrap_or_else(|_| status_of(spec, secrets_dir, &path_env)))
+            .collect()
+    })
 }
 
 pub fn status_of(spec: &AgentSpec, secrets_dir: &Path, path_env: &str) -> AgentStatus {
@@ -43,6 +55,10 @@ pub fn status_of(spec: &AgentSpec, secrets_dir: &Path, path_env: &str) -> AgentS
         (Some(_), Transport::ClaudeSdk) => helper_path::helper_launch().err(),
         (Some(_), Transport::Acp) => None,
     };
+    let signed_in = match (&program, &problem) {
+        (Some(path), None) => check_signed_in(spec, path, path_env),
+        _ => None,
+    };
     AgentStatus {
         id: spec.id.into(),
         name: spec.name.into(),
@@ -52,6 +68,7 @@ pub fn status_of(spec: &AgentSpec, secrets_dir: &Path, path_env: &str) -> AgentS
         path: program.map(|path| path.to_string_lossy().into_owned()).unwrap_or_default(),
         version,
         ready: problem.is_none(),
+        signed_in,
         problem,
         install: spec.install.to_vec(),
         login_command: spec.login_command.into(),

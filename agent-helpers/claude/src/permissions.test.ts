@@ -54,6 +54,42 @@ describe("permissions follow the access mode", () => {
     expect(await canUseTool("AskUserQuestion", {}, { signal } as never) as unknown).toEqual({ behavior: "deny", message: ASK_IN_CHAT });
   });
 
+  test("AskUserQuestion asks interactively and returns structured answers", async () => {
+    lines.length = 0;
+    state.accessMode = "auto";
+    const input = {
+      questions: [
+        {
+          header: "Approach",
+          question: "How should I translate the Bangla notes?",
+          options: [
+            { label: "Keep originals", description: "Copy folder first" },
+            { label: "Overwrite in place", description: "Replace directly" },
+          ],
+          multiSelect: false,
+        },
+      ],
+    };
+    const pending = canUseTool("AskUserQuestion", input, { signal, toolUseID: "q1" } as never);
+    const asked = events().find((event) => event.type === "permission_requested");
+    expect(asked.request.request_id).toBe("q1");
+    expect(asked.request.tool.title).toBe("AskUserQuestion");
+    answer("q1", JSON.stringify({ answers: { "How should I translate the Bangla notes?": "Keep originals" } }));
+    expect(await pending).toEqual({
+      behavior: "allow",
+      updatedInput: { ...input, answers: { "How should I translate the Bangla notes?": "Keep originals" } },
+    });
+
+    const skipped = canUseTool("AskUserQuestion", input, { signal, toolUseID: "q2" } as never);
+    answer("q2", "reject_once");
+    expect(await skipped).toEqual({ behavior: "deny", message: "The user skipped this question." });
+
+    const invalid = canUseTool("AskUserQuestion", input, { signal, toolUseID: "q3" } as never);
+    answer("q3", "not-json");
+    expect((await invalid)?.behavior).toBe("deny");
+    state.accessMode = "manual";
+  });
+
   test("bypass allows anything", async () => {
     state.accessMode = "bypass";
     expect((await canUseTool("Bash", { command: "ls" }, { signal, toolUseID: "t6" } as never))?.behavior).toBe("allow");

@@ -3,7 +3,7 @@ import { CenterDialog } from "../../../components/center-dialog";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { restartSession } from "../model/session-lifecycle";
-import { pickAgent } from "../model/setup";
+import { orderedSetupAgents, pickAgent } from "../model/setup";
 import { AgentSetupCard } from "./agent-setup-card";
 
 export function SetupDialog() {
@@ -42,7 +42,7 @@ export function SetupDialog() {
       }
     >
       <div className="ap-setup-list">
-        {agents.map((agent) => (
+        {orderedSetupAgents(agents).map((agent) => (
           <AgentSetupCard
             key={agent.id}
             agent={agent}

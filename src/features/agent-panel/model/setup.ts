@@ -6,19 +6,42 @@ export type AgentSetup =
   | { status: "problem"; message: string }
   | { status: "needs_sign_in"; methods: AuthMethod[]; loginCommand: string; secrets: AgentStatus["secrets"] };
 
+export function quickAuthMethods(agentId: string): AuthMethod[] {
+  if (agentId === "gemini") return [{ id: "oauth-personal", name: "Continue with Google" }];
+  if (agentId === "claude") return [{ id: "claude-browser", name: "Sign in with Claude" }];
+  return [];
+}
+
 export function setupFor(agent: AgentStatus, session: SessionInfo | null): AgentSetup {
   if (!agent.found) return { status: "not_installed", install: agent.install };
   if (!agent.ready) return { status: "problem", message: agent.problem ?? "This agent can't start." };
   if (session?.agent === agent.id && session.needs_sign_in) {
-    return { status: "needs_sign_in", methods: session.auth_methods, loginCommand: agent.login_command, secrets: agent.secrets };
+    const methods = session.auth_methods.length > 0 ? session.auth_methods : quickAuthMethods(agent.id);
+    return { status: "needs_sign_in", methods, loginCommand: agent.login_command, secrets: agent.secrets };
+  }
+  if (agent.signed_in === false) {
+    return { status: "needs_sign_in", methods: quickAuthMethods(agent.id), loginCommand: agent.login_command, secrets: agent.secrets };
   }
   return { status: "ready" };
 }
 
 export function pickAgent(agents: AgentStatus[], saved: string): string {
   const ready = agents.filter((agent) => agent.ready);
-  if (ready.some((agent) => agent.id === saved)) return saved;
-  return ready[0]?.id ?? (saved || "claude");
+  const savedAgent = ready.find((agent) => agent.id === saved);
+  if (savedAgent && savedAgent.signed_in !== false) return saved;
+  const signedIn = ready.find((agent) => agent.signed_in === true);
+  if (signedIn) return signedIn.id;
+  if (ready.some((agent) => agent.id === "gemini")) return "gemini";
+  if (savedAgent) return saved;
+  return ready[0]?.id ?? (saved || "gemini");
+}
+
+export function orderedSetupAgents(agents: AgentStatus[]): AgentStatus[] {
+  return [...agents].sort((a, b) => {
+    if (a.id === "gemini" && b.id !== "gemini") return -1;
+    if (b.id === "gemini" && a.id !== "gemini") return 1;
+    return 0;
+  });
 }
 
 export function agentName(agents: AgentStatus[], id: string): string {
@@ -84,6 +107,9 @@ export function orderAuthMethods(agentId: string, methods: AuthMethod[]): AuthMe
 export function authMethodView(agentId: string, method: AuthMethod, _secrets: AgentStatus["secrets"]): AuthMethodView {
   if (agentId === "gemini" && method.id === "oauth-personal") {
     return { id: method.id, label: "Continue with Google", primary: true };
+  }
+  if (agentId === "claude" && method.id === "claude-browser") {
+    return { id: method.id, label: "Sign in with Claude", primary: true };
   }
   return { id: method.id, label: method.name, primary: true };
 }

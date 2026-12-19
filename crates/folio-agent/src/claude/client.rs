@@ -69,7 +69,7 @@ impl ClaudeAgent {
             Ok(Err(reason)) => Err(reason),
             Err(_) => {
                 inner.process.kill();
-                Err("Claude Code did not get ready in time. Run `claude` once in Terminal, then try again.".into())
+                Err("Claude Code did not get ready in time. Sign in to Claude Code, then try again.".into())
             }
         }
     }
@@ -147,7 +147,7 @@ impl Agent for ClaudeAgent {
     }
 
     fn authenticate(&self, _method_id: &str) -> Result<SessionInfo, String> {
-        Err("Claude Code signs in on its own: run `claude` in Terminal and use /login, then start the chat again.".into())
+        Err("Sign in to Claude Code using the Sign in button, then start the chat again.".into())
     }
 
     fn set_access_mode(&self, mode: AccessMode) -> Result<SessionInfo, String> {

@@ -35,4 +35,11 @@ describe("connectInstructions", () => {
   test("every agent has a card", () => {
     expect(AGENTS.map((agent) => agent.id)).toEqual(["claude", "gemini", "codex", "cursor", "other"]);
   });
+
+  test("windows paths show PowerShell and keep single backslashes", () => {
+    const winPath = "C:\\Program Files\\Folio Note\\folio-mcp.exe";
+    const info = connectInstructions("claude", winPath);
+    expect(info.where).toContain("PowerShell");
+    expect(info.text).toBe(`claude mcp add folio -- "${winPath}"`);
+  });
 });

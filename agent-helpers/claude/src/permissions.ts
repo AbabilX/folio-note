@@ -1,6 +1,7 @@
 import type { CanUseTool, HookCallback, PermissionResult } from "@anthropic-ai/claude-agent-sdk";
 import { decideTool } from "./access";
 import { reportSession } from "./mode";
+import { isQuestionInput, parseQuestionAnswers, questionOptions } from "./question";
 import { state } from "./state";
 import { toolCard } from "./tools";
 import type { PermissionOption } from "./types";
@@ -50,9 +51,20 @@ function leavePlanMode(): void {
   reportSession();
 }
 
+async function handleQuestion(id: string, input: Record<string, unknown>, signal?: AbortSignal): Promise<PermissionResult> {
+  if (!isQuestionInput(input)) return { behavior: "deny", message: ASK_IN_CHAT };
+  const tool = toolCard(id, "AskUserQuestion", input, "pending");
+  emit({ type: "permission_requested", request: { request_id: id, tool, options: questionOptions() } });
+  const picked = await waitForAnswer(id, signal);
+  if (picked === "reject_once") return { behavior: "deny", message: "The user skipped this question." };
+  const answers = parseQuestionAnswers(picked);
+  if (!answers) return { behavior: "deny", message: "The user did not provide an answer." };
+  return { behavior: "allow", updatedInput: { ...input, answers } };
+}
+
 export const canUseTool: CanUseTool = async (name, input, options) => {
   const id = String((options as { toolUseID?: string }).toolUseID ?? `tool-${Date.now()}`);
-  if (name === "AskUserQuestion") return { behavior: "deny", message: ASK_IN_CHAT };
+  if (name === "AskUserQuestion") return handleQuestion(id, input, options.signal);
   const decision = decideTool(state.accessMode, name, input);
   if (decision === "allow") return { behavior: "allow", updatedInput: input };
   if (decision !== "ask") {

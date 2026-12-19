@@ -45,7 +45,7 @@ export function AgentsSection() {
         </div>
       </Group>
       <AgentLinksCard />
-      <Group title="AI model (coming soon)" note="Keys will be stored in the macOS Keychain, never in files.">
+      <Group title="AI model (coming soon)" note="Keys will be stored in your system credential manager, never in files.">
         {COMING_MODELS.map((model) => (
           <Row key={model.name} label={model.name} description={model.description} disabled>
             <span className="st-value">Soon</span>

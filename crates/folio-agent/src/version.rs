@@ -1,3 +1,4 @@
+use crate::process_util::hide_console_window;
 use std::io::Read;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -6,14 +7,10 @@ use std::time::{Duration, Instant};
 const VERSION_WAIT: Duration = Duration::from_secs(8);
 
 pub fn program_version(program: &Path, args: &[&str], path_env: &str) -> Option<String> {
-    let mut child = Command::new(program)
-        .args(args)
-        .env("PATH", path_env)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
+    let mut command = Command::new(program);
+    command.args(args).env("PATH", path_env).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+    hide_console_window(&mut command);
+    let mut child = command.spawn().ok()?;
     let started = Instant::now();
     loop {
         match child.try_wait() {

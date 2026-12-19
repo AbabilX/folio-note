@@ -8,6 +8,13 @@ import type { AgentThread, ThreadSummary } from "../features/agent-panel/model/t
 import { useAgentPrefsStore } from "./agent-prefs-store";
 import { useToastStore } from "./toast-store";
 
+export type InstallPhase = "idle" | "installing" | "done" | "error";
+
+export interface InstallProgress {
+  phase: InstallPhase;
+  error?: string;
+}
+
 interface AgentState {
   thread: AgentThread;
   summaries: ThreadSummary[];
@@ -20,6 +27,7 @@ interface AgentState {
   running: boolean;
   wide: boolean;
   setupOpen: boolean;
+  installState: Record<string, InstallProgress>;
   setThread: (thread: AgentThread) => void;
   setSession: (session: SessionInfo | null) => void;
   setSetupIssue: (issue: SetupIssue | null) => void;
@@ -27,6 +35,8 @@ interface AgentState {
   setExited: (exited: string | null) => void;
   setRunning: (running: boolean) => void;
   setSetupOpen: (open: boolean) => void;
+  setInstallProgress: (agentId: string, progress: InstallProgress) => void;
+  clearInstallProgress: (agentId?: string) => void;
   loadAgents: () => Promise<AgentStatus[]>;
   loadSummaries: () => Promise<void>;
   newThread: () => void;
@@ -60,6 +70,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
   running: false,
   wide: false,
   setupOpen: false,
+  installState: {},
   setThread: (thread) => set({ thread }),
   setSession: (session) => set({ session }),
   setSetupIssue: (setupIssue) => set({ setupIssue }),
@@ -67,6 +78,15 @@ export const useAgentStore = create<AgentState>((set, get) => ({
   setExited: (exited) => set({ exited }),
   setRunning: (running) => set({ running }),
   setSetupOpen: (setupOpen) => set({ setupOpen }),
+  setInstallProgress: (agentId, progress) =>
+    set((state) => ({ installState: { ...state.installState, [agentId]: progress } })),
+  clearInstallProgress: (agentId) =>
+    set((state) => {
+      if (!agentId) return { installState: {} };
+      const next = { ...state.installState };
+      delete next[agentId];
+      return { installState: next };
+    }),
   loadAgents: async () => {
     const agents = await agentApi.listAgents().catch(() => [] as AgentStatus[]);
     const prefs = useAgentPrefsStore.getState();

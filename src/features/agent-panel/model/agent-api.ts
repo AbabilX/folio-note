@@ -13,6 +13,8 @@ function channelFor(onEvent: EventHandler): Channel<AgentEvent> {
 
 export const agentApi = {
   listAgents: () => invoke<AgentStatus[]>("list_agents"),
+  installAgent: (agent: string) => invoke<AgentStatus>("install_agent", { agent }),
+  signInAgent: (agent: string) => invoke<AgentStatus>("sign_in_agent", { agent }),
   saveSecret: (name: string, value: string) => invoke<void>("save_agent_secret", { name, value }),
   clearSecret: (name: string) => invoke<void>("clear_agent_secret", { name }),
   startSession: (agent: string, threadId: string, accessMode: AccessMode, onEvent: EventHandler) =>

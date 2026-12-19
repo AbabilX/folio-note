@@ -57,4 +57,24 @@ describe("groupReplyParts", () => {
     const grouped = groupReplyParts(parts);
     expect(grouped.map((entry) => entry.kind)).toEqual(["explored", "part", "part"]);
   });
+
+  test("hides legacy failed AskUserQuestion rows from saved threads", () => {
+    const parts: ReplyPart[] = [
+      { type: "thought", itemId: "t1", text: "thinking" },
+      {
+        type: "tool",
+        tool: {
+          id: "q-old",
+          title: "AskUserQuestion",
+          kind: "other",
+          status: "failed",
+          output: "Folio Note cannot show question forms. Ask the user in plain text in your reply instead.",
+        },
+      },
+      { type: "text", itemId: "m1", text: "Reply A or B" },
+    ];
+    const grouped = groupReplyParts(parts);
+    expect(grouped).toHaveLength(2);
+    expect(grouped.every((entry) => entry.kind === "part" && entry.part.type !== "tool")).toBe(true);
+  });
 });

@@ -45,7 +45,7 @@ export function sendMessage(text: string): boolean {
   if (store.running || (!trimmed && attachments.length === 0)) return false;
 
   const status = store.agents.find((agent) => agent.id === prefs.agent);
-  if (status && !status.ready) {
+  if (status && (!status.ready || status.signed_in === false)) {
     store.setSetupOpen(true);
     return false;
   }

@@ -12,6 +12,7 @@ html[data-theme="dark"] {
   --text-2: #a7adb9;
   --text-3: #6f7583;
   --border: #2f3239;
+  --scrollbar-thumb: rgba(232, 234, 239, 0.24);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.5);
 }
@@ -32,6 +33,7 @@ html[data-theme="black"] {
   --text-2: #a3a3a3;
   --text-3: #636363;
   --border: #161616;
+  --scrollbar-thumb: rgba(242, 242, 242, 0.26);
   --shadow: none;
   --shadow-lg: 0 0 0 1px #1c1c1c, 0 18px 48px rgba(0, 0, 0, 0.8);
 }
@@ -57,6 +59,7 @@ html[data-theme="nord"] {
   --text-3: #7b869a;
   --border: #434c5e;
   --danger: #bf616a;
+  --scrollbar-thumb: rgba(229, 233, 240, 0.26);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45);
 }

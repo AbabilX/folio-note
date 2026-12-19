@@ -6,6 +6,7 @@ import {
   McpServerIcon,
   SparklesIcon,
 } from "@hugeicons/core-free-icons";
+import { IS_MAC } from "../../../../lib/shortcuts/platform";
 import type { AgentId } from "../../model/settings-defaults";
 
 export const AGENTS: { id: AgentId; name: string; icon: typeof CodeIcon }[] = [
@@ -21,7 +22,12 @@ export interface ConnectInstructions {
   text: string;
 }
 
+function isWindowsPath(path: string) {
+  return /^[A-Za-z]:\\/.test(path);
+}
+
 function quoted(path: string) {
+  if (isWindowsPath(path)) return `"${path.replace(/["`$]/g, (character) => `\`${character}`)}"`;
   return `"${path.replace(/["\\$`]/g, (character) => `\\${character}`)}"`;
 }
 
@@ -29,12 +35,18 @@ function serversJson(path: string) {
   return JSON.stringify({ mcpServers: { folio: { command: path, args: [] } } }, null, 2);
 }
 
+function shellLabel(path: string) {
+  if (isWindowsPath(path)) return "PowerShell";
+  return IS_MAC ? "Terminal" : "your terminal";
+}
+
 export function connectInstructions(agent: AgentId, path: string): ConnectInstructions {
+  const shell = shellLabel(path);
   switch (agent) {
     case "claude":
-      return { where: "Run this in Terminal.", text: `claude mcp add folio -- ${quoted(path)}` };
+      return { where: `Run this in ${shell}.`, text: `claude mcp add folio -- ${quoted(path)}` };
     case "codex":
-      return { where: "Run this in Terminal.", text: `codex mcp add folio -- ${quoted(path)}` };
+      return { where: `Run this in ${shell}.`, text: `codex mcp add folio -- ${quoted(path)}` };
     case "gemini":
       return { where: "Add this to ~/.gemini/settings.json.", text: serversJson(path) };
     case "cursor":

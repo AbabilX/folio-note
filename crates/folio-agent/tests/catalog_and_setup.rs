@@ -105,3 +105,76 @@ fn acp_sessions_get_folio_mcp_and_the_prompt() {
     assert_eq!(config.resume.as_deref(), Some("s9"));
     assert!(start_session(&SessionRequest { agent_id: "nope".into(), ..request }, std::sync::Arc::new(|_| {})).is_err());
 }
+
+#[test]
+fn windows_and_unix_catalog_commands_match_platform() {
+    let gemini = find_spec("gemini").unwrap();
+    let claude = find_spec("claude").unwrap();
+
+    let win_gemini = gemini.install_for(Platform::Windows);
+    assert!(win_gemini.iter().any(|hint| hint.recommended && hint.command.contains("irm https://antigravity.google/cli/install.ps1 | iex")));
+    assert!(!win_gemini.iter().any(|hint| hint.command.contains("curl ") || hint.command.contains("brew ")));
+    assert!(gemini.setup_for(Platform::Windows).contains("PowerShell"));
+
+    let win_claude = claude.install_for(Platform::Windows);
+    assert!(win_claude.iter().any(|hint| hint.recommended && hint.command.contains("irm https://claude.ai/install.ps1 | iex")));
+    assert!(!win_claude.iter().any(|hint| hint.command.contains("install.sh") || hint.command.contains("brew ")));
+    assert!(claude.setup_for(Platform::Windows).contains("PowerShell"));
+
+    let unix_gemini = gemini.install_for(Platform::Unix);
+    assert!(unix_gemini.iter().any(|hint| hint.recommended && hint.command.contains("install.sh | bash")));
+    assert!(unix_gemini.iter().filter(|hint| hint.recommended).count() == 1);
+    assert!(gemini.setup_for(Platform::Unix).contains("Terminal"));
+}
+
+#[test]
+fn windows_search_dirs_include_agy_and_npm_paths() {
+    let dirs = search_dirs_for(
+        Some("/usr/bin"),
+        Some(Path::new("/Users/me")),
+        Some(Path::new("/Users/me/AppData/Local")),
+        Some(Path::new("/Users/me/AppData/Roaming")),
+    );
+    assert!(dirs.contains(&PathBuf::from("/Users/me/AppData/Local/agy/bin")));
+    assert!(dirs.contains(&PathBuf::from("/Users/me/AppData/Local/Programs")));
+    assert!(dirs.contains(&PathBuf::from("/Users/me/AppData/Roaming/npm")));
+}
+
+#[test]
+fn install_plan_only_allows_known_agents() {
+    let win_plan = install_plan_for("gemini", Platform::Windows).unwrap();
+    assert!(win_plan.args.iter().any(|arg| arg == "Bypass"));
+    assert!(win_plan.args.iter().any(|arg| arg.contains("antigravity.google/cli/install.ps1")));
+
+    let unix_plan = install_plan_for("claude", Platform::Unix).unwrap();
+    assert_eq!(unix_plan.program, PathBuf::from("/bin/bash"));
+    assert!(unix_plan.args.iter().any(|arg| arg.contains("claude.ai/install.sh")));
+
+    assert!(install_plan_for("rm -rf /", Platform::Unix).is_none());
+    assert!(install_plan_for("unknown", Platform::Windows).is_none());
+    assert!(install_agent("unknown", Path::new("/tmp")).is_err());
+}
+
+#[test]
+fn auth_status_parsers_handle_signed_in_out_and_unknown() {
+    assert_eq!(parse_agy_login_status(Some(0), "Signed in as user@example.com", ""), Some(true));
+    assert_eq!(parse_agy_login_status(Some(1), "Not signed in.", ""), Some(false));
+    assert_eq!(parse_agy_login_status(Some(2), "", "flag provided but not defined: --status\nUsage: agy login"), None);
+
+    assert_eq!(parse_claude_auth_status(r#"{"loggedIn": true, "email": "a@b.com"}"#), Some(true));
+    assert_eq!(parse_claude_auth_status(r#"{"loggedIn": false}"#), Some(false));
+    assert_eq!(parse_claude_auth_status("not json"), None);
+
+    assert_eq!(sign_in_args("gemini"), Some(&["login"][..]));
+    assert_eq!(sign_in_args("claude"), Some(&["auth", "login"][..]));
+    assert_eq!(sign_in_args("other"), None);
+}
+
+#[test]
+fn friendly_install_error_strips_ansi_and_explains_network_failures() {
+    assert_eq!(strip_ansi("\x1b[31mError:\x1b[0m failed"), "Error: failed");
+    let offline = friendly_install_error("Antigravity", "curl: (6) Could not resolve host: antigravity.google", "");
+    assert!(offline.contains("internet connection"));
+    let policy = friendly_install_error("Claude Code", "running scripts is disabled on this system", "");
+    assert!(policy.contains("PowerShell"));
+}

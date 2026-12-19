@@ -1,3 +1,4 @@
+use crate::process_util::hide_console_window;
 use std::io::Read;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
@@ -31,14 +32,15 @@ fn wait_with_deadline(child: &mut Child, timeout: Duration) -> Result<bool, Stri
 
 pub fn run_cli(program: &Path, args: &[String], env: &[(String, String)], timeout: Duration) -> Result<String, String> {
     let name = program.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
-    let mut child = Command::new(program)
+    let mut command = Command::new(program);
+    command
         .args(args)
         .envs(env.iter().map(|(key, value)| (key, value)))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|error| format!("could not start {name}: {error}"))?;
+        .stderr(Stdio::piped());
+    hide_console_window(&mut command);
+    let mut child = command.spawn().map_err(|error| format!("could not start {name}: {error}"))?;
     let stdout = read_in_background(child.stdout.take());
     let stderr = read_in_background(child.stderr.take());
     let finished = wait_with_deadline(&mut child, timeout).map_err(|error| format!("{name} {error}"))?;

@@ -1,20 +1,26 @@
+mod auth_cli;
 mod catalog;
 mod claude;
 mod detect;
+mod install;
 mod launch;
 mod link;
 mod mcp;
+mod process_util;
 mod secrets;
 mod status;
 mod system_prompt;
 mod version;
 
-pub use catalog::{AgentSpec, CATALOG, InstallHint, Transport, find_spec};
+pub use auth_cli::{parse_agy_login_status, parse_claude_auth_status, sign_in_agent, sign_in_args};
+pub use catalog::{AgentSpec, CATALOG, CURRENT_PLATFORM, InstallHint, Platform, Transport, find_spec};
 pub use claude::{ClaudeAgent, helper_path};
-pub use detect::{child_path_env, current_search_dirs, find_in, find_program, search_dirs};
+pub use detect::{child_path_env, current_search_dirs, find_in, find_program, search_dirs, search_dirs_for};
+pub use install::{InstallPlan, friendly_install_error, install_agent, install_plan_for};
 pub use launch::{SessionRequest, acp_config, start_session};
 pub use link::*;
 pub use mcp::folio_mcp_server;
+pub use process_util::strip_ansi;
 pub use secrets::{clear_secret, is_secret_name, is_secret_set, private_dir, save_secret, secret_env, write_private_file};
 pub use status::{AgentStatus, SecretStatus, list_agents, status_of};
 pub use system_prompt::FOLIO_SYSTEM_PROMPT;

@@ -10,6 +10,7 @@ export function agentStatus(change: Partial<AgentStatus>): AgentStatus {
     path: "/bin/claude",
     version: "2.0.0",
     ready: true,
+    signed_in: true,
     problem: null,
     install: [{ label: "npm", command: "npm i -g @anthropic-ai/claude-code", recommended: true }],
     login_command: "claude",
