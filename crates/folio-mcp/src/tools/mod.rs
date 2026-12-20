@@ -1,7 +1,14 @@
 mod args;
+mod attachment_docx;
+mod attachment_image;
+mod attachment_pdf;
+mod attachment_source;
+mod attachment_text;
 mod backlinks;
 mod batch;
 mod doc;
+mod docx_markdown;
+mod docx_parts;
 mod edit;
 mod essentials;
 mod file_guard;
@@ -14,6 +21,7 @@ mod look;
 mod numbered;
 mod organize;
 mod outline;
+mod pdf_text;
 mod revision;
 mod schemas;
 mod schemas_lines;
@@ -34,6 +42,7 @@ mod target;
 mod task_list;
 mod tasks;
 mod place;
+mod read_attachment;
 mod recent;
 mod recent_time;
 mod text_file;
@@ -41,7 +50,7 @@ mod trash;
 mod write;
 
 use folio_store::Store;
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -97,6 +106,7 @@ pub fn call(context: &Context, name: &str, arguments: &Value) -> Result<String, 
         "trash_node" => trash::trash_node(context, arguments),
         "restore_node" => trash::restore_node(context, arguments),
         "attach_file" => files::attach_file(context, arguments),
+        "read_attachment" => read_attachment::read_text_only(context, arguments),
         "create_space" => spaces::create_space(context, arguments),
         "rename_space" => spaces::rename_space(context, arguments),
         "set_icon" => look::set_icon(context, arguments),
@@ -115,6 +125,21 @@ pub fn call(context: &Context, name: &str, arguments: &Value) -> Result<String, 
         "batch" => batch::batch(context, arguments),
         _ => Err(format!("unknown tool: {name}")),
     }
+}
+
+pub fn call_content(context: &Context, name: &str, arguments: &Value) -> Result<Vec<Value>, String> {
+    if name == "read_attachment" {
+        return read_attachment::read_content(context, arguments);
+    }
+    call(context, name, arguments).map(|text| vec![json!({ "type": "text", "text": text })])
+}
+
+pub fn pdf_worker_requested(args: &[String]) -> bool {
+    attachment_pdf::worker_requested(args)
+}
+
+pub fn pdf_worker_main(args: &[String]) -> std::process::ExitCode {
+    attachment_pdf::worker_main(args)
 }
 
 pub fn snapshot(node: &folio_store::Node) -> String {

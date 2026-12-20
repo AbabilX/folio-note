@@ -14,6 +14,10 @@ use std::time::Duration;
 const MAX_LINE_BYTES: usize = 8 * 1024 * 1024;
 const DATABASE_WAIT: Duration = Duration::from_secs(30);
 
+fn text_item(text: &str) -> Value {
+    json!({ "type": "text", "text": text })
+}
+
 pub struct Server {
     store: Store,
     files_dir: PathBuf,
@@ -78,12 +82,12 @@ impl Server {
             other => other.clone(),
         };
         let context = Context { store: &self.store, files_dir: &self.files_dir };
-        let outcome = catch_unwind(AssertUnwindSafe(|| tools::call(&context, name, &arguments)));
-        let (text, is_error) = match outcome {
-            Ok(Ok(text)) => (text, false),
-            Ok(Err(message)) => (message, true),
-            Err(_) => (format!("{name} failed inside Folio Note; nothing more is known"), true),
+        let outcome = catch_unwind(AssertUnwindSafe(|| tools::call_content(&context, name, &arguments)));
+        let (content, is_error) = match outcome {
+            Ok(Ok(content)) => (content, false),
+            Ok(Err(message)) => (vec![text_item(&message)], true),
+            Err(_) => (vec![text_item(&format!("{name} failed inside Folio Note; nothing more is known"))], true),
         };
-        success(id, json!({ "content": [{ "type": "text", "text": text }], "isError": is_error }))
+        success(id, json!({ "content": content, "isError": is_error }))
     }
 }

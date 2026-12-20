@@ -8,6 +8,7 @@ const card = (change: Partial<ToolCard>): ToolCard => ({ id: "t", title: "Read",
 describe("stepKind", () => {
   test("folio tools map to an icon kind", () => {
     expect(stepKind(card({ folio_tool: "read_page" }))).toBe("read");
+    expect(stepKind(card({ folio_tool: "read_attachment" }))).toBe("read");
     expect(stepKind(card({ folio_tool: "page_outline" }))).toBe("outline");
     expect(stepKind(card({ folio_tool: "grep" }))).toBe("search");
     expect(stepKind(card({ folio_tool: "list_tree" }))).toBe("list");

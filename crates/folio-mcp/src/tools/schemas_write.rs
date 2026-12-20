@@ -83,5 +83,19 @@ pub fn write_tools() -> Vec<Value> {
             &["page_id", "path"],
             false,
         ),
+        tool(
+            "read_attachment",
+            "Read the content of a file attached to a page (shown in read_page as [📎 name](attachment:<id>)) or of a file item. Images come back as images; PDFs and Word (.docx) files as text; text and code files as text. Give page_id and attachment_id (the id after attachment:), or node_id for a file item. Long results end with a line saying how to read the next part.",
+            json!({
+                "page_id": id_field("Page the attachment is on."),
+                "attachment_id": text_field("The id from attachment:<id> in read_page. Must be on that page."),
+                "node_id": id_field("Alternative to page_id + attachment_id: id of a file item from list_tree."),
+                "start_page": { "type": "integer", "description": "PDF only: first page to read (default 1).", "minimum": 1 },
+                "end_page": { "type": "integer", "description": "PDF only: last page to read (default: as many as fit).", "minimum": 1 },
+                "offset": { "type": "integer", "description": "Word and text files: character to start from (default 0), as given by the previous part.", "minimum": 0 }
+            }),
+            &[],
+            true,
+        ),
     ]
 }

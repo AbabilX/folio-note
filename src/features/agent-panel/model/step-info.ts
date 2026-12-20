@@ -14,6 +14,7 @@ type TitleOf = (id: number) => string | undefined;
 const FOLIO_KINDS: Record<string, StepKind> = {
   read_page: "read",
   read_file: "read",
+  read_attachment: "read",
   page_outline: "outline",
   grep: "search",
   search: "search",
