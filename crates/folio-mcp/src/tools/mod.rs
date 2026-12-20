@@ -1,29 +1,41 @@
 mod args;
+mod backlinks;
 mod batch;
 mod doc;
 mod edit;
+mod essentials;
 mod file_guard;
 mod files;
 mod files_text;
 mod grep;
 mod lines;
 mod list;
+mod look;
 mod numbered;
 mod organize;
 mod outline;
 mod revision;
 mod schemas;
 mod schemas_lines;
+mod schemas_look;
+mod schemas_overview;
+mod schemas_table;
 mod schemas_more;
 mod schemas_write;
 mod search;
 mod search_pages;
 mod sections;
+mod spaces;
 mod summary;
 mod table;
+mod table_edit;
+mod table_shape;
 mod target;
+mod task_list;
 mod tasks;
 mod place;
+mod recent;
+mod recent_time;
 mod text_file;
 mod trash;
 mod write;
@@ -45,6 +57,9 @@ pub fn definitions() -> &'static [Value] {
         all.extend(schemas_lines::line_tools());
         all.extend(schemas_write::write_tools());
         all.extend(schemas_more::more_tools());
+        all.extend(schemas_look::look_tools());
+        all.extend(schemas_overview::overview_tools());
+        all.extend(schemas_table::table_tools());
         all
     })
 }
@@ -82,6 +97,21 @@ pub fn call(context: &Context, name: &str, arguments: &Value) -> Result<String, 
         "trash_node" => trash::trash_node(context, arguments),
         "restore_node" => trash::restore_node(context, arguments),
         "attach_file" => files::attach_file(context, arguments),
+        "create_space" => spaces::create_space(context, arguments),
+        "rename_space" => spaces::rename_space(context, arguments),
+        "set_icon" => look::set_icon(context, arguments),
+        "list_icons" => look::list_icons(),
+        "lock_page" => look::lock_page(context, arguments),
+        "pin_node" => essentials::pin_node(context, arguments),
+        "unpin_node" => essentials::unpin_node(context, arguments),
+        "list_essentials" => essentials::list_essentials(context),
+        "list_tasks" => task_list::list_tasks(context, arguments),
+        "backlinks" => backlinks::backlinks(context, arguments),
+        "recent_pages" => recent::recent_pages(context, arguments),
+        "add_table_row" => table_edit::add_table_row(context, arguments),
+        "delete_table_row" => table_edit::delete_table_row(context, arguments),
+        "add_table_column" => table_edit::add_table_column(context, arguments),
+        "delete_table_column" => table_edit::delete_table_column(context, arguments),
         "batch" => batch::batch(context, arguments),
         _ => Err(format!("unknown tool: {name}")),
     }

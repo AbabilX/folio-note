@@ -1,4 +1,6 @@
 mod agent_changes;
+mod agent_icons;
+mod agent_spaces;
 mod agent_writes;
 mod attachments;
 mod copy_tree;
@@ -19,6 +21,7 @@ mod pin_lock;
 mod pin_rules;
 mod pages;
 mod place;
+mod recent;
 mod profile;
 mod match_query;
 mod rules;
@@ -37,6 +40,8 @@ mod tests;
 pub const DATABASE_FILE: &str = "folio.db";
 
 pub use agent_changes::AgentChange;
+pub use agent_icons::{agent_node_icon, emoji_icon};
+pub use agent_spaces::MAX_SPACES;
 pub use attachments::Attachment;
 pub use essentials::MAX_ESSENTIALS;
 pub use file_map::{FileMap, MapEdge, MapNode, extract_page_links};

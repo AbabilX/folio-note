@@ -32,10 +32,12 @@ fn lists_every_tool_with_a_schema() {
     let mut names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
     names.sort();
     let expected = [
-        "append_to_page", "attach_file", "batch", "create_file", "create_folder", "create_page", "delete_lines",
-        "duplicate_node", "edit_lines", "edit_page", "edit_table_cell", "grep", "insert_lines", "list_spaces",
-        "list_trash", "list_tree", "move_node", "page_outline", "read_file", "read_page", "rename_node",
-        "replace_section", "restore_node", "search", "set_task", "trash_node", "update_page", "write_file",
+        "add_table_column", "add_table_row", "append_to_page", "attach_file", "backlinks", "batch", "create_file",
+        "create_folder", "create_page", "create_space", "delete_lines", "delete_table_column", "delete_table_row",
+        "duplicate_node", "edit_lines", "edit_page", "edit_table_cell", "grep", "insert_lines", "list_essentials",
+        "list_icons", "list_spaces", "list_tasks", "list_trash", "list_tree", "lock_page", "move_node", "page_outline",
+        "pin_node", "read_file", "read_page", "recent_pages", "rename_node", "rename_space", "replace_section",
+        "restore_node", "search", "set_icon", "set_task", "trash_node", "unpin_node", "update_page", "write_file",
     ];
     assert_eq!(names, expected);
     for tool in tools {

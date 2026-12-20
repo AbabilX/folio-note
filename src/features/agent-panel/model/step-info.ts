@@ -20,6 +20,12 @@ const FOLIO_KINDS: Record<string, StepKind> = {
   list_spaces: "list",
   list_tree: "list",
   list_trash: "list",
+  list_tasks: "list",
+  backlinks: "list",
+  recent_pages: "list",
+  list_essentials: "list",
+  list_icons: "list",
+  create_space: "create",
   create_page: "create",
   create_folder: "create",
   create_file: "create",
@@ -27,6 +33,7 @@ const FOLIO_KINDS: Record<string, StepKind> = {
   attach_file: "create",
   move_node: "move",
   rename_node: "rename",
+  rename_space: "rename",
   trash_node: "trash",
 };
 

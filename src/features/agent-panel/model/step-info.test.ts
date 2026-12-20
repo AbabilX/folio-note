@@ -18,6 +18,14 @@ describe("stepKind", () => {
     expect(stepKind(card({ folio_tool: "trash_node" }))).toBe("trash");
   });
 
+  test("overview tools read as lists, space tools as create and rename", () => {
+    for (const tool of ["list_tasks", "backlinks", "recent_pages", "list_essentials", "list_icons"]) {
+      expect(stepKind(card({ folio_tool: tool }))).toBe("list");
+    }
+    expect(stepKind(card({ folio_tool: "create_space" }))).toBe("create");
+    expect(stepKind(card({ folio_tool: "rename_space" }))).toBe("rename");
+  });
+
   test("other tools map by the agent's kind", () => {
     expect(stepKind(card({ kind: "execute" }))).toBe("command");
     expect(stepKind(card({ kind: "fetch" }))).toBe("web");

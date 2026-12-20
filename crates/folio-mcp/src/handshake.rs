@@ -11,6 +11,8 @@ then edit_lines / insert_lines / delete_lines with if_revision set to that revis
 Line numbers are not part of the text. Also: edit_page for exact find/replace (one or several edits, all or nothing), replace_section, set_task, edit_table_cell. \
 grep finds exact lines across all pages and text files; search finds titles and pages. Use batch to run up to 50 calls in one request. \
 Write page bodies as markdown (headings, lists, - [ ] to-dos, tables, code blocks). Locked pages refuse every change. \
+Overview: list_tasks (to-dos across a space), recent_pages, backlinks. Tables: edit_table_cell, add_table_row/column, delete_table_row/column. \
+Look: set_icon (emoji or hi:Name:color, see list_icons), pin_node/unpin_node (Essentials, max 12), create_space/rename_space, lock_page (agents can lock, never unlock). \
 trash_node moves an item to Trash; nothing is ever deleted, the user can restore it for 30 days.";
 
 fn icon() -> Value {
@@ -39,5 +41,15 @@ mod tests {
         assert_eq!(icon["mimeType"], "image/png");
         assert_eq!(icon["sizes"][0], "64x64");
         assert!(icon["src"].as_str().unwrap().starts_with("data:image/png;base64,iVBOR"));
+    }
+
+    #[test]
+    fn instructions_name_the_overview_and_look_tools() {
+        let result = initialize_result(&json!({}));
+        let text = result["instructions"].as_str().unwrap();
+        for tool in ["list_tasks", "backlinks", "recent_pages", "set_icon", "pin_node", "create_space", "add_table_row", "lock_page"] {
+            assert!(text.contains(tool), "{tool}");
+        }
+        assert!(text.len() < 3000);
     }
 }
