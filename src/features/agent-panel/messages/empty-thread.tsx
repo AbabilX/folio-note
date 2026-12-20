@@ -4,8 +4,8 @@ import { PeachMascot } from "../../../components/peach-mascot";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { installAllMissingAgents } from "../model/session-actions";
-import { agentName, orderedSetupAgents, setupFor } from "../model/setup";
-import { AgentSetupCard } from "../setup/agent-setup-card";
+import { agentName, installableAgents, orderedSetupAgents, setupFor } from "../model/setup";
+import { AgentCard } from "../setup/agent-card";
 import { SetupProgress } from "../setup/setup-progress";
 import { CopyButton } from "./copy-button";
 
@@ -24,7 +24,8 @@ export function EmptyThread() {
   const active = agents.find((item) => item.id === activeId);
   const setup = active ? setupFor(active, session) : null;
   const installingAny = Object.values(installState).some((entry) => entry.phase === "installing");
-  const noneInstalled = loaded && agents.length > 0 && agents.every((item) => !item.found);
+  const programs = installableAgents(agents);
+  const noneInstalled = loaded && programs.length > 0 && programs.every((item) => !item.found) && agents.every((item) => !item.ready);
   const noneReady = loaded && agents.length > 0 && agents.every((item) => !item.ready);
   const activeNeedsSetup = loaded && active && setup && setup.status !== "ready";
 
@@ -64,11 +65,14 @@ export function EmptyThread() {
           <button type="button" className="ap-setup-link" onClick={() => void loadAgents()}>
             Already installed? Check again
           </button>
+          <button type="button" className="ap-setup-link" onClick={() => setSetupOpen(true)}>
+            Or use an OpenRouter API key
+          </button>
         </div>
         <details className="ap-manual-details ap-manual-hero" open={hasFailed}>
           <summary className="ap-manual-summary">Or install manually</summary>
           <div className="ap-manual-list">
-            {ordered.map((agent) => {
+            {installableAgents(ordered).map((agent) => {
               const primary = agent.install.find((item) => item.recommended) ?? agent.install[0];
               if (!primary) return null;
               return (
@@ -95,7 +99,7 @@ export function EmptyThread() {
         <p className="ap-empty-lead">Set up an agent to start</p>
         <p>Folio Note runs your agents in the background with your own sign-in.</p>
         {ordered.map((item) => (
-          <AgentSetupCard key={item.id} agent={item} session={session} active={item.id === activeId} />
+          <AgentCard key={item.id} agent={item} session={session} active={item.id === activeId} />
         ))}
       </div>
     );
@@ -113,10 +117,10 @@ export function EmptyThread() {
             <p className="ap-setup-sub">Your agents are ready. Sign in once in your browser to connect.</p>
           </>
         )}
-        <AgentSetupCard agent={active} session={session} active issue={setupIssue} />
+        <AgentCard agent={active} session={session} active issue={setupIssue} />
         {noneSignedIn &&
           otherCards.map((item) => (
-            <AgentSetupCard key={item.id} agent={item} session={session} active={false} />
+            <AgentCard key={item.id} agent={item} session={session} active={false} />
           ))}
         {!noneSignedIn && (
           <button type="button" className="ap-setup-link" onClick={() => setSetupOpen(true)}>

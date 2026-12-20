@@ -1,0 +1,18 @@
+[package]
+name = "folio-agent-openrouter"
+version = "0.1.0"
+edition = "2024"
+description = "Folio Note's OpenRouter agent: a small tool-calling loop over OpenRouter's chat API with Folio Note's MCP tools"
+
+[dependencies]
+folio-agent-protocol = { path = "../folio-agent-protocol" }
+folio-agent-acp = { path = "../folio-agent-acp" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+
+[[bin]]
+name = "folio-fake-mcp"
+path = "tests/fake/fake_mcp.rs"
+test = false
+doc = false

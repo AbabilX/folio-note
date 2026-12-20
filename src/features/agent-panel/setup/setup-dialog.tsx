@@ -4,7 +4,7 @@ import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { restartSession } from "../model/session-lifecycle";
 import { orderedSetupAgents, pickAgent } from "../model/setup";
-import { AgentSetupCard } from "./agent-setup-card";
+import { AgentCard } from "./agent-card";
 
 export function SetupDialog() {
   const open = useAgentStore((state) => state.setupOpen);
@@ -34,7 +34,7 @@ export function SetupDialog() {
       width={500}
       footer={
         <div className="ap-setup-dialog-foot">
-          <span className="ap-setup-foot-note">Folio Note runs your installed agents with your own sign-in.</span>
+          <span className="ap-setup-foot-note">Folio Note runs your installed agents with your own sign-in, or OpenRouter with your own key.</span>
           <button type="button" className="cd-button" disabled={refreshing} onClick={() => void refresh()}>
             {refreshing ? "Checking…" : "Check again"}
           </button>
@@ -43,7 +43,7 @@ export function SetupDialog() {
     >
       <div className="ap-setup-list">
         {orderedSetupAgents(agents).map((agent) => (
-          <AgentSetupCard
+          <AgentCard
             key={agent.id}
             agent={agent}
             session={session}

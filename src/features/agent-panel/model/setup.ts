@@ -36,6 +36,10 @@ export function pickAgent(agents: AgentStatus[], saved: string): string {
   return ready[0]?.id ?? (saved || "gemini");
 }
 
+export function installableAgents(agents: AgentStatus[]): AgentStatus[] {
+  return agents.filter((agent) => agent.transport !== "openrouter");
+}
+
 export function orderedSetupAgents(agents: AgentStatus[]): AgentStatus[] {
   return [...agents].sort((a, b) => {
     if (a.id === "gemini" && b.id !== "gemini") return -1;
@@ -44,7 +48,7 @@ export function orderedSetupAgents(agents: AgentStatus[]): AgentStatus[] {
   });
 }
 
-const KNOWN_NAMES: Record<string, string> = { gemini: "Antigravity", claude: "Claude Code" };
+const KNOWN_NAMES: Record<string, string> = { gemini: "Antigravity", claude: "Claude Code", openrouter: "OpenRouter" };
 
 export function agentName(agents: AgentStatus[], id: string): string {
   const found = agents.find((agent) => agent.id === id);

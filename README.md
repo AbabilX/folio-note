@@ -24,6 +24,19 @@ cd src-tauri && cargo test --lib
 
 The right panel runs the agent you already have, with its own sign-in and subscription: Claude Code (through `agent-helpers/claude`, a small helper on the Claude Agent SDK that Bun runs) or Gemini CLI (`gemini --acp`). Both get Folio Note's MCP server. See "Agents" in `CONTRACT.md`.
 
+### OpenRouter (only an API key, nothing to install)
+
+If you do not use Claude Code or Antigravity, you can use OpenRouter with your own key:
+
+1. Make a key at https://openrouter.ai/keys and add credits if the models you want are paid.
+2. In Folio Note open the agent panel's Agents dialog (or Settings → Agents → OpenRouter), paste the key and press **Test key**, then **Save**.
+3. Pick a model from the searchable list (only models that can use tools are shown; a Claude Sonnet is picked by default).
+4. Press **Use OpenRouter**. The panel, the permission modes, the review bar and ⌘J inline edits all work the same as with the other agents.
+
+What leaves your Mac: your messages, the pages you attach and whatever the agent reads with Folio Note's tools go to OpenRouter and the model's provider. Nothing else does. The key is kept in `openrouter.json` in Folio Note's data folder (owner-only, mode 0600). It is never in the notes database, never in backups or exports, never shown back in full (only its last 4 characters), and never passed to another program. Remove it with **Remove** in the same card.
+
+Folio Note talks to OpenRouter itself (`crates/folio-agent-openrouter`: OpenRouter's OpenAI-compatible chat API with tool calling, streaming, Stop, bounded retries) and runs `folio-mcp` for the tools, so no Claude Code or other CLI is needed.
+
 In development Folio Note uses `target/release/folio-mcp` (or `target/debug`) and the helper from the repo, so build them first:
 
 ```bash

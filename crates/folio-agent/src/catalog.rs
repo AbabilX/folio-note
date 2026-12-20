@@ -13,6 +13,8 @@ pub const CURRENT_PLATFORM: Platform = if cfg!(target_os = "windows") { Platform
 pub enum Transport {
     ClaudeSdk,
     Acp,
+    #[serde(rename = "openrouter")]
+    OpenRouter,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -121,7 +123,28 @@ const GEMINI: AgentSpec = AgentSpec {
     env_secrets: &[],
 };
 
-pub const CATALOG: [AgentSpec; 2] = [CLAUDE, GEMINI];
+const OPENROUTER_SETUP: &str = "Paste your OpenRouter API key, then pick a model. Folio Note sends your messages and the notes the agent reads to OpenRouter.";
+
+const OPENROUTER: AgentSpec = AgentSpec {
+    id: "openrouter",
+    name: "OpenRouter",
+    description: "Many models (Claude, GPT, Gemini and more) with your own OpenRouter API key",
+    program: "",
+    transport: Transport::OpenRouter,
+    acp_args: &[],
+    version_args: &[],
+    install: &[],
+    install_unix: &[],
+    install_windows: &[],
+    login_command: "",
+    setup: OPENROUTER_SETUP,
+    setup_unix: OPENROUTER_SETUP,
+    setup_windows: OPENROUTER_SETUP,
+    docs_url: "https://openrouter.ai/docs",
+    env_secrets: &[],
+};
+
+pub const CATALOG: [AgentSpec; 3] = [CLAUDE, GEMINI, OPENROUTER];
 
 pub fn find_spec(id: &str) -> Option<&'static AgentSpec> {
     CATALOG.iter().find(|spec| spec.id == id)

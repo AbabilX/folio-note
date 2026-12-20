@@ -2,6 +2,7 @@ use crate::catalog::{AgentSpec, Transport, find_spec};
 use crate::claude::ClaudeAgent;
 use crate::detect::{child_path_env, find_program};
 use crate::mcp::folio_mcp_server;
+use crate::openrouter::start_openrouter;
 use crate::secrets::secret_env;
 use crate::system_prompt::FOLIO_SYSTEM_PROMPT;
 use folio_agent_acp::{AcpClient, AcpConfig, LaunchSpec};
@@ -21,12 +22,16 @@ pub struct SessionRequest {
 
 pub fn start_session(request: &SessionRequest, sink: EventSink) -> Result<Box<dyn Agent>, String> {
     let spec = find_spec(&request.agent_id).ok_or_else(|| format!("Folio Note does not know the agent {}", request.agent_id))?;
+    if spec.transport == Transport::OpenRouter {
+        return Ok(Box::new(start_openrouter(request, sink)?));
+    }
     let program = find_program(spec.program).ok_or_else(|| format!("{} is not installed. {}", spec.name, spec.setup))?;
     let mut env = vec![("PATH".to_string(), child_path_env())];
     env.extend(secret_env(&request.secrets_dir, spec.env_secrets));
     match spec.transport {
         Transport::ClaudeSdk => Ok(Box::new(ClaudeAgent::start(request, &program, env, sink)?)),
         Transport::Acp => Ok(Box::new(AcpClient::start(acp_config(spec, request, program, env), sink)?)),
+        Transport::OpenRouter => Ok(Box::new(start_openrouter(request, sink)?)),
     }
 }
 

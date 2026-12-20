@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useSettingsStore } from "../../../../stores/settings-store";
 import { AgentLinksCard } from "../../../agent-links";
+import { OpenRouterCard } from "../../../agent-panel/setup/openrouter";
 import { CopyBlock } from "../../rows/copy-block";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
@@ -9,7 +10,6 @@ import { useMcpPath } from "./mcp-path";
 import "./agents.css";
 
 const COMING_MODELS = [
-  { name: "OpenRouter", description: "Many models with one key." },
   { name: "DeepSeek", description: "Your own DeepSeek API key." },
   { name: "Custom endpoint", description: "Any OpenAI-compatible URL and key." },
 ];
@@ -45,7 +45,10 @@ export function AgentsSection() {
         </div>
       </Group>
       <AgentLinksCard />
-      <Group title="AI model (coming soon)" note="Keys will be stored in your system credential manager, never in files.">
+      <Group title="OpenRouter" note="Use OpenRouter as the agent in the panel and for ⌘J edits. Folio Note keeps the key in openrouter.json in its data folder (owner-only), never in the notes database or backups.">
+        <OpenRouterCard />
+      </Group>
+      <Group title="More models (coming soon)">
         {COMING_MODELS.map((model) => (
           <Row key={model.name} label={model.name} description={model.description} disabled>
             <span className="st-value">Soon</span>

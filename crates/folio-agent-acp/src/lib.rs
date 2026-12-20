@@ -22,4 +22,4 @@ mod updates;
 pub use client::AcpClient;
 pub use config::AcpConfig;
 pub use process::{ChildProcess, LaunchSpec};
-pub use rpc::last_line;
+pub use rpc::{Incoming, RpcError, RpcProcess, last_line};

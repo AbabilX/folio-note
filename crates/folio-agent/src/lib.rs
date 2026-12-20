@@ -6,6 +6,7 @@ mod install;
 mod launch;
 mod link;
 mod mcp;
+mod openrouter;
 mod process_util;
 mod secrets;
 mod status;
@@ -20,6 +21,7 @@ pub use install::{InstallPlan, friendly_install_error, install_agent, install_pl
 pub use launch::{SessionRequest, acp_config, start_session};
 pub use link::*;
 pub use mcp::folio_mcp_server;
+pub use openrouter::{data_dir_of, openrouter_key_file};
 pub use process_util::strip_ansi;
 pub use secrets::{clear_secret, is_secret_name, is_secret_set, private_dir, save_secret, secret_env, write_private_file};
 pub use status::{AgentStatus, SecretStatus, list_agents, status_of};

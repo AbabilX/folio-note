@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { agentStatus, sessionInfo } from "./fixtures";
-import { agentName, authMethodView, orderAuthMethods, orderedSetupAgents, pickAgent, secretFieldMeta, setupFor } from "./setup";
+import { agentName, authMethodView, installableAgents, orderAuthMethods, orderedSetupAgents, pickAgent, secretFieldMeta, setupFor } from "./setup";
 
 describe("setupFor", () => {
   test("a missing program shows how to install it", () => {
@@ -75,6 +75,7 @@ describe("agentName", () => {
     expect(agentName(list, "claude")).toBe("Claude Code");
     expect(agentName([], "claude")).toBe("Claude Code");
     expect(agentName([], "gemini")).toBe("Antigravity");
+    expect(agentName([], "openrouter")).toBe("OpenRouter");
     expect(agentName([], "other")).toBe("Other");
     expect(agentName([], "")).toBe("Agent");
   });
@@ -101,5 +102,19 @@ describe("Gemini sign-in helpers", () => {
 
   test("describes secret env fields cleanly", () => {
     expect(secretFieldMeta("API_KEY")).toMatchObject({ sensitive: true, defaultOpenWhenSignIn: false });
+  });
+});
+
+describe("OpenRouter in setup", () => {
+  const openrouter = agentStatus({ id: "openrouter", name: "OpenRouter", transport: "openrouter", ready: false, signed_in: false, install: [], path: "" });
+
+  test("only programs to install count as installable", () => {
+    const list = [agentStatus({ found: false }), openrouter];
+    expect(installableAgents(list).map((agent) => agent.id)).toEqual(["claude"]);
+  });
+
+  test("a saved key makes OpenRouter the pick when no other agent is signed in", () => {
+    const list = [agentStatus({ signed_in: false }), { ...openrouter, ready: true, signed_in: true }];
+    expect(pickAgent(list, "claude")).toBe("openrouter");
   });
 });

@@ -51,6 +51,13 @@ mod tests {
     }
 
     #[test]
+    fn never_takes_the_openrouter_key_file_or_agent_secrets() {
+        for name in ["openrouter.json", "files/openrouter.json", "agent-secrets/env.KEY", "agent-threads/work/x/openrouter-history.json"] {
+            assert_eq!(classify(name), None, "{name}");
+        }
+    }
+
+    #[test]
     fn refuses_zip_slip_and_anything_unexpected() {
         let id = "ab12".repeat(16);
         for name in [

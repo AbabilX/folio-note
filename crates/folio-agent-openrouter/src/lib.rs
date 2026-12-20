@@ -1,0 +1,28 @@
+mod agent;
+mod completion;
+mod errors;
+mod history;
+mod http;
+mod key_file;
+mod mcp;
+mod models;
+mod models_cache;
+mod request;
+mod session;
+mod state;
+mod stream;
+mod tool_run;
+mod tools;
+mod turn;
+
+pub use agent::{OpenRouterAgent, OpenRouterConfig};
+pub use errors::ApiError;
+pub use history::History;
+pub use http::{Api, KeyCheck, OPENROUTER_API};
+pub use key_file::{KeyFile, KeyStatus, OPENROUTER_FILE, SavedSettings, check_key_text, last_four};
+pub use mcp::{McpTools, mcp_launch};
+pub use models::{ModelInfo, default_model, parse_models};
+pub use request::{assistant_message, chat_body, tool_message, user_message};
+pub use session::{AGENT_ID, FALLBACK_MODEL, model_option, session_info};
+pub use stream::{ApiUsage, Completion, StreamPiece, StreamReader, ToolCall};
+pub use tools::{McpTool, function_tools, kind_of};

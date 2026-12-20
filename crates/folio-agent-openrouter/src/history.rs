@@ -1,0 +1,98 @@
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::collections::hash_map::RandomState;
+use std::hash::{BuildHasher, Hasher};
+use std::path::{Path, PathBuf};
+
+const HISTORY_FILE: &str = "openrouter-history.json";
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct History {
+    pub session_id: String,
+    pub messages: Vec<Value>,
+}
+
+fn file_in(work_dir: &Path) -> PathBuf {
+    work_dir.join(HISTORY_FILE)
+}
+
+fn new_session_id() -> String {
+    let mut hasher = RandomState::new().build_hasher();
+    hasher.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|time| time.as_nanos()).unwrap_or(0));
+    format!("or-{:016x}", hasher.finish())
+}
+
+fn without_binary(message: &Value) -> Value {
+    let Some(parts) = message["content"].as_array() else {
+        return message.clone();
+    };
+    let kept: Vec<Value> = parts
+        .iter()
+        .map(|part| match part["type"].as_str() {
+            Some("image_url") => json!({ "type": "text", "text": "[The image is no longer available]" }),
+            Some("file") => json!({ "type": "text", "text": format!("[A file was attached here: {}]", part["file"]["filename"].as_str().unwrap_or("file")) }),
+            _ => part.clone(),
+        })
+        .collect();
+    let mut copy = message.clone();
+    copy["content"] = Value::Array(kept);
+    copy
+}
+
+fn size_of(message: &Value) -> usize {
+    message.to_string().len()
+}
+
+impl History {
+    pub fn load_or_new(work_dir: &Path, resume: Option<&str>) -> Self {
+        let text = std::fs::read_to_string(file_in(work_dir)).unwrap_or_default();
+        let saved: Option<History> = serde_json::from_str(&text).ok();
+        match (saved, resume) {
+            (Some(saved), Some(wanted)) if saved.session_id == wanted => saved,
+            _ => History { session_id: new_session_id(), messages: Vec::new() },
+        }
+    }
+
+    pub fn save(&self, work_dir: &Path) -> Result<(), String> {
+        let stored = History { session_id: self.session_id.clone(), messages: self.messages.iter().map(without_binary).collect() };
+        let text = serde_json::to_string(&stored).map_err(|error| error.to_string())?;
+        let partial = file_in(work_dir).with_extension("json.partial");
+        std::fs::write(&partial, text).map_err(|error| error.to_string())?;
+        std::fs::rename(&partial, file_in(work_dir)).map_err(|error| error.to_string())
+    }
+
+    pub fn close_open_tool_calls(&mut self) {
+        let Some(last_assistant) = self.messages.iter().rposition(|message| message["role"] == "assistant") else { return };
+        let asked: Vec<String> = self.messages[last_assistant]["tool_calls"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|call| call["id"].as_str().map(str::to_string))
+            .collect();
+        for id in asked {
+            let answered = self.messages[last_assistant..].iter().any(|message| message["tool_call_id"] == id.as_str());
+            if !answered {
+                self.messages.push(json!({ "role": "tool", "tool_call_id": id, "content": "The user stopped this before it ran." }));
+            }
+        }
+    }
+
+    pub fn trim_to(&mut self, limit: usize) {
+        self.messages = self.request_messages(limit);
+    }
+
+    pub fn request_messages(&self, limit: usize) -> Vec<Value> {
+        let mut start = 0;
+        let mut total: usize = self.messages.iter().map(size_of).sum();
+        let last_user = self.messages.iter().rposition(|message| message["role"] == "user").unwrap_or(0);
+        while total > limit && start < last_user {
+            total -= size_of(&self.messages[start]);
+            start += 1;
+            while start < last_user && self.messages[start]["role"] != "user" {
+                total -= size_of(&self.messages[start]);
+                start += 1;
+            }
+        }
+        self.messages[start..].to_vec()
+    }
+}
