@@ -44,4 +44,10 @@ describe("cleanSettings", () => {
     expect(bad.openingGlance).toBe(true);
     expect(bad.startupSound).toBe(true);
   });
+
+  test("background run is on by default and only accepts true or false", () => {
+    expect(DEFAULT_SETTINGS.keepRunningInBackground).toBe(true);
+    expect(cleanSettings({ keepRunningInBackground: false }).keepRunningInBackground).toBe(false);
+    expect(cleanSettings({ keepRunningInBackground: "no" }).keepRunningInBackground).toBe(true);
+  });
 });

@@ -14,6 +14,7 @@ describe("filterSections", () => {
   test("matches words inside a section", () => {
     expect(filterSections(SECTIONS, "dark").map((section) => section.id)).toContain("appearance");
     expect(filterSections(SECTIONS, "login").map((section) => section.id)).toContain("general");
+    expect(filterSections(SECTIONS, "tray").map((section) => section.id)).toContain("general");
     expect(filterSections(SECTIONS, "claude").map((section) => section.id)).toContain("agents");
   });
 

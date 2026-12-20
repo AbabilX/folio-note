@@ -12,6 +12,7 @@ export function GeneralSection() {
   const startIn = useSettingsStore((state) => state.startIn);
   const openingGlance = useSettingsStore((state) => state.openingGlance);
   const startupSound = useSettingsStore((state) => state.startupSound);
+  const keepRunning = useSettingsStore((state) => state.keepRunningInBackground);
   const update = useSettingsStore((state) => state.update);
   const replayOpening = useOpeningGlanceStore((state) => state.replay);
   const autostart = useAutostart();
@@ -20,8 +21,14 @@ export function GeneralSection() {
     <>
       <Group title="Startup">
         <SwitchRow
-          label="Open at login"
-          description={autostart.available ? "Start Folio Note when you log in to this computer." : "Only works in the Folio Note app."}
+          label="Keep running in background"
+          description="Closing the window keeps Folio Note in the menu bar or tray. Quit from there to stop it."
+          checked={keepRunning}
+          onChange={(value) => update("keepRunningInBackground", value)}
+        />
+        <SwitchRow
+          label="Open Folio Note at login"
+          description={autostart.available ? "Starts quietly in the menu bar or tray, with no window." : "Only works in the Folio Note app."}
           checked={autostart.enabled}
           disabled={!autostart.available}
           onChange={autostart.change}

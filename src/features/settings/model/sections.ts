@@ -17,7 +17,7 @@ export interface SectionInfo {
 }
 
 export const SECTIONS: SectionInfo[] = [
-  { id: "general", name: "General", words: "open at login startup start in language" },
+  { id: "general", name: "General", words: "open at login startup background tray menu bar keep running close window start in language" },
   { id: "profile", name: "Profile", words: "name picture photo avatar you me" },
   { id: "privacy", name: "Privacy", words: "lock pin password security touch id" },
   { id: "appearance", name: "Appearance", words: "theme dark light black paper nord rose accent color sidebar motion size" },

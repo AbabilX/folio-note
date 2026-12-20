@@ -7,11 +7,14 @@ use tauri::{
 #[cfg(target_os = "macos")]
 const SETTINGS_ITEM_ID: &str = "open-settings";
 #[cfg(target_os = "macos")]
+const QUIT_ITEM_ID: &str = "quit-app";
+#[cfg(target_os = "macos")]
 const OPEN_SETTINGS_EVENT: &str = "folio://open-settings";
 
 #[cfg(target_os = "macos")]
 pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let settings = MenuItem::with_id(app, SETTINGS_ITEM_ID, "Settings…", true, Some("CmdOrCtrl+,"))?;
+    let quit = MenuItem::with_id(app, QUIT_ITEM_ID, "Quit Folio Note", true, Some("CmdOrCtrl+Q"))?;
     let app_menu = Submenu::with_items(
         app,
         "Folio Note",
@@ -27,7 +30,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &PredefinedMenuItem::hide_others(app, None)?,
             &PredefinedMenuItem::show_all(app, None)?,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::quit(app, None)?,
+            &quit,
         ],
     )?;
     let edit_menu = Submenu::with_items(
@@ -59,7 +62,11 @@ pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
 #[cfg(target_os = "macos")]
 pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
-    if event.id().as_ref() == SETTINGS_ITEM_ID {
-        let _ = app.emit_to("main", OPEN_SETTINGS_EVENT, ());
+    match event.id().as_ref() {
+        SETTINGS_ITEM_ID => {
+            let _ = app.emit_to("main", OPEN_SETTINGS_EVENT, ());
+        }
+        QUIT_ITEM_ID => crate::background::quit(app),
+        _ => {}
     }
 }

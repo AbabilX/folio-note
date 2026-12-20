@@ -27,6 +27,7 @@ export type Settings = { [Key in keyof Choices]: Choices[Key][number] } & {
   smartPaste: boolean;
   swipeEnabled: boolean;
   showSpaceDots: boolean;
+  keepRunningInBackground: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -50,6 +51,7 @@ export const DEFAULT_SETTINGS: Settings = {
   smartPaste: true,
   swipeEnabled: true,
   showSpaceDots: true,
+  keepRunningInBackground: true,
 };
 
 export function cleanSettings(raw: unknown): Settings {

@@ -1,6 +1,7 @@
 mod agents;
 mod app_lock;
 mod app_menu;
+mod background;
 mod commands;
 mod old_data;
 mod updates;
@@ -15,7 +16,7 @@ use tauri_plugin_autostart::MacosLauncher;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![background::HIDDEN_ARG])))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
@@ -29,10 +30,14 @@ pub fn run() {
             app.manage(FilesDir(files_dir));
             app.manage(agents::sessions::AgentSessions::default());
             app.manage(app_lock::OwnerCheck::default());
+            background::manage_state(app.handle());
+            background::build_tray(app.handle())?;
+            background::start_hidden_if_asked(app.handle());
             #[cfg(target_os = "macos")]
             app.set_menu(app_menu::build(app.handle())?)?;
             Ok(())
         })
+        .on_window_event(background::on_window_event)
         .on_menu_event(|app, event| {
             #[cfg(target_os = "macos")]
             app_menu::on_menu_event(app, event);
@@ -46,6 +51,7 @@ pub fn run() {
             spaces::delete_space,
             spaces::set_space_theme,
             window_buttons::set_window_buttons_visible,
+            background::set_background_run,
             nodes::list_nodes,
             nodes::create_node,
             nodes::rename_node,
@@ -113,6 +119,7 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while running Folio Note")
         .run(|app, event| {
+            background::on_run_event(app, &event);
             if let tauri::RunEvent::Exit = event {
                 app.state::<agents::sessions::AgentSessions>().close_all();
             }
