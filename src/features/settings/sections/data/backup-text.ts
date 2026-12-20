@@ -17,7 +17,7 @@ function count(number: number, word: string): string {
 }
 
 export function exportDoneText(done: ExportDone): string {
-  const text = `Exported ${count(done.pages, "page")} and ${count(done.files, "file")}`;
+  const text = `Exported ${count(done.pages, "page")} and ${count(done.files + done.attachments, "file")}`;
   return done.skipped > 0 ? `${text}. ${count(done.skipped, "item")} could not be included` : text;
 }
 

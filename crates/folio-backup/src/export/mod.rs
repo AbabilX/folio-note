@@ -1,6 +1,7 @@
 mod attachments;
 mod links;
 mod names;
+mod page_bundle;
 mod page_links;
 mod plan;
 mod tree;
@@ -11,6 +12,7 @@ use folio_store::Store;
 use names::{UsedNames, safe_name};
 use std::path::Path;
 use std::sync::Mutex;
+pub use page_bundle::export_page_bundle;
 use plan::Planner;
 use tree::Walker;
 

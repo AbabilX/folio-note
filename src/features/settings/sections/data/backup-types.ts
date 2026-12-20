@@ -2,6 +2,7 @@ export interface ExportDone {
   path: string;
   pages: number;
   files: number;
+  attachments: number;
   skipped: number;
 }
 

@@ -14,7 +14,7 @@ pub type Result<T> = std::result::Result<T, String>;
 
 pub use create::create_backup;
 pub use restore::{BackupSummary, inspect_backup, restore_backup};
-pub use export::{ExportSummary, export_markdown};
+pub use export::{ExportSummary, export_markdown, export_page_bundle};
 pub use rotate::{backup_file_name, rotate};
 pub use stamp::{local_now_seconds, now_seconds};
 

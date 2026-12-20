@@ -104,6 +104,7 @@ pub fn run() {
             attachments::save_attachment,
             attachments::get_attachment,
             export::export_save,
+            export::export_page_bundle,
             data_backup::export_commands::export_all_markdown,
             data_backup::export_commands::backup_now,
             data_backup::restore_commands::pick_backup_to_restore,

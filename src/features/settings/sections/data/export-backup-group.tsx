@@ -9,7 +9,7 @@ export function ExportBackupGroup() {
 
   return (
     <>
-      <Group title="Export" note="One zip: a folder per space, your pages as Markdown files, and the files they use next to them.">
+      <Group title="Export" note="One zip: a folder per space, your pages as Markdown files, and the pictures and files they use in an attachments folder next to them. Links between pages become relative links.">
         <Row label="Export everything" description="Save all spaces, pages and files as Markdown.">
           <button type="button" className="st-button" disabled={working} onClick={backup.exportAll}>
             {backup.busy === "export" ? "Exporting…" : "Export all as Markdown"}

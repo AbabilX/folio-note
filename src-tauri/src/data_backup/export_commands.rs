@@ -14,6 +14,7 @@ pub struct ExportDone {
     path: String,
     pages: usize,
     files: usize,
+    attachments: usize,
     skipped: usize,
 }
 
@@ -37,7 +38,7 @@ pub async fn export_all_markdown(window: WebviewWindow, db: State<'_, Db>, files
         return Ok(None);
     };
     let summary = export_markdown(&db.0, &files_dir.0, &path)?;
-    Ok(Some(ExportDone { path: path.to_string_lossy().into_owned(), pages: summary.pages, files: summary.files, skipped: summary.skipped }))
+    Ok(Some(ExportDone { path: path.to_string_lossy().into_owned(), pages: summary.pages, files: summary.files, attachments: summary.attachments, skipped: summary.skipped }))
 }
 
 #[tauri::command]

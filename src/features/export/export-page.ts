@@ -1,7 +1,9 @@
 import type { Editor } from "@tiptap/react";
 import { useToastStore } from "../../stores/toast-store";
 import { exportFileName } from "./model/export-file-name";
+import { hasAttachmentLinks } from "./model/has-attachment-links";
 import { markdownWithTitle } from "./model/markdown-with-title";
+import { saveExportBundle } from "./save/save-export-bundle";
 import { saveExportFile } from "./save/save-export-file";
 
 export type ExportFormat = "md" | "docx" | "pdf";
@@ -10,8 +12,15 @@ function toast(message: string) {
   useToastStore.getState().show(message);
 }
 
-function markdownBytes(editor: Editor, title: string) {
-  return new TextEncoder().encode(markdownWithTitle(editor.getMarkdown(), title));
+async function saveMarkdown(editor: Editor, title: string) {
+  const markdown = markdownWithTitle(editor.getMarkdown(), title);
+  if (hasAttachmentLinks(markdown)) {
+    const saved = await saveExportBundle(title, markdown);
+    if (saved) toast("Exported as Markdown with its files in a zip");
+    return;
+  }
+  const saved = await saveExportFile(new TextEncoder().encode(markdown), exportFileName(title, "md"));
+  if (saved) toast("Exported as Markdown");
 }
 
 async function docxBytes(editor: Editor, title: string) {
@@ -23,10 +32,9 @@ async function docxBytes(editor: Editor, title: string) {
   return buildDocx(page, title, await loadDocxImages(page));
 }
 
-async function saveFile(editor: Editor, title: string, format: "md" | "docx") {
-  const bytes = format === "md" ? markdownBytes(editor, title) : await docxBytes(editor, title);
-  const saved = await saveExportFile(bytes, exportFileName(title, format));
-  if (saved) toast(format === "md" ? "Exported as Markdown" : "Exported as Word document");
+async function saveWord(editor: Editor, title: string) {
+  const saved = await saveExportFile(await docxBytes(editor, title), exportFileName(title, "docx"));
+  if (saved) toast("Exported as Word document");
 }
 
 async function printToPdf(editor: Editor, title: string) {
@@ -38,7 +46,8 @@ export async function exportPage(format: ExportFormat, title: string, editor?: E
   if (!editor) return toast("Open the page to export it");
   try {
     if (format === "pdf") await printToPdf(editor, title);
-    else await saveFile(editor, title, format);
+    else if (format === "md") await saveMarkdown(editor, title);
+    else await saveWord(editor, title);
   } catch (error) {
     toast(`Could not export: ${String(error)}`);
   }

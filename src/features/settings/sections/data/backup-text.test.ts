@@ -13,12 +13,16 @@ describe("formatBytes", () => {
 
 describe("exportDoneText", () => {
   test("counts pages and files", () => {
-    expect(exportDoneText({ path: "/a.zip", pages: 3, files: 1, skipped: 0 })).toBe("Exported 3 pages and 1 file");
-    expect(exportDoneText({ path: "/a.zip", pages: 1, files: 0, skipped: 0 })).toBe("Exported 1 page and 0 files");
+    expect(exportDoneText({ path: "/a.zip", pages: 3, files: 1, attachments: 0, skipped: 0 })).toBe("Exported 3 pages and 1 file");
+    expect(exportDoneText({ path: "/a.zip", pages: 1, files: 0, attachments: 0, skipped: 0 })).toBe("Exported 1 page and 0 files");
+  });
+
+  test("counts the pictures and files used inside pages as files too", () => {
+    expect(exportDoneText({ path: "/a.zip", pages: 37, files: 1, attachments: 5, skipped: 0 })).toBe("Exported 37 pages and 6 files");
   });
 
   test("says when something could not be included", () => {
-    expect(exportDoneText({ path: "/a.zip", pages: 2, files: 0, skipped: 2 })).toBe("Exported 2 pages and 0 files. 2 items could not be included");
+    expect(exportDoneText({ path: "/a.zip", pages: 2, files: 0, attachments: 0, skipped: 2 })).toBe("Exported 2 pages and 0 files. 2 items could not be included");
   });
 });
 
