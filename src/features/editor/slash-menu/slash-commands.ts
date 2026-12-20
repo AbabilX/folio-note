@@ -1,4 +1,5 @@
 import type { ChainedCommands, Editor, Range } from "@tiptap/react";
+import { insertDefaultTable } from "../table/insert-table";
 import { tocParagraph } from "../toc-block/toc-marker";
 import { insertBlock, NEW_TOGGLE, newColumns } from "./block-inserts";
 import type { SlashItemId } from "./slash-items";
@@ -16,7 +17,7 @@ const BLOCK_COMMANDS: Record<Exclude<SlashItemId, "image" | "file">, BlockComman
   quote: (chain) => chain.toggleBlockquote(),
   code: (chain) => chain.setCodeBlock(),
   divider: (chain) => chain.setHorizontalRule(),
-  table: (chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+  table: (chain) => insertDefaultTable(chain),
   callout: (chain) => chain.setNode("callout"),
   toc: (chain) => chain.insertContent([tocParagraph(), { type: "paragraph" }]),
   toggle: (chain) => insertBlock(chain, NEW_TOGGLE, 2),

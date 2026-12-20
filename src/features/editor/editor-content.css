@@ -143,19 +143,26 @@
   flex: none;
 }
 
+.page-body .ProseMirror .tableWrapper {
+  margin: 12px 0;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+}
+
 .page-body .ProseMirror table {
   width: 100%;
-  margin: 12px 0;
   border-collapse: collapse;
-  table-layout: fixed;
+  table-layout: auto;
 }
 
 .page-body .ProseMirror th,
 .page-body .ProseMirror td {
   position: relative;
+  min-width: 110px;
   padding: 6px 10px;
   border: 1px solid var(--border);
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
 .page-body .ProseMirror th {
@@ -170,10 +177,6 @@
   inset: 0;
   background: var(--accent-soft);
   pointer-events: none;
-}
-
-.page-body .ProseMirror .tableWrapper {
-  overflow-x: auto;
 }
 
 .page-body .ProseMirror .is-empty::before {

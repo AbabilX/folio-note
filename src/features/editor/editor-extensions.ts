@@ -23,6 +23,7 @@ import { MarkdownPaste } from "./markdown/markdown-paste-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
 import { PageMention } from "./page-mention/mention-extension";
 import { SlashCommand } from "./slash-menu/slash-extension";
+import { TableKeys } from "./table/table-keys";
 import { TableOfContents } from "./toc-block/toc-extension";
 
 function placeholderText({ node }: { node: { type: { name: string }; attrs: Record<string, unknown> } }) {
@@ -38,6 +39,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: { resizable: false } }),
+    TableKeys,
     Placeholder.configure({ placeholder: placeholderText }),
     ColorHighlight,
     TextColorMark,

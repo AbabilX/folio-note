@@ -1,8 +1,8 @@
 import { DragDropVerticalIcon } from "@hugeicons/core-free-icons";
 import type { Editor } from "@tiptap/core";
-import { NodeSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import { iconSvg } from "../link-card/link-card-icon";
+import { blockDragging } from "./block-drag";
 import { blockAt, type HoveredBlock } from "./hovered-block";
 
 export const BLOCK_MENU_EVENT = "folio-block-menu";
@@ -87,15 +87,13 @@ export class HandleView {
 
   private startDrag = (event: DragEvent) => {
     const block = this.hovered;
-    if (!block || !event.dataTransfer) return;
-    const { state } = this.view;
-    this.view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, block.pos)));
-    const slice = this.view.state.selection.content();
+    if (!block || !event.dataTransfer || !this.view.state.doc.nodeAt(block.pos)) return;
+    const dragging = blockDragging(this.view.state.doc, block.pos);
     event.dataTransfer.effectAllowed = "copyMove";
     event.dataTransfer.setData("text/plain", block.node.textContent);
     const element = this.view.nodeDOM(block.pos);
     if (element instanceof HTMLElement) event.dataTransfer.setDragImage(element, 0, 0);
-    this.view.dragging = { slice, move: true } as EditorView["dragging"];
+    this.view.dragging = dragging;
   };
 
   private openMenu = () => {

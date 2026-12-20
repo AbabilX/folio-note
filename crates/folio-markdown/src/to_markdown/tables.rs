@@ -1,6 +1,6 @@
 use super::inline::{Context, render_inline};
 use crate::node;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 pub fn render_table(table: &Value) -> String {
     let rows: Vec<Vec<String>> = node::children(table).iter().map(|row| node::children(row).iter().map(cell_text).collect()).collect();
@@ -16,13 +16,30 @@ pub fn render_table(table: &Value) -> String {
 }
 
 fn cell_text(cell: &Value) -> String {
-    let parts: Vec<String> = node::children(cell)
-        .iter()
-        .map(|block| render_inline(node::children(block), Context::TableCell))
-        .filter(|text| !text.is_empty())
-        .collect();
+    let mut parts = Vec::new();
+    collect_lines(node::children(cell), &mut parts);
     parts.join(" ")
 }
+
+fn collect_lines(blocks: &[Value], parts: &mut Vec<String>) {
+    for block in blocks {
+        let kind = node::kind(block);
+        let line = if kind == "mathBlock" {
+            let math = json!({"type": "mathInline", "attrs": {"latex": node::attr_str(block, "latex").unwrap_or("")}});
+            render_inline(&[math], Context::TableCell)
+        } else if CONTAINERS.contains(&kind) {
+            collect_lines(node::children(block), parts);
+            continue;
+        } else {
+            render_inline(node::children(block), Context::TableCell)
+        };
+        if !line.is_empty() {
+            parts.push(line);
+        }
+    }
+}
+
+const CONTAINERS: [&str; 12] = ["bulletList", "orderedList", "taskList", "listItem", "taskItem", "blockquote", "table", "tableRow", "tableCell", "tableHeader", "details", "column"];
 
 fn table_line(cells: &[String], width: usize) -> String {
     let padded: Vec<&str> = (0..width).map(|column| cells.get(column).map_or("", String::as_str)).collect();

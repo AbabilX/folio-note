@@ -13,6 +13,7 @@ import { PageHeader } from "./page-header";
 import { MentionMenu } from "./page-mention/mention-menu";
 import { PageOutline } from "./page-outline";
 import { PageTitle } from "./page-title/page-title";
+import { TableMenu } from "./table/table-menu";
 import { SlashMenu } from "./slash-menu/slash-menu";
 import { insertFiles } from "./upload/insert-files";
 import { useFilePicker } from "./upload/use-file-picker";
@@ -55,6 +56,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
         <EditorContent editor={editor} className="page-body" />
       </div>
       <TextBubbleMenu editor={editor} pageId={pageId} />
+      <TableMenu editor={editor} />
       <SlashMenu editor={editor} />
       <BlockMenu editor={editor} />
       <MentionMenu editor={editor} />
