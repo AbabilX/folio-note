@@ -50,7 +50,7 @@ fn refuses_versions_that_are_not_x_y_z_with_optional_pre_release() {
 
 #[test]
 fn rebuilds_every_url_from_the_file_name() {
-    let ours = "https://assetsbox.ababilx.com/folio-note/v0.2.0/a.app.zip";
+    let ours = "https://folio.ababilx.com/folio-note/v0.2.0/a.app.zip";
     assert_eq!(release_file_url("0.2.0", "a.app.zip", &[".zip"]).as_deref(), Some(ours));
     assert_eq!(release_file_url("0.2.0", "https://evil.example/x/a.app.zip", &[".zip"]).as_deref(), Some(ours));
     assert!(release_file_url("0.2.0", "a.app.tar.gz", &[".zip", ".tar.gz"]).is_some());
@@ -59,7 +59,7 @@ fn rebuilds_every_url_from_the_file_name() {
 #[test]
 fn a_pre_release_folder_is_named_with_its_suffix() {
     let url = release_file_url("0.0.1-beta", "a.dmg", &[".dmg"]);
-    assert_eq!(url.as_deref(), Some("https://assetsbox.ababilx.com/folio-note/v0.0.1-beta/a.dmg"));
+    assert_eq!(url.as_deref(), Some("https://folio.ababilx.com/folio-note/v0.0.1-beta/a.dmg"));
     assert!(release_file_url("0.0.1-be/ta", "a.dmg", &[".dmg"]).is_none());
     assert!(release_file_url("0.0.1-", "a.dmg", &[".dmg"]).is_none());
 }

@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use super::version::Version;
 use std::collections::HashMap;
 
-pub const RELEASE_URL: &str = "https://assetsbox.ababilx.com/folio-note";
+pub const RELEASE_URL: &str = "https://folio.ababilx.com/folio-note";
 
 #[derive(Deserialize)]
 pub struct Manifest {

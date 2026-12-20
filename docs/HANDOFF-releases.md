@@ -14,8 +14,8 @@ differences decided by the owner:
 - **Nothing is signed.** No Tauri updater key, no Apple certificate, no
   notarizing. Every download is checked against a SHA-256 in `latest.json`.
 - **Install by one line**, no installer website:
-  - macOS: `curl -fsSL https://assetsbox.ababilx.com/folio-note/install.sh | bash`
-  - Windows: `irm https://assetsbox.ababilx.com/folio-note/install.ps1 | iex`
+  - macOS: `curl -fsSL https://folio.ababilx.com/install.sh | bash`
+  - Windows: `irm https://folio.ababilx.com/install.ps1 | iex`
 - **Same R2 bucket** as AbabilX Talk, own folder `folio-note/`.
 - **In-app update**: Settings → "Check for updates" + "Check automatically"
   (default on). This GET of `latest.json` is the app's only network call

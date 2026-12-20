@@ -10,8 +10,8 @@ Same R2 bucket as AbabilX Talk, under its own folder:
 folio-note/
   latest.json                 what the app and the install scripts read
   release.json                same content as latest.json
-  install.sh                  macOS: curl -fsSL https://assetsbox.ababilx.com/folio-note/install.sh | bash
-  install.ps1                 Windows: irm https://assetsbox.ababilx.com/folio-note/install.ps1 | iex
+  install.sh                  macOS: curl -fsSL https://folio.ababilx.com/install.sh | bash
+  install.ps1                 Windows: irm https://folio.ababilx.com/install.ps1 | iex
   v0.2.0/
     Folio-Note-0.2.0-darwin-aarch64.app.zip
     Folio-Note-0.2.0-darwin-aarch64.dmg
@@ -44,7 +44,9 @@ folio-note/
 }
 ```
 
-`size` is the size of the `.dmg` or setup `.exe`. The app and the install scripts keep only the file name of each `url_*` and rebuild the address as `https://assetsbox.ababilx.com/folio-note/v<version>/<name>`, so a manifest can never send them to another server.
+`size` is the size of the `.dmg` or setup `.exe`. The app and the install scripts keep only the file name of each `url_*` and rebuild the address as `https://folio.ababilx.com/folio-note/v<version>/<name>`, so a manifest can never send them to another server.
+
+Files are uploaded to R2 and served at `https://assetsbox.ababilx.com/folio-note/`. Apps from 0.0.6-beta on, the install scripts and the website reach them through the website's proxy at `https://folio.ababilx.com` (Next.js rewrites in the folio-note-site repo: `/install.sh`, `/install.ps1` and `/folio-note/*`). Apps up to 0.0.5-beta still read `https://assetsbox.ababilx.com/folio-note/latest.json` directly, so keep that path live.
 
 ## Pre-release versions
 

@@ -1,9 +1,9 @@
-const RELEASE_URL = "https://assetsbox.ababilx.com/folio-note";
+const SITE_URL = "https://folio.ababilx.com";
 const OFFLINE_ERROR = "could not reach the update server";
 
 export function installCommandFor(platform: string | null): string | null {
-  if (platform?.startsWith("darwin")) return `curl -fsSL ${RELEASE_URL}/install.sh | bash`;
-  if (platform?.startsWith("windows")) return `irm ${RELEASE_URL}/install.ps1 | iex`;
+  if (platform?.startsWith("darwin")) return `curl -fsSL ${SITE_URL}/install.sh | bash`;
+  if (platform?.startsWith("windows")) return `irm ${SITE_URL}/install.ps1 | iex`;
   return null;
 }
 

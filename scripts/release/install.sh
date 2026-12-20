@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE_URL="${FOLIO_NOTE_BASE_URL:-https://assetsbox.ababilx.com}"
+BASE_URL="${FOLIO_NOTE_BASE_URL:-https://folio.ababilx.com}"
 RELEASE_URL="$BASE_URL/folio-note"
 APP_NAME_PATTERN="^Folio Note(-[A-Za-z0-9.]+)?\.app$"
 VERSION_PATTERN="^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$"

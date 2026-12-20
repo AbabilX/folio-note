@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$BaseUrl = if ($env:FOLIO_NOTE_BASE_URL) { $env:FOLIO_NOTE_BASE_URL } else { "https://assetsbox.ababilx.com" }
+$BaseUrl = if ($env:FOLIO_NOTE_BASE_URL) { $env:FOLIO_NOTE_BASE_URL } else { "https://folio.ababilx.com" }
 $ReleaseUrl = "$BaseUrl/folio-note"
 $WorkDir = Join-Path $env:TEMP ("folio-note-install-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $WorkDir | Out-Null

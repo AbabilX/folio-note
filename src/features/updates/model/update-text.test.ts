@@ -3,9 +3,9 @@ import { installCommandFor, manualCheckError, progressLabel } from "./update-tex
 
 describe("update text", () => {
   test("mac gets the curl command, windows the PowerShell one", () => {
-    expect(installCommandFor("darwin-aarch64")).toBe("curl -fsSL https://assetsbox.ababilx.com/folio-note/install.sh | bash");
+    expect(installCommandFor("darwin-aarch64")).toBe("curl -fsSL https://folio.ababilx.com/install.sh | bash");
     expect(installCommandFor("darwin-x86_64")).toContain("install.sh");
-    expect(installCommandFor("windows-x86_64")).toBe("irm https://assetsbox.ababilx.com/folio-note/install.ps1 | iex");
+    expect(installCommandFor("windows-x86_64")).toBe("irm https://folio.ababilx.com/install.ps1 | iex");
     expect(installCommandFor(null)).toBeNull();
   });
 
