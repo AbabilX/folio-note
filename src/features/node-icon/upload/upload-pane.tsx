@@ -3,6 +3,7 @@ import { ImageUpload01Icon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 import { pickImageFile } from "./pick-image-file";
 import { uploadIconImage } from "./upload-icon-image";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface UploadPaneProps {
   onPick: (value: string) => void;
@@ -33,7 +34,7 @@ export function UploadPane({ onPick }: UploadPaneProps) {
   return (
     <div className="ip-upload">
       <button className="cd-button ip-upload-button" onClick={chooseFile} disabled={busy}>
-        <HugeiconsIcon icon={ImageUpload01Icon} size={16} strokeWidth={1.6} />
+        {busy ? <LiquidFill size="xs" label="Saving picture" /> : <HugeiconsIcon icon={ImageUpload01Icon} size={16} strokeWidth={1.6} />}
         {busy ? "Saving…" : "Choose a picture…"}
       </button>
       <span className="ip-upload-hint">PNG, JPEG, WebP or GIF, up to 2 MB</span>

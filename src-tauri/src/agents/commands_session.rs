@@ -2,7 +2,7 @@ use super::paths::{data_dir, secrets_dir, threads_dir};
 use super::sessions::{AgentSessions, SessionEntry, channel_sink, replace_channel};
 use super::threads::{self, is_thread_id};
 use folio_agent::{SessionRequest, private_dir, start_session as launch};
-use folio_agent_protocol::{AccessMode, AgentEvent, Attachment, SessionInfo, SharedAccess};
+use folio_agent_protocol::{AccessMode, AgentEvent, Attachment, Rewind, SessionInfo, SharedAccess};
 use std::sync::{Arc, Mutex};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, State};
@@ -14,6 +14,15 @@ fn resume_id(app: &AppHandle, thread_id: &str, agent: &str) -> Option<String> {
     (thread.agent == agent && !thread.session_id.trim().is_empty()).then_some(thread.session_id)
 }
 
+fn start_point(app: &AppHandle, thread_id: &str, agent: &str, rewind: Option<Rewind>) -> Result<(Option<String>, Option<String>), String> {
+    let Some(point) = rewind else { return Ok((resume_id(app, thread_id, agent), None)) };
+    point.check()?;
+    Ok(match point {
+        Rewind::Fresh => (None, None),
+        Rewind::To { session_id, checkpoint } => (Some(session_id), Some(checkpoint)),
+    })
+}
+
 #[tauri::command(async)]
 pub fn start_session(
     app: AppHandle,
@@ -21,6 +30,7 @@ pub fn start_session(
     agent: String,
     thread_id: String,
     access_mode: AccessMode,
+    rewind: Option<Rewind>,
     events: Channel<AgentEvent>,
 ) -> Result<SessionInfo, String> {
     if !is_thread_id(&thread_id) {
@@ -28,8 +38,10 @@ pub fn start_session(
     }
     sessions.close(&thread_id);
     let threads_dir = threads_dir(&app)?;
+    let (resume, rewind_at) = start_point(&app, &thread_id, &agent, rewind)?;
     let request = SessionRequest {
-        resume: resume_id(&app, &thread_id, &agent),
+        resume,
+        rewind_at,
         agent_id: agent,
         data_dir: data_dir(&app)?,
         work_dir: private_dir(&threads_dir.join("work").join(&thread_id))?,

@@ -27,6 +27,12 @@ export interface UserMessage {
   text: string;
   context: ContextItem[];
   attachments?: AttachmentSummary[];
+  rewind_notice?: boolean;
+}
+
+export interface Checkpoint {
+  session_id: string;
+  id: string;
 }
 
 export interface AgentReply {
@@ -37,6 +43,7 @@ export interface AgentReply {
   end?: TurnEnd;
   endedAt?: number;
   usage?: Usage;
+  checkpoint?: Checkpoint;
 }
 
 export type ThreadMessage = UserMessage | AgentReply;

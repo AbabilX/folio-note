@@ -47,4 +47,24 @@ describe("insertFiles", () => {
     expect(names(editor)).toEqual(["ok"]);
     expect(useToastStore.getState().message).toContain("huge");
   });
+
+  test("the upload toast shows real progress as each file is saved", async () => {
+    const seen: (number | undefined)[] = [];
+    const watching = async (picked: File): Promise<Attachment> => {
+      seen.push(useToastStore.getState().progress);
+      return saver()(picked);
+    };
+    await insertFiles(liveEditor(), [file("a"), file("b")], undefined, watching);
+    expect(seen).toEqual([0, 0.5]);
+  });
+
+  test("one file has no known progress, so the toast stays indeterminate", async () => {
+    const seen: (number | undefined)[] = [];
+    const watching = async (picked: File): Promise<Attachment> => {
+      seen.push(useToastStore.getState().progress);
+      return saver()(picked);
+    };
+    await insertFiles(liveEditor(), [file("a")], undefined, watching);
+    expect(seen).toEqual([undefined]);
+  });
 });

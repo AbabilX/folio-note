@@ -6,6 +6,7 @@ import type { PermissionRequest } from "../model/agent-types";
 import { encodeQuestionAnswers, summarizeQuestionAnswer, type QuestionItem, type QuestionSelection } from "../model/question";
 import { answerToolPermission } from "../model/send-message";
 import "./cards.css";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface QuestionCardProps {
   replyId: string;
@@ -186,6 +187,7 @@ export function QuestionCard({ replyId, request, questions, answer }: QuestionCa
 
       <div className="ap-perm-actions">
         <button type="submit" className="ap-perm-btn ap-perm-btn-allow" disabled={busy || !allAnswered}>
+          {busy && <LiquidFill size="xs" label="Sending answer" />}
           {busy ? "Sending…" : "Continue"}
         </button>
         <button type="button" className="ap-perm-btn ap-perm-btn-deny" disabled={busy} onClick={() => void onSkip()}>

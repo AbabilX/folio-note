@@ -48,3 +48,15 @@ describe("normalizeMessages", () => {
     expect(normalizeMessages(null)).toEqual([]);
   });
 });
+
+describe("normalizeMessages keeps rewind data", () => {
+  test("a saved reply keeps its checkpoint and a user message keeps its notice", () => {
+    const saved = [
+      { role: "user", id: "u", text: "Hi", context: [], rewind_notice: true },
+      { role: "agent", id: "a", running: false, parts: [], checkpoint: { session_id: "s", id: "c" } },
+    ];
+    const [first, second] = normalizeMessages(saved);
+    expect(first.role === "user" && first.rewind_notice).toBe(true);
+    expect(second.role === "agent" && second.checkpoint).toEqual({ session_id: "s", id: "c" });
+  });
+});

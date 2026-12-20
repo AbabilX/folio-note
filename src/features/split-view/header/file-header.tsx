@@ -7,6 +7,7 @@ import { useViewerStore } from "../../../stores/viewer-store";
 import { KindIcon } from "../../viewers";
 import { formatSize } from "../../viewers/file-info/file-info";
 import { useHeaderPlacement } from "./use-header-placement";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface FileHeaderProps {
   tabKey: string;
@@ -21,6 +22,7 @@ export function FileHeader({ tabKey, attachment }: FileHeaderProps) {
     <>
       <div className="sv-file-title">
         {attachment && <KindIcon kind={attachment.kind} size={16} />}
+        {!attachment && <LiquidFill size="xs" label="Opening file" />}
         <span className="sv-file-name">{attachment?.name ?? "Opening file…"}</span>
         {attachment && <span className="sv-file-size">{formatSize(attachment.size)}</span>}
       </div>

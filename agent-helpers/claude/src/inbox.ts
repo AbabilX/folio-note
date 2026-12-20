@@ -13,14 +13,16 @@ export class Inbox {
     }
   }
 
-  push(content: ContentBlockParam[]): void {
+  push(content: ContentBlockParam[]): string {
+    const uuid = randomUUID();
     this.queue.push({
       type: "user",
-      uuid: randomUUID(),
+      uuid,
       message: { role: "user", content },
       parent_tool_use_id: null,
     } as SDKUserMessage);
     this.wake?.();
     this.wake = null;
+    return uuid;
   }
 }

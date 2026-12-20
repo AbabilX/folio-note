@@ -4,6 +4,7 @@ import { AvatarChooser, MAX_NAME_LENGTH, nameProblem, useAvatarPicker, useProfil
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
 import "./profile-section.css";
+import { LiquidFill } from "../../../../components/liquid-fill";
 
 export function ProfileSection() {
   const profile = useProfileStore((state) => state.profile);
@@ -46,6 +47,7 @@ export function ProfileSection() {
       </Row>
       <Row label="Save changes">
         <button type="button" className="st-button" disabled={!changed || Boolean(problem) || saving || picker.busy} onClick={() => void save()}>
+          {saving && <LiquidFill size="xs" label="Saving profile" />}
           Save
         </button>
       </Row>

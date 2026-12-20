@@ -73,7 +73,7 @@ describe("buildRows", () => {
 
   test("while the session starts the models are a note", () => {
     const rows = rowsFor("", { session: null });
-    expect(rows[0]).toMatchObject({ kind: "note", text: "Starting Claude Code…" });
+    expect(rows[0]).toMatchObject({ kind: "note", text: "Starting Claude Code…", working: true });
   });
 
   test("uninstalled, stopped, or signed-out current agent shows an accurate note", () => {
@@ -83,7 +83,7 @@ describe("buildRows", () => {
       session: null,
       query: "",
     });
-    expect(missing[0]).toMatchObject({ kind: "note", text: "Not installed" });
+    expect(missing[0]).toMatchObject({ kind: "note", text: "Not installed", working: false });
 
     const stopped = rowsFor("", { session: null, exited: "Process exited" });
     expect(stopped[0]).toMatchObject({ kind: "note", text: "Stopped" });

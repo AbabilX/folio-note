@@ -139,6 +139,10 @@
   color: var(--accent);
 }
 
+.ap-exited-btn .lf {
+  margin: 0;
+}
+
 .ap-exited-btn:hover:not(:disabled) {
   text-decoration: underline;
 }

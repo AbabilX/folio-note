@@ -20,7 +20,7 @@ export function SheetViewer({ attachment }: { attachment: Attachment }) {
 
   const failure = file.error ?? error;
   if (failure) return <ViewerStatus text={`This spreadsheet could not be opened. ${failure}`} isError />;
-  if (!workbook || !grid || !activeName) return <ViewerStatus text="Opening spreadsheet…" />;
+  if (!workbook || !grid || !activeName) return <ViewerStatus text="Opening spreadsheet…" loading />;
 
   const cut = grid.totalRows > grid.rows.length;
 

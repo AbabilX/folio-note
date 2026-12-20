@@ -8,6 +8,7 @@ import { PinBoxes } from "../pin-boxes/pin-boxes";
 import { ForgotPin } from "./forgot-pin";
 import { useCountdown } from "./use-countdown";
 import "./lock-screen.css";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 export function LockScreen() {
   const unlock = useLockStore((state) => state.unlock);
@@ -53,7 +54,10 @@ export function LockScreen() {
           <>
             <p className="lock-hint">Type your PIN to open your notes.</p>
             <PinBoxes label="PIN" value={pin} onChange={setPin} onComplete={(typed) => void check(typed)} disabled={busy || waiting} shakeCount={shakeCount} />
-            <p className="lock-message" role="alert">{busy ? "Checking…" : waiting ? waitText(millisLeft) : message}</p>
+            <p className="lock-message" role="alert">
+              {busy && <LiquidFill size="xs" label="Checking PIN" />}
+              {busy ? "Checking…" : waiting ? waitText(millisLeft) : message}
+            </p>
             <button type="button" className="lock-link" onClick={() => setForgot(true)}>
               Forgot PIN?
             </button>

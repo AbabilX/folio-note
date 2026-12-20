@@ -5,7 +5,7 @@ import { hasSideOptions } from "./side-rows";
 
 export type PickerRow =
   | { kind: "header"; key: string; name: string }
-  | { kind: "note"; key: string; text: string }
+  | { kind: "note"; key: string; text: string; working: boolean }
   | {
       kind: "value";
       key: string;
@@ -38,18 +38,22 @@ function effortVariant(session: SessionInfo): string {
   return effort && effort.current !== "default" ? currentName(effort) : "";
 }
 
+function startingNote(agent: AgentStatus): string {
+  return `Starting ${agent.name}…`;
+}
+
 function currentNote(agent: AgentStatus, session: SessionInfo | null, exited: string | null | undefined): string | null {
   if (!agent.found) return "Not installed";
   if (!agent.ready) return agent.problem ?? "Needs setup";
   if (session?.agent === agent.id && session.needs_sign_in) return "Sign in required";
   if (exited) return "Stopped";
-  if (!session || session.agent !== agent.id) return `Starting ${agent.name}…`;
+  if (!session || session.agent !== agent.id) return startingNote(agent);
   return null;
 }
 
 function modelRows(agent: AgentStatus, input: BuildInput, query: string): PickerRow[] {
   const note = currentNote(agent, input.session, input.exited);
-  if (note) return query ? [] : [{ kind: "note", key: "status", text: note }];
+  if (note) return query ? [] : [{ kind: "note", key: "status", text: note, working: note === startingNote(agent) }];
   const session = input.session!;
   const model = firstOption(session, "model");
   const effort = effortVariant(session);

@@ -1,11 +1,16 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { File01Icon, Folder01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+import { useState } from "react";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useViewerStore } from "../../../stores/viewer-store";
 import { contextChipLabel, contextKey } from "../model/selection-context";
 import type { ContextItem, UserMessage as UserMessageData } from "../model/types";
+import { RewindNotice } from "./rewind-notice";
 import { UserAttachments } from "./user-attachments";
+import { UserMessageActions } from "./user-message-actions";
+import { UserMessageEditor } from "./user-message-editor";
 import "../attachments/attachments.css";
+import "./user-edit.css";
 
 function itemIcon(kind?: string) {
   if (kind === "folder") return Folder01Icon;
@@ -29,6 +34,8 @@ function openContextItem(item: ContextItem) {
 }
 
 export function UserMessage({ message }: { message: UserMessageData }) {
+  const [editing, setEditing] = useState(false);
+  if (editing) return <UserMessageEditor message={message} onClose={() => setEditing(false)} />;
   return (
     <div className="ap-user">
       <div className="ap-user-card">
@@ -54,6 +61,8 @@ export function UserMessage({ message }: { message: UserMessageData }) {
         {message.attachments && message.attachments.length > 0 && <UserAttachments items={message.attachments} />}
         {message.text && <div className="ap-user-text">{message.text}</div>}
       </div>
+      {message.rewind_notice && <RewindNotice withReview={false} />}
+      <UserMessageActions message={message} onEdit={() => setEditing(true)} />
     </div>
   );
 }

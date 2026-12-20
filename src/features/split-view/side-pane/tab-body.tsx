@@ -1,13 +1,14 @@
 import type { Attachment } from "../../../lib/types";
 import { PageEditor } from "../../editor";
 import { ViewerBody } from "../../viewers";
+import { ViewerStatus } from "../../viewers/file-info/viewer-status";
 import { FileHeader } from "../header/file-header";
 import { tabKey, type PaneTab } from "../model/pane-tabs";
 import { useTabAttachment } from "./use-tab-attachment";
 
 function FileContent({ attachment, error }: { attachment: Attachment | null; error: string | null }) {
   if (error) return <div className="vw-status vw-status-error">This file could not be opened. {error}</div>;
-  if (!attachment) return <div className="vw-status">Opening file…</div>;
+  if (!attachment) return <ViewerStatus text="Opening file…" loading />;
   return <ViewerBody attachment={attachment} />;
 }
 

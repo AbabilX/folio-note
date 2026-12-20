@@ -25,6 +25,7 @@ fn start(agent_id: &str, mode: AccessMode) -> Result<Run, String> {
         mcp_path: super::mcp_path::resolve()?,
         secrets_dir: root.join("secrets"),
         resume: None,
+        rewind_at: None,
         access: SharedAccess::new(mode),
     };
     let (sender, events) = mpsc::channel();

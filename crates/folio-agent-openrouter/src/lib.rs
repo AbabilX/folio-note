@@ -8,6 +8,7 @@ mod mcp;
 mod models;
 mod models_cache;
 mod request;
+mod rewind;
 mod session;
 mod state;
 mod stream;

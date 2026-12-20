@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon, InformationCircleIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { ModelBrandIcon } from "./model-brand-icon";
 import type { PickerRow } from "./picker-rows";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 type ValueRow = Extract<PickerRow, { kind: "value" }>;
 type AgentRow = Extract<PickerRow, { kind: "agent" }>;
@@ -36,7 +37,14 @@ export function PickerList({ rows, active, submenuRowIndex, listRef, rowRefs, ho
             </div>
           );
         }
-        if (row.kind === "note") return <div key={row.key} className="mp-note">{row.text}</div>;
+        if (row.kind === "note") {
+          return (
+            <div key={row.key} className="mp-note">
+              {row.working && <LiquidFill size="xs" label={row.text} />}
+              {row.text}
+            </div>
+          );
+        }
         if (row.kind === "agent") {
           return (
             <button

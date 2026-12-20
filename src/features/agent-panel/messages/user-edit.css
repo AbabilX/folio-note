@@ -1,0 +1,92 @@
+.ap-user-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.ap-user:hover .ap-user-actions,
+.ap-user:focus-within .ap-user-actions {
+  opacity: 1;
+}
+
+.ap-edit-card {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.ap-edit-input {
+  width: 100%;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  line-height: 1.5;
+  font: inherit;
+}
+
+.ap-edit-chip-remove {
+  display: grid;
+  place-items: center;
+  margin-left: 2px;
+  color: var(--text-3);
+}
+
+.ap-edit-chip-remove:hover {
+  color: var(--text);
+}
+
+.ap-edit-hint,
+.ap-rewind-notice {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.ap-rewind-notice {
+  margin-top: 4px;
+}
+
+.ap-rewind-link {
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.ap-edit-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ap-edit-btn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ap-edit-btn:hover:not(:disabled) {
+  background: var(--border);
+  color: var(--text);
+}
+
+.ap-edit-btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.ap-edit-btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+  filter: brightness(1.08);
+}
+
+.ap-edit-btn:disabled {
+  opacity: 0.45;
+}

@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Key01Icon } from "@hugeicons/core-free-icons";
 import { clearAgentSecret, saveAgentSecret } from "../model/session-actions";
 import { secretFieldMeta } from "../model/setup";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface ApiKeyFormProps {
   agentId: string;
@@ -91,6 +92,7 @@ export function ApiKeyForm({ agentId, secretName, isSet, startOpen = false, open
           disabled={busy}
         />
         <button type="submit" className="ap-setup-btn ap-setup-btn-primary" disabled={busy || !value.trim()}>
+          {busy && <LiquidFill size="xs" label="Saving key" />}
           {busy ? "Saving…" : "Save"}
         </button>
         <button type="button" className="ap-setup-btn" disabled={busy} onClick={() => { setValue(""); setOpen(false); }}>

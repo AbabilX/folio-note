@@ -1,3 +1,4 @@
+import { fractionOf } from "../../../../components/liquid-fill";
 import type { ImportProgress, ImportSummary } from "./import-types";
 
 function count(number: number, word: string): string {
@@ -14,4 +15,8 @@ export function importDoneText(summary: ImportSummary): string {
 
 export function importProgressText(progress: ImportProgress | null): string {
   return progress ? `Importing… ${progress.done} of ${progress.total}` : "Importing…";
+}
+
+export function importProgressFraction(progress: ImportProgress | null): number | undefined {
+  return progress ? fractionOf(progress.done, progress.total) : undefined;
 }

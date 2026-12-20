@@ -232,6 +232,10 @@
   gap: 6px;
 }
 
+.sb-space-title .lf {
+  margin: 0;
+}
+
 .sb-space-icon {
   font-size: 13px;
   line-height: 1;

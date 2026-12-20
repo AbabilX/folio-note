@@ -57,6 +57,7 @@ impl ClaudeAgent {
             cwd: request.work_dir.clone(),
             claude_path: claude.to_path_buf(),
             resume: request.resume.clone(),
+            fork_at: request.rewind_at.clone(),
             mcp_servers: vec![folio_mcp_server(&request.mcp_path, &request.data_dir)],
             system_prompt: FOLIO_SYSTEM_PROMPT.into(),
             access_mode: request.access.mode(),

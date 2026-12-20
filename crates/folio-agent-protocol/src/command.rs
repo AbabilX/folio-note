@@ -16,6 +16,8 @@ pub struct HelperStart {
     pub claude_path: PathBuf,
     #[serde(default)]
     pub resume: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fork_at: Option<String>,
     pub mcp_servers: Vec<McpServer>,
     pub system_prompt: String,
     #[serde(default)]

@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { File01Icon, Note01Icon } from "@hugeicons/core-free-icons";
-import { PeachMascot } from "../../../components/peach-mascot";
+import { LiquidFill } from "../../../components/liquid-fill";
 import { useTreeStore } from "../../../stores/tree-store";
 import type { ToolCard } from "../model/agent-types";
 import type { EditCardModel } from "../model/edit-card";
@@ -19,7 +19,7 @@ export function EditDiffCard({ tool, card }: EditDiffCardProps) {
     <div className={`ap-diff${running ? " ap-diff-busy" : ""}`}>
       <div className="ap-diff-head">
         {running ? (
-          <PeachMascot mood="writing" size={18} />
+          <LiquidFill size="sm" label="Editing" />
         ) : (
           <HugeiconsIcon className="ap-diff-icon" icon={card.kind === "file" ? File01Icon : Note01Icon} size={13} strokeWidth={1.8} />
         )}

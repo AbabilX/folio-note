@@ -6,6 +6,7 @@ import { useAvatarPicker } from "../avatar/use-avatar-picker";
 import { MAX_NAME_LENGTH, nameProblem } from "../model/profile-name";
 import { useProfileStore } from "../profile-store";
 import "./onboarding.css";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 export function Onboarding() {
   const loaded = useProfileStore((state) => state.loaded);
@@ -59,6 +60,7 @@ function WelcomeForm({ onAskAgents }: { onAskAgents: (ask: boolean) => void }) {
         />
         {name.trim() && problem && <p className="onboarding-problem">{problem}</p>}
         <button type="submit" className="onboarding-continue" disabled={Boolean(problem) || saving || picker.busy}>
+          {saving && <LiquidFill size="xs" label="Saving profile" />}
           Continue
         </button>
       </form>

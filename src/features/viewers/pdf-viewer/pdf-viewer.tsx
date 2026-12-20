@@ -62,7 +62,7 @@ export function PdfViewer({ attachment, zoomKeys = false }: { attachment: Attach
         />
       )}
       <div className="vw-pdf-scroll" ref={scrollerRef} onScroll={trackPage}>
-        {!ready && <ViewerStatus text="Opening PDF…" />}
+        {!ready && <ViewerStatus text="Opening PDF…" loading />}
         {ready &&
           pageNumbers.map((number) => (
             <PdfPage key={number} pdf={pdf} pageNumber={number} scale={scale} baseSize={pageSize} />

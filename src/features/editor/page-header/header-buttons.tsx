@@ -7,6 +7,7 @@ import { exactTime, lastEditedLabel } from "../../page-menu/model/relative-time"
 import type { SaveStatus } from "../hooks/save-scheduler";
 import { saveLabel } from "./save-label";
 import { useEditedAt } from "./use-edited-at";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface HeaderButtonsProps {
   node: TreeNode;
@@ -31,6 +32,7 @@ export function HeaderButtons({ node, status }: HeaderButtonsProps) {
         </span>
       )}
       <span className="ph-edited" data-status={status} title={exactTime(editedAt)}>
+        {(status === "pending" || status === "saving") && <LiquidFill size="xs" label="Saving page" />}
         {editedText(editedAt, status)}
       </span>
       <button className="page-action page-action-icon" title="Copy link" onClick={() => copyLink(node)}>

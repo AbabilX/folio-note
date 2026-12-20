@@ -15,6 +15,7 @@ pub struct Turn {
     pub started: Instant,
     pub steps: u32,
     pub usage: Usage,
+    pub checkpoint: String,
 }
 
 #[derive(Default)]
@@ -79,6 +80,7 @@ impl Shared {
         state.permissions.clear();
         let Some(turn) = state.turn.take() else { return };
         let _ = state.history.save(&self.work_dir);
+        (self.sink)(AgentEvent::Checkpoint { id: turn.checkpoint.clone() });
         let end = TurnEnd { status, message, seconds: turn.started.elapsed().as_secs(), steps: turn.steps };
         (self.sink)(AgentEvent::TurnEnded { end });
     }
@@ -88,6 +90,7 @@ impl Shared {
         state.permissions.clear();
         let Some(turn) = state.turn.take() else { return };
         turn.stop.store(true, Ordering::SeqCst);
+        (self.sink)(AgentEvent::Checkpoint { id: turn.checkpoint.clone() });
         let end = TurnEnd { status: TurnStatus::Cancelled, message: None, seconds: turn.started.elapsed().as_secs(), steps: turn.steps };
         (self.sink)(AgentEvent::TurnEnded { end });
     }

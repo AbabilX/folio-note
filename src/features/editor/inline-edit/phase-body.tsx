@@ -1,8 +1,9 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon, Loading03Icon, RepeatIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, RepeatIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { DiffView } from "./diff-view";
 import { PromptRow } from "./prompt-row";
 import { openAgentSetup, type useInlineEdit } from "./use-inline-edit";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 type InlineEditApi = ReturnType<typeof useInlineEdit>;
 
@@ -29,7 +30,7 @@ export function PhaseBody({ api, original }: { api: InlineEditApi; original: str
   if (phase.kind === "running") {
     return (
       <div className="inline-edit-status">
-        <HugeiconsIcon icon={Loading03Icon} size={15} strokeWidth={2} className="inline-edit-spin" />
+        <LiquidFill size="sm" label="Writing" />
         <span>Writing…</span>
         <span className="inline-edit-grow" />
         <ActionButton label="Stop" hint="Esc" icon={Cancel01Icon} onClick={api.stop} />

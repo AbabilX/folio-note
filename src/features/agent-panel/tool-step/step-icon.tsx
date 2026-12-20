@@ -1,10 +1,11 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Alert02Icon, CommandLineIcon, Delete02Icon, File01Icon, FileAddIcon, FolderMoveToIcon, FolderTreeIcon, Globe02Icon,
-  LeftToRightListBulletIcon, Loading03Icon, PencilEdit02Icon, Search01Icon, TextFontIcon, Tick02Icon, Wrench01Icon,
+  LeftToRightListBulletIcon, PencilEdit02Icon, Search01Icon, TextFontIcon, Tick02Icon, Wrench01Icon,
 } from "@hugeicons/core-free-icons";
 import type { ToolStatus } from "../model/agent-types";
 import type { StepKind } from "../model/step-info";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 const KIND_ICONS: Record<StepKind, typeof File01Icon> = {
   read: File01Icon,
@@ -27,7 +28,11 @@ export function StepKindIcon({ kind }: { kind: StepKind }) {
 
 export function StepStatusIcon({ status }: { status: ToolStatus }) {
   if (status === "running" || status === "pending") {
-    return <HugeiconsIcon className="ap-step-status ap-step-spin" icon={Loading03Icon} size={13} strokeWidth={2} aria-label="Running" />;
+    return (
+      <span className="ap-step-working">
+        <LiquidFill size="xs" label="Running" />
+      </span>
+    );
   }
   if (status === "failed") return <HugeiconsIcon className="ap-step-status" icon={Alert02Icon} size={13} strokeWidth={1.8} aria-label="Failed" />;
   if (status === "completed") return <HugeiconsIcon className="ap-step-status" icon={Tick02Icon} size={13} strokeWidth={2} aria-label="Done" />;

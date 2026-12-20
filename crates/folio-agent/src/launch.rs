@@ -17,6 +17,7 @@ pub struct SessionRequest {
     pub mcp_path: PathBuf,
     pub secrets_dir: PathBuf,
     pub resume: Option<String>,
+    pub rewind_at: Option<String>,
     pub access: SharedAccess,
 }
 
@@ -24,6 +25,9 @@ pub fn start_session(request: &SessionRequest, sink: EventSink) -> Result<Box<dy
     let spec = find_spec(&request.agent_id).ok_or_else(|| format!("Folio Note does not know the agent {}", request.agent_id))?;
     if spec.transport == Transport::OpenRouter {
         return Ok(Box::new(start_openrouter(request, sink)?));
+    }
+    if spec.transport == Transport::Acp && request.rewind_at.is_some() {
+        return Err(format!("{} cannot rewind a conversation", spec.name));
     }
     let program = find_program(spec.program).ok_or_else(|| format!("{} is not installed. {}", spec.name, spec.setup))?;
     let mut env = vec![("PATH".to_string(), child_path_env())];

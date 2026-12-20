@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/react";
+import { fractionOf } from "../../../components/liquid-fill";
 import { notes } from "../../../lib/api-notes";
 import { rememberAttachment } from "../../../lib/attachment-cache";
 import type { Attachment } from "../../../lib/types";
@@ -21,7 +22,9 @@ function failureMessage(names: string[]) {
 async function saveAll(files: File[], save: SaveFile) {
   const saved: Attachment[] = [];
   const failed: string[] = [];
-  for (const file of files) {
+  const toast = useToastStore.getState();
+  for (const [index, file] of files.entries()) {
+    if (files.length > 1) toast.setProgress(fractionOf(index, files.length));
     try {
       const attachment = await save(file);
       rememberAttachment(attachment);
@@ -37,7 +40,7 @@ export async function insertFiles(editor: Editor, files: File[], position?: numb
   if (files.length === 0) return;
   const toast = useToastStore.getState();
   const { accepted, skipped } = splitByLimits(files);
-  if (accepted.length > 0) toast.show(uploadingMessage(accepted));
+  if (accepted.length > 0) toast.showWorking(uploadingMessage(accepted));
   const { saved, failed } = await saveAll(accepted, save);
   if (!editor.isDestroyed) insertAttachments(editor, saved, position);
   const problems = [...skipped, ...failed];

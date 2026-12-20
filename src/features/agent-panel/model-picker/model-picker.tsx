@@ -8,6 +8,7 @@ import { PickerList } from "./picker-list";
 import { SidePopover } from "./side-popover";
 import { usePickerState } from "./use-picker-state";
 import "./model-picker.css";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface ModelPickerProps {
   anchor: PopupAnchor;
@@ -38,13 +39,13 @@ export function ModelPicker({ anchor, close }: ModelPickerProps) {
           <span className="mp-topbar-title">Model</span>
           <button
             type="button"
-            className={`mp-refresh${state.refreshing ? " mp-refresh-spin" : ""}`}
+            className="mp-refresh"
             disabled={!state.canRefresh}
             aria-label="Refresh models"
             title={state.canRefresh ? "Refresh models" : "Cannot refresh while agent is busy"}
             onClick={() => void state.refreshModels()}
           >
-            <HugeiconsIcon icon={RefreshIcon} size={14} strokeWidth={1.8} />
+            {state.refreshing ? <LiquidFill size="xs" label="Refreshing models" /> : <HugeiconsIcon icon={RefreshIcon} size={14} strokeWidth={1.8} />}
           </button>
         </div>
         <PickerList

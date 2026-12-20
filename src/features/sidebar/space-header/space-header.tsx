@@ -6,6 +6,7 @@ import { Icon } from "../icons";
 import type { MenuPoint } from "../row-menu/popup-menu";
 import { useSearchStore } from "../search/search-store";
 import { SpaceMenu } from "../space-switcher/space-menu";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 export function SpaceHeader({ space }: { space: Space | null }) {
   const create = useTreeStore((state) => state.create);
@@ -25,6 +26,7 @@ export function SpaceHeader({ space }: { space: Space | null }) {
     >
       <span className="sb-space-title" title={space?.name ?? "Loading…"}>
         {space?.icon && <span className="sb-space-icon" aria-hidden="true">{space.icon}</span>}
+        {!space && <LiquidFill size="xs" label="Loading spaces" />}
         <span className="sb-space-name">{space?.name ?? "Loading…"}</span>
       </span>
       <span className="sb-section-actions sb-space-actions">

@@ -84,16 +84,6 @@
   color: var(--text-2);
 }
 
-.inline-edit-spin {
-  animation: inline-edit-spin 1s linear infinite;
-}
-
-@keyframes inline-edit-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .inline-edit-grow {
   flex: 1;
 }

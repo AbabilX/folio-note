@@ -97,6 +97,7 @@ fn acp_sessions_get_folio_mcp_and_the_prompt() {
         mcp_path: "/bin/folio-mcp".into(),
         secrets_dir: "/s".into(),
         resume: Some("s9".into()),
+        rewind_at: None,
         access: folio_agent_protocol::SharedAccess::default(),
     };
     let config = acp_config(find_spec("gemini").unwrap(), &request, "/bin/agy".into(), vec![]);
@@ -105,6 +106,9 @@ fn acp_sessions_get_folio_mcp_and_the_prompt() {
     assert_eq!(config.mcp_servers[0], folio_mcp_server(Path::new("/bin/folio-mcp"), Path::new("/data")));
     assert!(config.system_prompt.contains("Folio Note"));
     assert_eq!(config.resume.as_deref(), Some("s9"));
+    let rewind = SessionRequest { rewind_at: Some("c1".into()), ..request.clone() };
+    let refused = start_session(&rewind, std::sync::Arc::new(|_| {})).err().expect("ACP cannot rewind");
+    assert!(refused.contains("rewind"), "{refused}");
     assert!(start_session(&SessionRequest { agent_id: "nope".into(), ..request }, std::sync::Arc::new(|_| {})).is_err());
 }
 

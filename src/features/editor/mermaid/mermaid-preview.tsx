@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { currentScheme, renderMermaid, type DiagramResult, type DiagramScheme } from "./render-mermaid";
 import "./mermaid.css";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 const TYPING_PAUSE_MS = 300;
 
@@ -33,7 +34,7 @@ function useDiagram(source: string): DiagramResult | null {
 export function MermaidPreview({ source, onEdit }: { source: string; onEdit: () => void }) {
   const result = useDiagram(source);
   if (!source.trim()) return null;
-  if (!result) return <div className="mermaid-preview mermaid-loading">Drawing diagram…</div>;
+  if (!result) return <div className="mermaid-preview mermaid-loading"><LiquidFill size="xs" label="Drawing diagram" />Drawing diagram…</div>;
   if ("error" in result) {
     return (
       <div className="mermaid-preview mermaid-error" contentEditable={false}>

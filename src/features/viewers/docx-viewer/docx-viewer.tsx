@@ -55,7 +55,7 @@ export function DocxViewer({ attachment, zoomKeys = false }: { attachment: Attac
 
   const failure = file.error ?? state.error;
   if (failure) return <ViewerStatus text={`This Word document could not be opened. ${failure}`} isError />;
-  if (!state.rendered) return <ViewerStatus text="Opening Word document…" />;
+  if (!state.rendered) return <ViewerStatus text="Opening Word document…" loading />;
   if (state.rendered.isEmpty) return <ViewerStatus text="This Word document is empty." />;
 
   return (

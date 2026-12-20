@@ -1,3 +1,4 @@
+use crate::history::without_turn_tag;
 use crate::stream::Completion;
 use folio_agent_protocol::{Attachment, AttachmentKind};
 use serde_json::{Value, json};
@@ -46,7 +47,7 @@ pub fn tool_message(call_id: &str, text: &str) -> Value {
 
 pub fn chat_body(model: &str, system_prompt: &str, messages: &[Value], tools: &[Value]) -> Value {
     let mut all = vec![json!({ "role": "system", "content": system_prompt })];
-    all.extend(messages.iter().cloned());
+    all.extend(messages.iter().map(without_turn_tag));
     let mut body = json!({ "model": model, "messages": all, "stream": true, "usage": { "include": true } });
     if !tools.is_empty() {
         body["tools"] = Value::Array(tools.to_vec());

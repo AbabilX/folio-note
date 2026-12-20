@@ -12,6 +12,7 @@ import {
 } from "./review-actions";
 import { freshnessLabel } from "./review-freshness";
 import { RevertWarning } from "./revert-warning";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface PageReviewProps {
   item: TurnChangeItem;
@@ -48,7 +49,7 @@ export function PageReview({ item, endedAt, askRevert, onDone, onCancelAsk }: Pa
     setBusy(false);
   }
 
-  if (review === undefined) return <div className="ap-review-note">Loading changes…</div>;
+  if (review === undefined) return <div className="ap-review-note"><LiquidFill size="xs" label="Loading changes" />Loading changes…</div>;
   if (review === null) return <div className="ap-review-note">The agent's changes to this page can't be shown.</div>;
 
   const current = review;

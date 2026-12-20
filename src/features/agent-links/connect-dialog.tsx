@@ -1,6 +1,7 @@
 import { CenterDialog } from "../../components/center-dialog";
 import type { AgentLink } from "./model/agent-link-types";
 import { WHAT_AGENTS_WILL_DO, plannedChanges } from "./model/planned-changes";
+import { LiquidFill } from "../../components/liquid-fill";
 
 interface ConnectDialogProps {
   links: AgentLink[];
@@ -16,6 +17,7 @@ export function ConnectDialog({ links, busy, onConnect, onCancel }: ConnectDialo
         Cancel
       </button>
       <button type="button" className="cd-button al-primary" autoFocus onClick={onConnect} disabled={busy}>
+        {busy && <LiquidFill size="xs" label="Connecting" />}
         {busy ? "Connecting…" : "Connect"}
       </button>
     </>

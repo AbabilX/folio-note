@@ -14,12 +14,18 @@ const HIDDEN_TOOL_ROWS = new Set(["AskUserQuestion"]);
 export function readMessage(message: SDKMessage): AgentEvent[] {
   const m = message as any;
   if (m.parent_tool_use_id) return [];
+  if (isTranscriptEntry(m)) state.lastEntry = String(m.uuid);
   if (m.type === "system") return systemEvents(m);
   if (m.type === "stream_event") return streamEvents(m.event);
   if (m.type === "assistant") return assistantEvents(m);
   if (m.type === "user") return toolResults(m.message?.content);
   if (m.type === "result") return resultEvents(m);
   return [];
+}
+
+function isTranscriptEntry(m: any): boolean {
+  if (!m.uuid) return false;
+  return m.type === "assistant" || m.type === "user" || (m.type === "system" && m.subtype === "compact_boundary");
 }
 
 function modeEvents(sdkMode: unknown): AgentEvent[] {
@@ -106,8 +112,10 @@ function resultEvents(m: any): AgentEvent[] {
   const status: TurnStatus = turn?.interrupted ? "cancelled" : m.subtype === "success" && !m.is_error ? "completed" : "failed";
   const message = status === "failed" ? String(m.result || (m.errors ?? []).join("\n") || m.subtype) : undefined;
   const seconds = turn ? Math.round((Date.now() - turn.started) / 1000) : 0;
+  if (state.lastEntry) events.push({ type: "checkpoint", id: state.lastEntry });
   events.push({ type: "turn_ended", end: { status, ...(message ? { message } : {}), seconds, steps: turn?.steps ?? 0 } });
   state.turn = null;
+  state.lastEntry = null;
   state.tools.clear();
   state.streamed.clear();
   return events;

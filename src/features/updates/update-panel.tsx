@@ -3,12 +3,20 @@ import { updatesApi } from "./api";
 import { installCommandFor } from "./model/update-text";
 import { useUpdateStore } from "./update-store";
 import "./update-panel.css";
+import { LiquidFill } from "../../components/liquid-fill";
 
 function StatusLine() {
-  const { status, currentVersion, update, progress } = useUpdateStore();
-  if (status === "checking") return <p className="up-status">Checking for updates…</p>;
+  const { status, currentVersion, update, progress, fraction } = useUpdateStore();
+  if (status === "checking") return <p className="up-status"><LiquidFill size="xs" label="Checking for updates" />Checking for updates…</p>;
   if (status === "up-to-date") return <p className="up-status">Folio Note {currentVersion} is up to date.</p>;
-  if (status === "downloading") return <p className="up-status">Downloading Folio Note {update?.version}… {progress}</p>;
+  if (status === "downloading") {
+    return (
+      <p className="up-status">
+        <LiquidFill size="xs" label="Downloading update" value={fraction} />
+        Downloading Folio Note {update?.version}… {progress}
+      </p>
+    );
+  }
   if (status === "ready") return <p className="up-status">Folio Note {update?.version} is ready. Restart to use it.</p>;
   if (status === "available") return <p className="up-status">Folio Note {update?.version} is available.</p>;
   return null;

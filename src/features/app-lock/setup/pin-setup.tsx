@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PinBoxes } from "../pin-boxes/pin-boxes";
 import "./pin-setup.css";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface PinSetupProps {
   onChosen: (pin: string) => Promise<void>;
@@ -53,7 +54,10 @@ export function PinSetup({ onChosen, onCancel }: PinSetupProps) {
         disabled={busy}
         shakeCount={shakeCount}
       />
-      <p className="pin-setup-message" role="alert">{busy ? "Saving…" : message}</p>
+      <p className="pin-setup-message" role="alert">
+        {busy && <LiquidFill size="xs" label="Saving PIN" />}
+        {busy ? "Saving…" : message}
+      </p>
       {onCancel && (
         <button type="button" className="st-button" onClick={onCancel}>
           Cancel

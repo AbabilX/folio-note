@@ -98,6 +98,7 @@ fn helper_commands_keep_their_shape() {
         cwd: "/w".into(),
         claude_path: "/bin/claude".into(),
         resume: None,
+        fork_at: None,
         mcp_servers: vec![McpServer { name: "folio".into(), command: "/bin/folio-mcp".into(), args: vec!["--data-dir".into(), "/d".into()] }],
         system_prompt: "be nice".into(),
         access_mode: AccessMode::AcceptEdits,

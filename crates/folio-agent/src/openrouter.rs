@@ -46,6 +46,7 @@ pub fn start_openrouter(request: &SessionRequest, sink: EventSink) -> Result<Ope
         work_dir: request.work_dir.clone(),
         mcp_server: folio_mcp_server(&request.mcp_path, &request.data_dir),
         resume: request.resume.clone(),
+        rewind_at: request.rewind_at.clone(),
         access: request.access.clone(),
     };
     OpenRouterAgent::start(config, sink)

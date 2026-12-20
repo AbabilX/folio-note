@@ -74,6 +74,10 @@ export function applyEvent(reply: AgentReply, event: AgentEvent): AgentReply {
   }
 }
 
+export function markCheckpoint(reply: AgentReply, sessionId: string, id: string): AgentReply {
+  return { ...reply, checkpoint: { session_id: sessionId, id } };
+}
+
 export function answerPermission(reply: AgentReply, requestId: string, optionId: string): AgentReply {
   const parts = reply.parts.map((part) =>
     part.type === "permission" && part.request.request_id === requestId ? { ...part, answer: optionId } : part,

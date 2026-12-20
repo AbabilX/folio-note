@@ -1,8 +1,9 @@
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
 import { SegmentedRow } from "../../rows/segmented-row";
-import { importProgressText } from "./import-text";
+import { importProgressFraction, importProgressText } from "./import-text";
 import { type ImportPlace, useImport } from "./use-import";
+import { LiquidFill } from "../../../../components/liquid-fill";
 
 const SOURCES = [
   { kind: "folder", label: "Folder…" },
@@ -33,6 +34,7 @@ export function ImportGroup() {
         <Row label={`Import “${importer.picked.name}”`} description={importer.busy ? importProgressText(importer.progress) : "A new space is named after it."}>
           <div className="st-button-row">
             <button type="button" className="st-button" disabled={importer.busy} onClick={() => void importer.start()}>
+              {importer.busy && <LiquidFill size="xs" label="Importing" value={importProgressFraction(importer.progress)} />}
               {importer.busy ? "Importing…" : "Import"}
             </button>
             <button type="button" className="st-button" disabled={importer.busy} onClick={importer.cancel}>

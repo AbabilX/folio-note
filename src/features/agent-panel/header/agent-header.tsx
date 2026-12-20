@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
-import { PeachMascot } from "../../../components/peach-mascot";
+import { MoodMark } from "../shared/mood-mark";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useLayoutStore } from "../../../stores/layout-store";
-import { derivePanelMood, moodLabel } from "../model/agent-mood";
+import { derivePanelMood } from "../model/agent-mood";
 import { useDismiss } from "../shared/use-dismiss";
 import { ThreadList } from "../thread-list/thread-list";
 import { MoreMenu } from "./more-menu";
@@ -47,7 +47,7 @@ export function AgentHeader() {
         <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.7} />
       </button>
       <div className="ap-capsule ap-head-center">
-        <PeachMascot mood={mood} size={18} label={moodLabel(mood)} />
+        <MoodMark mood={mood} size={18} labelled />
         <ThreadTitle />
       </div>
       <button

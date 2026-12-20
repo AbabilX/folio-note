@@ -1,5 +1,5 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
-import type { AccessMode, AgentEvent, AgentStatus, SessionInfo } from "./agent-types";
+import type { AccessMode, AgentEvent, AgentStatus, Rewind, SessionInfo } from "./agent-types";
 import type { WireAttachment } from "./attachments";
 import type { AgentThread, ThreadSummary } from "./types";
 
@@ -17,8 +17,8 @@ export const agentApi = {
   signInAgent: (agent: string) => invoke<AgentStatus>("sign_in_agent", { agent }),
   saveSecret: (name: string, value: string) => invoke<void>("save_agent_secret", { name, value }),
   clearSecret: (name: string) => invoke<void>("clear_agent_secret", { name }),
-  startSession: (agent: string, threadId: string, accessMode: AccessMode, onEvent: EventHandler) =>
-    invoke<SessionInfo>("start_session", { agent, threadId, accessMode, events: channelFor(onEvent) }),
+  startSession: (agent: string, threadId: string, accessMode: AccessMode, onEvent: EventHandler, rewind?: Rewind) =>
+    invoke<SessionInfo>("start_session", { agent, threadId, accessMode, rewind: rewind ?? null, events: channelFor(onEvent) }),
   sendPrompt: (threadId: string, text: string, attachments: WireAttachment[], onEvent: EventHandler) =>
     invoke<void>("send_prompt", { threadId, text, attachments, events: channelFor(onEvent) }),
   cancel: (threadId: string) => invoke<void>("cancel", { threadId }),

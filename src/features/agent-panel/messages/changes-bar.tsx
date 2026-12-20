@@ -13,6 +13,7 @@ import { RevertWarning } from "../review/revert-warning";
 import "./edit-diff.css";
 import "./changes-bar.css";
 import "../review/review.css";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 function summaryLabel(items: TurnChangeItem[]): string {
   const count = items.length;
@@ -68,6 +69,7 @@ export function ChangesBar() {
         </button>
         <div className="ap-changes-actions">
           <button type="button" className="ap-changes-btn" disabled={busy} onClick={() => void onRevertAll()}>
+            {busy && <LiquidFill size="xs" label="Reverting" />}
             {busy ? "Reverting…" : "Revert all"}
           </button>
           <button type="button" className="ap-changes-btn" disabled={busy} onClick={keepAll}>

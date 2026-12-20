@@ -4,6 +4,10 @@ use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 fn start(mode: AccessMode) -> (ClaudeAgent, mpsc::Receiver<AgentEvent>) {
+    start_from(mode, None)
+}
+
+fn start_from(mode: AccessMode, rewind_at: Option<String>) -> (ClaudeAgent, mpsc::Receiver<AgentEvent>) {
     let work_dir = std::env::temp_dir().join(format!("folio-claude-test-{}", std::process::id()));
     std::fs::create_dir_all(&work_dir).unwrap();
     let request = SessionRequest {
@@ -13,6 +17,7 @@ fn start(mode: AccessMode) -> (ClaudeAgent, mpsc::Receiver<AgentEvent>) {
         mcp_path: "/bin/folio-mcp".into(),
         secrets_dir: "/nowhere".into(),
         resume: Some("old-session".into()),
+        rewind_at,
         access: SharedAccess::new(mode),
     };
     let (sender, events) = mpsc::channel();
@@ -121,4 +126,10 @@ fn attachments_reach_the_helper_and_bad_ones_stop_here() {
     assert!(agent.prompt_with("hi", &[fake]).is_err(), "a PDF dressed as a PNG never leaves Folio Note");
     agent.prompt_with("hi", &[png]).unwrap();
     assert!(text(&until(&events, ended)).contains("attachments=image"));
+}
+
+#[test]
+fn a_rewind_asks_the_helper_to_fork_at_the_checkpoint() {
+    let (agent, _events) = start_from(AccessMode::Manual, Some("uuid-7".into()));
+    assert_eq!(agent.session().session_id.as_deref(), Some("old-session@uuid-7"));
 }

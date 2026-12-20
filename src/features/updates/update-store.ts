@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { fractionOf } from "../../components/liquid-fill";
 import { updatesApi, type AvailableUpdate } from "./api";
 import { manualCheckError, progressLabel } from "./model/update-text";
 
@@ -10,6 +11,7 @@ interface UpdateState {
   platform: string | null;
   update: AvailableUpdate | null;
   progress: string;
+  fraction: number | undefined;
   message: string;
   installFailed: boolean;
   check: (quiet: boolean) => Promise<AvailableUpdate | null>;
@@ -23,6 +25,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   platform: null,
   update: null,
   progress: "",
+  fraction: undefined,
   message: "",
   installFailed: false,
 
@@ -41,9 +44,9 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   },
 
   install: async () => {
-    set({ status: "downloading", progress: "", message: "", installFailed: false });
+    set({ status: "downloading", progress: "", fraction: undefined, message: "", installFailed: false });
     const stopListening = await updatesApi.onProgress(({ downloaded, total }) =>
-      set({ progress: progressLabel(downloaded, total) }),
+      set({ progress: progressLabel(downloaded, total), fraction: fractionOf(downloaded, total) }),
     );
     try {
       await updatesApi.install();

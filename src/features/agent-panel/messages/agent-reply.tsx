@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Alert02Icon, ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import { PeachMascot } from "../../../components/peach-mascot";
 import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useTreeStore } from "../../../stores/tree-store";
@@ -11,6 +10,7 @@ import { endLabel } from "../model/steps";
 import type { AgentReply as AgentReplyData, ReplyPart } from "../model/types";
 import { usageLabel } from "../model/usage";
 import { groupReplyParts, type GroupedReplyItem } from "../model/work-groups";
+import { liveThoughtIndex } from "../model/live-thought";
 import { AgentSetupCard } from "../setup/agent-setup-card";
 import { ToolStep } from "../tool-step/tool-step";
 import { BlockedRow } from "./blocked-row";
@@ -22,6 +22,7 @@ import { PlanCard } from "./plan-card";
 import { ErrorDetails } from "./error-details";
 import { TextPart } from "./text-part";
 import { ThoughtRow } from "./thought-row";
+import { MoodMark } from "../shared/mood-mark";
 import "./message-parts.css";
 
 function replyText(reply: AgentReplyData): string {
@@ -49,10 +50,11 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
   const end = endLabel(reply.end);
   const usage = usageLabel(reply.usage);
   const replyMood = deriveReplyMood(reply);
+  const liveThought = liveThoughtIndex(reply.parts, reply.running);
 
   function renderPart(part: ReplyPart, index: number) {
     if (part.type === "text") return <TextPart key={`text-${part.itemId}-${index}`} text={part.text} />;
-    if (part.type === "thought") return <ThoughtRow key={`thought-${part.itemId}-${index}`} text={part.text} running={reply.running} />;
+    if (part.type === "thought") return <ThoughtRow key={`thought-${part.itemId}-${index}`} text={part.text} running={index === liveThought} />;
     if (part.type === "tool") {
       const card = editCardFor(part.tool, titleOf);
       if (card) return <EditDiffCard key={part.tool.id} tool={part.tool} card={card} />;
@@ -105,8 +107,8 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
         return renderPart(item.part, item.index);
       })}
       {reply.running ? (
-        <div className="ap-working">
-          <PeachMascot mood={replyMood} size={20} />
+        liveThought < 0 && <div className="ap-working">
+          <MoodMark mood={replyMood} size={20} />
           <span>{moodLabel(replyMood)}</span>
         </div>
       ) : (

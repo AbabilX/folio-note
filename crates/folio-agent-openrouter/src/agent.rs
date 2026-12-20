@@ -1,9 +1,10 @@
-use crate::history::History;
+use crate::history::{new_turn_id, tag_turn};
 use crate::http::Api;
 use crate::mcp::McpTools;
 use crate::models::default_model;
 use crate::models_cache::cached_models;
 use crate::request::user_message;
+use crate::rewind::opening_history;
 use crate::session::{FALLBACK_MODEL, session_info};
 use crate::state::{Shared, State, Turn};
 use crate::turn::run_turn;
@@ -25,6 +26,7 @@ pub struct OpenRouterConfig {
     pub work_dir: PathBuf,
     pub mcp_server: McpServer,
     pub resume: Option<String>,
+    pub rewind_at: Option<String>,
     pub access: SharedAccess,
 }
 
@@ -40,8 +42,7 @@ impl OpenRouterAgent {
         let mcp = McpTools::start(&config.mcp_server, &config.work_dir)?;
         let models = cached_models(&Api::new(&config.api_base, &config.api_key, MODELS_WAIT), &config.api_base);
         let model = Some(config.model.clone()).filter(|model| !model.is_empty()).or_else(|| default_model(&models)).unwrap_or(FALLBACK_MODEL.into());
-        let history = History::load_or_new(&config.work_dir, config.resume.as_deref());
-        let resumed = config.resume.as_deref() == Some(history.session_id.as_str());
+        let (history, resumed) = opening_history(&config.work_dir, config.resume.as_deref(), config.rewind_at.as_deref())?;
         let session = session_info(&history.session_id, &models, &model, config.access.mode());
         let contexts = models.iter().filter_map(|model| Some((model.id.clone(), model.context_length?))).collect();
         let state = State { session: session.clone(), model, contexts, history, ..State::default() };
@@ -81,10 +82,13 @@ impl Agent for OpenRouterAgent {
             return Err("OpenRouter is still working. Stop it first.".into());
         }
         state.history.close_open_tool_calls();
-        state.history.messages.push(user_message(text, attachments));
+        let checkpoint = new_turn_id();
+        let mut message = user_message(text, attachments);
+        tag_turn(&mut message, &checkpoint);
+        state.history.messages.push(message);
         let _ = state.history.save(&self.shared.work_dir);
         let stop = Arc::new(AtomicBool::new(false));
-        state.turn = Some(Turn { stop: stop.clone(), started: Instant::now(), steps: 0, usage: Usage::default() });
+        state.turn = Some(Turn { stop: stop.clone(), started: Instant::now(), steps: 0, usage: Usage::default(), checkpoint });
         (self.shared.sink)(AgentEvent::TurnStarted);
         drop(state);
         let shared = self.shared.clone();

@@ -10,6 +10,7 @@ import { useTreeStore } from "../../stores/tree-store";
 import { Toast } from "../toast";
 import type { PageWindowParams } from "./page-window-params";
 import "./page-window.css";
+import { LiquidFill } from "../../components/liquid-fill";
 
 export function PageWindow({ pageId, spaceId }: PageWindowParams) {
   const found = useTreeStore((state) => state.nodes.some((node) => node.id === pageId && node.kind === "page"));
@@ -25,7 +26,7 @@ export function PageWindow({ pageId, spaceId }: PageWindowParams) {
       .catch((error) => useToastStore.getState().show(String(error)));
   }, [pageId, spaceId]);
 
-  const body = found ? <PageEditor pageId={pageId} /> : <p className="pw-missing">{loaded ? "This page is gone." : ""}</p>;
+  const body = found ? <PageEditor pageId={pageId} /> : <p className="pw-missing">{loaded ? "This page is gone." : <LiquidFill size="md" label="Opening page" />}</p>;
 
   return (
     <div className="pw">

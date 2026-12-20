@@ -123,6 +123,8 @@ export interface TurnEnd {
   steps: number;
 }
 
+export type Rewind = { type: "fresh" } | { type: "to"; session_id: string; checkpoint: string };
+
 export type AgentEvent =
   | { type: "session_ready"; session: SessionInfo }
   | { type: "session_updated"; session: SessionInfo }
@@ -137,6 +139,7 @@ export type AgentEvent =
   | { type: "permission_auto_denied"; tool: ToolCard; reason: string }
   | { type: "notice"; text: string }
   | { type: "compacted" }
+  | { type: "checkpoint"; id: string }
   | { type: "setup_needed"; issue: SetupIssue }
   | { type: "turn_ended"; end: TurnEnd }
   | { type: "exited"; reason: string | null };

@@ -15,6 +15,7 @@ import { useFileMapData, useFileMapKeys } from "./use-file-map-data";
 import "./file-map.css";
 import "./file-map-dock.css";
 import "./file-map-popovers.css";
+import { LiquidFill } from "../../components/liquid-fill";
 
 const EMPTY_MAP: FileMap = { nodes: [], edges: [] };
 const ZOOM_STEP = 1.25;
@@ -161,7 +162,7 @@ export function FileMapView() {
           />
         )}
 
-        {isLoading && <div className="fm-state" role="status"><span>Loading file map…</span></div>}
+        {isLoading && <div className="fm-state"><LiquidFill size="md" label="Loading file map" /><span>Loading file map…</span></div>}
 
         {error && (
           <div className="fm-state" role="alert">

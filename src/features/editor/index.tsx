@@ -1,5 +1,6 @@
 import { EditorContent } from "@tiptap/react";
 import { useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { LiquidFill } from "../../components/liquid-fill";
 import { usePageReloadStore } from "../../stores/page-reload-store";
 import { useTreeStore } from "../../stores/tree-store";
 import { AgentChangeBanner, ChangedPill, useLivePageSync } from "../live-sync";
@@ -53,6 +54,11 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
         <FindBar editor={editor} rootRef={rootRef} />
         <PageOutline editor={editor} scrollRoot={rootRef} />
       </div>
+      {!loaded && (
+        <div className="page-loading">
+          <LiquidFill size="sm" label="Opening page" />
+        </div>
+      )}
       <div className="page-column">
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />

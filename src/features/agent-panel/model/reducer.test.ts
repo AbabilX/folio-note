@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { AgentEvent, ToolCard } from "./agent-types";
-import { answerPermission, applyEvent, emptyReply } from "./reducer";
+import { answerPermission, applyEvent, emptyReply, markCheckpoint } from "./reducer";
 import type { AgentReply } from "./types";
 
 function run(events: AgentEvent[]): AgentReply {
@@ -107,5 +107,16 @@ describe("answerPermission", () => {
   test("records the chosen option", () => {
     const reply = run([{ type: "permission_requested", request: { request_id: "p1", tool: readTool, options: [] } }]);
     expect(answerPermission(reply, "p1", "allow")).toMatchObject({ parts: [{ answer: "allow" }] });
+  });
+});
+
+describe("markCheckpoint", () => {
+  test("remembers the backend checkpoint with the session it belongs to", () => {
+    const reply = markCheckpoint(emptyReply("r1"), "s1", "c1");
+    expect(reply.checkpoint).toEqual({ session_id: "s1", id: "c1" });
+  });
+
+  test("a checkpoint event alone does not change the reply's parts", () => {
+    expect(run([{ type: "checkpoint", id: "c1" }]).parts).toEqual([]);
   });
 });

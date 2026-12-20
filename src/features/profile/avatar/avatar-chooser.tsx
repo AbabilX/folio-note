@@ -1,5 +1,6 @@
 import { ProfileAvatar } from "./profile-avatar";
 import type { useAvatarPicker } from "./use-avatar-picker";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface AvatarChooserProps {
   name: string;
@@ -15,6 +16,7 @@ export function AvatarChooser({ name, picker, size }: AvatarChooserProps) {
       </button>
       <div className="avatar-chooser-actions">
         <button type="button" className="avatar-chooser-link" disabled={picker.busy} onClick={() => void picker.choose()}>
+          {picker.busy && <LiquidFill size="xs" label="Saving picture" />}
           {picker.imageId ? "Change picture" : "Add a picture"}
         </button>
         {picker.imageId && (

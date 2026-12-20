@@ -16,10 +16,32 @@ fn file_in(work_dir: &Path) -> PathBuf {
     work_dir.join(HISTORY_FILE)
 }
 
-fn new_session_id() -> String {
+const TURN_FIELD: &str = "folio_turn";
+
+fn random_hex() -> String {
     let mut hasher = RandomState::new().build_hasher();
     hasher.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|time| time.as_nanos()).unwrap_or(0));
-    format!("or-{:016x}", hasher.finish())
+    format!("{:016x}", hasher.finish())
+}
+
+pub fn new_session_id() -> String {
+    format!("or-{}", random_hex())
+}
+
+pub fn new_turn_id() -> String {
+    format!("t-{}", random_hex())
+}
+
+pub fn tag_turn(message: &mut Value, turn_id: &str) {
+    message[TURN_FIELD] = Value::String(turn_id.to_string());
+}
+
+pub fn without_turn_tag(message: &Value) -> Value {
+    let mut copy = message.clone();
+    if let Some(fields) = copy.as_object_mut() {
+        fields.remove(TURN_FIELD);
+    }
+    copy
 }
 
 fn without_binary(message: &Value) -> Value {
@@ -75,6 +97,19 @@ impl History {
                 self.messages.push(json!({ "role": "tool", "tool_call_id": id, "content": "The user stopped this before it ran." }));
             }
         }
+    }
+
+    pub fn rewind_to(&mut self, turn_id: &str) -> Result<(), String> {
+        let start = self
+            .messages
+            .iter()
+            .position(|message| message["role"] == "user" && message[TURN_FIELD] == turn_id)
+            .ok_or("Could not rewind: that turn is no longer in this conversation")?;
+        let next_user = self.messages[start + 1..].iter().position(|message| message["role"] == "user");
+        if let Some(offset) = next_user {
+            self.messages.truncate(start + 1 + offset);
+        }
+        Ok(())
     }
 
     pub fn trim_to(&mut self, limit: usize) {

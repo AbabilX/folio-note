@@ -20,5 +20,6 @@ export const state = {
   tools: new Map<string, { name: string; input: unknown }>(),
   streamed: new Set<string>(),
   currentMessage: "",
+  lastEntry: null as string | null,
   pending: new Map<string, (optionId: string) => void>(),
 };

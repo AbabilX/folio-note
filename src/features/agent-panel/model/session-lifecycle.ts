@@ -2,10 +2,10 @@ import { useAgentPrefsStore } from "../../../stores/agent-prefs-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useLiveSyncStore } from "../../live-sync";
 import { agentApi } from "./agent-api";
-import type { AgentEvent, SessionInfo } from "./agent-types";
+import type { AgentEvent, Rewind, SessionInfo } from "./agent-types";
 import { choicesToApply, firstOption } from "./options";
 import { startingAccessMode } from "./bypass-confirm";
-import { applyEvent } from "./reducer";
+import { applyEvent, markCheckpoint } from "./reducer";
 import { rememberThreadMode } from "./thread-mode";
 import { isNotesWriteDone } from "./steps";
 import type { AgentReply } from "./types";
@@ -101,6 +101,10 @@ export function handleSessionEvent(threadId: string, generation: number, event: 
   }
 
   if (!activeReplyId) return;
+  if (event.type === "checkpoint") {
+    const sessionId = useAgentStore.getState().thread.session_id;
+    return updateReply(activeReplyId, (reply) => markCheckpoint(reply, sessionId, event.id));
+  }
   updateReply(activeReplyId, (reply) => applyEvent(reply, event));
   if (event.type === "turn_ended") void finishTurn();
 }
@@ -120,7 +124,7 @@ async function applySavedChoices(threadId: string, agentId: string, generation: 
   }
 }
 
-export function startThreadSession(agentId: string, threadId: string): Promise<SessionInfo | null> {
+export function startThreadSession(agentId: string, threadId: string, rewind?: Rewind): Promise<SessionInfo | null> {
   const store = useAgentStore.getState();
   const status = store.agents.find((agent) => agent.id === agentId);
   if (!status || !status.ready || status.signed_in === false) {
@@ -130,7 +134,7 @@ export function startThreadSession(agentId: string, threadId: string): Promise<S
     clearSessionState();
     return Promise.resolve(null);
   }
-  if (inFlight && inFlight.threadId === threadId && inFlight.agent === agentId) return inFlight.promise;
+  if (!rewind && inFlight && inFlight.threadId === threadId && inFlight.agent === agentId) return inFlight.promise;
 
   const generation = ++startCounter;
   clearSessionState();
@@ -138,7 +142,7 @@ export function startThreadSession(agentId: string, threadId: string): Promise<S
 
   const accessMode = startingAccessMode(store.thread.access_mode, useAgentPrefsStore.getState().accessMode);
   const promise = agentApi
-    .startSession(agentId, threadId, accessMode, (event) => handleSessionEvent(threadId, generation, event))
+    .startSession(agentId, threadId, accessMode, (event) => handleSessionEvent(threadId, generation, event), rewind)
     .then(async (session) => {
       const current = useAgentStore.getState();
       if (generation !== startCounter || current.thread.id !== threadId) {

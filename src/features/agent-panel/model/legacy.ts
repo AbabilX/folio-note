@@ -46,6 +46,7 @@ function normalizeReply(reply: Loose): AgentReply {
     result.end = { status: reply.stopped ? "cancelled" : "completed", seconds: reply.seconds, steps: Number(reply.steps ?? 0) };
   }
   if (reply.usage) result.usage = reply.usage as AgentReply["usage"];
+  if (reply.checkpoint) result.checkpoint = reply.checkpoint as AgentReply["checkpoint"];
   return result;
 }
 

@@ -82,10 +82,14 @@
   opacity: 0.8;
 }
 
-.ap-step-spin {
+.ap-step-working {
+  display: inline-flex;
+  flex-shrink: 0;
   color: var(--accent);
-  opacity: 1;
-  animation: ap-spin 0.9s linear infinite;
+}
+
+.ap-step-working .lf {
+  margin: 0;
 }
 
 .ap-step-running .ap-step-verb,
@@ -143,11 +147,6 @@
   }
 }
 
-@keyframes ap-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
 @keyframes ap-step-in {
   from {
@@ -157,8 +156,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ap-step,
-  .ap-step-spin {
+  .ap-step {
     animation: none;
   }
 }

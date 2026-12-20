@@ -4,7 +4,9 @@ import { answer, rejectAllPending } from "./permissions";
 import { currentSession, startQuery } from "./session";
 import { state } from "./state";
 import { promptContent } from "./content";
-import type { Attachment, HelperCommand } from "./types";
+import { forkSession } from "@anthropic-ai/claude-agent-sdk";
+import { resumeTarget } from "./rewind";
+import type { Attachment, HelperCommand, HelperStart } from "./types";
 import { emit } from "./wire";
 
 export async function handle(command: HelperCommand): Promise<void> {
@@ -12,8 +14,7 @@ export async function handle(command: HelperCommand): Promise<void> {
     state.start = command;
     state.accessMode = command.access_mode ?? "manual";
     state.modeBeforePlan = state.accessMode === "plan" ? "manual" : state.accessMode;
-    state.sessionId = command.resume;
-    return startQuery(command, command.resume);
+    return startFrom(command);
   }
   if (command.type === "prompt") return prompt(command.text, command.attachments ?? []);
   if (command.type === "cancel") return cancel();
@@ -28,6 +29,17 @@ export async function handle(command: HelperCommand): Promise<void> {
   }
 }
 
+async function startFrom(start: HelperStart): Promise<void> {
+  try {
+    state.sessionId = await resumeTarget(start, forkSession);
+  } catch (error) {
+    emit({ type: "exited", reason: String((error as Error)?.message ?? error) });
+    process.exit(0);
+  }
+  if (start.fork_at && state.sessionId) emit({ type: "session_started", session_id: state.sessionId });
+  return startQuery(start, state.sessionId);
+}
+
 function prompt(text: string, attachments: Attachment[]): void {
   if (state.turn) {
     emit({ type: "notice", text: "Claude is still working. Stop it first." });
@@ -35,7 +47,7 @@ function prompt(text: string, attachments: Attachment[]): void {
   }
   state.turn = { started: Date.now(), steps: 0, interrupted: false };
   emit({ type: "turn_started" });
-  state.inbox.push(promptContent(text, attachments));
+  state.lastEntry = state.inbox.push(promptContent(text, attachments));
 }
 
 async function cancel(): Promise<void> {

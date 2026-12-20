@@ -11,7 +11,14 @@ fn session(model: &str, start: &HelperStart) -> SessionInfo {
     let values = ["default", "haiku"].iter().map(|id| OptionValue { id: id.to_string(), name: id.to_string(), description: String::new() }).collect();
     let model = AgentOption { id: "model".into(), name: "Model".into(), description: String::new(), category: OptionCategory::Model, current: model.into(), values };
     let mcp = start.mcp_servers.iter().map(|server| SlashCommand { name: server.name.clone(), description: server.args.join(" ") }).collect();
-    SessionInfo { agent: "claude".into(), session_id: start.resume.clone(), options: vec![model], commands: mcp, access_mode: start.access_mode, ..SessionInfo::default() }
+    SessionInfo { agent: "claude".into(), session_id: forked_or_resumed(start), options: vec![model], commands: mcp, access_mode: start.access_mode, ..SessionInfo::default() }
+}
+
+fn forked_or_resumed(start: &HelperStart) -> Option<String> {
+    match (&start.resume, &start.fork_at) {
+        (Some(resume), Some(at)) => Some(format!("{resume}@{at}")),
+        _ => start.resume.clone(),
+    }
 }
 
 fn attachment_note(attachments: &[Attachment]) -> String {

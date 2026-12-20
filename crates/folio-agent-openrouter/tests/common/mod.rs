@@ -36,6 +36,7 @@ pub fn config(server: &FakeServer, work_dir: &PathBuf, mode: AccessMode) -> Open
         work_dir: work_dir.clone(),
         mcp_server: McpServer { name: "folio".into(), command: env!("CARGO_BIN_EXE_folio-fake-mcp").into(), args: vec!["--log".into(), log] },
         resume: None,
+        rewind_at: None,
         access: SharedAccess::new(mode),
     }
 }

@@ -32,6 +32,20 @@
   color: var(--text);
 }
 
+.page-loading {
+  position: absolute;
+  top: 56px;
+  right: 56px;
+  z-index: 1;
+  animation: page-loading-in 0.2s ease-out 0.4s both;
+}
+
+@keyframes page-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .page-column {
   max-width: 760px;
   margin: 0 auto;

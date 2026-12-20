@@ -8,6 +8,7 @@ import { agentName, installableAgents, orderedSetupAgents, setupFor } from "../m
 import { AgentCard } from "../setup/agent-card";
 import { SetupProgress } from "../setup/setup-progress";
 import { CopyButton } from "./copy-button";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 export function EmptyThread() {
   const agents = useAgentStore((state) => state.agents);
@@ -138,7 +139,12 @@ export function EmptyThread() {
       <PeachMascot mood={starting ? "thinking" : "idle"} size={56} className="ap-empty-mascot" />
       <p className="ap-empty-lead">Ask {name} about your notes</p>
       <p>It can search, read and write pages here. Type @ or drag a page in to give it context.</p>
-      {starting && <p className="ap-empty-status">Starting {name}…</p>}
+      {starting && (
+        <p className="ap-empty-status">
+          <LiquidFill size="xs" label={`Starting ${name}`} />
+          Starting {name}…
+        </p>
+      )}
     </div>
   );
 }

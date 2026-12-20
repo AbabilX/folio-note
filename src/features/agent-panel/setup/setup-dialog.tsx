@@ -5,6 +5,7 @@ import { useAgentStore } from "../../../stores/agent-store";
 import { restartSession } from "../model/session-lifecycle";
 import { orderedSetupAgents, pickAgent } from "../model/setup";
 import { AgentCard } from "./agent-card";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 export function SetupDialog() {
   const open = useAgentStore((state) => state.setupOpen);
@@ -36,6 +37,7 @@ export function SetupDialog() {
         <div className="ap-setup-dialog-foot">
           <span className="ap-setup-foot-note">Folio Note runs your installed agents with your own sign-in, or OpenRouter with your own key.</span>
           <button type="button" className="cd-button" disabled={refreshing} onClick={() => void refresh()}>
+            {refreshing && <LiquidFill size="xs" label="Checking agents" />}
             {refreshing ? "Checking…" : "Check again"}
           </button>
         </div>

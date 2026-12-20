@@ -2,6 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Alert02Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { useAgentStore } from "../../../stores/agent-store";
 import { restartSession } from "../model/session-lifecycle";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 export function ExitedBanner() {
   const exited = useAgentStore((state) => state.exited);
@@ -17,7 +18,7 @@ export function ExitedBanner() {
       </span>
       <span className="ap-exited-sep" aria-hidden="true">—</span>
       <button type="button" className="ap-exited-btn" disabled={starting} onClick={() => void restartSession()}>
-        <HugeiconsIcon icon={RefreshIcon} size={12} strokeWidth={2} />
+        {starting ? <LiquidFill size="xs" label="Restarting agent" /> : <HugeiconsIcon icon={RefreshIcon} size={12} strokeWidth={2} />}
         {starting ? "Restarting…" : "Restart"}
       </button>
     </div>

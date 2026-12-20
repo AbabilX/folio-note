@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Alert02Icon, Download04Icon, Loading03Icon, Login03Icon, RefreshIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Download04Icon, Login03Icon, RefreshIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useAgentStore } from "../../../stores/agent-store";
 import type { AgentStatus, SessionInfo, SetupIssue } from "../model/agent-types";
 import { installSingleAgent, quickSignIn } from "../model/session-actions";
@@ -9,6 +9,7 @@ import { authMethodView, orderAuthMethods, secretFieldMeta, setupFor } from "../
 import { ApiKeyForm } from "./api-key-form";
 import { ManualCommand } from "./manual-command";
 import "./setup.css";
+import { LiquidFill } from "../../../components/liquid-fill";
 
 interface AgentSetupCardProps {
   agent: AgentStatus;
@@ -69,7 +70,7 @@ export function AgentSetupCard({ agent, session, active, issue, onSelect }: Agen
           {agent.version && <span className="ap-setup-version">{agent.version}</span>}
         </div>
         <span className={`ap-setup-badge ap-setup-badge-${badge.tone}`}>
-          {installing && <HugeiconsIcon icon={Loading03Icon} size={11} strokeWidth={2.2} className="ap-step-spin" />}
+          {installing && <LiquidFill size="xs" label={`Setting up ${agent.name}`} />}
           {!installing && setup.status === "ready" && <HugeiconsIcon icon={Tick02Icon} size={12} strokeWidth={2.2} />}
           {badge.label}
         </span>
@@ -80,7 +81,7 @@ export function AgentSetupCard({ agent, session, active, issue, onSelect }: Agen
           {installing ? (
             <div className="ap-setup-inline-progress" role="status" aria-live="polite">
               <p className="ap-setup-hint">Setting up {agent.name} in the background…</p>
-              <progress className="ap-setup-bar" aria-label={`Setting up ${agent.name}`} />
+              <LiquidFill size="md" label={`Setting up ${agent.name}`} />
             </div>
           ) : (
             <>
@@ -156,12 +157,7 @@ export function AgentSetupCard({ agent, session, active, issue, onSelect }: Agen
                     disabled={authBusy !== null}
                     onClick={() => void onAuthenticate(method.id, view.needsSecret)}
                   >
-                    <HugeiconsIcon
-                      icon={isBusy ? Loading03Icon : Login03Icon}
-                      size={13}
-                      strokeWidth={2}
-                      className={isBusy ? "ap-step-spin" : undefined}
-                    />
+                    {isBusy ? <LiquidFill size="xs" label="Opening browser" /> : <HugeiconsIcon icon={Login03Icon} size={13} strokeWidth={2} />}
                     {isBusy ? "Opening browser…" : view.label}
                   </button>
                 );
