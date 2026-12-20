@@ -2,6 +2,7 @@ use serde_json::{Value, json};
 
 const KNOWN_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const LATEST_VERSION: &str = "2025-06-18";
+const ICON_BASE64: &str = include_str!("../assets/icon-64.png.b64");
 
 const INSTRUCTIONS: &str = "Folio Note is the user's offline note app. Notes live in spaces; each space holds a tree of folders, pages and files (.md/.txt files can be edited as text). \
 Never invent ids: take them from list_spaces, list_tree, search or grep. \
@@ -12,13 +13,31 @@ grep finds exact lines across all pages and text files; search finds titles and 
 Write page bodies as markdown (headings, lists, - [ ] to-dos, tables, code blocks). Locked pages refuse every change. \
 trash_node moves an item to Trash; nothing is ever deleted, the user can restore it for 30 days.";
 
+fn icon() -> Value {
+    json!({ "src": format!("data:image/png;base64,{ICON_BASE64}"), "mimeType": "image/png", "sizes": ["64x64"] })
+}
+
 pub fn initialize_result(params: &Value) -> Value {
     let asked = params["protocolVersion"].as_str().unwrap_or_default();
     let version = if KNOWN_VERSIONS.contains(&asked) { asked } else { LATEST_VERSION };
     json!({
         "protocolVersion": version,
         "capabilities": { "tools": {} },
-        "serverInfo": { "name": "folio", "title": "Folio Note", "version": env!("CARGO_PKG_VERSION") },
+        "serverInfo": { "name": "folio", "title": "Folio Note", "version": env!("CARGO_PKG_VERSION"), "icons": [icon()] },
         "instructions": INSTRUCTIONS
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn server_info_carries_a_png_icon() {
+        let result = initialize_result(&json!({ "protocolVersion": "2025-06-18" }));
+        let icon = &result["serverInfo"]["icons"][0];
+        assert_eq!(icon["mimeType"], "image/png");
+        assert_eq!(icon["sizes"][0], "64x64");
+        assert!(icon["src"].as_str().unwrap().starts_with("data:image/png;base64,iVBOR"));
+    }
 }
