@@ -17,6 +17,10 @@ describe("buildEditPrompt", () => {
     expect(prompt.toLowerCase()).toContain("do not use any tools");
   });
 
+  test("tells the agent to keep colour and underline tags", () => {
+    expect(buildEditPrompt(base)).toContain("<mark data-color=...>");
+  });
+
   test("leaves out empty context sections", () => {
     const prompt = buildEditPrompt(base);
     expect(prompt).not.toContain("<before>");

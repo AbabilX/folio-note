@@ -1,4 +1,4 @@
-use crate::names::{clean_name, is_markdown};
+use crate::names::{clean_file_name, clean_name, is_markdown};
 use crate::paths::{file_name, parent_dir};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -87,7 +87,7 @@ impl Planner {
             }
         }
         for file in others {
-            self.push(ItemKind::File, file_name(&file).to_string(), Some(file), parent);
+            self.push(ItemKind::File, clean_file_name(file_name(&file)), Some(file), parent);
         }
     }
 }

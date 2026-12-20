@@ -17,6 +17,7 @@ struct FolderCopies {
 #[derive(Default)]
 pub struct PageAttachments {
     folders: HashMap<String, FolderCopies>,
+    copied: usize,
 }
 
 pub fn split_extension(name: &str) -> (&str, &str) {
@@ -27,6 +28,10 @@ pub fn split_extension(name: &str) -> (&str, &str) {
 }
 
 impl PageAttachments {
+    pub fn copied(&self) -> usize {
+        self.copied
+    }
+
     pub fn copy_into(
         &mut self,
         store: &Mutex<Store>,
@@ -51,6 +56,7 @@ impl PageAttachments {
         let name = copies.used.unique(stem, extension);
         zip.add_file(&format!("{folder}/{ATTACHMENTS_FOLDER}/{name}"), source)?;
         copies.by_id.insert(id.to_string(), name.clone());
+        self.copied += 1;
         Ok(Some(link_path(&format!("{ATTACHMENTS_FOLDER}/{name}"))))
     }
 }

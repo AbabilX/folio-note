@@ -18,6 +18,7 @@ export function CaptureWindow() {
         aria-label="Quick note"
         onChange={(event) => form.setText(event.target.value)}
         onKeyDown={form.onKeyDown}
+        onKeyUp={form.onKeyUp}
       />
       <div className="qc-foot">
         {form.problem ? <span className="qc-problem">{form.problem}</span> : <span>Enter saves · Shift+Enter new line · Esc closes</span>}

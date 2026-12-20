@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Attachment } from "../../../lib/types";
 import { useFileBytes } from "../file-info/use-file-bytes";
 import { ViewerStatus } from "../file-info/viewer-status";
+import { currentPage } from "./current-page";
 import { PdfPage } from "./pdf-page";
 import { PdfToolbar } from "./pdf-toolbar";
 import { usePdfDocument } from "./use-pdf-document";
@@ -29,18 +30,17 @@ export function PdfViewer({ attachment, zoomKeys = false }: { attachment: Attach
     target?.scrollIntoView({ block: "start" });
   }
 
-  function trackPage() {
+  const trackPage = useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    const middle = scroller.scrollTop + scroller.clientHeight / 3;
-    const pages = scroller.querySelectorAll<HTMLElement>("[data-page]");
-    for (const element of pages) {
-      if (element.offsetTop + element.offsetHeight > middle) {
-        setPage(Number(element.dataset.page));
-        return;
-      }
-    }
-  }
+    const box = scroller.getBoundingClientRect();
+    const readingLine = box.top + scroller.clientHeight / 3;
+    const elements = Array.from(scroller.querySelectorAll<HTMLElement>("[data-page]"));
+    const bottoms = elements.map((element) => ({ number: Number(element.dataset.page), bottom: element.getBoundingClientRect().bottom }));
+    setPage(currentPage(bottoms, readingLine));
+  }, []);
+
+  useEffect(trackPage, [trackPage, scale, pdf]);
 
   const failure = file.error ?? error;
   if (failure) return <ViewerStatus text={`This PDF could not be opened. ${failure}`} isError />;

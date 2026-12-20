@@ -1,7 +1,7 @@
 .mermaid-preview {
   display: flex;
   justify-content: center;
-  padding: 12px;
+  padding: 40px 12px 12px;
   overflow-x: auto;
   user-select: none;
 }

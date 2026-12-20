@@ -64,3 +64,34 @@
 .image-caption input::placeholder {
   color: var(--text-3);
 }
+
+.image-expand {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.image-frame:hover .image-expand,
+.is-selected .image-expand,
+.image-expand:focus-visible {
+  opacity: 1;
+}
+
+.image-expand:hover {
+  color: var(--text);
+}
+
+.image-block .attachment-image {
+  cursor: default;
+}

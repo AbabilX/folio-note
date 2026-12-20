@@ -15,7 +15,7 @@ fn the_tree_becomes_folders_and_markdown_files() {
 
     let summary = export_markdown(&notes.store, &notes.files_dir, &out).unwrap();
 
-    assert_eq!(summary, ExportSummary { spaces: 1, pages: 3, files: 0, skipped: 0 });
+    assert_eq!(summary, ExportSummary { spaces: 1, pages: 3, files: 0, attachments: 0, skipped: 0 });
     assert_eq!(
         zip_names(&out),
         ["Home/", "Home/Empty/", "Home/Ideas.md", "Home/Ideas/", "Home/Ideas/Child.md", "Home/Work/", "Home/Work/Plan.md"]

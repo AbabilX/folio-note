@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { openExternalLink } from "../../editor/link-card/open-external-link";
+import { ensurePageMargins } from "./page-margin";
 import { DOCX_CLASS_NAME, type RenderedDocx } from "./render-docx";
 
 interface DocxStageProps {
@@ -35,6 +36,10 @@ const SHADOW_OVERRIDE_CSS = `
 }
 .${DOCX_CLASS_NAME}-wrapper > section.${DOCX_CLASS_NAME} a[href] {
   cursor: pointer;
+}
+:where(.${DOCX_CLASS_NAME} table td, .${DOCX_CLASS_NAME} table th) {
+  border: 1px solid #c4c9d4;
+  padding: 3pt 5pt;
 }
 `;
 
@@ -82,6 +87,8 @@ export function DocxStage({ rendered, scale, onMeasureWidth }: DocxStageProps) {
     const overrideStyle = document.createElement("style");
     overrideStyle.textContent = SHADOW_OVERRIDE_CSS;
     shadow.replaceChildren(...rendered.styles, overrideStyle, ...rendered.bodyNodes);
+
+    ensurePageMargins(shadow, DOCX_CLASS_NAME);
 
     const wrapper = shadow.querySelector<HTMLElement>(`.${DOCX_CLASS_NAME}-wrapper`);
     const measure = () => {

@@ -11,6 +11,7 @@ import { Node } from "@tiptap/core";
 import { cleanCaption, readAttachmentHref } from "../../../src/features/editor/attachment-node/attachment-markdown";
 import { ColumnNode, ColumnsNode, FolioDocument } from "../../../src/features/editor/columns/columns-schema";
 import { MathBlockNode, MathInlineNode } from "../../../src/features/editor/math/math-schema";
+import { CellBackground } from "../../../src/features/editor/table/cell-style";
 import { ColorHighlight, TextColorMark } from "../../../src/features/editor/text-color/color-marks";
 import { ToggleNode, ToggleSummaryNode } from "../../../src/features/editor/toggle-block/toggle-schema";
 
@@ -37,6 +38,7 @@ const extensions = [
   TaskList,
   TaskItem.configure({ nested: true }),
   TableKit.configure({ table: { resizable: false } }),
+  CellBackground,
   ColorHighlight,
   TextColorMark,
   AttachmentNode,

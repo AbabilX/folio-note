@@ -44,11 +44,13 @@ export function orderedSetupAgents(agents: AgentStatus[]): AgentStatus[] {
   });
 }
 
+const KNOWN_NAMES: Record<string, string> = { gemini: "Antigravity", claude: "Claude Code" };
+
 export function agentName(agents: AgentStatus[], id: string): string {
   const found = agents.find((agent) => agent.id === id);
   if (found) return found.name;
   if (!id) return "Agent";
-  return id.charAt(0).toUpperCase() + id.slice(1);
+  return KNOWN_NAMES[id] ?? id.charAt(0).toUpperCase() + id.slice(1);
 }
 
 export interface SecretFieldMeta {

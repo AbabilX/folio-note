@@ -1,7 +1,7 @@
 import type { ChainedCommands, Editor, Range } from "@tiptap/react";
 import { insertDefaultTable } from "../table/insert-table";
 import { tocParagraph } from "../toc-block/toc-marker";
-import { insertBlock, NEW_TOGGLE, newColumns } from "./block-inserts";
+import { insertBlock, insertDiagram, NEW_TOGGLE, newColumns } from "./block-inserts";
 import type { SlashItemId } from "./slash-items";
 
 type BlockCommand = (chain: ChainedCommands) => ChainedCommands;
@@ -23,7 +23,7 @@ const BLOCK_COMMANDS: Record<Exclude<SlashItemId, "image" | "file">, BlockComman
   toggle: (chain) => insertBlock(chain, NEW_TOGGLE, 2),
   mathBlock: (chain) => insertBlock(chain, { type: "mathBlock", attrs: { latex: "" } }, -1),
   mathInline: (chain) => chain.insertContent({ type: "mathInline", attrs: { latex: "" } }),
-  mermaid: (chain) => chain.setCodeBlock({ language: "mermaid" }),
+  mermaid: (chain) => insertDiagram(chain),
   columns2: (chain) => insertBlock(chain, newColumns(2), 3, true),
   columns3: (chain) => insertBlock(chain, newColumns(3), 3, true),
 };

@@ -1,5 +1,7 @@
 import type { NodeViewRendererProps } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import { TEXT_SUGGESTIONS_OFF } from "../text-suggestions/no-text-suggestions";
+import { closesMathEditor } from "./math-keys";
 import { renderLatex } from "./render-latex";
 
 function makeSourceField(display: boolean, latex: string): HTMLInputElement | HTMLTextAreaElement {
@@ -7,6 +9,7 @@ function makeSourceField(display: boolean, latex: string): HTMLInputElement | HT
   field.className = "math-source";
   field.value = latex;
   field.spellcheck = false;
+  for (const [name, value] of Object.entries(TEXT_SUGGESTIONS_OFF)) field.setAttribute(name, value);
   field.placeholder = "LaTeX, for example x^2 + y^2";
   if (field instanceof HTMLTextAreaElement) field.rows = Math.max(2, latex.split("\n").length);
   return field;
@@ -31,14 +34,14 @@ export function mathView(display: boolean) {
       else chain.deleteRange({ from: position, to: position + current.nodeSize }).run();
     };
 
-    const close = (keep: boolean) => {
+    const close = () => {
       if (!field) return;
       const closing = field;
       field = null;
       closing.remove();
       const latex = closing.value;
       dom.classList.remove("is-editing");
-      if (keep && (latex !== current.attrs.latex || !latex.trim())) save(latex);
+      if (latex !== current.attrs.latex || !latex.trim()) save(latex);
       else draw();
     };
 
@@ -48,14 +51,12 @@ export function mathView(display: boolean) {
       dom.classList.add("is-editing");
       dom.append(field);
       field.addEventListener("input", () => field && renderLatex(rendered, field.value, display));
-      field.addEventListener("blur", () => close(true));
+      field.addEventListener("blur", () => close());
       field.addEventListener("keydown", (event: Event) => {
         if (!(event instanceof KeyboardEvent)) return;
-        const finishes = event.key === "Enter" && (!display || event.metaKey || event.ctrlKey);
-        if (event.key === "Escape" || finishes) {
-          event.preventDefault();
-          close(event.key !== "Escape");
-        }
+        if (!closesMathEditor(event, display)) return;
+        event.preventDefault();
+        close();
       });
       field.focus();
     };

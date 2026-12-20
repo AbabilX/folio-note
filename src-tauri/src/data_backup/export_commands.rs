@@ -1,6 +1,6 @@
 use super::paths::backup_paths;
 use crate::commands::{Db, FilesDir};
-use folio_backup::{backup_file_name, create_backup, export_markdown, now_seconds};
+use folio_backup::{backup_file_name, create_backup, export_markdown, local_now_seconds};
 use serde::Serialize;
 use std::path::PathBuf;
 use tauri::{AppHandle, State, WebviewWindow};
@@ -33,7 +33,7 @@ fn ask_where_to_save(window: &WebviewWindow, file_name: String) -> Result<Option
 
 #[tauri::command]
 pub async fn export_all_markdown(window: WebviewWindow, db: State<'_, Db>, files_dir: State<'_, FilesDir>) -> Result<Option<ExportDone>, String> {
-    let Some(path) = ask_where_to_save(&window, backup_file_name(EXPORT_PREFIX, now_seconds()))? else {
+    let Some(path) = ask_where_to_save(&window, backup_file_name(EXPORT_PREFIX, local_now_seconds()))? else {
         return Ok(None);
     };
     let summary = export_markdown(&db.0, &files_dir.0, &path)?;
@@ -42,7 +42,7 @@ pub async fn export_all_markdown(window: WebviewWindow, db: State<'_, Db>, files
 
 #[tauri::command]
 pub async fn backup_now(app: AppHandle, window: WebviewWindow, db: State<'_, Db>, files_dir: State<'_, FilesDir>) -> Result<Option<String>, String> {
-    let Some(path) = ask_where_to_save(&window, backup_file_name(BACKUP_PREFIX, now_seconds()))? else {
+    let Some(path) = ask_where_to_save(&window, backup_file_name(BACKUP_PREFIX, local_now_seconds()))? else {
         return Ok(None);
     };
     create_backup(&db.0, &files_dir.0, &backup_paths(&app)?.work_dir, &path)?;

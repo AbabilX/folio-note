@@ -1,4 +1,4 @@
-use crate::names::{clean_name, page_title};
+use crate::names::{clean_file_name, clean_name, page_title};
 
 #[test]
 fn strips_notion_hex_id_from_names() {
@@ -24,4 +24,15 @@ fn title_falls_back_to_the_file_name() {
     assert!(body.contains("# Later heading"));
     let (title, _) = page_title("## Sub heading", "Other");
     assert_eq!(title, "Other");
+}
+
+#[test]
+fn strips_notion_hex_id_from_file_names_and_keeps_the_extension() {
+    let id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    assert_eq!(clean_file_name(&format!("Tasks {id}.csv")), "Tasks.csv");
+    assert_eq!(clean_file_name(&format!("Tasks {id}_all.csv")), "Tasks.csv");
+    assert_eq!(clean_file_name("report.pdf"), "report.pdf");
+    assert_eq!(clean_file_name("data 1a2b3c.csv"), "data 1a2b3c.csv");
+    assert_eq!(clean_file_name(&format!("{id}.csv")), format!("{id}.csv"));
+    assert_eq!(clean_file_name(&format!("Tasks {id}")), "Tasks");
 }

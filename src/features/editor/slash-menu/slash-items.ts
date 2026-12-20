@@ -90,16 +90,25 @@ export const SLASH_ITEMS: SlashItem[] = [
   { id: "columns3", title: "3 columns", hint: "Three side by side", icon: Layout3ColumnIcon, keywords: ["columns", "layout", "side"] },
 ];
 
+function matchesWord(item: SlashItem, word: string): boolean {
+  if (item.title.toLowerCase().includes(word)) return true;
+  return item.keywords.some((keyword) => keyword.includes(word));
+}
+
 function matches(item: SlashItem, query: string): boolean {
-  if (item.title.toLowerCase().includes(query)) return true;
-  return item.keywords.some((keyword) => keyword.includes(query));
+  return query.split(/\s+/).every((word) => matchesWord(item, word));
 }
 
 export function filterSlashItems(rawQuery: string): SlashItem[] {
-  const query = rawQuery.trim().toLowerCase();
+  const query = rawQuery.trim().toLowerCase().replace(/\s+/g, " ");
   if (!query) return SLASH_ITEMS;
   const found = SLASH_ITEMS.filter((item) => matches(item, query));
   const startsWithQuery = found.filter((item) => item.title.toLowerCase().startsWith(query));
   const others = found.filter((item) => !item.title.toLowerCase().startsWith(query));
   return [...startsWithQuery, ...others];
+}
+
+export function keepsSlashMenuOpen(rawQuery: string): boolean {
+  if (!/\s/.test(rawQuery.trim())) return true;
+  return filterSlashItems(rawQuery).length > 0;
 }

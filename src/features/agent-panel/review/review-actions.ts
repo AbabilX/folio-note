@@ -6,6 +6,7 @@ import { useLiveSyncStore } from "../../live-sync";
 import { undoTurnChanges } from "../model/changes-actions";
 import type { TurnChangeItem, UndoStep } from "../model/changes-model";
 import { blockHunks, parseDoc, type BlockHunk } from "./review-diff";
+import { normalizeDoc } from "./review-normalize";
 import { revertOnCurrent } from "./review-rebase";
 import { beforeVersionCandidates, pickTurnBodies, type TurnBodies } from "./review-source";
 import { stepsWithout } from "./review-state";
@@ -28,9 +29,9 @@ export async function loadPageReview(item: TurnChangeItem): Promise<PageReview |
   const bodies = pickTurnBodies(await notes.listAgentChanges(item.nodeId), item.tools);
   if (!bodies) return null;
   const page = await notes.getPage(item.nodeId);
-  const before = parseDoc(bodies.before);
-  const after = parseDoc(bodies.after);
-  const current = parseDoc(page.content);
+  const before = normalizeDoc(parseDoc(bodies.before));
+  const after = normalizeDoc(parseDoc(bodies.after));
+  const current = normalizeDoc(parseDoc(page.content));
   return {
     pageId: item.nodeId,
     bodies,

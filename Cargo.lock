@@ -1244,6 +1244,7 @@ dependencies = [
 name = "folio-backup"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "flate2",
  "folio-markdown",
  "folio-store",

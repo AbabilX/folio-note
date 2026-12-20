@@ -41,7 +41,7 @@ impl TableFrame {
             Some(Alignment::Right) => json!("right"),
             _ => Value::Null,
         };
-        let attrs = json!({"colspan": 1, "rowspan": 1, "colwidth": null, "align": align});
+        let attrs = json!({"colspan": 1, "rowspan": 1, "colwidth": null, "align": align, "background": null});
         node::block_with_attrs(kind, attrs, vec![paragraph])
     }
 }

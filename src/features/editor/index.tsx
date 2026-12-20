@@ -5,7 +5,7 @@ import { useTreeStore } from "../../stores/tree-store";
 import { AgentChangeBanner, ChangedPill, useLivePageSync } from "../live-sync";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
-import { typeBelowEditor } from "./click-to-type/click-to-type";
+import { typeInPageMargin } from "./click-to-type/click-to-type";
 import { BacklinksSection } from "./backlinks";
 import { BlockMenu } from "./drag-handle/block-menu";
 import { FindBar } from "./find-replace";
@@ -46,14 +46,14 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
   const live = useLivePageSync({ editor, pageId, status, loaded, syncedContent });
 
   return (
-    <div ref={rootRef} className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style}>
+    <div ref={rootRef} className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style} onMouseDown={(event) => typeInPageMargin(editor, event)}>
       <PageHeader editor={editor} pageId={pageId} status={status} leading={leading} trailing={trailing} />
       {live.hasConflict && <AgentChangeBanner onReload={live.reload} onKeepMine={live.keepMine} />}
       <div className="editor-dock">
         <FindBar editor={editor} rootRef={rootRef} />
         <PageOutline editor={editor} scrollRoot={rootRef} />
       </div>
-      <div className="page-column" onMouseDown={(event) => typeBelowEditor(editor, event)}>
+      <div className="page-column">
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />
         <BacklinksSection pageId={pageId} />

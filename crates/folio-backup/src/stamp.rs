@@ -1,3 +1,4 @@
+use chrono::{Local, TimeZone};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const SECONDS_PER_DAY: i64 = 86_400;
@@ -5,6 +6,15 @@ pub const STAMP_LENGTH: usize = 17;
 
 pub fn now_seconds() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|since| since.as_secs() as i64).unwrap_or(0)
+}
+
+pub fn local_seconds(utc_seconds: i64) -> i64 {
+    let offset = Local.timestamp_opt(utc_seconds, 0).single().map_or(0, |time| i64::from(time.offset().local_minus_utc()));
+    utc_seconds + offset
+}
+
+pub fn local_now_seconds() -> i64 {
+    local_seconds(now_seconds())
 }
 
 fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
@@ -60,7 +70,21 @@ pub fn parse_stamp(text: &str) -> Option<i64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_stamp, stamp_text};
+    use super::{local_now_seconds, local_seconds, now_seconds, parse_stamp, stamp_text};
+
+    #[test]
+    fn local_time_is_the_utc_time_moved_by_a_real_zone_offset() {
+        let offset = local_seconds(1_782_039_045) - 1_782_039_045;
+        assert!(offset.abs() <= 14 * 3600 && offset % 900 == 0, "{offset}");
+        assert!((local_now_seconds() - now_seconds() - offset).abs() <= 3600);
+    }
+
+    #[test]
+    fn the_machine_zone_is_used() {
+        if std::env::var("TZ").as_deref() == Ok("Asia/Dhaka") {
+            assert_eq!(stamp_text(local_seconds(0)), "1970-01-01-060000");
+        }
+    }
 
     #[test]
     fn writes_a_known_moment() {

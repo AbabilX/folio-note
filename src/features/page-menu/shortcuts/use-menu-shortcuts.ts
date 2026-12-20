@@ -2,10 +2,11 @@ import { useShortcut } from "../../../lib/shortcuts/use-shortcut";
 import { useTreeStore } from "../../../stores/tree-store";
 import { runAction } from "../actions/run-action";
 import type { MenuAction } from "../model/menu-items";
+import { shortcutTarget } from "./shortcut-target";
 
 function runOnSelectedPage(action: MenuAction) {
   const tree = useTreeStore.getState();
-  const node = tree.nodes.find((item) => item.id === tree.selectedId);
+  const node = shortcutTarget(tree.nodes, tree, action);
   if (!node) return false;
   runAction(action, node);
 }

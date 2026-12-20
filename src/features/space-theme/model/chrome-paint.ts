@@ -10,7 +10,8 @@ export const INKS: Record<TextTone, { text: string; mutedAmount: number }> = {
 };
 
 const SOFT_WHITE = "#ffffff";
-const DEEP_NIGHT = "#14151c";
+const DARK_THEME_SIDEBAR = ["#23273b", "#2e2a45"];
+const BLACK_THEME_SIDEBAR = ["#000000"];
 
 function isDefaultLook(theme: SpaceTheme) {
   return theme.colors.join() === DEFAULT_SPACE_THEME.colors.join();
@@ -24,9 +25,10 @@ function paintKind(mode: SpaceTheme["mode"], appKind: ThemeKind): ThemeKind {
 
 export function chromeColors(theme: SpaceTheme, appKind: ThemeKind) {
   const kind = paintKind(theme.mode, appKind);
-  if (!isDefaultLook(theme) || kind === "black") return adaptChromeColors(theme.colors, kind);
-  const wantsDark = kind !== "light";
-  return theme.colors.map((color) => (wantsDark ? mixHex(color, DEEP_NIGHT, 0.6) : mixHex(color, SOFT_WHITE, 0.3)));
+  if (!isDefaultLook(theme)) return adaptChromeColors(theme.colors, kind);
+  if (kind === "black") return BLACK_THEME_SIDEBAR;
+  if (kind === "dark") return DARK_THEME_SIDEBAR;
+  return theme.colors.map((color) => mixHex(color, SOFT_WHITE, 0.3));
 }
 
 export function gradientStops(colors: string[]): [string, string, string] {

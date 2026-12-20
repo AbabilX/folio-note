@@ -4,6 +4,8 @@ const emptyParagraph = { type: "paragraph" };
 
 export const NEW_TOGGLE: JSONContent = { type: "details", content: [{ type: "detailsSummary" }, emptyParagraph] };
 
+export const SAMPLE_DIAGRAM = "flowchart TD\n  Start --> Idea\n  Idea --> Done";
+
 export function newColumns(count: number): JSONContent {
   const column = { type: "column", content: [emptyParagraph] };
   return { type: "columns", content: Array.from({ length: count }, () => column) };
@@ -21,5 +23,12 @@ export function insertBlock(chain: ChainedCommands, block: JSONContent, cursorOf
     const inserted = commands.insertContentAt(replaceCurrent ? { from: start, to: end } : at, block);
     if (inserted && cursorOffset >= 0) commands.setTextSelection(at + cursorOffset);
     return inserted && state.doc !== null;
+  });
+}
+
+export function insertDiagram(chain: ChainedCommands): ChainedCommands {
+  return chain.setCodeBlock({ language: "mermaid" }).command(({ tr }) => {
+    if (tr.selection.$from.parent.content.size === 0) tr.insertText(SAMPLE_DIAGRAM);
+    return true;
   });
 }

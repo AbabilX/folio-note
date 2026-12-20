@@ -10,6 +10,7 @@
             {
               "type": "tableHeader",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -30,6 +31,7 @@
             {
               "type": "tableHeader",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -50,6 +52,7 @@
             {
               "type": "tableHeader",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -75,6 +78,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -89,6 +93,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -103,6 +108,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -122,6 +128,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -142,6 +149,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -167,6 +175,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -192,6 +201,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -230,6 +240,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -262,6 +273,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -292,6 +304,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -312,6 +325,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,
@@ -332,6 +346,7 @@
             {
               "type": "tableCell",
               "attrs": {
+                "background": null,
                 "colspan": 1,
                 "rowspan": 1,
                 "colwidth": null,

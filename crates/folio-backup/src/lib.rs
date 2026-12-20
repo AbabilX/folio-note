@@ -16,7 +16,7 @@ pub use create::create_backup;
 pub use restore::{BackupSummary, inspect_backup, restore_backup};
 pub use export::{ExportSummary, export_markdown};
 pub use rotate::{backup_file_name, rotate};
-pub use stamp::now_seconds;
+pub use stamp::{local_now_seconds, now_seconds};
 
 pub(crate) fn locked(store: &Mutex<Store>) -> Result<MutexGuard<'_, Store>> {
     store.lock().map_err(|_| "database is busy, try again".to_string())

@@ -1,0 +1,6 @@
+.page-action-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: transparent;
+  color: var(--text-2);
+}

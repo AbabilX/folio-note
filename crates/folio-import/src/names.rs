@@ -14,15 +14,27 @@ pub fn is_markdown(path: &str) -> bool {
     strip_markdown_extension(path).len() != path.len()
 }
 
-pub fn clean_name(name: &str) -> String {
-    let stem = strip_markdown_extension(name).trim();
+fn without_notion_id(stem: &str) -> &str {
+    let stem = stem.trim();
     if let Some((title, id)) = stem.rsplit_once(' ') {
+        let id = id.strip_suffix("_all").unwrap_or(id);
         let is_notion_id = id.len() == NOTION_ID_LENGTH && id.chars().all(|c| c.is_ascii_hexdigit());
         if is_notion_id && !title.trim().is_empty() {
-            return title.trim().to_string();
+            return title.trim();
         }
     }
-    stem.to_string()
+    stem
+}
+
+pub fn clean_name(name: &str) -> String {
+    without_notion_id(strip_markdown_extension(name)).to_string()
+}
+
+pub fn clean_file_name(name: &str) -> String {
+    match name.rsplit_once('.') {
+        Some((stem, extension)) if !stem.is_empty() => format!("{}.{extension}", without_notion_id(stem)),
+        _ => without_notion_id(name).to_string(),
+    }
 }
 
 fn leading_heading(line: &str) -> Option<&str> {

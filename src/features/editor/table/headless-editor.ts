@@ -1,5 +1,6 @@
 import { Editor, type JSONContent } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import { CellSelection } from "@tiptap/pm/tables";
 import { buildExtensions } from "../editor-extensions";
 
 export const paragraph = (text?: string): JSONContent => (text ? { type: "paragraph", content: [{ type: "text", text }] } : { type: "paragraph" });
@@ -38,4 +39,28 @@ export function blockTypes(editor: Editor): string[] {
   const names: string[] = [];
   editor.state.doc.forEach((node) => names.push(node.type.name));
   return names;
+}
+
+export function cellPosition(editor: Editor, text: string): number {
+  putCursorIn(editor, text);
+  const { $from } = editor.state.selection;
+  return $from.before($from.depth - 1);
+}
+
+export function selectCells(editor: Editor, fromText: string, toText: string) {
+  const anchor = cellPosition(editor, fromText);
+  const head = cellPosition(editor, toText);
+  editor.commands.command(({ tr }) => {
+    tr.setSelection(CellSelection.create(tr.doc, anchor, head));
+    return true;
+  });
+}
+
+export function cellAttrs(editor: Editor): Record<string, unknown>[][] {
+  const rows: Record<string, unknown>[][] = [];
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === "tableRow") rows.push(node.children.map((tableCell) => tableCell.attrs));
+    return node.type.name !== "tableRow";
+  });
+  return rows;
 }

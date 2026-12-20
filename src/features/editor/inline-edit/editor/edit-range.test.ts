@@ -91,3 +91,96 @@ describe("edit target", () => {
     editor.destroy();
   });
 });
+
+function textOf(editor: ReactEditor): string[] {
+  const texts: string[] = [];
+  editor.state.doc.descendants((node) => {
+    if (node.isText) texts.push(node.text ?? "");
+  });
+  return texts;
+}
+
+function formattedEditor(content: { text: string; marks?: { type: string; attrs?: object }[] }[]): ReactEditor {
+  const json = { type: "doc", content: [{ type: "paragraph", content: content.map((item) => ({ type: "text", ...item })) }] };
+  const editor = new Editor({ element: null, extensions: buildExtensions(() => {}), content: json });
+  editor.view.updateState(editor.state.reconfigure({ plugins: editor.extensionManager.plugins }));
+  editor.registerPlugin(inlineEditPlugin());
+  return editor as unknown as ReactEditor;
+}
+
+const ALL_MARKS = [
+  { type: "bold" },
+  { type: "italic" },
+  { type: "underline" },
+  { type: "highlight", attrs: { color: "blue" } },
+  { type: "textColor", attrs: { color: "red" } },
+];
+
+describe("formatted selections", () => {
+  test("a fully formatted word keeps its marks and stays one paragraph after accept", () => {
+    const editor = formattedEditor([{ text: "typed", marks: ALL_MARKS }]);
+    editor.commands.setTextSelection(3);
+    const range = readEditRange(editor)!;
+    expect(range.plain).toBe(false);
+    const before = JSON.stringify(editor.getJSON());
+    replaceWithMarkdown(editor, range.from, range.to, range.markdown, range.marks);
+    expect(JSON.stringify(editor.getJSON())).toBe(before);
+    expect(editor.state.doc.childCount).toBe(1);
+    editor.destroy();
+  });
+
+  test("marks the markdown cannot carry are sent as plain text and the reply keeps the first mark set", () => {
+    const editor = formattedEditor([
+      { text: "a ", marks: [{ type: "underline" }] },
+      { text: "b", marks: [{ type: "underline" }, { type: "bold" }] },
+      { text: " c", marks: [{ type: "bold" }] },
+    ]);
+    editor.commands.setTextSelection({ from: 1, to: 6 });
+    const range = readEditRange(editor)!;
+    expect(range.plain).toBe(true);
+    expect(range.markdown).toBe("a b c");
+    replaceWithMarkdown(editor, range.from, range.to, "a b c, improved", range.marks);
+    expect(editor.state.doc.childCount).toBe(1);
+    expect(textOf(editor).join("")).toBe("a b c, improved");
+    expect(textOf(editor).join("")).not.toContain("<");
+    const first = editor.getJSON().content![0].content![0];
+    expect(first.marks?.map((mark) => mark.type)).toEqual(["underline"]);
+    editor.destroy();
+  });
+
+  test("a whole-line edit of plain-mode text stays one paragraph", () => {
+    const editor = formattedEditor([
+      { text: "a ", marks: [{ type: "underline" }] },
+      { text: "b", marks: [{ type: "underline" }, { type: "bold" }] },
+      { text: " c", marks: [{ type: "bold" }] },
+    ]);
+    editor.commands.setTextSelection(3);
+    const range = readEditRange(editor)!;
+    replaceWithMarkdown(editor, range.from, range.to, "a b c!", range.marks);
+    expect(editor.state.doc.childCount).toBe(1);
+    expect(textOf(editor).join("")).toBe("a b c!");
+    editor.destroy();
+  });
+
+  test("tags the parser cannot use never end up as literal text", () => {
+    const editor = formattedEditor([{ text: "word" }]);
+    editor.commands.setTextSelection({ from: 1, to: 5 });
+    const range = readEditRange(editor)!;
+    replaceWithMarkdown(editor, range.from, range.to, '<u>a <mark data-color="blue">b</u>c</mark>', range.marks);
+    expect(textOf(editor).join("")).not.toContain("<");
+    expect(editor.state.doc.childCount).toBe(1);
+    editor.destroy();
+  });
+});
+
+describe("inline atoms", () => {
+  test("a selection with inline math is still sent as markdown", () => {
+    const editor = openEditor("Area is $x^2$ here");
+    selectText(editor, "Area");
+    editor.commands.setTextSelection({ from: 1, to: editor.state.doc.content.size - 1 });
+    const range = readEditRange(editor)!;
+    expect(range.plain).toBe(false);
+    expect(range.markdown).toContain("$x^2$");
+    editor.destroy();
+  });
+});

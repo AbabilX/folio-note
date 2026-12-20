@@ -1,4 +1,7 @@
 import type { Editor, JSONContent } from "@tiptap/react";
+import { cleanLeakedTags, runsSignature } from "./format-safety";
+
+type MarkJson = NonNullable<JSONContent["marks"]>;
 
 export interface EditRange {
   from: number;
@@ -7,6 +10,8 @@ export interface EditRange {
   before: string;
   after: string;
   fenced: boolean;
+  plain: boolean;
+  marks: MarkJson;
 }
 
 const CONTEXT_CHARS = 1500;
@@ -25,22 +30,47 @@ function pickRange(editor: Editor): { from: number; to: number } | null {
   return blockRange(editor);
 }
 
-function rangeMarkdown(editor: Editor, from: number, to: number): string {
-  const slice = editor.state.doc.slice(from, to);
-  const doc = { type: "doc", content: slice.content.toJSON() ?? [] };
-  const markdown = editor.markdown?.serialize(doc) ?? "";
-  return markdown.trim() || editor.state.doc.textBetween(from, to, "\n");
+function rangeText(editor: Editor, from: number, to: number): string {
+  return editor.state.doc.textBetween(from, to, "\n\n");
+}
+
+function sliceBlocks(editor: Editor, from: number, to: number): JSONContent[] {
+  const content: JSONContent[] = editor.state.doc.slice(from, to).content.toJSON() ?? [];
+  const inlineOnly = content.every((node) => editor.schema.nodes[node.type ?? ""]?.isInline);
+  return inlineOnly ? [{ type: "paragraph", content }] : content;
+}
+
+function rangeMarkdown(editor: Editor, from: number, to: number): { markdown: string; plain: boolean } {
+  const blocks = sliceBlocks(editor, from, to);
+  const markdown = editor.markdown?.serialize({ type: "doc", content: blocks }).trim() ?? "";
+  if (!markdown) return { markdown: rangeText(editor, from, to), plain: true };
+  const parsed = editor.markdown?.parse(markdown).content ?? [];
+  const survives = runsSignature(parsed) === runsSignature(blocks);
+  return survives ? { markdown, plain: false } : { markdown: rangeText(editor, from, to), plain: true };
+}
+
+function firstMarks(editor: Editor, from: number, to: number): MarkJson {
+  let marks: MarkJson = [];
+  let found = false;
+  editor.state.doc.nodesBetween(from, to, (node) => {
+    if (found || !node.isText) return;
+    found = true;
+    marks = node.marks.map((mark) => mark.toJSON() as MarkJson[number]).filter((mark) => mark.type !== "link");
+  });
+  return marks;
 }
 
 export function readEditRange(editor: Editor): EditRange | null {
   const range = pickRange(editor);
   if (!range) return null;
-  const markdown = rangeMarkdown(editor, range.from, range.to);
+  const { markdown, plain } = rangeMarkdown(editor, range.from, range.to);
   if (!markdown.trim()) return null;
   const doc = editor.state.doc;
   return {
     ...range,
     markdown,
+    plain,
+    marks: plain ? firstMarks(editor, range.from, range.to) : [],
     before: doc.textBetween(Math.max(0, range.from - CONTEXT_CHARS * 2), range.from, "\n"),
     after: doc.textBetween(range.to, Math.min(doc.content.size, range.to + CONTEXT_CHARS * 2), "\n"),
     fenced: editor.isActive("codeBlock"),
@@ -53,15 +83,25 @@ function isInsideOneTextblock(editor: Editor, from: number, to: number): boolean
   return start.parent.isTextblock && start.sameParent(end);
 }
 
-function contentFor(editor: Editor, from: number, to: number, markdown: string): JSONContent[] | string {
-  const parsed = editor.markdown?.parse(markdown);
-  const blocks = parsed?.content ?? [];
-  if (!parsed) return markdown;
-  const single = blocks.length === 1 && blocks[0].type === "paragraph";
-  if (single && isInsideOneTextblock(editor, from, to)) return blocks[0].content ?? [];
-  return blocks;
+function withMarks(nodes: JSONContent[], marks: MarkJson): JSONContent[] {
+  if (marks.length === 0) return nodes;
+  return nodes.map((node) => {
+    if (node.type !== "text") return node;
+    const own = node.marks ?? [];
+    const extra = marks.filter((mark) => !own.some((item) => item.type === mark.type));
+    return { ...node, marks: [...own, ...extra] };
+  });
 }
 
-export function replaceWithMarkdown(editor: Editor, from: number, to: number, markdown: string): boolean {
-  return editor.chain().focus().insertContentAt({ from, to }, contentFor(editor, from, to, markdown)).run();
+function contentFor(editor: Editor, from: number, to: number, markdown: string, marks: MarkJson): JSONContent[] | string {
+  const parsed = editor.markdown?.parse(markdown);
+  if (!parsed) return markdown;
+  const blocks = cleanLeakedTags(parsed.content ?? []);
+  if (blocks.length !== 1 || blocks[0].type !== "paragraph") return blocks;
+  const inline = withMarks(blocks[0].content ?? [], marks);
+  return isInsideOneTextblock(editor, from, to) ? inline : [{ ...blocks[0], content: inline }];
+}
+
+export function replaceWithMarkdown(editor: Editor, from: number, to: number, markdown: string, marks: MarkJson = []): boolean {
+  return editor.chain().focus().insertContentAt({ from, to }, contentFor(editor, from, to, markdown, marks)).run();
 }

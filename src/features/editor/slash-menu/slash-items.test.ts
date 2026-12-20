@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SLASH_ITEMS, filterSlashItems } from "./slash-items";
+import { SLASH_ITEMS, filterSlashItems, keepsSlashMenuOpen } from "./slash-items";
 
 describe("filterSlashItems", () => {
   test("empty query returns every item", () => {
@@ -45,5 +45,25 @@ describe("filterSlashItems", () => {
     expect(filterSlashItems("latex").map((item) => item.id)).toEqual(["mathBlock", "mathInline"]);
     expect(filterSlashItems("mermaid").map((item) => item.id)).toEqual(["mermaid"]);
     expect(filterSlashItems("columns").map((item) => item.id)).toEqual(["columns2", "columns3"]);
+  });
+
+  test("matches queries with several words", () => {
+    expect(filterSlashItems("math eq").map((item) => item.id)).toEqual(["mathBlock"]);
+    expect(filterSlashItems("2 col").map((item) => item.id)).toEqual(["columns2"]);
+    expect(filterSlashItems("heading   2").map((item) => item.id)).toEqual(["heading2"]);
+  });
+});
+
+describe("keepsSlashMenuOpen", () => {
+  test("stays open while a single word is typed, even with no match", () => {
+    expect(keepsSlashMenuOpen("zzz")).toBe(true);
+  });
+
+  test("stays open for a multi-word query that still matches", () => {
+    expect(keepsSlashMenuOpen("math eq")).toBe(true);
+  });
+
+  test("closes once a query with a space matches nothing", () => {
+    expect(keepsSlashMenuOpen("and then")).toBe(false);
   });
 });

@@ -2,7 +2,8 @@ mod common;
 
 use common::{Notes, fresh_dir};
 use folio_backup::auto::{AUTO_PREFIX, AutoSettings, KEEP_AUTO_BACKUPS, load_settings, run_if_due, save_settings};
-use folio_backup::backup_file_name;
+use folio_backup::auto::run_now_if_due;
+use folio_backup::{backup_file_name, local_now_seconds};
 
 const DAY: i64 = 86_400;
 const START: i64 = 1_782_000_000;
@@ -77,4 +78,18 @@ fn only_the_newest_five_of_our_backups_are_kept() {
     assert!(ours.contains(&backup_file_name(AUTO_PREFIX, START + 7 * 7 * DAY)));
     assert!(!ours.contains(&backup_file_name(AUTO_PREFIX, START)));
     assert!(folder.join("my-own-notes.zip").exists());
+}
+
+#[test]
+fn the_automatic_backup_is_named_with_local_time_and_waits_a_week_after() {
+    let notes = Notes::new();
+    let folder = fresh_dir("local-name");
+    let run = || run_now_if_due(&notes.store, &notes.files_dir, &notes.work_dir, &settings(&folder, true)).unwrap();
+    let before = local_now_seconds();
+    let made = run().unwrap();
+    let after = local_now_seconds();
+    let possible: Vec<String> = (before..=after).map(|second| backup_file_name(AUTO_PREFIX, second)).collect();
+    let name = made.file_name().unwrap().to_string_lossy().into_owned();
+    assert!(possible.contains(&name), "{name}");
+    assert!(run().is_none());
 }

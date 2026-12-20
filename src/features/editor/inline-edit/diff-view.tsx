@@ -1,8 +1,9 @@
 import { useMemo } from "react";
+import { previewText } from "./editor/format-safety";
 import { diffStats, diffWords } from "./model/word-diff";
 
 export function DiffView({ before, after }: { before: string; after: string }) {
-  const parts = useMemo(() => diffWords(before, after), [before, after]);
+  const parts = useMemo(() => diffWords(previewText(before), previewText(after)), [before, after]);
   const stats = diffStats(parts);
   return (
     <div className="inline-edit-diff">

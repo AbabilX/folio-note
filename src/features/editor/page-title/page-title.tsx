@@ -1,6 +1,8 @@
 import { Note01Icon } from "@hugeicons/core-free-icons";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconPicker, NodeIcon, iconFromValue } from "../../node-icon";
+import { TEXT_SUGGESTIONS_OFF } from "../text-suggestions/no-text-suggestions";
+import { isTypingInAField, shouldFocusTitle } from "./blank-title";
 import { usePageTitle } from "./use-page-title";
 
 interface PageTitleProps {
@@ -12,6 +14,12 @@ interface PageTitleProps {
 export function PageTitle({ pageId, locked, onEnter }: PageTitleProps) {
   const { title, icon, changeTitle, changeIcon } = usePageTitle(pageId);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    for (const [name, value] of Object.entries(TEXT_SUGGESTIONS_OFF)) inputRef.current?.setAttribute(name, value);
+    if (shouldFocusTitle(title, locked, isTypingInAField(document.activeElement))) inputRef.current?.focus();
+  }, [pageId]);
 
   const pick = (nextIcon: string) => {
     changeIcon(nextIcon);
@@ -32,6 +40,7 @@ export function PageTitle({ pageId, locked, onEnter }: PageTitleProps) {
         {pickerOpen && <IconPicker value={icon} onPick={pick} onRemove={() => pick("")} onClose={() => setPickerOpen(false)} />}
       </div>
       <input
+        ref={inputRef}
         className="page-title-input"
         value={title}
         readOnly={locked}

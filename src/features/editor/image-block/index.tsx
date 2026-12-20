@@ -7,6 +7,7 @@ import { AttachmentMenu } from "../attachment-menu";
 import { useMenuPoint } from "../attachment-menu/use-menu-point";
 import type { AttachmentAttrs } from "../attachment-node/attachment-attrs";
 import type { ImageAlign } from "../attachment-node/attachment-markdown";
+import { ExpandButton } from "./expand-button";
 import { ImageCaption } from "./image-caption";
 import { presetWidth, type WidthPreset } from "./image-size";
 import { ResizeHandles } from "./resize-handles";
@@ -44,6 +45,12 @@ export function ImageBlock({ node, selected, editor, getPos, updateAttributes, d
     if (editor.isEditable) updateAttributes({ caption });
   }
 
+  function selectImage() {
+    const position = getPos();
+    if (editable && position !== undefined) editor.chain().focus().setNodeSelection(position).run();
+    else onOpen();
+  }
+
   const imageActions = { align, onPreset: choosePreset, onAlign: chooseAlign, onCaption: editCaption };
 
   return (
@@ -55,10 +62,12 @@ export function ImageBlock({ node, selected, editor, getPos, updateAttributes, d
             src={fileUrl(attachment)}
             alt={attrs.caption || attrs.name}
             draggable={false}
-            onClick={onOpen}
+            onClick={selectImage}
+            onDoubleClick={onOpen}
             onContextMenu={menu.openMenu}
           />
           {editable && selected && <ResizeHandles onStart={startResize} />}
+          <ExpandButton onClick={onOpen} />
         </div>
         <ImageCaption caption={attrs.caption ?? null} selected={selected} editable={editable} onChange={changeCaption} />
       </figure>

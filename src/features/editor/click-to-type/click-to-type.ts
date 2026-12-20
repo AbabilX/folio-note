@@ -1,16 +1,17 @@
 import { Extension, type Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import { isTocMarkerText } from "../toc-block/toc-marker";
 import { decideClick, type ClickDecision, type MeasuredBlock } from "./click-decision";
 import { blockStarts, clickTransaction } from "./click-transaction";
+import { isMarginElement, marginClickKind, xInsideEditor } from "./margin-click";
 
 interface ReactMouseLike {
   button: number;
+  clientX: number;
   clientY: number;
   target: EventTarget | null;
-  currentTarget: EventTarget | null;
   preventDefault: () => void;
 }
 
@@ -53,14 +54,25 @@ export function typeWhereClicked(view: EditorView, clientY: number): boolean {
   return decision.action !== "none";
 }
 
-function isPageMargin(target: EventTarget | null, column: EventTarget | null) {
-  return target === column || (target instanceof HTMLElement && target.classList.contains("page-body"));
+function isPageMargin(target: EventTarget | null) {
+  return target instanceof HTMLElement && isMarginElement(target.classList);
 }
 
-export function typeBelowEditor(editor: Editor, event: ReactMouseLike) {
-  if (event.button !== 0 || !editor.isEditable || !isPageMargin(event.target, event.currentTarget)) return;
-  if (event.clientY <= editor.view.dom.getBoundingClientRect().bottom) return;
-  if (typeWhereClicked(editor.view, event.clientY)) event.preventDefault();
+function caretBesideLine(view: EditorView, clientX: number, clientY: number): boolean {
+  const left = xInsideEditor(clientX, view.dom.getBoundingClientRect());
+  const found = view.posAtCoords({ left, top: clientY });
+  if (!found) return false;
+  view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(found.pos))));
+  view.focus();
+  return true;
+}
+
+export function typeInPageMargin(editor: Editor, event: ReactMouseLike) {
+  if (event.button !== 0 || !editor.isEditable || !isPageMargin(event.target)) return;
+  const view = editor.view;
+  const kind = marginClickKind(event.clientY, view.dom.getBoundingClientRect());
+  const placed = kind === "below" ? typeWhereClicked(view, event.clientY) : kind === "beside" && caretBesideLine(view, event.clientX, event.clientY);
+  if (placed) event.preventDefault();
 }
 
 export const ClickToType = Extension.create({

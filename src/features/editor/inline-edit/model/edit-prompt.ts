@@ -57,6 +57,7 @@ export function buildEditPrompt(input: EditPromptInput): string {
     "- Do not use any tools. Do not read, create or edit any page or file.",
     "- Keep the language of the selection (Bangla stays Bangla) unless the instruction asks for a translation.",
     "- Keep links, bold, lists and other markdown unless the instruction changes them.",
+    "- Keep any <u>, <mark data-color=...> and <span data-color=...> tags, closed in the right order, around the words they cover.",
     "- The text around the selection is context only. Do not repeat it.",
     input.pageTitle.trim() ? `Page title: ${input.pageTitle.trim()}` : "",
     section("before", keepEnd(input.before, CONTEXT_CHARS)),

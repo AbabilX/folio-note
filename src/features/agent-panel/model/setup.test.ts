@@ -70,10 +70,12 @@ describe("pickAgent", () => {
 
 describe("agentName", () => {
   test("finds the agent display name or falls back cleanly", () => {
-    const list = [agentStatus({}), agentStatus({ id: "gemini", name: "Gemini CLI" })];
-    expect(agentName(list, "gemini")).toBe("Gemini CLI");
+    const list = [agentStatus({}), agentStatus({ id: "gemini", name: "Antigravity" })];
+    expect(agentName(list, "gemini")).toBe("Antigravity");
     expect(agentName(list, "claude")).toBe("Claude Code");
-    expect(agentName([], "claude")).toBe("Claude");
+    expect(agentName([], "claude")).toBe("Claude Code");
+    expect(agentName([], "gemini")).toBe("Antigravity");
+    expect(agentName([], "other")).toBe("Other");
     expect(agentName([], "")).toBe("Agent");
   });
 });

@@ -9,6 +9,7 @@ import { resolveAttachmentKind } from "../file-info/file-info";
 import { isSafeImage } from "../image-viewer/safe-image";
 import { PdfViewer } from "../pdf-viewer/pdf-viewer";
 import { ViewerBody } from "../viewer-body";
+import { useEscapeToClose } from "./escape-to-close";
 import { LightboxHeader } from "./lightbox-header";
 import { ZoomImage } from "./zoom-image";
 import "./lightbox.css";
@@ -34,13 +35,10 @@ function keepFocusInside(event: KeyboardEvent, panel: HTMLElement) {
 function Lightbox({ attachment, onClose }: { attachment: Attachment; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
   useRestoreFocus();
+  useEscapeToClose(onClose);
   useEffect(() => panelRef.current?.focus(), []);
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      onClose();
-    }
     if (event.key === "Tab" && panelRef.current) keepFocusInside(event, panelRef.current);
   }
 

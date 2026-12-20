@@ -125,3 +125,33 @@ fn a_huge_markdown_file_becomes_an_empty_page_and_counts_as_skipped() {
     let nodes = store.list_nodes(summary.space_id).unwrap();
     assert_eq!(store.get_page(find(&nodes, "big").id).unwrap().content, "");
 }
+
+#[test]
+fn a_notion_database_csv_loses_its_id_in_the_file_title() {
+    let dir = temp_dir("notion-csv");
+    let id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let zip = dir.0.join("Export.zip");
+    write_zip(&zip, &[(&format!("Wiki {id}.md"), b"# Wiki"), (&format!("Wiki {id}/Tasks {id}.csv"), b"a,b")]);
+    let store = new_store(&dir);
+    let summary = import_path(&store, &dir.0.join("files"), &zip, &new_space("Export"), &mut |_| {}).unwrap();
+    let nodes = store.lock().unwrap().list_nodes(summary.space_id).unwrap();
+    assert_eq!(find(&nodes, "Tasks.csv").kind, "file");
+}
+
+#[test]
+fn a_folder_left_empty_by_inline_images_is_not_created() {
+    let dir = temp_dir("empty-assets");
+    let vault = dir.0.join("Vault");
+    write_files(&vault, &[
+        ("Home.md", b"![[pic.png]] ![[deep/er/other.png]]"),
+        ("assets/pic.png", PNG),
+        ("deep/er/other.png", PNG),
+        ("kept/unused.csv", b"a,b"),
+    ]);
+    let store = new_store(&dir);
+    let summary = import_path(&store, &dir.0.join("files"), &vault, &new_space("Vault"), &mut |_| {}).unwrap();
+    let nodes = store.lock().unwrap().list_nodes(summary.space_id).unwrap();
+    let titles: Vec<&str> = nodes.iter().map(|node| node.title.as_str()).collect();
+    assert!(!titles.contains(&"assets") && !titles.contains(&"deep") && !titles.contains(&"er"), "{titles:?}");
+    assert!(titles.contains(&"kept") && titles.contains(&"unused.csv"), "{titles:?}");
+}

@@ -1,7 +1,6 @@
 import StarterKit from "@tiptap/starter-kit";
 import { TaskList } from "@tiptap/extension-task-list";
 import { TaskItem } from "@tiptap/extension-task-item";
-import { TableKit } from "@tiptap/extension-table";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { Markdown } from "@tiptap/markdown";
 import { LiveChanges } from "../live-sync/live-changes-extension";
@@ -9,6 +8,7 @@ import { AttachmentNode } from "./attachment-node/attachment-node";
 import { CalloutNode } from "./callout-node/callout-node";
 import { ClickToType } from "./click-to-type/click-to-type";
 import { CodeBlock } from "./code-block/code-block-extension";
+import { ControlCharGuard } from "./control-char-guard/control-char-guard";
 import { ColumnNode, ColumnsNode, FolioDocument } from "./columns/columns-schema";
 import { BlockDragHandle } from "./drag-handle/drag-handle-extension";
 import { MathBlock, MathInline } from "./math/math-nodes";
@@ -24,8 +24,9 @@ import { WikiLink } from "./page-mention/wiki-link-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
 import { PageMention } from "./page-mention/mention-extension";
 import { SlashCommand } from "./slash-menu/slash-extension";
-import { TableKeys } from "./table/table-keys";
+import { tableExtensions } from "./table/table-extensions";
 import { TableOfContents } from "./toc-block/toc-extension";
+import { NoTextSuggestions } from "./text-suggestions/no-text-suggestions";
 
 function placeholderText({ node }: { node: { type: { name: string }; attrs: Record<string, unknown> } }) {
   if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
@@ -39,8 +40,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     FolioDocument,
     TaskList,
     TaskItem.configure({ nested: true }),
-    TableKit.configure({ table: { resizable: false } }),
-    TableKeys,
+    ...tableExtensions(),
     Placeholder.configure({ placeholder: placeholderText }),
     ColorHighlight,
     TextColorMark,
@@ -57,6 +57,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     ColumnNode,
     BlockDragHandle,
     ClickToType,
+    ControlCharGuard,
     FindInPage,
     TableOfContents,
     FileDrop,
@@ -66,5 +67,6 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     PageMention,
     SlashCommand.configure({ pickFile }),
     LiveChanges,
+    NoTextSuggestions,
   ];
 }

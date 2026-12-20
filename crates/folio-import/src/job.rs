@@ -20,6 +20,7 @@ pub struct Job<'a> {
     pub space_id: i64,
     new_space: bool,
     created_roots: Vec<i64>,
+    created_folders: Vec<i64>,
     pub summary: ImportSummary,
     pub index: Index,
     pub attachments: HashMap<String, Attachment>,
@@ -46,7 +47,7 @@ impl<'a> Job<'a> {
         };
         drop(locked);
         let summary = ImportSummary { space_id, ..ImportSummary::default() };
-        Ok(Job { store, files_dir, space_id, new_space, created_roots: Vec::new(), summary, index: Index::default(), attachments: HashMap::new(), done: 0, total: 0 })
+        Ok(Job { store, files_dir, space_id, new_space, created_roots: Vec::new(), created_folders: Vec::new(), summary, index: Index::default(), attachments: HashMap::new(), done: 0, total: 0 })
     }
 
     pub fn locked(&self) -> Result<MutexGuard<'a, Store>> {
@@ -78,6 +79,7 @@ impl<'a> Job<'a> {
             self.step(&mut progress);
         }
         self.add_loose_files(&plan, &node_ids, source, &mut progress)?;
+        self.remove_empty_folders()?;
         progress(Progress { done: self.total, total: self.total });
         self.summary.pages = page_count;
         self.summary.skipped += source.skipped();
@@ -90,7 +92,11 @@ impl<'a> Job<'a> {
         for item in plan {
             let parent = item.parent.and_then(|index| node_ids[index]);
             let id = match (item.kind, &item.source) {
-                (ItemKind::Folder, _) => Some(self.create(parent, "folder", &item.title, None)?),
+                (ItemKind::Folder, _) => {
+                    let folder_id = self.create(parent, "folder", &item.title, None)?;
+                    self.created_folders.push(folder_id);
+                    Some(folder_id)
+                }
                 (ItemKind::Page, Some(path)) => {
                     let text = self.markdown_text(source.read(path)?);
                     let (front, rest) = split_front_matter(&text);
@@ -118,6 +124,27 @@ impl<'a> Job<'a> {
             return String::new();
         }
         String::from_utf8_lossy(&bytes).into_owned()
+    }
+
+    fn remove_empty_folders(&mut self) -> Result<()> {
+        let store = self.locked()?;
+        let nodes = store.list_nodes(self.space_id)?;
+        let mut child_counts: HashMap<Option<i64>, usize> = HashMap::new();
+        for node in &nodes {
+            *child_counts.entry(node.parent_id).or_default() += 1;
+        }
+        for folder_id in self.created_folders.iter().rev() {
+            if child_counts.get(&Some(*folder_id)).copied().unwrap_or(0) > 0 {
+                continue;
+            }
+            let Some(folder) = nodes.iter().find(|node| node.id == *folder_id) else { continue };
+            store.delete_node(*folder_id)?;
+            if let Some(count) = child_counts.get_mut(&folder.parent_id) {
+                *count -= 1;
+            }
+            self.created_roots.retain(|root| root != folder_id);
+        }
+        Ok(())
     }
 
     pub fn undo(&mut self) {

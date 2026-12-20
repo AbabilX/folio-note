@@ -1,7 +1,7 @@
 import { Extension } from "@tiptap/react";
 import { PluginKey } from "@tiptap/pm/state";
 import Suggestion from "@tiptap/suggestion";
-import { filterSlashItems, type SlashItem } from "./slash-items";
+import { filterSlashItems, keepsSlashMenuOpen, type SlashItem } from "./slash-items";
 import { runSlashItem } from "./slash-commands";
 import { useSlashStore } from "./slash-store";
 
@@ -24,6 +24,8 @@ export const SlashCommand = Extension.create<SlashOptions>({
         pluginKey: new PluginKey("slashCommand"),
         editor: this.editor,
         char: "/",
+        allowSpaces: true,
+        shouldShow: ({ query }) => keepsSlashMenuOpen(query),
         items: ({ query }) => filterSlashItems(query),
         allow: ({ editor }) => !editor.isActive("codeBlock"),
         command: ({ editor, range, props }) => runSlashItem(editor, range, props.id, pickFile),

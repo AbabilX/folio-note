@@ -46,7 +46,7 @@ fn render_block(block: &Value, alternate: bool) -> String {
         "codeBlock" => code_block(block),
         "horizontalRule" => "---".into(),
         "table" => tables::render_table(block),
-        "attachment" => attachment(block),
+        "attachment" => attachment_link(block, false),
         "details" => layout_blocks::toggle(block),
         "mathBlock" => layout_blocks::math_block(block),
         "columns" => layout_blocks::columns(block),
@@ -83,13 +83,14 @@ fn code_block(block: &Value) -> String {
     format!("{fence}{language}\n{code}\n{fence}")
 }
 
-fn attachment(block: &Value) -> String {
+pub fn attachment_link(block: &Value, in_table_cell: bool) -> String {
     let name: String = node::attr_str(block, "name").unwrap_or("file").chars().filter(|character| !matches!(character, '[' | ']')).collect();
     let id = node::attr_str(block, "id").unwrap_or("");
     let mut escaped_name = String::new();
     Escaper { single_line: true, at_line_start: false }.escape(&name, &mut escaped_name);
     let destination = link_destination(&image_layout::write_href(block, id));
     let title = image_layout::block_caption(block).map(|caption| link_title(&caption)).unwrap_or_default();
+    let title = if in_table_cell { title.replace('|', "\\|") } else { title };
     format!("[📎 {escaped_name}]({destination}{title})")
 }
 

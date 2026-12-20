@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useTreeStore } from "../../../stores/tree-store";
+import { shownTitle } from "./blank-title";
 
 const RENAME_DELAY = 400;
 
 export function usePageTitle(pageId: number) {
   const node = useTreeStore((state) => state.nodes.find((item) => item.id === pageId));
-  const [title, setTitle] = useState(node?.title ?? "");
+  const [title, setTitle] = useState(() => shownTitle(node?.title));
   const [icon, setIcon] = useState(node?.icon ?? "");
   const pending = useRef<{ title: string; icon: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

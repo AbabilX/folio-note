@@ -52,6 +52,13 @@ impl Notes {
         node
     }
 
+    pub fn page_with_blocks(&self, parent: Option<i64>, title: &str, blocks: Vec<serde_json::Value>) -> Node {
+        let node = self.node(parent, "page", title);
+        let doc = json!({"type": "doc", "content": blocks}).to_string();
+        self.store.lock().unwrap().save_page(node.id, &doc).unwrap();
+        node
+    }
+
     pub fn attach(&self, name: &str, bytes: &[u8]) -> String {
         self.store.lock().unwrap().save_attachment(bytes, name, "application/octet-stream", &self.files_dir).unwrap().id
     }
@@ -74,4 +81,23 @@ pub fn zip_text(path: &Path, entry: &str) -> String {
     let mut text = String::new();
     archive.by_name(entry).unwrap().read_to_string(&mut text).unwrap();
     text
+}
+
+pub fn text_block(text: &str) -> serde_json::Value {
+    json!({"type": "paragraph", "content": [{"type": "text", "text": text}]})
+}
+
+pub fn link_block(label: &str, page_id: i64) -> serde_json::Value {
+    let mark = json!({"type": "link", "attrs": {"href": format!("folio://page/{page_id}")}});
+    json!({"type": "paragraph", "content": [{"type": "text", "text": label, "marks": [mark]}]})
+}
+
+pub fn image_block(id: &str, name: &str) -> serde_json::Value {
+    json!({"type": "attachment", "attrs": {"id": id, "name": name, "kind": "image", "mime": "image/png", "size": 1}})
+}
+
+pub fn table_with(block: serde_json::Value) -> serde_json::Value {
+    let header = json!({"type": "tableHeader", "content": [text_block("h")]});
+    let cell = json!({"type": "tableCell", "content": [block]});
+    json!({"type": "table", "content": [{"type": "tableRow", "content": [header]}, {"type": "tableRow", "content": [cell]}]})
 }

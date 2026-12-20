@@ -15,7 +15,7 @@ export const MathInline = MathInlineNode.extend({
       new InputRule({
         find: TYPED_INLINE_MATH,
         handler: ({ state, range, match }) => {
-          const start = range.to - match[1].length - 1;
+          const start = range.to - match[1].length - 2;
           state.tr.replaceWith(start, range.to, this.type.create({ latex: match[1] }));
         },
       }),

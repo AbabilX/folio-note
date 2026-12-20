@@ -107,3 +107,51 @@ fn a_merged_cell_is_written_once_and_padded() {
     let doc = table(vec![vec![header("a"), header("b")], vec![wide]]);
     assert_eq!(doc_to_markdown(&doc), "| a | b |\n| --- | --- |\n| wide |  |\n");
 }
+
+fn attachment(id: &str, name: &str) -> Value {
+    json!({"type": "attachment", "attrs": {"id": id, "name": name, "kind": "image", "mime": "image/png", "size": 1, "width": 80}})
+}
+
+#[test]
+fn an_image_inside_a_cell_is_written_as_an_attachment_link() {
+    let doc = table(vec![vec![header("h")], vec![cell(vec![attachment("abc123", "small.png")])]]);
+    assert_eq!(doc_to_markdown(&doc), "| h |\n| --- |\n| [📎 small.png](attachment:abc123#w=80) |\n");
+}
+
+#[test]
+fn text_and_an_image_in_one_cell_keep_both_in_order() {
+    let doc = table(vec![vec![header("h")], vec![cell(vec![paragraph("before"), attachment("abc123", "a.png"), paragraph("after")])]]);
+    assert_eq!(doc_to_markdown(&doc), "| h |\n| --- |\n| before [📎 a.png](attachment:abc123#w=80) after |\n");
+}
+
+#[test]
+fn pipes_in_an_image_name_or_caption_do_not_break_the_row() {
+    let mut image = attachment("abc123", "a|b.png");
+    image["attrs"]["caption"] = json!("x|y");
+    let doc = table(vec![vec![header("h")], vec![cell(vec![image])]]);
+    let written = doc_to_markdown(&doc);
+    let row = written.lines().nth(2).unwrap();
+    assert_eq!(row, "| [📎 a\\|b.png](attachment:abc123#w=80 \"x\\|y\") |");
+}
+
+#[test]
+fn a_column_takes_its_alignment_from_the_first_aligned_cell_like_the_editor() {
+    let right = json!({"type": "tableCell", "attrs": {"align": "right"}, "content": [paragraph("2")]});
+    let doc = table(vec![vec![header("a"), header("b")], vec![cell(vec![paragraph("1")]), right]]);
+    assert_eq!(doc_to_markdown(&doc), "| a | b |\n| --- | ---: |\n| 1 | 2 |\n");
+}
+
+#[test]
+fn styles_markdown_cannot_hold_are_left_out_and_the_table_stays_valid() {
+    let styled = json!({"type": "tableHeader", "attrs": {"background": "blue", "colwidth": [240]}, "content": [paragraph("x")]});
+    let side_header = json!({"type": "tableHeader", "attrs": {"background": "red"}, "content": [paragraph("y")]});
+    let doc = table(vec![vec![styled, header("h")], vec![side_header, cell(vec![paragraph("z")])]]);
+    assert_eq!(doc_to_markdown(&doc), "| x | h |\n| --- | --- |\n| y | z |\n");
+}
+
+#[test]
+fn parsed_cells_carry_every_editor_cell_attribute() {
+    let doc = parse("| a |\n| --- |\n| 1 |\n");
+    let first = &doc["content"][0]["content"][0]["content"][0]["attrs"];
+    assert_eq!(first, &json!({"colspan": 1, "rowspan": 1, "colwidth": null, "align": null, "background": null}));
+}

@@ -1,6 +1,6 @@
 use crate::entry_rules::{EntryKind, MAX_ENTRIES, MAX_TOTAL_BYTES, classify, size_limit};
 use crate::rotate::{backup_file_name, rotate};
-use crate::stamp::now_seconds;
+use crate::stamp::{local_now_seconds, now_seconds};
 use crate::{Result, create_backup, io_error, locked};
 use folio_store::Store;
 use std::fs::File;
@@ -91,7 +91,7 @@ fn move_files_in(staging: &Path, files_dir: &Path) -> Result<()> {
 
 fn safety_backup(store: &Mutex<Store>, files_dir: &Path, work_dir: &Path, safety_dir: &Path) -> Result<()> {
     std::fs::create_dir_all(safety_dir).map_err(|error| io_error("prepare the safety backup", error))?;
-    let target = safety_dir.join(backup_file_name(SAFETY_PREFIX, now_seconds()));
+    let target = safety_dir.join(backup_file_name(SAFETY_PREFIX, local_now_seconds()));
     create_backup(store, files_dir, work_dir, &target)?;
     rotate(safety_dir, SAFETY_PREFIX, SAFETY_KEEP).map(|_| ())
 }

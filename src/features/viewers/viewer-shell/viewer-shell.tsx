@@ -1,9 +1,10 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import type { Attachment } from "../../../lib/types";
 import { formatSize } from "../file-info/file-info";
 import { KindIcon } from "../file-info/kind-icon";
+import { useEscapeToClose } from "../lightbox/escape-to-close";
 
 interface ViewerShellProps {
   attachment: Attachment;
@@ -12,13 +13,7 @@ interface ViewerShellProps {
 }
 
 export function ViewerShell({ attachment, onClose, children }: ViewerShellProps) {
-  useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  useEscapeToClose(onClose);
 
   return (
     <div className="vw-overlay" role="dialog" aria-modal="true" aria-label={attachment.name}>

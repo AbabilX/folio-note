@@ -92,7 +92,7 @@ export function useInlineEdit(editor: Editor, pageId: number) {
     if (!target || !editor.isEditable) return close();
     setEditTarget(editor, null);
     setEdit(null);
-    replaceWithMarkdown(editor, target.from, target.to, current.phase.replacement);
+    replaceWithMarkdown(editor, target.from, target.to, current.phase.replacement, current.range.marks);
   }, [editor, close]);
 
   const ready = edit?.phase.kind === "ready";

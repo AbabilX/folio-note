@@ -2,10 +2,12 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { Fragment } from "react";
-import { hasHeaderRow, TABLE_ACTIONS } from "./table-actions";
+import { selectedCellValue } from "./cell-style";
+import { CellStyleMenu } from "./cell-style-menu";
+import { hasHeaderColumn, hasHeaderRow, isActionAvailable, TABLE_ACTIONS, type TableActionId } from "./table-actions";
 import { shouldShowTableMenu, tablePosition } from "./table-location";
 
-const KEEP_INSIDE_WINDOW = { placement: "top-start" as const, offset: 8, flip: { padding: 8 }, shift: { padding: 8 } };
+const ABOVE_THE_TABLE = { placement: "top-start" as const, offset: 6, flip: false, shift: { padding: 8, crossAxis: true } };
 
 function tableAnchor(editor: Editor) {
   const pos = tablePosition(editor.state);
@@ -14,8 +16,21 @@ function tableAnchor(editor: Editor) {
   return { getBoundingClientRect: () => element.getBoundingClientRect(), contextElement: element };
 }
 
+function readMenuState(editor: Editor) {
+  const available = Object.fromEntries(TABLE_ACTIONS.map((action) => [action.id, isActionAvailable(action, editor)])) as Record<TableActionId, boolean>;
+  return {
+    available,
+    headerRow: hasHeaderRow(editor.state),
+    headerColumn: hasHeaderColumn(editor.state),
+    background: selectedCellValue(editor.state, "background"),
+    align: selectedCellValue(editor.state, "align"),
+  };
+}
+
 export function TableMenu({ editor }: { editor: Editor }) {
-  const state = useEditorState({ editor, selector: ({ editor: current }) => ({ headerRow: hasHeaderRow(current.state) }) });
+  const state = useEditorState({ editor, selector: ({ editor: current }) => (shouldShowTableMenu(current.state, current.isEditable) ? readMenuState(current) : null) });
+  const visible = TABLE_ACTIONS.filter((action) => !action.onlyWhenPossible || state?.available[action.id]);
+  const active: Partial<Record<TableActionId, boolean>> = { headerRow: state?.headerRow, headerColumn: state?.headerColumn };
 
   return (
     <BubbleMenu
@@ -23,16 +38,17 @@ export function TableMenu({ editor }: { editor: Editor }) {
       pluginKey="tableMenu"
       shouldShow={({ editor: current }) => shouldShowTableMenu(current.state, current.isEditable)}
       getReferencedVirtualElement={() => tableAnchor(editor)}
-      options={KEEP_INSIDE_WINDOW}
+      options={ABOVE_THE_TABLE}
       className="bubble-menu table-menu"
     >
-      {TABLE_ACTIONS.map((action, index) => (
+      {visible.map((action, index) => (
         <Fragment key={action.id}>
-          {index > 0 && TABLE_ACTIONS[index - 1].group !== action.group && <span className="bubble-divider" aria-hidden="true" />}
+          {index > 0 && visible[index - 1].group !== action.group && <span className="bubble-divider" aria-hidden="true" />}
           <button
             type="button"
             className="bubble-button"
-            data-active={action.id === "headerRow" ? state.headerRow : undefined}
+            data-active={active[action.id]}
+            disabled={state ? !state.available[action.id] : false}
             title={action.title}
             aria-label={action.title}
             onMouseDown={(event) => event.preventDefault()}
@@ -42,6 +58,8 @@ export function TableMenu({ editor }: { editor: Editor }) {
           </button>
         </Fragment>
       ))}
+      <span className="bubble-divider" aria-hidden="true" />
+      <CellStyleMenu editor={editor} background={state?.background} align={state?.align} />
     </BubbleMenu>
   );
 }

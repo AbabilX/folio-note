@@ -18,16 +18,27 @@ describe("chrome paint", () => {
     expect(angleDegrees(0.5)).toBe(180);
   });
 
-  test("default colors go near-black on the Black theme", () => {
-    const colors = chromeColors({ ...DEFAULT_SPACE_THEME }, "black");
-    expect(colors).toEqual(adaptChromeColors(DEFAULT_SPACE_THEME.colors, "black"));
+  test("default colors are pure black on the Black theme", () => {
+    expect(chromeColors({ ...DEFAULT_SPACE_THEME }, "black")).toEqual(["#000000"]);
   });
 
-  test("default colors keep the old soft look", () => {
+  test("default colors follow the Dark theme's own sidebar, not the lavender", () => {
+    expect(chromeColors({ ...DEFAULT_SPACE_THEME }, "dark")).toEqual(["#23273b", "#2e2a45"]);
+  });
+
+  test("a forced dark mode on the default look also follows the theme", () => {
+    expect(chromeColors({ ...DEFAULT_SPACE_THEME, mode: "dark" }, "light")).toEqual(["#23273b", "#2e2a45"]);
+  });
+
+  test("default colors keep the old soft look on light themes", () => {
     const [light] = chromeColors({ ...DEFAULT_SPACE_THEME }, "light");
     expect(light).toBe(mixHex(DEFAULT_SPACE_THEME.colors[0], "#ffffff", 0.3));
-    const [dark] = chromeColors({ ...DEFAULT_SPACE_THEME }, "dark");
-    expect(dark).toBe(mixHex(DEFAULT_SPACE_THEME.colors[0], "#14151c", 0.6));
+  });
+
+  test("custom colors on the Dark theme are still the user's colors", () => {
+    const custom = chromeColors(theme("auto", ["#8080ff"]), "dark");
+    expect(custom).toEqual(adaptChromeColors(["#8080ff"], "dark"));
+    expect(custom).not.toEqual(["#23273b", "#2e2a45"]);
   });
 
   test("custom colors follow the app theme in auto mode", () => {

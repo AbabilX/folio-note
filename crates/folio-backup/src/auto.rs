@@ -1,5 +1,5 @@
 use crate::rotate::{backup_file_name, name_seconds, our_backups, rotate};
-use crate::stamp::now_seconds;
+use crate::stamp::local_now_seconds;
 use crate::{Result, create_backup, io_error};
 use folio_store::Store;
 use serde::{Deserialize, Serialize};
@@ -46,5 +46,5 @@ pub fn run_if_due(store: &Mutex<Store>, files_dir: &Path, work_dir: &Path, setti
 }
 
 pub fn run_now_if_due(store: &Mutex<Store>, files_dir: &Path, work_dir: &Path, settings: &AutoSettings) -> Result<Option<PathBuf>> {
-    run_if_due(store, files_dir, work_dir, settings, now_seconds())
+    run_if_due(store, files_dir, work_dir, settings, local_now_seconds())
 }
