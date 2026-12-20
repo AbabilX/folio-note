@@ -1,0 +1,74 @@
+.backlinks {
+  margin-top: 48px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.backlinks-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.backlinks-head:hover {
+  background: var(--surface-2);
+}
+
+.backlinks-chevron {
+  transition: transform 120ms ease;
+}
+
+.backlinks-head[aria-expanded="true"] .backlinks-chevron {
+  transform: rotate(90deg);
+}
+
+.backlink-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-top: 2px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.backlink-row:hover {
+  background: var(--surface-2);
+}
+
+.backlink-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--text-2);
+}
+
+.backlink-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.backlink-title {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backlink-snippet {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

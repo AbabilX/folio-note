@@ -6,8 +6,10 @@ import { AgentChangeBanner, ChangedPill, useLivePageSync } from "../live-sync";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
 import { typeBelowEditor } from "./click-to-type/click-to-type";
+import { BacklinksSection } from "./backlinks";
 import { BlockMenu } from "./drag-handle/block-menu";
 import { FindBar } from "./find-replace";
+import { InlineEdit } from "./inline-edit";
 import { usePageEditor } from "./hooks/use-page-editor";
 import { PageHeader } from "./page-header";
 import { MentionMenu } from "./page-mention/mention-menu";
@@ -54,12 +56,14 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
       <div className="page-column" onMouseDown={(event) => typeBelowEditor(editor, event)}>
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
         <EditorContent editor={editor} className="page-body" />
+        <BacklinksSection pageId={pageId} />
       </div>
       <TextBubbleMenu editor={editor} pageId={pageId} />
       <TableMenu editor={editor} />
       <SlashMenu editor={editor} />
       <BlockMenu editor={editor} />
       <MentionMenu editor={editor} />
+      <InlineEdit editor={editor} pageId={pageId} />
       <input {...inputProps} />
       {live.changedSpot && <ChangedPill spot={live.changedSpot} onDone={live.clearChangedSpot} />}
     </div>

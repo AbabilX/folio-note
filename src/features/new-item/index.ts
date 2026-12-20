@@ -4,6 +4,7 @@ import { isAppHidden } from "../app-lock/lock-store";
 import { useShortcut } from "../../lib/shortcuts/use-shortcut";
 import { useTreeStore } from "../../stores/tree-store";
 import { createNewItem, isModalOpen } from "./create-new-item";
+import { openTemplatePicker } from "./from-template/picker-store";
 
 function canCreate(): boolean {
   return useTreeStore.getState().spaceId !== null && !isModalOpen();
@@ -29,8 +30,15 @@ export function useNewItemShortcuts() {
     if (!canCreate()) return false;
     createNewItem("page");
   });
+  useShortcut("new-from-template", () => {
+    if (!canCreate()) return false;
+    openTemplatePicker();
+  });
   useShortcut("new-folder", () => {
     if (!canCreate()) return false;
     createNewItem("folder");
   });
 }
+
+export { TemplatePicker } from "./from-template/template-picker";
+export { openTemplatePicker } from "./from-template/picker-store";

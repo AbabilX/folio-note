@@ -5,6 +5,7 @@ import {
   ArrowRight01Icon,
   ArrowRight02Icon,
   BotIcon,
+  Calendar03Icon,
   Cancel01Icon,
   ChartNetworkIcon,
   Delete02Icon,
@@ -34,6 +35,7 @@ const ICONS = {
   agent: BotIcon,
   fileMap: ChartNetworkIcon,
   trash: Delete02Icon,
+  calendar: Calendar03Icon,
   settings: Settings01Icon,
 } satisfies Record<string, IconSvgElement>;
 

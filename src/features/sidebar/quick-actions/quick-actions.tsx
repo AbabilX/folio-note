@@ -3,6 +3,7 @@ import { useShortcutLabel } from "../../../lib/shortcuts/use-shortcut-label";
 import { useFileMapStore } from "../../../stores/file-map-store";
 import { useLayoutStore } from "../../../stores/layout-store";
 import { useTreeStore } from "../../../stores/tree-store";
+import { openDailyNote } from "../../daily-note";
 import { TrashDialog } from "../../trash-dialog";
 import { Icon } from "../icons";
 
@@ -19,6 +20,7 @@ export function QuickActions() {
   const [trashOpen, setTrashOpen] = useState(false);
 
   const newPageKeys = useShortcutLabel("new-page");
+  const dailyKeys = useShortcutLabel("open-daily-note");
   const agentKeys = useShortcutLabel("toggle-agent-panel");
   const fileMapKeys = useShortcutLabel("toggle-file-map");
 
@@ -35,6 +37,17 @@ export function QuickActions() {
             <Icon name="newPage" size={16} />
           </span>
           <span className="sb-quick-label">New Page</span>
+        </button>
+        <button
+          type="button"
+          className="sb-quick-row"
+          title={withHint("Today's daily note", dailyKeys)}
+          onClick={() => void openDailyNote()}
+        >
+          <span className="sb-quick-icon" aria-hidden="true">
+            <Icon name="calendar" size={16} />
+          </span>
+          <span className="sb-quick-label">Today</span>
         </button>
         <button
           type="button"

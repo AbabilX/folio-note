@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["src-tauri", "crates/folio-store", "crates/folio-markdown", "crates/folio-mcp", "crates/folio-mcp-load", "crates/folio-agent-protocol", "crates/folio-agent-acp", "crates/folio-agent"]
+members = ["src-tauri", "crates/folio-store", "crates/folio-backup", "crates/folio-markdown", "crates/folio-mcp", "crates/folio-mcp-load", "crates/folio-agent-protocol", "crates/folio-agent-acp", "crates/folio-agent"]
 
 [profile.dev.package.sha2]
 opt-level = 3

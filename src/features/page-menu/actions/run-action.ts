@@ -5,6 +5,7 @@ import { useHistoryStore } from "../history/history-store";
 import type { MenuAction } from "../model/menu-items";
 import { useMoveStore } from "../move-picker/move-store";
 import { exportPage } from "../../export";
+import { useTemplatesStore } from "../../templates";
 import { copyContents, copyForAi, copyLink } from "./copy-actions";
 import { focusOpenPageTitle } from "./focus-title";
 import { changeLayout, toggleLock } from "./layout-actions";
@@ -40,6 +41,7 @@ export function runAction(action: MenuAction, node: TreeNode, context: ActionCon
   if (action === "move") return useMoveStore.getState().open(node.id);
   if (action === "history") return useHistoryStore.getState().open(node.id);
   if (action === "lock") return toggleLock(node);
+  if (action === "template") return useTemplatesStore.getState().toggle(node);
   if (action === "trash") return tree.trash(node.id);
   if (action === "send-to-agent") return sendToAgent(node);
   if (action === "open-tab" || action === "open-side") return openBeside(node);

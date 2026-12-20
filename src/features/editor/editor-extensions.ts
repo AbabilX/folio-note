@@ -20,6 +20,7 @@ import { FindInPage } from "./find-replace/find-extension";
 import { LinkCard } from "./link-card/link-card-extension";
 import { FileDrop } from "./upload/file-drop-extension";
 import { MarkdownPaste } from "./markdown/markdown-paste-extension";
+import { WikiLink } from "./page-mention/wiki-link-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
 import { PageMention } from "./page-mention/mention-extension";
 import { SlashCommand } from "./slash-menu/slash-extension";
@@ -44,6 +45,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     ColorHighlight,
     TextColorMark,
     Markdown,
+    WikiLink,
     AttachmentNode,
     CalloutNode,
     CodeBlock,

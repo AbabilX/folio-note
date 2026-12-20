@@ -94,7 +94,7 @@ function parseTool(tool: ToolCard, titleOf: (id: number) => string | undefined):
   const added = card?.added ?? 0;
   const removed = card?.removed ?? 0;
 
-  if (name === "create_page" || name === "create_folder" || name === "create_file" || name === "duplicate_node") {
+  if (name === "create_page" || name === "create_folder" || name === "create_file" || name === "duplicate_node" || name === "create_from_template") {
     return { nodeId, kind, action: "created", title, added, removed };
   }
   if (name === "rename_node") return { nodeId, kind, action: "renamed", title, added: 0, removed: 0 };

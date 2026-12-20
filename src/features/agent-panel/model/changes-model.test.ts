@@ -120,4 +120,18 @@ describe("collectTurnChanges", () => {
       ),
     ).toBeNull();
   });
+
+  test("a page made from a template counts as created, so Undo can trash it", () => {
+    const tool: ToolCard = {
+      id: "t1",
+      title: "create from template",
+      kind: "edit",
+      status: "completed",
+      folio_tool: "create_from_template",
+      input: { template_id: 3 },
+      output: 'Created page 31 "Standup" from template "Meeting notes" in space 1.',
+    };
+    const summary = collectTurnChanges(agentReply([tool]), titleOf);
+    expect(summary?.items).toMatchObject([{ nodeId: 31, kind: "page", action: "created", title: "Standup" }]);
+  });
 });

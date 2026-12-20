@@ -31,6 +31,11 @@ export interface TreeNode {
   layout: string;
 }
 
+export interface DailyNote {
+  node: TreeNode;
+  created: boolean;
+}
+
 export interface TextMatch {
   node_id: number;
   title: string;
@@ -101,4 +106,14 @@ export interface MapEdge {
 export interface FileMap {
   nodes: MapNode[];
   edges: MapEdge[];
+}
+
+export interface Backlink {
+  node: TreeNode;
+  snippet: string;
+}
+
+export interface Backlinks {
+  items: Backlink[];
+  more: boolean;
 }

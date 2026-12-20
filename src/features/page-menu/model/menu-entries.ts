@@ -7,6 +7,7 @@ export type MenuAction =
   | "rename"
   | "move"
   | "history"
+  | "template"
   | "appearance"
   | "font-default"
   | "font-serif"

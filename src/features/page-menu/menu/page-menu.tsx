@@ -1,8 +1,9 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import type { Editor } from "@tiptap/react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { TreeNode } from "../../../lib/types";
+import { isTemplate, useTemplatesStore } from "../../templates";
 import { runAction } from "../actions/run-action";
 import { MenuFooter } from "../footer/menu-footer";
 import { filterMenu, menuItems, pickable, type MenuEntry, type MenuVariant } from "../model/menu-items";
@@ -28,10 +29,14 @@ export function PageMenu({ node, at, onClose, onRename, editor, variant = "row",
   const [query, setQuery] = useState("");
   const [submenu, setSubmenu] = useState<MenuEntry | null>(null);
   const [active, setActive] = useState(-1);
+  const template = useTemplatesStore((state) => isTemplate(state.templates, node.id));
   const lines = useMemo(
-    () => submenu?.children ?? filterMenu(menuItems(node, variant), query),
-    [submenu, node, variant, query],
+    () => submenu?.children ?? filterMenu(menuItems({ ...node, template }, variant), query),
+    [submenu, node, template, variant, query],
   );
+  useEffect(() => {
+    void useTemplatesStore.getState().load();
+  }, []);
   const entries = pickable(lines);
 
   function choose(entry: MenuEntry) {

@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { CopyButton } from "../../rows/copy-block";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
+import { AutoBackupGroup } from "./auto-backup-group";
+import { ExportBackupGroup } from "./export-backup-group";
 
 export function DataSection() {
   const [path, setPath] = useState<string | null>(null);
@@ -15,10 +17,14 @@ export function DataSection() {
   }, []);
 
   return (
-    <Group title="Storage" note="Your notes, pages and files stay on this computer. There is no Folio Note account and no cloud.">
-      <Row label="Notes folder" description={path ?? "Only shown in the Folio Note app."}>
-        {path && <CopyButton text={path} />}
-      </Row>
-    </Group>
+    <>
+      <Group title="Storage" note="Your notes, pages and files stay on this computer. There is no Folio Note account and no cloud.">
+        <Row label="Notes folder" description={path ?? "Only shown in the Folio Note app."}>
+          {path && <CopyButton text={path} />}
+        </Row>
+      </Group>
+      {isTauri() && <ExportBackupGroup />}
+      {isTauri() && <AutoBackupGroup />}
+    </>
   );
 }

@@ -19,6 +19,7 @@ Shared by every part of the app. Change it only together with both sides.
   - Trash: trashing a node stamps `trashed_at` on its whole subtree. Trashed nodes are hidden from list_nodes, search, get_page and every MCP tool. Restore goes back under the old parent if it is still there and has room, else to the top level. Trash older than 30 days is deleted for good when the app starts. delete_node = delete forever (whole subtree).
   - locked: a locked page refuses body saves, renames and every MCP write (update/append/edit/attach/rename/move) with "This page is locked in Folio Note". The app can still move, star and trash it.
   - layout: per-page JSON `{ font: "default"|"serif"|"mono", small: bool, full: bool }` ("" = default), max 500 chars. Overrides the global editor settings on that page only.
+- Template: a page listed in the `templates` table (own table, so Node is unchanged). Trashed pages drop out of the list and return on restore. Dates and times come from the caller (the app sends the computer's local clock; folio-mcp uses UTC when the agent passes no date). Unknown `{{...}}` text stays as typed.
 - Page version: `{ id, page_id, title, source: "you"|"agent", created_at }` (body via get_version). Saved on a page save when the newest version is 10+ minutes old, always before and after an MCP write, and before a restore. Empty bodies and unchanged bodies are not saved. Newest 100 per page are kept.
 - Page links: `folio://page/<id>`; clicking one inside a page opens that page.
 - Page body: TipTap JSON, stored as a string, max 5 MB. `{ id, title, content: string }` ("" = empty page).
@@ -50,6 +51,11 @@ Shared by every part of the app. Change it only together with both sides.
 | delete_node | id | void (delete forever) |
 | set_favorite | id, favorite | Node |
 | duplicate_node | id | Node (copy right below, "<title> (copy)", whole subtree, files share attachments) |
+| list_templates | - | Node[] (live pages marked as templates, all spaces) |
+| set_template | id, on | Node[] (the template list; only a page can be one) |
+| add_starter_templates | spaceId | Node[] (the template list; makes Meeting notes, Project brief and Weekly review in a "Templates" folder, only the ones missing, only when asked) |
+| create_from_template | templateId, spaceId, parentId, title (null = template title), date `YYYY-MM-DD`, time `HH:MM` | Node (copy of the page and its children at the end of the place; `{{date}}`, `{{time}}`, `{{title}}` filled in titles and bodies; the copy is not a template) |
+| open_daily_note | spaceId, date, time | `{ node, created }` (page titled `date` in the top-level "Journal" folder of the space; folder and page made when missing; uses a template named "Daily" when there is one) |
 | trash_node | id | void |
 | restore_node | id | Node |
 | list_trash | spaceId | Node[] (trashed roots, newest first) |
@@ -59,10 +65,17 @@ Shared by every part of the app. Change it only together with both sides.
 | get_version | id | { id, page_id, title, content } |
 | restore_version | id | Page |
 | get_page | id | { id, title, content } |
+| get_backlinks | pageId | { items: { node: Node, snippet: string }[], more: bool } (live pages in any space that link to this page, newest 200 at most; snippet = text of the linking line, 140 chars) |
 | save_page | id, content | void |
 | save_attachment | RAW body = file bytes; headers `x-file-name` (encodeURIComponent), `x-file-type` (mime) | Attachment |
 | get_attachment | id | Attachment |
 | data_dir | - | string (absolute app data folder) |
+| export_all_markdown | - | `{ path, pages, files, skipped }` or null (cancelled). Save dialog, zip with a folder per space, the tree as folders, pages as .md, attachments in `attachments/` next to the pages with relative links, standalone files included |
+| backup_now | - | path or null. Zip of `folio.db` (SQLite VACUUM INTO copy, never the live file) + `files/` |
+| pick_backup_to_restore | - | `{ path, files, bytes }` or null. Checks the zip: only `folio.db` and `files/<sha256>.<ext>`, no path tricks, size caps |
+| restore_from_backup | path | void. Re-checks, saves a safety backup in `<app data>/safety-backups/` (newest 3), restores files then the database; the app then asks for a restart |
+| restart_app | - | void |
+| get_auto_backup / choose_auto_backup_folder / set_auto_backup_enabled | - / - / enabled | `{ enabled, folder, last_backup }`. Off by default; weekly (checked 60 s after start and daily); keeps the newest 5 `folio-auto-backup-<date>.zip` in the chosen folder and touches nothing else. Settings in `<app data>/backup-settings.json` |
 | folio_mcp_path | - | string (folio-mcp next to the app binary; in dev builds target/release then target/debug) |
 | list_agent_threads / get_agent_thread / save_agent_thread / delete_agent_thread | - / id / thread / id | JSON files in `<app data>/agent-threads/` (`{ id, title, agent, model, session_id, updated_at, messages }`). Deleting also closes the thread's agent |
 | agent commands | see "Agents" below | list_agents, save_agent_secret, clear_agent_secret, start_session, send_prompt, cancel, set_option, set_access_mode, respond_permission, authenticate, close_session |
@@ -78,6 +91,7 @@ Errors are plain strings.
 - `src/features/split-view/**` — `<SplitView main />`: main page plus an optional side pane of page/file tabs, state in `usePanesStore`. `useViewerStore.open` / `openById` open a file as a side tab.
 - `src/features/agent-panel/**` — the right panel. It drives the user's own agent (Claude Code through the Claude Agent SDK, Gemini CLI over ACP) with Folio Note's MCP server attached. State in `agent-store`, `agent-prefs-store`, `agent-context-store`. Backend in `src-tauri/src/agents/` and `crates/folio-agent*`; the contract is "Agents" below.
 - `src/features/page-menu/**` — the page "…" menu (`<PageMenu node at variant>`), Move to picker, Trash view, version history, page shortcuts (⌘D, ⌘⇧R, ⌘⇧P, ⌘⇧↵, ⌘⌥L). `src/features/editor/page-header/**` — breadcrumb, edited time, copy link, star, "…".
+- `src/features/templates/**` — template list store (`useTemplatesStore`); "Use as template" is in the page menu. `src/features/new-item/from-template/**` — the "New page from template…" picker (⌘⌥N, sidebar menu). `src/features/daily-note/**` — ⌘⇧D and the sidebar "Today" row open today's page in "Journal"; journal pages get previous/next day arrows in the page header. Both shortcuts are rebindable in Settings.
 - `index.html?page=<id>&space=<id>` opens a window (label `page-*`) that shows only that page. Two windows editing the same page: the later save wins.
 - The window has `dragDropEnabled: false`, so files dropped from Finder reach the page as normal HTML drops.
 

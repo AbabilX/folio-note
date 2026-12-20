@@ -27,6 +27,12 @@ describe("stepKind", () => {
     expect(stepKind(card({ folio_tool: "rename_space" }))).toBe("rename");
   });
 
+  test("template and daily note tools read as list and create", () => {
+    expect(stepKind(card({ folio_tool: "list_templates" }))).toBe("list");
+    expect(stepKind(card({ folio_tool: "create_from_template" }))).toBe("create");
+    expect(stepKind(card({ folio_tool: "open_daily_note" }))).toBe("create");
+  });
+
   test("other tools map by the agent's kind", () => {
     expect(stepKind(card({ kind: "execute" }))).toBe("command");
     expect(stepKind(card({ kind: "fetch" }))).toBe("web");

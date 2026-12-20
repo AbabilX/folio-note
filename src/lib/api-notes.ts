@@ -1,5 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { AgentChange, Attachment, FileMap, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TextMatch, TreeNode } from "./types";
+import type { AgentChange, Attachment, DailyNote, Backlinks, FileMap, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TextMatch, TreeNode } from "./types";
 
 export const notes = {
   listSpaces: () => invoke<Space[]>("list_spaces"),
@@ -31,6 +31,12 @@ export const notes = {
   pinEssential: (nodeId: number) => invoke<TreeNode[]>("pin_essential", { nodeId }),
   unpinEssential: (nodeId: number) => invoke<TreeNode[]>("unpin_essential", { nodeId }),
   moveEssential: (nodeId: number, index: number) => invoke<TreeNode[]>("move_essential", { nodeId, index }),
+  listTemplates: () => invoke<TreeNode[]>("list_templates"),
+  setTemplate: (id: number, on: boolean) => invoke<TreeNode[]>("set_template", { id, on }),
+  addStarterTemplates: (spaceId: number) => invoke<TreeNode[]>("add_starter_templates", { spaceId }),
+  createFromTemplate: (templateId: number, spaceId: number, parentId: number | null, title: string | null, date: string, time: string) =>
+    invoke<TreeNode>("create_from_template", { templateId, spaceId, parentId, title, date, time }),
+  openDailyNote: (spaceId: number, date: string, time: string) => invoke<DailyNote>("open_daily_note", { spaceId, date, time }),
   trashNode: (id: number) => invoke<void>("trash_node", { id }),
   restoreNode: (id: number) => invoke<TreeNode>("restore_node", { id }),
   listTrash: (spaceId: number) => invoke<TreeNode[]>("list_trash", { spaceId }),
@@ -42,6 +48,7 @@ export const notes = {
 
   notesVersion: () => invoke<number>("notes_version"),
   getFileMap: (spaceId: number | null) => invoke<FileMap>("get_file_map", { spaceId }),
+  getBacklinks: (pageId: number) => invoke<Backlinks>("get_backlinks", { pageId }),
 
   getPage: (id: number) => invoke<Page>("get_page", { id }),
   savePage: (id: number, content: string) => invoke<void>("save_page", { id, content }),

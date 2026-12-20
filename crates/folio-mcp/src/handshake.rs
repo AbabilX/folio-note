@@ -11,7 +11,7 @@ then edit_lines / insert_lines / delete_lines with if_revision set to that revis
 Line numbers are not part of the text. Also: edit_page for exact find/replace (one or several edits, all or nothing), replace_section, set_task, edit_table_cell. \
 grep finds exact lines across all pages and text files; search finds titles and pages. Use batch to run up to 50 calls in one request. \
 Write page bodies as markdown (headings, lists, - [ ] to-dos, tables, code blocks). Locked pages refuse every change. \
-Overview: list_tasks (to-dos across a space), recent_pages, backlinks. Tables: edit_table_cell, add_table_row/column, delete_table_row/column. \
+Templates: list_templates, create_from_template ({{date}} {{time}} {{title}} get filled), open_daily_note (today's page in Journal). Overview: list_tasks (to-dos across a space), recent_pages, backlinks. Tables: edit_table_cell, add_table_row/column, delete_table_row/column. \
 Files on a page show as [📎 name](attachment:<id>): read_attachment reads images, PDFs, Word files and text files. Look: set_icon (emoji or hi:Name:color, see list_icons), pin_node/unpin_node (Essentials, max 12), create_space/rename_space, lock_page (agents can lock, never unlock). \
 trash_node moves an item to Trash; nothing is ever deleted, the user can restore it for 30 days.";
 

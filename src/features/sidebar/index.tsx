@@ -3,6 +3,7 @@ import { useNavHistoryStore } from "../../stores/nav-history-store";
 import { useSpacesStore } from "../../stores/spaces-store";
 import { useToastStore } from "../../stores/toast-store";
 import { useTreeStore } from "../../stores/tree-store";
+import { useDailyNoteShortcut } from "../daily-note";
 import { useNewItemShortcuts } from "../new-item";
 import { Essentials } from "./essentials";
 import { SidebarFooter } from "./footer/sidebar-footer";
@@ -31,6 +32,7 @@ export function Sidebar() {
   const [menuAt, setMenuAt] = useState<MenuPoint | null>(null);
   useSpaceSwipe(sidebarRef, slideRef);
   useNewItemShortcuts();
+  useDailyNoteShortcut();
 
   useEffect(() => {
     if (activeSpaceId === null) return;

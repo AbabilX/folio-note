@@ -3,11 +3,12 @@ mod app_lock;
 mod app_menu;
 mod background;
 mod commands;
+mod data_backup;
 mod old_data;
 mod updates;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachment_copy, attachments, essentials, export, file_map, nodes, notes_version, pages, profile, search, spaces, trash, versions, web_link};
+use commands::{Db, FilesDir, app_info, attachment_copy, attachments, backlinks, essentials, export, file_map, nodes, notes_version, pages, profile, search, spaces, templates, trash, versions, web_link};
 use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -30,6 +31,7 @@ pub fn run() {
             app.manage(FilesDir(files_dir));
             app.manage(agents::sessions::AgentSessions::default());
             app.manage(app_lock::OwnerCheck::default());
+            data_backup::start_auto_backup(app.handle().clone());
             background::manage_state(app.handle());
             background::build_tray(app.handle())?;
             background::start_hidden_if_asked(app.handle());
@@ -65,6 +67,11 @@ pub fn run() {
             essentials::pin_essential,
             essentials::unpin_essential,
             essentials::move_essential,
+            templates::list_templates,
+            templates::set_template,
+            templates::add_starter_templates,
+            templates::create_from_template,
+            templates::open_daily_note,
             trash::trash_node,
             trash::restore_node,
             trash::list_trash,
@@ -75,12 +82,21 @@ pub fn run() {
             versions::restore_version,
             notes_version::notes_version,
             file_map::get_file_map,
+            backlinks::get_backlinks,
             pages::get_page,
             pages::save_page,
             search::search_pages,
             attachments::save_attachment,
             attachments::get_attachment,
             export::export_save,
+            data_backup::export_commands::export_all_markdown,
+            data_backup::export_commands::backup_now,
+            data_backup::restore_commands::pick_backup_to_restore,
+            data_backup::restore_commands::restore_from_backup,
+            data_backup::restore_commands::restart_app,
+            data_backup::auto_commands::get_auto_backup,
+            data_backup::auto_commands::choose_auto_backup_folder,
+            data_backup::auto_commands::set_auto_backup_enabled,
             attachment_copy::save_attachment_copy,
             web_link::open_web_link,
             app_info::data_dir,

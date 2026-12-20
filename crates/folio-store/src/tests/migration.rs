@@ -25,6 +25,8 @@ fn an_old_database_gains_the_new_columns() {
     assert!(!nodes[0].locked);
     assert_eq!(store.list_spaces().unwrap()[0].theme, "");
     assert_eq!(nodes[0].layout, "");
+    assert!(store.list_templates().unwrap().is_empty());
+    store.set_template(1, true).unwrap();
     store.save_page(1, "kept").unwrap();
     assert_eq!(store.list_versions(1).unwrap().len(), 1);
     store.set_favorite(1, true).unwrap();

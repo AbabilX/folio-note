@@ -1,7 +1,8 @@
-import { Add01Icon, FolderAddIcon, PaintBoardIcon, SidebarLeftIcon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, File02Icon, FolderAddIcon, PaintBoardIcon, SidebarLeftIcon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { useLayoutStore } from "../../../stores/layout-store";
 import { useSpacesStore } from "../../../stores/spaces-store";
 import { useTreeStore } from "../../../stores/tree-store";
+import { openTemplatePicker } from "../../new-item";
 import { MenuLine, MenuRow } from "../../page-menu";
 import { openThemePicker } from "../../space-theme";
 import { pickFiles } from "../row-menu/pick-files";
@@ -40,6 +41,7 @@ export function SidebarContextMenu({ at, onClose }: SidebarContextMenuProps) {
   return (
     <PopupMenu at={at} onClose={onClose}>
       <MenuRow icon={Add01Icon} label="New page" onPick={() => run(() => tree.create(null, "page", "Untitled"))} />
+      <MenuRow icon={File02Icon} label="New page from template…" shortcutId="new-from-template" onPick={() => run(openTemplatePicker)} />
       <MenuRow icon={FolderAddIcon} label="New folder" onPick={() => run(() => tree.create(null, "folder", "New folder"))} />
       <MenuRow icon={Upload04Icon} label="Upload files…" onPick={upload} />
       <MenuLine />

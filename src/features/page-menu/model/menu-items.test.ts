@@ -8,9 +8,18 @@ const actions = (lines: ReturnType<typeof menuItems>) =>
 describe("menuItems", () => {
   test("a sidebar page gets the row menu", () => {
     expect(actions(menuItems(page))).toEqual([
-      "favorite", "line", "copy-link", "duplicate", "rename", "move", "trash",
+      "favorite", "line", "copy-link", "duplicate", "rename", "move", "template", "trash",
       "line", "open-tab", "open-window", "open-side",
     ]);
+  });
+
+  test("only pages can be marked as templates, and the mark shows", () => {
+    const entry = (node: MenuNode, variant?: "row" | "header") =>
+      menuItems(node, variant).find((line) => line !== "line" && line.action === "template");
+    expect(entry({ ...page, kind: "folder" })).toBeUndefined();
+    expect(entry({ ...page, kind: "file" })).toBeUndefined();
+    expect(entry(page, "header")).toMatchObject({ label: "Use as template", checked: false });
+    expect(entry({ ...page, template: true })).toMatchObject({ label: "Use as template", checked: true });
   });
 
   test("a favorite page offers to remove it", () => {
@@ -30,7 +39,7 @@ describe("menuItems", () => {
 
   test("the page header gets the full menu with submenus", () => {
     expect(actions(menuItems(page, "header"))).toEqual([
-      "copy-link", "copy-contents", "duplicate", "move", "history", "line",
+      "copy-link", "copy-contents", "duplicate", "move", "history", "template", "line",
       "appearance", "ai", "export", "lock", "line", "trash", "line", "more",
     ]);
   });

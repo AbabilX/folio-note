@@ -142,6 +142,11 @@
   background: var(--surface-2);
 }
 
+.st-button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .st-copy {
   display: flex;
   align-items: flex-start;

@@ -7,6 +7,8 @@ export const SHORTCUT_ACTIONS = [
   { id: "open-settings", label: "Open settings", group: "General", defaultCombo: "Mod+," },
   { id: "new-page", label: "New page", group: "General", defaultCombo: "Mod+N" },
   { id: "new-folder", label: "New folder", group: "General", defaultCombo: "Mod+Shift+N" },
+  { id: "new-from-template", label: "New page from a template…", group: "General", defaultCombo: "Mod+Alt+N" },
+  { id: "open-daily-note", label: "Open today's daily note", group: "General", defaultCombo: "Mod+Shift+D" },
   { id: "lock-now", label: "Lock Folio Note now (when the PIN lock is on)", group: "General", defaultCombo: "Mod+Shift+L" },
   { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+B" },
   { id: "toggle-agent-panel", label: "Show or hide the agent panel", group: "Layout", defaultCombo: "Mod+L" },
@@ -22,6 +24,7 @@ export const SHORTCUT_ACTIONS = [
   { id: "find-next", label: "Go to the next match", group: "Editor", defaultCombo: "Mod+G" },
   { id: "find-previous", label: "Go to the previous match", group: "Editor", defaultCombo: "Mod+Shift+G" },
   { id: "find-replace", label: "Find and replace in the open page", group: "Editor", defaultCombo: "Mod+Alt+F" },
+  { id: "inline-ai-edit", label: "Edit the selection with AI", group: "Editor", defaultCombo: "Mod+J" },
 ] as const;
 
 export type ShortcutActionId = (typeof SHORTCUT_ACTIONS)[number]["id"];

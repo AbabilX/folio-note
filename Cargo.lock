@@ -1241,6 +1241,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "folio-backup"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "folio-markdown",
+ "folio-store",
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
 name = "folio-markdown"
 version = "0.1.0"
 dependencies = [
@@ -1278,6 +1290,7 @@ dependencies = [
  "block2",
  "folio-agent",
  "folio-agent-protocol",
+ "folio-backup",
  "folio-store",
  "objc2",
  "objc2-app-kit",

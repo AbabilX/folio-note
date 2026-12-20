@@ -1,6 +1,7 @@
 pub mod app_info;
 pub mod attachment_copy;
 pub mod attachments;
+pub mod backlinks;
 pub mod essentials;
 pub mod export;
 mod export_name;
@@ -14,6 +15,7 @@ pub mod pages;
 pub mod profile;
 pub mod search;
 pub mod spaces;
+pub mod templates;
 pub mod trash;
 pub mod versions;
 

@@ -40,7 +40,7 @@ fn parse_positive_id(raw: &str) -> Option<i64> {
     raw.parse::<i64>().ok().filter(|id| *id > 0)
 }
 
-fn parse_exact_page_href(href: &str) -> Option<i64> {
+pub(crate) fn parse_exact_page_href(href: &str) -> Option<i64> {
     let trimmed = href.trim();
     for prefix in PAGE_LINK_PREFIXES {
         if let Some(rest) = trimmed.strip_prefix(prefix) {
@@ -91,7 +91,7 @@ fn has_invalid_boundary(rest: &str) -> bool {
     first == '.' && chars.next().is_some_and(|next| next.is_ascii_digit())
 }
 
-fn scan_text_page_links(text: &str) -> Vec<i64> {
+pub(crate) fn scan_text_page_links(text: &str) -> Vec<i64> {
     let mut links = Vec::new();
     let mut cursor = 0;
     while cursor < text.len() {

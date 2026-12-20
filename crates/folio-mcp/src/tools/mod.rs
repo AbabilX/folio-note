@@ -28,6 +28,7 @@ mod schemas_lines;
 mod schemas_look;
 mod schemas_overview;
 mod schemas_table;
+mod schemas_templates;
 mod schemas_more;
 mod schemas_write;
 mod search;
@@ -39,6 +40,7 @@ mod table;
 mod table_edit;
 mod table_shape;
 mod target;
+mod templates;
 mod task_list;
 mod tasks;
 mod place;
@@ -69,6 +71,7 @@ pub fn definitions() -> &'static [Value] {
         all.extend(schemas_look::look_tools());
         all.extend(schemas_overview::overview_tools());
         all.extend(schemas_table::table_tools());
+        all.extend(schemas_templates::template_tools());
         all
     })
 }
@@ -122,6 +125,9 @@ pub fn call(context: &Context, name: &str, arguments: &Value) -> Result<String, 
         "delete_table_row" => table_edit::delete_table_row(context, arguments),
         "add_table_column" => table_edit::add_table_column(context, arguments),
         "delete_table_column" => table_edit::delete_table_column(context, arguments),
+        "list_templates" => templates::list_templates(context),
+        "create_from_template" => templates::create_from_template(context, arguments),
+        "open_daily_note" => templates::open_daily_note(context, arguments),
         "batch" => batch::batch(context, arguments),
         _ => Err(format!("unknown tool: {name}")),
     }

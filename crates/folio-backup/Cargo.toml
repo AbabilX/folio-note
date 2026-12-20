@@ -1,0 +1,12 @@
+[package]
+name = "folio-backup"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+folio-store = { path = "../folio-store" }
+folio-markdown = { path = "../folio-markdown" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zip = { version = "9.10.0", default-features = false, features = ["deflate-flate2"] }
+flate2 = "1"

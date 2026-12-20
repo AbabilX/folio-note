@@ -20,6 +20,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["protocol-asset", "tray-icon", "image-png"] }
 folio-store = { path = "../crates/folio-store" }
+folio-backup = { path = "../crates/folio-backup" }
 folio-agent = { path = "../crates/folio-agent" }
 folio-agent-protocol = { path = "../crates/folio-agent-protocol" }
 rusqlite = { version = "0.32", features = ["bundled"] }

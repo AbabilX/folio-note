@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
+import { JournalNav } from "../../daily-note";
 import { useHeaderPlacement } from "../../split-view/header/use-header-placement";
 import type { SaveStatus } from "../hooks/save-scheduler";
 import { Breadcrumb } from "./breadcrumb";
@@ -30,6 +31,7 @@ function HeaderParts({ editor, node, status, trailing }: HeaderPartsProps) {
     <>
       <Breadcrumb pageId={node.id} />
       <div className="ph-actions">
+        <JournalNav node={node} />
         <HeaderButtons node={node} status={status} />
         <PageMenuButton node={node} editor={editor} />
         {trailing}
