@@ -52,6 +52,20 @@ impl Store {
         alive && self.trashed_subtree_fits_under(parent_id, id, trashed_at).unwrap_or(false)
     }
 
+    fn restore_position(&self, node: &Node, parent_id: Option<i64>) -> Result<i64> {
+        if parent_id != node.parent_id {
+            return self.next_position(node.space_id, parent_id);
+        }
+        self.conn
+            .execute(
+                "UPDATE nodes SET position = position + 1
+                 WHERE space_id = ?1 AND parent_id IS ?2 AND trashed_at IS NULL AND position >= ?3",
+                params![node.space_id, parent_id, node.position],
+            )
+            .map_err(db_err)?;
+        Ok(node.position)
+    }
+
     pub fn restore_node(&self, id: i64) -> Result<Node> {
         let transaction = self.write_transaction()?;
         let node = self.get_node_even_trashed(id)?;
@@ -59,7 +73,7 @@ impl Store {
             return Err("this item is not in the trash".to_string());
         };
         let parent_id = if self.can_go_back(node.parent_id, id, trashed_at) { node.parent_id } else { None };
-        let position = self.next_position(node.space_id, parent_id)?;
+        let position = self.restore_position(&node, parent_id)?;
         let sql = format!(
             "{SUBTREE} UPDATE nodes SET trashed_at = NULL
              WHERE id IN (SELECT id FROM subtree) AND trashed_at = ?2"

@@ -3,6 +3,7 @@ import { useTreeStore } from "../../../stores/tree-store";
 import type { ToolCard } from "../model/agent-types";
 import { stepKind, stepMeta, stepTarget, stepVerb } from "../model/step-info";
 import { stepPreview } from "../model/step-preview";
+import { ErrorDetails } from "../messages/error-details";
 import { PageChip } from "./page-chip";
 import { StepKindIcon, StepStatusIcon } from "./step-icon";
 import { StepPreviewCard } from "./step-preview-card";
@@ -13,7 +14,7 @@ import "./writing-step.css";
 
 function errorText(tool: ToolCard): string {
   if (tool.status !== "failed") return "";
-  return (tool.output ?? "").trim().slice(0, 300);
+  return (tool.output ?? "").trim().slice(0, 2000);
 }
 
 function ToolStepRow({ tool }: { tool: ToolCard }) {
@@ -35,7 +36,7 @@ function ToolStepRow({ tool }: { tool: ToolCard }) {
         <span className="ap-step-meta">{meta}</span>
         <StepStatusIcon status={tool.status} />
       </div>
-      {error && <div className="ap-step-error">{error}</div>}
+      {error && <ErrorDetails raw={error} className="ap-step-error" />}
       {preview && <StepPreviewCard preview={preview} />}
     </div>
   );

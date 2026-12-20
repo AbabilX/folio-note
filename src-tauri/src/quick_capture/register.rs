@@ -14,7 +14,7 @@ fn press(app: &AppHandle, pressed: bool) {
 
 pub fn apply(app: &AppHandle, state: &CaptureState) -> CaptureView {
     let Ok(mut current) = state.current.lock() else {
-        return CaptureView { enabled: false, shortcut: String::new(), error: Some("quick capture is busy, try again".to_string()) };
+        return CaptureView { enabled: false, shortcut: String::new(), space_id: None, page_name: String::new(), error: Some("quick capture is busy, try again".to_string()) };
     };
     if let Some(old) = current.registered.take() {
         let _ = app.global_shortcut().unregister(old.as_str());

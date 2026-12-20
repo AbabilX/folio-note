@@ -15,12 +15,27 @@ describe("table markdown", () => {
     expect(markdownOf(editor)).toBe("| x | h |\n| --- | --- |\n| y | z |");
   });
 
-  test("a column takes its alignment from the first aligned cell", () => {
-    const rows = [
-      { type: "tableRow", content: [styledCell("a", "tableHeader", {}), styledCell("b", "tableHeader", {})] },
-      { type: "tableRow", content: [styledCell("1", "tableCell", {}), styledCell("2", "tableCell", { align: "right" })] },
-    ];
-    const editor = headlessEditor({ type: "table", content: rows });
-    expect(markdownOf(editor)).toBe("| a | b |\n| --- | ---: |\n| 1 | 2 |");
+  const twoColumns = (header: Record<string, unknown>, body: Record<string, unknown>[]) =>
+    headlessEditor({
+      type: "table",
+      content: [
+        { type: "tableRow", content: [styledCell("a", "tableHeader", {}), styledCell("b", "tableHeader", header)] },
+        ...body.map((attrs, index) => ({ type: "tableRow", content: [styledCell(`${index}`, "tableCell", {}), styledCell(`v${index}`, "tableCell", attrs)] })),
+      ],
+    });
+  const separator = (editor: ReturnType<typeof headlessEditor>) => markdownOf(editor).split("\n")[1];
+
+  test("a column takes its alignment from its header cell first", () => {
+    expect(separator(twoColumns({ align: "center" }, [{ align: "right" }, { align: "right" }]))).toBe("| --- | :---: |");
+  });
+
+  test("without a header alignment the majority of the column wins", () => {
+    expect(separator(twoColumns({}, [{ align: "right" }, { align: "right" }, {}]))).toBe("| --- | ---: |");
+    expect(separator(twoColumns({}, [{ align: "right" }]))).toBe("| --- | ---: |");
+  });
+
+  test("one odd cell does not decide the column, and a tie means no alignment", () => {
+    expect(separator(twoColumns({}, [{}, { align: "right" }, {}, { align: "center" }]))).toBe("| --- | --- |");
+    expect(separator(twoColumns({}, [{ align: "right" }, { align: "center" }]))).toBe("| --- | --- |");
   });
 });

@@ -20,11 +20,18 @@ export function parseDoc(content: string): JSONContent {
   return { type: "doc", content: [] };
 }
 
+function isLayoutNoise(key: string, value: unknown): boolean {
+  return key === "colwidth" || (key === "background" && !value);
+}
+
 function sortedValue(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortedValue);
   if (!value || typeof value !== "object") return value;
   const result: Record<string, unknown> = {};
-  for (const key of Object.keys(value).sort()) result[key] = sortedValue((value as Record<string, unknown>)[key]);
+  for (const key of Object.keys(value).sort()) {
+    const inner = (value as Record<string, unknown>)[key];
+    if (!isLayoutNoise(key, inner)) result[key] = sortedValue(inner);
+  }
   return result;
 }
 

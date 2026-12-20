@@ -25,11 +25,27 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
     (year, month, day)
 }
 
-pub fn format_utc(millis: i64) -> String {
-    let days = millis.div_euclid(MILLIS_PER_DAY);
-    let minutes = millis.rem_euclid(MILLIS_PER_DAY) / MILLIS_PER_MINUTE;
+pub fn local_offset_minutes(millis: i64) -> i64 {
+    use chrono::{Local, Offset, TimeZone};
+    Local.timestamp_millis_opt(millis).single().map_or(0, |moment| i64::from(moment.offset().fix().local_minus_utc() / 60))
+}
+
+pub fn offset_label(offset_minutes: i64) -> String {
+    let sign = if offset_minutes < 0 { '-' } else { '+' };
+    let size = offset_minutes.abs();
+    format!("UTC{sign}{:02}:{:02}", size / 60, size % 60)
+}
+
+pub fn format_with_offset(millis: i64, offset_minutes: i64) -> String {
+    let local = millis + offset_minutes * MILLIS_PER_MINUTE;
+    let days = local.div_euclid(MILLIS_PER_DAY);
+    let minutes = local.rem_euclid(MILLIS_PER_DAY) / MILLIS_PER_MINUTE;
     let (year, month, day) = civil_from_days(days);
-    format!("{year:04}-{month:02}-{day:02} {:02}:{:02} UTC", minutes / 60, minutes % 60)
+    format!("{year:04}-{month:02}-{day:02} {:02}:{:02} ({})", minutes / 60, minutes % 60, offset_label(offset_minutes))
+}
+
+pub fn format_local(millis: i64) -> String {
+    format_with_offset(millis, local_offset_minutes(millis))
 }
 
 fn number(text: &str, min: i64, max: i64) -> Option<i64> {
@@ -96,12 +112,14 @@ pub fn parse_since(text: &str, now: i64) -> Result<i64, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{format_utc, parse_since};
+    use super::{format_with_offset, parse_since};
 
     #[test]
-    fn formats_known_moments() {
-        assert_eq!(format_utc(0), "1970-01-01 00:00 UTC");
-        assert_eq!(format_utc(1_709_210_096_000), "2024-02-29 12:34 UTC");
+    fn formats_known_moments_in_local_time_with_the_offset() {
+        assert_eq!(format_with_offset(0, 0), "1970-01-01 00:00 (UTC+00:00)");
+        assert_eq!(format_with_offset(1_709_210_096_000, 480), "2024-02-29 20:34 (UTC+08:00)");
+        assert_eq!(format_with_offset(1_709_210_096_000, -330), "2024-02-29 07:04 (UTC-05:30)");
+        assert_eq!(format_with_offset(1_709_164_800_000, 360), "2024-02-29 06:00 (UTC+06:00)");
     }
 
     #[test]

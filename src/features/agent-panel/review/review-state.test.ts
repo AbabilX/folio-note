@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { TurnChangeItem, UndoStep } from "../model/changes-model";
-import { addReviewed, cleanReviewed, pendingItems, stepsWithout } from "./review-state";
+import { addReviewed, cleanReviewed, pendingItems, stepsWithout, wasReverted } from "./review-state";
 
 function item(nodeId: number): TurnChangeItem {
   return { nodeId, kind: "page", action: "edited", title: "", added: 0, removed: 0, trashed: false, tools: [] };
@@ -39,5 +39,14 @@ describe("cleanReviewed", () => {
     expect(cleanReviewed({ r1: [1, "x", 2], r2: "bad", r3: null })).toEqual({ r1: [1, 2] });
     expect(cleanReviewed("nope")).toEqual({});
     expect(cleanReviewed([1])).toEqual({});
+  });
+});
+
+describe("wasReverted", () => {
+  test("remembers reverted items apart from kept ones", () => {
+    const reverted = addReviewed({}, "r1", [3], 10);
+    expect(wasReverted(reverted, "r1", 3)).toBe(true);
+    expect(wasReverted(reverted, "r1", 4)).toBe(false);
+    expect(wasReverted(reverted, "r2", 3)).toBe(false);
   });
 });

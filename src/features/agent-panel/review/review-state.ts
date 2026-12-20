@@ -17,6 +17,10 @@ export function addReviewed(map: ReviewedMap, replyId: string, nodeIds: number[]
   return { ...Object.fromEntries(kept), [replyId]: merged };
 }
 
+export function wasReverted(map: ReviewedMap, replyId: string, nodeId: number): boolean {
+  return (map[replyId] ?? []).includes(nodeId);
+}
+
 export function cleanReviewed(value: unknown): ReviewedMap {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const result: ReviewedMap = {};

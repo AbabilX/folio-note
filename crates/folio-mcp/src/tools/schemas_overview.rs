@@ -29,7 +29,7 @@ pub fn overview_tools() -> Vec<Value> {
         ),
         tool(
             "recent_pages",
-            "List recently changed pages and text files, newest first, with the time of the last change (UTC).",
+            "List recently changed pages and text files, newest first, with the time of the last change in the user's local time and its UTC offset.",
             json!({
                 "space_id": id_field("Optional: only this space."),
                 "since": text_field("Optional: only changes after this. Use 30m, 24h, 7d, 2026-12-01 or 2026-12-01T09:30:00Z."),

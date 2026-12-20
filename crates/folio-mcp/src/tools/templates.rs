@@ -1,30 +1,35 @@
+use super::recent_time::{local_offset_minutes, offset_label};
 use super::{Context, args, outline};
 use folio_store::{Moment, now_millis, utc_date_time};
 use serde_json::{Value, json};
 
-const UTC_NOTE: &str = "The date came from the UTC clock; pass date (YYYY-MM-DD) for the user's local day.";
 
 struct When {
     date: String,
     time: String,
-    guessed: bool,
+    guessed: Option<String>,
 }
 
 fn when(arguments: &Value) -> Result<When, String> {
-    let (today, now) = utc_date_time(now_millis());
+    let millis = now_millis();
+    let offset = local_offset_minutes(millis);
+    let (today, now) = utc_date_time(millis + offset * 60_000);
     let date = args::optional_text(arguments, "date")?;
     let time = args::optional_text(arguments, "time")?;
     let when = When {
         date: date.map_or(today, str::to_string),
         time: time.map_or(now, str::to_string),
-        guessed: date.is_none(),
+        guessed: date.is_none().then(|| offset_label(offset)),
     };
     Moment::checked(&when.date, &when.time)?;
     Ok(when)
 }
 
 fn with_note(text: String, when: &When) -> String {
-    if when.guessed { format!("{text} {UTC_NOTE}") } else { text }
+    match &when.guessed {
+        Some(offset) => format!("{text} The date is today on this computer's clock (local time, {offset})."),
+        None => text,
+    }
 }
 
 pub fn list_templates(context: &Context) -> Result<String, String> {

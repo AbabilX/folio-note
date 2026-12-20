@@ -1,4 +1,4 @@
-use super::recent_time::{format_utc, parse_since};
+use super::recent_time::{format_local, parse_since};
 use super::{Context, args, outline};
 use folio_store::now_millis;
 use serde_json::Value;
@@ -25,7 +25,7 @@ pub fn recent_pages(context: &Context, arguments: &Value) -> Result<String, Stri
     }
     let lines: Vec<String> = nodes
         .iter()
-        .map(|node| format!("- {} (space {}) · {}", outline::node_label(node), node.space_id, format_utc(node.updated_at)))
+        .map(|node| format!("- {} (space {}) · {}", outline::node_label(node), node.space_id, format_local(node.updated_at)))
         .collect();
-    Ok(format!("Recently changed, newest first:\n{}", lines.join("\n")))
+    Ok(format!("Recently changed, newest first (times are the user's local time):\n{}", lines.join("\n")))
 }

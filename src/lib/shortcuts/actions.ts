@@ -10,7 +10,7 @@ export const SHORTCUT_ACTIONS = [
   { id: "new-from-template", label: "New page from a template…", group: "General", defaultCombo: "Mod+Alt+N" },
   { id: "open-daily-note", label: "Open today's daily note", group: "General", defaultCombo: "Mod+Shift+D" },
   { id: "lock-now", label: "Lock Folio Note now (when the PIN lock is on)", group: "General", defaultCombo: "Mod+Shift+L" },
-  { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+B" },
+  { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+Shift+\\" },
   { id: "toggle-agent-panel", label: "Show or hide the agent panel", group: "Layout", defaultCombo: "Mod+L" },
   { id: "toggle-file-map", label: "Show or hide the file map", group: "Layout", defaultCombo: "Mod+Shift+M" },
   { id: "toggle-side-pane", label: "Show or hide the side pane", group: "Layout", defaultCombo: "Mod+\\" },

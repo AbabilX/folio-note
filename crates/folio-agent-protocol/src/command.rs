@@ -35,5 +35,6 @@ pub enum HelperCommand {
     SetOption { option_id: String, value: String },
     AnswerPermission { request_id: String, option_id: String },
     SetAccessMode { mode: AccessMode },
+    ResetAllowed,
     Shutdown,
 }

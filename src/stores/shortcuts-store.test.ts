@@ -12,7 +12,7 @@ describe("shortcuts store", () => {
   });
 
   test("setting the default combo stores nothing", () => {
-    useShortcutsStore.getState().setCombo("toggle-sidebar", "Mod+B");
+    useShortcutsStore.getState().setCombo("toggle-sidebar", "Mod+Shift+\\");
     expect(useShortcutsStore.getState().overrides).toEqual({});
   });
 

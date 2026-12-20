@@ -102,9 +102,30 @@
     background: #f4f4f2;
   }
 
+  #folio-print-root {
+    --surface: #fff;
+    --cell-strength: 30%;
+  }
+
   #folio-print-root table {
     border-collapse: collapse;
-    width: 100%;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 10pt 0;
+    table-layout: auto;
+  }
+
+  #folio-print-root col {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  #folio-print-root thead {
+    display: table-header-group;
+  }
+
+  #folio-print-root tr {
+    break-inside: avoid;
   }
 
   #folio-print-root th,
@@ -113,6 +134,9 @@
     padding: 4pt 6pt;
     text-align: left;
     vertical-align: top;
+    overflow-wrap: anywhere;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   #folio-print-root th {

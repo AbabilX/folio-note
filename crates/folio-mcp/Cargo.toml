@@ -12,6 +12,7 @@ regex = "1"
 lopdf = { version = "0.48.0", default-features = false }
 zip = { version = "9.10.0", default-features = false, features = ["deflate-flate2"] }
 base64 = "0.23.1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 quick-xml = "0.42.0"
 
 [dev-dependencies]

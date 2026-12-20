@@ -78,6 +78,7 @@ describe("applyEvent", () => {
     ]);
     expect(reply.running).toBe(false);
     expect(reply.end).toEqual({ status: "cancelled", seconds: 4, steps: 1 });
+    expect(typeof reply.endedAt).toBe("number");
     expect(reply.parts[0]).toMatchObject({ tool: { status: "declined" } });
     expect(reply.parts[1]).toMatchObject({ answer: "withdrawn" });
   });

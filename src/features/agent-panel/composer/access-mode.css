@@ -124,3 +124,37 @@
   stroke: var(--accent);
   stroke-linecap: round;
 }
+
+.ap-access-allowed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.ap-access-allowed-title {
+  width: 100%;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ap-access-allowed-list {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.ap-access-allowed-reset {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  padding: 2px 8px;
+  cursor: pointer;
+}

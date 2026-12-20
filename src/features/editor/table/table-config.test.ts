@@ -3,10 +3,11 @@ import { cellAttrs, headlessEditor, putCursorIn, sampleTable } from "./headless-
 import { CELL_MIN_WIDTH } from "./table-extensions";
 
 describe("table setup", () => {
-  test("columns can be resized and have a sensible minimum width", () => {
+  test("columns have a sensible minimum width and resizing is our own plugin", () => {
     const editor = headlessEditor(sampleTable());
     const tableExtension = editor.extensionManager.extensions.find((extension) => extension.name === "table")!;
-    expect(tableExtension.options.resizable).toBe(true);
+    expect(tableExtension.options.resizable).toBe(false);
+    expect(editor.extensionManager.extensions.some((extension) => extension.name === "tableColumnResize")).toBe(true);
     expect(tableExtension.options.cellMinWidth).toBe(CELL_MIN_WIDTH);
     expect(tableExtension.options.renderWrapper).toBe(true);
     expect(CELL_MIN_WIDTH).toBeGreaterThanOrEqual(100);

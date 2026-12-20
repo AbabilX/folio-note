@@ -9,6 +9,7 @@ import { blockHunks, parseDoc, type BlockHunk } from "./review-diff";
 import { normalizeDoc } from "./review-normalize";
 import { revertOnCurrent } from "./review-rebase";
 import { beforeVersionCandidates, pickTurnBodies, type TurnBodies } from "./review-source";
+import { reviewFreshness, type Freshness } from "./review-freshness";
 import { stepsWithout } from "./review-state";
 
 export interface PageReview {
@@ -19,28 +20,25 @@ export interface PageReview {
   current: JSONContent;
   hunks: BlockHunk[];
   userEdited: boolean;
+  freshness: Freshness;
 }
 
 export function isBodyEdit(item: TurnChangeItem): boolean {
   return item.kind === "page" && item.action === "edited" && !item.tools.some((tool) => tool.startsWith("create"));
 }
 
-export async function loadPageReview(item: TurnChangeItem): Promise<PageReview | null> {
+export async function loadPageReview(item: TurnChangeItem, turnEndedAt?: number): Promise<PageReview | null> {
   const bodies = pickTurnBodies(await notes.listAgentChanges(item.nodeId), item.tools);
   if (!bodies) return null;
   const page = await notes.getPage(item.nodeId);
   const before = normalizeDoc(parseDoc(bodies.before));
   const after = normalizeDoc(parseDoc(bodies.after));
   const current = normalizeDoc(parseDoc(page.content));
-  return {
-    pageId: item.nodeId,
-    bodies,
-    before,
-    after,
-    current,
-    hunks: blockHunks(before, after),
-    userEdited: blockHunks(after, current).length > 0,
-  };
+  const hunks = blockHunks(before, after);
+  const userEdited = blockHunks(after, current).length > 0;
+  const matchesBefore = blockHunks(before, current).length === 0;
+  const freshness = reviewFreshness({ agentChanged: hunks.length > 0, matchesBefore, userEdited, newestChangeAt: bodies.lastAt, turnEndedAt });
+  return { pageId: item.nodeId, bodies, before, after, current, hunks, userEdited, freshness };
 }
 
 async function findBeforeVersion(pageId: number, bodies: TurnBodies): Promise<number | null> {
@@ -76,14 +74,14 @@ export async function revertSomeHunks(review: PageReview, hunks: BlockHunk[]): P
   afterPageChange(review.pageId);
 }
 
-async function revertPagesByReview(items: TurnChangeItem[]): Promise<{ handled: number[]; failed: number }> {
+async function revertPagesByReview(items: TurnChangeItem[], turnEndedAt?: number): Promise<{ handled: number[]; failed: number }> {
   const handled: number[] = [];
   let failed = 0;
   for (const item of items.filter(isBodyEdit)) {
     try {
-      const review = await loadPageReview(item);
+      const review = await loadPageReview(item, turnEndedAt);
       if (!review) continue;
-      await revertWholePage(review);
+      if (review.freshness === "fresh") await revertWholePage(review);
       handled.push(item.nodeId);
     } catch (error) {
       useToastStore.getState().show(String(error));
@@ -94,19 +92,19 @@ async function revertPagesByReview(items: TurnChangeItem[]): Promise<{ handled: 
   return { handled, failed };
 }
 
-export async function revertItems(items: TurnChangeItem[], steps: UndoStep[]): Promise<boolean> {
+export async function revertItems(items: TurnChangeItem[], steps: UndoStep[], turnEndedAt?: number): Promise<boolean> {
   const ids = items.map((item) => item.nodeId);
-  const pages = await revertPagesByReview(items);
+  const pages = await revertPagesByReview(items, turnEndedAt);
   const rest = stepsWithout(steps, pages.handled).filter((step) => ids.includes(step.nodeId));
   const restOk = await undoTurnChanges(rest);
   return restOk && pages.failed === 0;
 }
 
-export async function pagesEditedAfterAgent(items: TurnChangeItem[]): Promise<string[]> {
+export async function pagesEditedAfterAgent(items: TurnChangeItem[], turnEndedAt?: number): Promise<string[]> {
   const titles: string[] = [];
   for (const item of items.filter(isBodyEdit)) {
-    const review = await loadPageReview(item).catch(() => null);
-    if (review?.userEdited) titles.push(item.title);
+    const review = await loadPageReview(item, turnEndedAt).catch(() => null);
+    if (review?.userEdited && review.freshness === "fresh") titles.push(item.title);
   }
   return titles;
 }

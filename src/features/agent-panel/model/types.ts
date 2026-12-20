@@ -35,6 +35,7 @@ export interface AgentReply {
   parts: ReplyPart[];
   running: boolean;
   end?: TurnEnd;
+  endedAt?: number;
   usage?: Usage;
 }
 

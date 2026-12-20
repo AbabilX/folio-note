@@ -21,21 +21,68 @@ pub fn attachment_ids(markdown: &str) -> Vec<String> {
     ids
 }
 
+const IMAGE_EXTENSIONS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "webp", "svg"];
+const FILE_LABEL_START: &str = "[📎 ";
+
+fn is_image_path(path: &str) -> bool {
+    let extension = path.rsplit('.').next().unwrap_or("").to_lowercase();
+    IMAGE_EXTENSIONS.contains(&extension.as_str())
+}
+
+fn read_title(rest: &str) -> Option<(String, &str)> {
+    let mut chars = rest.strip_prefix(" \"")?.char_indices();
+    let mut title = String::new();
+    while let Some((index, character)) = chars.next() {
+        match character {
+            '"' => return Some((title, &rest[index + 3..])),
+            '\\' => match chars.next() {
+                Some((_, escaped @ ('"' | '\\'))) => title.push(escaped),
+                Some((_, other)) => title.extend(['\\', other]),
+                None => return None,
+            },
+            other => title.push(other),
+        }
+    }
+    None
+}
+
+fn alt_text(text: &str) -> String {
+    text.chars().filter(|character| !matches!(character, '[' | ']')).map(|character| if character == '\n' { ' ' } else { character }).collect()
+}
+
+fn turn_label_into_image(out: &mut String, after_href: &str) -> Option<usize> {
+    let start = out.rfind(FILE_LABEL_START)?;
+    let name = out[start + FILE_LABEL_START.len()..].to_string();
+    if name.contains([']', '\n']) {
+        return None;
+    }
+    let (alt, rest) = match read_title(after_href) {
+        Some((caption, rest)) if !caption.trim().is_empty() => (alt_text(&caption), rest),
+        Some((_, rest)) => (name, rest),
+        None => (name, after_href),
+    };
+    out.truncate(start);
+    out.push_str(&format!("![{alt}"));
+    Some(after_href.len() - rest.len())
+}
+
 pub fn rewrite_attachment_links(markdown: &str, paths: &HashMap<String, String>) -> String {
     let mut pieces = markdown.split(MARKER);
     let mut out = pieces.next().unwrap_or("").to_string();
     for piece in pieces {
         let end = href_end(piece);
-        match paths.get(id_of(&piece[..end])) {
-            Some(path) => {
-                out.push_str("](");
-                out.push_str(path);
-                out.push_str(&piece[end..]);
-            }
-            None => {
-                out.push_str(MARKER);
-                out.push_str(piece);
-            }
+        let Some(path) = paths.get(id_of(&piece[..end])) else {
+            out.push_str(MARKER);
+            out.push_str(piece);
+            continue;
+        };
+        let after_href = &piece[end..];
+        let skipped = if is_image_path(path) { turn_label_into_image(&mut out, after_href) } else { None };
+        out.push_str("](");
+        out.push_str(path);
+        match skipped {
+            Some(used) => out.push_str(&after_href[used..]),
+            None => out.push_str(after_href),
         }
     }
     out
@@ -57,10 +104,48 @@ mod tests {
     }
 
     #[test]
-    fn rewrites_to_a_relative_path_and_keeps_the_caption() {
-        let text = "[📎 p.png](attachment:img456#w=420&a=center \"সূর্যাস্ত\") end";
+    fn a_file_becomes_a_relative_link_and_keeps_its_caption() {
+        let text = "[📎 a.pdf](attachment:doc1 \"সূর্যাস্ত\") end";
+        let out = rewrite_attachment_links(text, &one("doc1", "attachments/a.pdf"));
+        assert_eq!(out, "[📎 a.pdf](attachments/a.pdf \"সূর্যাস্ত\") end");
+    }
+
+    #[test]
+    fn an_image_becomes_a_markdown_image_named_by_its_file() {
+        let text = "before [📎 p.png](attachment:img456#w=420&a=center) after";
         let out = rewrite_attachment_links(text, &one("img456", "attachments/p.png"));
-        assert_eq!(out, "[📎 p.png](attachments/p.png \"সূর্যাস্ত\") end");
+        assert_eq!(out, "before ![p.png](attachments/p.png) after");
+    }
+
+    #[test]
+    fn an_image_uses_its_caption_as_the_alt_text() {
+        let text = "[📎 p.png](attachment:img456#w=420 \"সূর্যাস্ত \\\"দেখুন\\\"\")";
+        let out = rewrite_attachment_links(text, &one("img456", "attachments/p.png"));
+        assert_eq!(out, "![সূর্যাস্ত \"দেখুন\"](attachments/p.png)");
+    }
+
+    #[test]
+    fn every_picture_extension_becomes_an_image() {
+        for extension in ["png", "jpg", "JPEG", "gif", "webp", "svg"] {
+            let path = format!("attachments/x.{extension}");
+            let out = rewrite_attachment_links("[📎 x](attachment:a)", &one("a", &path));
+            assert_eq!(out, format!("![x]({path})"));
+        }
+        let out = rewrite_attachment_links("[📎 x.txt](attachment:a)", &one("a", "attachments/x.txt"));
+        assert_eq!(out, "[📎 x.txt](attachments/x.txt)");
+    }
+
+    #[test]
+    fn an_image_inside_a_table_cell_keeps_its_cell() {
+        let text = "| [📎 p.png](attachment:i#w=80) | b |";
+        let out = rewrite_attachment_links(text, &one("i", "attachments/p.png"));
+        assert_eq!(out, "| ![p.png](attachments/p.png) | b |");
+    }
+
+    #[test]
+    fn a_plain_link_to_an_image_is_not_turned_into_a_picture() {
+        let out = rewrite_attachment_links("[see it](attachment:i)", &one("i", "attachments/p.png"));
+        assert_eq!(out, "[see it](attachments/p.png)");
     }
 
     #[test]

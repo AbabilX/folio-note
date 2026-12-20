@@ -24,6 +24,7 @@ export const agentApi = {
   cancel: (threadId: string) => invoke<void>("cancel", { threadId }),
   setOption: (threadId: string, optionId: string, value: string) => invoke<SessionInfo>("set_option", { threadId, optionId, value }),
   setAccessMode: (threadId: string, mode: AccessMode) => invoke<SessionInfo>("set_access_mode", { threadId, mode }),
+  resetAlwaysAllowed: (threadId: string) => invoke<SessionInfo>("reset_always_allowed", { threadId }),
   respondPermission: (threadId: string, requestId: string, optionId: string) =>
     invoke<void>("respond_permission", { threadId, requestId, optionId }),
   authenticate: (threadId: string, methodId: string) => invoke<SessionInfo>("authenticate", { threadId, methodId }),

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown01Icon, ArrowRight01Icon, File01Icon, Folder01Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { useAgentReviewStore } from "../../../stores/agent-review-store";
@@ -7,6 +7,7 @@ import { reviewChangedItem } from "../model/changes-actions";
 import type { ChangeAction, TurnChangeItem, UndoStep } from "../model/changes-model";
 import { PageReview } from "./page-review";
 import { isBodyEdit, loadPageReview, revertItems, revertWholePage } from "./review-actions";
+import { freshnessLabel, type Freshness } from "./review-freshness";
 
 const ACTION_LABEL: Record<ChangeAction, string> = {
   created: "Created",
@@ -15,6 +16,9 @@ const ACTION_LABEL: Record<ChangeAction, string> = {
   moved: "Moved",
   trashed: "Trashed",
   restored: "Restored",
+  icon: "Icon changed",
+  pinned: "Pinned",
+  unpinned: "Unpinned",
 };
 
 function itemIcon(kind: TurnChangeItem["kind"]) {
@@ -27,19 +31,38 @@ interface ChangesRowProps {
   replyId: string;
   item: TurnChangeItem;
   steps: UndoStep[];
+  endedAt?: number;
 }
 
-export function ChangesRow({ replyId, item, steps }: ChangesRowProps) {
+export function ChangesRow({ replyId, item, steps, endedAt }: ChangesRowProps) {
   const markReviewed = useAgentReviewStore((state) => state.markReviewed);
   const [open, setOpen] = useState(false);
   const [askRevert, setAskRevert] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [freshness, setFreshness] = useState<Freshness>("fresh");
   const diffable = isBodyEdit(item);
   const done = () => markReviewed(replyId, [item.nodeId]);
+  const reverted = () => markReviewed(replyId, [item.nodeId], "reverted");
+  const staleLabel = freshnessLabel(freshness);
+
+  const itemRef = useRef(item);
+  itemRef.current = item;
+  const itemKey = `${item.nodeId}:${item.tools.join(",")}`;
+
+  useEffect(() => {
+    if (!diffable) return;
+    loadPageReview(itemRef.current, endedAt)
+      .then((review) => setFreshness(review?.freshness ?? "fresh"))
+      .catch(() => undefined);
+  }, [itemKey, endedAt, diffable]);
 
   async function revertPage(): Promise<boolean> {
-    const review = await loadPageReview(item);
-    if (!review) return revertItems([item], steps);
+    const review = await loadPageReview(item, endedAt);
+    if (!review) return revertItems([item], steps, endedAt);
+    if (review.freshness !== "fresh") {
+      setFreshness(review.freshness);
+      return false;
+    }
     if (review.userEdited) {
       setOpen(true);
       setAskRevert(true);
@@ -52,8 +75,8 @@ export function ChangesRow({ replyId, item, steps }: ChangesRowProps) {
   async function onRevert() {
     setBusy(true);
     try {
-      const ok = diffable ? await revertPage() : await revertItems([item], steps);
-      if (ok) done();
+      const ok = diffable ? await revertPage() : await revertItems([item], steps, endedAt);
+      if (ok) reverted();
     } catch (error) {
       useToastStore.getState().show(String(error));
     }
@@ -79,15 +102,19 @@ export function ChangesRow({ replyId, item, steps }: ChangesRowProps) {
             <span className={`ap-changes-tag${item.trashed ? " ap-changes-tag-trash" : ""}`}>{ACTION_LABEL[item.action]}</span>
           )}
         </button>
-        <button type="button" className="ap-review-mini" disabled={busy} onClick={() => void onRevert()}>
-          Revert
-        </button>
+        {staleLabel ? (
+          <span className="ap-changes-tag" title={staleLabel}>{staleLabel}</span>
+        ) : (
+          <button type="button" className="ap-review-mini" disabled={busy} onClick={() => void onRevert()}>
+            Revert
+          </button>
+        )}
         <button type="button" className="ap-review-mini" disabled={busy} onClick={done}>
           Keep
         </button>
       </div>
       {open && (
-        <PageReview item={item} askRevert={askRevert} onDone={done} onCancelAsk={() => setAskRevert(false)} />
+        <PageReview item={item} endedAt={endedAt} askRevert={askRevert} onDone={reverted} onCancelAsk={() => setAskRevert(false)} />
       )}
     </div>
   );

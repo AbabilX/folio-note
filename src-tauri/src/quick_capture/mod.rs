@@ -18,6 +18,8 @@ pub const IS_MAC: bool = cfg!(target_os = "macos");
 pub struct CaptureView {
     pub enabled: bool,
     pub shortcut: String,
+    pub space_id: Option<i64>,
+    pub page_name: String,
     pub error: Option<String>,
 }
 
@@ -34,7 +36,13 @@ pub struct CaptureState {
 
 impl CaptureState {
     fn view(current: &Current) -> CaptureView {
-        CaptureView { enabled: current.settings.enabled, shortcut: current.settings.shortcut.clone(), error: current.error.clone() }
+        CaptureView {
+            enabled: current.settings.enabled,
+            shortcut: current.settings.shortcut.clone(),
+            space_id: current.settings.space_id,
+            page_name: current.settings.page_name.clone(),
+            error: current.error.clone(),
+        }
     }
 }
 

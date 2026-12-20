@@ -4,6 +4,7 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from "@tiptap/p
 import { handlePaste, isInTable } from "@tiptap/pm/tables";
 import type { EditorView } from "@tiptap/pm/view";
 import { parseDelimitedTable } from "./delimited-text";
+import { sliceForCells } from "./paste-into-cells";
 
 interface PasteView {
   state: EditorState;
@@ -26,9 +27,8 @@ export function pasteDelimitedText(view: PasteView, text: string, html: string, 
   if (html.includes("<table") || state.selection.$from.parent.type.spec.code) return false;
   const rows = parseDelimitedTable(text);
   if (!rows) return false;
-  const inTable = isInTable(state);
-  const slice = new Slice(Fragment.from(tableFromRows(state.schema, rows, !inTable)), 0, 0);
-  if (inTable) return handlePaste(view as EditorView, event as ClipboardEvent, slice);
+  if (isInTable(state)) return handlePaste(view as EditorView, event as ClipboardEvent, sliceForCells(state, rows));
+  const slice = new Slice(Fragment.from(tableFromRows(state.schema, rows, true)), 0, 0);
   view.dispatch(state.tr.replaceSelection(slice).scrollIntoView());
   return true;
 }

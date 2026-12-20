@@ -66,6 +66,8 @@ pub struct SessionInfo {
     pub access_mode: AccessMode,
     #[serde(default)]
     pub access_modes: Vec<AccessMode>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub always_allowed: Vec<String>,
 }
 
 impl SessionInfo {

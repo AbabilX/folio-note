@@ -38,9 +38,19 @@ export function sessionInfo(
   sessionId: string | null,
   commands: SessionInfo["commands"],
   accessMode: AccessMode,
+  alwaysAllowed: string[] = [],
 ): SessionInfo {
   const options = buildOptions(models, choices);
-  return { agent: "claude", session_id: sessionId, options, auth_methods: [], commands, needs_sign_in: false, access_mode: accessMode };
+  return {
+    agent: "claude",
+    session_id: sessionId,
+    options,
+    auth_methods: [],
+    commands,
+    needs_sign_in: false,
+    access_mode: accessMode,
+    always_allowed: alwaysAllowed,
+  };
 }
 
 export function isAllowedChoice(options: AgentOption[], optionId: string, value: string): boolean {

@@ -48,8 +48,35 @@ fn table_line(cells: &[String], width: usize) -> String {
     format!("| {} |", padded.join(" | "))
 }
 
+fn cell_alignment(cell: &Value) -> Option<&str> {
+    node::attr_str(cell, "align").filter(|align| ["left", "center", "right"].contains(align))
+}
+
 fn column_alignment(table: &Value, column: usize) -> Option<&str> {
-    node::children(table).iter().find_map(|row| node::children(row).get(column).and_then(|cell| node::attr_str(cell, "align")))
+    let rows = node::children(table);
+    let header_cell = rows.first().and_then(|row| node::children(row).get(column)).filter(|cell| node::kind(cell) == "tableHeader");
+    if let Some(align) = header_cell.and_then(cell_alignment) {
+        return Some(align);
+    }
+    let body_rows = if header_cell.is_some() { &rows[1..] } else { rows };
+    let values: Vec<Option<&str>> = body_rows.iter().filter_map(|row| node::children(row).get(column)).map(cell_alignment).collect();
+    clear_winner(&values)
+}
+
+fn clear_winner<'a>(values: &[Option<&'a str>]) -> Option<&'a str> {
+    let mut counts: Vec<(Option<&str>, usize)> = Vec::new();
+    for value in values {
+        match counts.iter_mut().find(|(seen, _)| seen == value) {
+            Some((_, count)) => *count += 1,
+            None => counts.push((*value, 1)),
+        }
+    }
+    counts.sort_by(|a, b| b.1.cmp(&a.1));
+    match counts.as_slice() {
+        [(winner, top), (_, next), ..] if top > next => *winner,
+        [(winner, _)] => *winner,
+        _ => None,
+    }
 }
 
 fn alignment_marker(align: Option<&str>) -> &'static str {

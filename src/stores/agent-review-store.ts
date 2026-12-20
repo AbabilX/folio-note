@@ -4,23 +4,33 @@ import { addReviewed, cleanReviewed, type ReviewedMap } from "../features/agent-
 
 const KEPT_REPLIES = 100;
 
+export type ReviewOutcome = "kept" | "reverted";
+
 interface AgentReviewState {
   reviewed: ReviewedMap;
-  markReviewed: (replyId: string, nodeIds: number[]) => void;
+  reverted: ReviewedMap;
+  markReviewed: (replyId: string, nodeIds: number[], outcome?: ReviewOutcome) => void;
 }
 
 export const useAgentReviewStore = create<AgentReviewState>()(
   persist(
     (set, get) => ({
       reviewed: {},
-      markReviewed: (replyId, nodeIds) => set({ reviewed: addReviewed(get().reviewed, replyId, nodeIds, KEPT_REPLIES) }),
+      reverted: {},
+      markReviewed: (replyId, nodeIds, outcome = "kept") => {
+        const state = get();
+        set({
+          reviewed: addReviewed(state.reviewed, replyId, nodeIds, KEPT_REPLIES),
+          reverted: outcome === "reverted" ? addReviewed(state.reverted, replyId, nodeIds, KEPT_REPLIES) : state.reverted,
+        });
+      },
     }),
     {
       name: "folio-agent-review",
-      merge: (saved, current) => ({
-        ...current,
-        reviewed: cleanReviewed((saved as { reviewed?: unknown } | undefined)?.reviewed),
-      }),
+      merge: (saved, current) => {
+        const stored = saved as { reviewed?: unknown; reverted?: unknown } | undefined;
+        return { ...current, reviewed: cleanReviewed(stored?.reviewed), reverted: cleanReviewed(stored?.reverted) };
+      },
     },
   ),
 );

@@ -3,7 +3,7 @@ import { cleanOverrides, effectiveBindings, effectiveCombo, findConflict } from 
 
 describe("effectiveCombo", () => {
   test("falls back to the default", () => {
-    expect(effectiveCombo({}, "toggle-sidebar")).toBe("Mod+B");
+    expect(effectiveCombo({}, "toggle-sidebar")).toBe("Mod+Shift+\\");
   });
 
   test("uses an override", () => {
@@ -21,7 +21,7 @@ describe("findConflict", () => {
   });
 
   test("ignores the action itself and disabled ones", () => {
-    expect(findConflict("Mod+B", "toggle-sidebar", effectiveBindings({}))).toBeNull();
+    expect(findConflict("Mod+Shift+\\", "toggle-sidebar", effectiveBindings({}))).toBeNull();
     expect(findConflict("Mod+K", "toggle-sidebar", effectiveBindings({ "quick-switcher": "none" }))).toBeNull();
   });
 
@@ -38,7 +38,11 @@ describe("cleanOverrides", () => {
   });
 
   test("drops overrides that equal the default", () => {
-    expect(cleanOverrides({ "toggle-sidebar": "Mod+B" })).toEqual({});
+    expect(cleanOverrides({ "toggle-sidebar": "Mod+Shift+\\" })).toEqual({});
+  });
+
+  test("drops a saved combo the editor needs, like the old sidebar Mod+B", () => {
+    expect(cleanOverrides({ "toggle-sidebar": "Mod+B", "move-page": "Mod+I", "rename-page": "Mod+Z" })).toEqual({});
   });
 
   test("survives garbage", () => {

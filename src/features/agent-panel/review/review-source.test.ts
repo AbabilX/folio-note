@@ -27,6 +27,7 @@ describe("pickTurnBodies", () => {
       before: "B1",
       after: "B3",
       firstAt: 20,
+      lastAt: 40,
     });
   });
 
@@ -36,7 +37,7 @@ describe("pickTurnBodies", () => {
 
   test("a created page starts empty", () => {
     const created = [change(7, "create_page", "", JSON.stringify({ node: {}, content: "NEW" }))];
-    expect(pickTurnBodies(created, ["create_page"])).toEqual({ before: "", after: "NEW", firstAt: 70 });
+    expect(pickTurnBodies(created, ["create_page"])).toEqual({ before: "", after: "NEW", firstAt: 70, lastAt: 70 });
   });
 
   test("null when nothing matches", () => {

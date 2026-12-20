@@ -44,3 +44,16 @@ fn an_unknown_attachment_keeps_its_link() {
     assert_eq!(copied, 0);
     assert_eq!(zip_text(&out, "P/P.md"), "[a](attachment:nope)");
 }
+
+#[test]
+fn a_single_page_export_writes_images_as_pictures_and_files_as_links() {
+    let notes = Notes::new();
+    let image = notes.attach("small.png", b"PNGDATA");
+    let report = notes.attach("my report.pdf", b"PDF");
+    let markdown = format!("[📎 small.png](attachment:{image}#w=80 \"A caption\")\n\n[📎 my report.pdf](attachment:{report})\n");
+    let out = fresh_dir("bundle-pictures").join("Lab.zip");
+    export_page_bundle(&notes.store, &notes.files_dir, "Lab", &markdown, &out).unwrap();
+    let page = zip_text(&out, "Lab/Lab.md");
+    assert!(page.contains("![A caption](attachments/small.png)"), "{page}");
+    assert!(page.contains("[📎 my report.pdf](attachments/my%20report.pdf)"), "{page}");
+}

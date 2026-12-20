@@ -7,12 +7,14 @@ import { filterTrash } from "./model/filter-trash";
 import { fromLabel } from "./model/from-label";
 import { TrashFooter } from "./trash-footer";
 import { TrashRow } from "./trash-row";
+import { useEscapeWithLostFocus } from "./use-escape-with-lost-focus";
 import { useTrash } from "./use-trash";
 
 export function TrashDialog({ onClose }: { onClose: () => void }) {
   const { items, restore, deleteForever, emptyTrash } = useTrash();
   const treeNodes = useTreeStore((state) => state.nodes);
   const [query, setQuery] = useState("");
+  useEscapeWithLostFocus(onClose);
 
   const visible = filterTrash(items ?? [], query);
   const known = [...treeNodes, ...(items ?? [])];

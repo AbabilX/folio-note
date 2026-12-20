@@ -116,3 +116,50 @@ fn cannot_create_inside_a_trashed_folder() {
     store.trash_node(folder.id).unwrap();
     assert!(store.create_node(space, Some(folder.id), "page", "x", None).is_err());
 }
+
+fn child_titles(store: &crate::Store, space: i64, parent_id: Option<i64>) -> Vec<String> {
+    let mut children: Vec<crate::Node> =
+        store.list_nodes(space).unwrap().into_iter().filter(|node| node.parent_id == parent_id).collect();
+    children.sort_by_key(|node| (node.position, node.id));
+    children.into_iter().map(|node| node.title).collect()
+}
+
+#[test]
+fn restore_puts_a_top_level_page_back_in_its_old_spot() {
+    let store = new_store();
+    let space = first_space(&store);
+    store.create_node(space, None, "page", "Journal", None).unwrap();
+    let colors = store.create_node(space, None, "page", "Colors Lab", None).unwrap();
+    store.create_node(space, None, "page", "Stress", None).unwrap();
+    store.trash_node(colors.id).unwrap();
+    store.restore_node(colors.id).unwrap();
+    assert_eq!(child_titles(&store, space, None), vec!["Journal", "Colors Lab", "Stress"]);
+}
+
+#[test]
+fn restore_puts_a_page_back_between_its_siblings_in_a_folder() {
+    let store = new_store();
+    let space = first_space(&store);
+    let folder = store.create_node(space, None, "folder", "Folder", None).unwrap();
+    store.create_node(space, Some(folder.id), "page", "One", None).unwrap();
+    let two = store.create_node(space, Some(folder.id), "page", "Two", None).unwrap();
+    store.create_node(space, Some(folder.id), "page", "Three", None).unwrap();
+    store.trash_node(two.id).unwrap();
+    store.create_node(space, Some(folder.id), "page", "Four", None).unwrap();
+    store.restore_node(two.id).unwrap();
+    assert_eq!(child_titles(&store, space, Some(folder.id)), vec!["One", "Two", "Three", "Four"]);
+}
+
+#[test]
+fn restore_goes_to_the_end_when_its_old_parent_is_gone() {
+    let store = new_store();
+    let space = first_space(&store);
+    let folder = store.create_node(space, None, "folder", "Folder", None).unwrap();
+    let page = store.create_node(space, Some(folder.id), "page", "Page", None).unwrap();
+    store.create_node(space, None, "page", "Later", None).unwrap();
+    store.trash_node(page.id).unwrap();
+    store.trash_node(folder.id).unwrap();
+    store.restore_node(page.id).unwrap();
+    let top = child_titles(&store, space, None);
+    assert_eq!(top.last().map(String::as_str), Some("Page"));
+}

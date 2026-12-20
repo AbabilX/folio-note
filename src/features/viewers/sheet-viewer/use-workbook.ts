@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import * as XLSX from "xlsx";
+import type * as XLSX from "xlsx";
+import { readWorkbook } from "./text-decode";
 
 export const MAX_ROWS = 2000;
 
@@ -8,21 +9,21 @@ interface WorkbookState {
   error: string | null;
 }
 
-export function useWorkbook(bytes: ArrayBuffer | null): WorkbookState {
+export function useWorkbook(bytes: ArrayBuffer | null, fileName: string): WorkbookState {
   const [state, setState] = useState<WorkbookState>({ workbook: null, error: null });
 
   useEffect(() => {
     if (!bytes) return;
     const timer = setTimeout(() => {
       try {
-        const workbook = XLSX.read(bytes, { type: "array", sheetRows: MAX_ROWS, cellHTML: false, cellFormula: false });
+        const workbook = readWorkbook(bytes, fileName, MAX_ROWS);
         setState({ workbook, error: null });
       } catch (error) {
         setState({ workbook: null, error: String(error) });
       }
     }, 0);
     return () => clearTimeout(timer);
-  }, [bytes]);
+  }, [bytes, fileName]);
 
   return state;
 }

@@ -3,7 +3,7 @@ import type { ToolCard } from "./agent-types";
 import { editCardFor } from "./edit-card";
 import type { ThreadMessage } from "./types";
 
-export type ChangeAction = "created" | "edited" | "renamed" | "moved" | "trashed" | "restored";
+export type ChangeAction = "created" | "edited" | "renamed" | "moved" | "trashed" | "restored" | "icon" | "pinned" | "unpinned";
 
 export interface TurnChangeItem {
   nodeId: number;
@@ -28,6 +28,7 @@ export interface TurnChangesSummary {
   replyId: string;
   items: TurnChangeItem[];
   undoSteps: UndoStep[];
+  endedAt?: number;
 }
 
 const PAGE_EDIT_TOOLS = new Set([
@@ -41,6 +42,8 @@ const PAGE_EDIT_TOOLS = new Set([
   "set_task",
   "edit_table_cell",
 ]);
+
+const LOOK_ACTIONS: Record<string, ChangeAction> = { set_icon: "icon", pin_node: "pinned", unpin_node: "unpinned" };
 
 function fieldsOf(input: unknown): Record<string, unknown> {
   return input && typeof input === "object" && !Array.isArray(input) ? (input as Record<string, unknown>) : {};
@@ -102,6 +105,8 @@ function parseTool(tool: ToolCard, titleOf: (id: number) => string | undefined):
   if (name === "move_node") return { nodeId, kind, action: "moved", title, added: 0, removed: 0, spaceId: parsed.spaceId };
   if (name === "trash_node") return { nodeId, kind, action: "trashed", title, added: 0, removed: 0 };
   if (name === "restore_node") return { nodeId, kind, action: "restored", title, added: 0, removed: 0 };
+  const look = LOOK_ACTIONS[name];
+  if (look) return { nodeId, kind, action: look, title, added: 0, removed: 0 };
   if (name === "write_file" || PAGE_EDIT_TOOLS.has(name)) {
     return { nodeId, kind: card?.kind ?? kind, action: "edited", title, added, removed };
   }
@@ -156,5 +161,5 @@ export function collectTurnChanges(
 
   const items = [...byNode.values()];
   if (items.length === 0) return null;
-  return { replyId: latest.id, items, undoSteps: rawSteps.reverse() };
+  return { replyId: latest.id, items, undoSteps: rawSteps.reverse(), endedAt: latest.endedAt };
 }

@@ -17,9 +17,10 @@ import { BlockedRow } from "./blocked-row";
 import { CopyButton } from "./copy-button";
 import { EditDiffCard } from "./edit-diff-card";
 import { ExploredGroup } from "./explored-group";
-import { MarkdownView } from "./markdown-view";
 import { PermissionCard } from "./permission-card";
 import { PlanCard } from "./plan-card";
+import { ErrorDetails } from "./error-details";
+import { TextPart } from "./text-part";
 import { ThoughtRow } from "./thought-row";
 import "./message-parts.css";
 
@@ -50,7 +51,7 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
   const replyMood = deriveReplyMood(reply);
 
   function renderPart(part: ReplyPart, index: number) {
-    if (part.type === "text") return <MarkdownView key={`text-${part.itemId}-${index}`} text={part.text} />;
+    if (part.type === "text") return <TextPart key={`text-${part.itemId}-${index}`} text={part.text} />;
     if (part.type === "thought") return <ThoughtRow key={`thought-${part.itemId}-${index}`} text={part.text} running={reply.running} />;
     if (part.type === "tool") {
       const card = editCardFor(part.tool, titleOf);
@@ -83,7 +84,7 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
     return (
       <div key={`error-${index}`} className="ap-error">
         <HugeiconsIcon icon={Alert02Icon} size={14} strokeWidth={1.7} />
-        <span>{part.message}</span>
+        <ErrorDetails raw={part.message} fallback="The agent stopped with an error." />
       </div>
     );
   }

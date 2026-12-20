@@ -26,6 +26,7 @@ fn sample_session() -> SessionInfo {
         prompt_support: PromptSupport { images: true, pdfs: false },
         access_mode: AccessMode::Plan,
         access_modes: vec![AccessMode::Manual, AccessMode::Plan],
+        always_allowed: vec![],
     }
 }
 
@@ -108,6 +109,7 @@ fn helper_commands_keep_their_shape() {
         HelperCommand::SetOption { option_id: "model".into(), value: "haiku".into() },
         HelperCommand::AnswerPermission { request_id: "r".into(), option_id: "allow_once".into() },
         HelperCommand::SetAccessMode { mode: AccessMode::Bypass },
+        HelperCommand::ResetAllowed,
         HelperCommand::Shutdown,
     ] {
         let text = serde_json::to_string(&command).unwrap();
@@ -117,6 +119,15 @@ fn helper_commands_keep_their_shape() {
     assert_eq!(value, json!({ "type": "set_access_mode", "mode": "accept_edits" }));
     let value = serde_json::to_value(HelperCommand::Prompt { text: "x".into(), attachments: vec![] }).unwrap();
     assert_eq!(value, json!({ "type": "prompt", "text": "x" }));
+    assert_eq!(serde_json::to_value(HelperCommand::ResetAllowed).unwrap(), json!({ "type": "reset_allowed" }));
+}
+
+#[test]
+fn a_session_lists_the_tools_always_allowed_in_this_chat() {
+    let session: SessionInfo = serde_json::from_value(json!({ "agent": "claude", "always_allowed": ["mcp__folio__insert_lines"] })).unwrap();
+    assert_eq!(session.always_allowed, vec!["mcp__folio__insert_lines".to_string()]);
+    let old: SessionInfo = serde_json::from_value(json!({ "agent": "claude" })).unwrap();
+    assert!(old.always_allowed.is_empty());
 }
 
 #[test]

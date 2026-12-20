@@ -9,7 +9,7 @@ import { MAX_ROWS, useWorkbook } from "./use-workbook";
 
 export function SheetViewer({ attachment }: { attachment: Attachment }) {
   const file = useFileBytes(attachment);
-  const { workbook, error } = useWorkbook(file.bytes);
+  const { workbook, error } = useWorkbook(file.bytes, attachment.name);
   const [picked, setPicked] = useState<string | null>(null);
 
   const activeName = picked ?? workbook?.SheetNames[0] ?? null;

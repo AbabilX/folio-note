@@ -6,6 +6,7 @@ import { SwitchRow } from "../../settings/rows/switch-row";
 import { ComboKeys } from "../../settings/sections/shortcuts/combo-keys";
 import { useComboRecorder } from "../../settings/sections/shortcuts/use-combo-recorder";
 import "../../settings/sections/shortcuts/shortcuts.css";
+import { CaptureTargetRows } from "./capture-target-rows";
 import { useQuickCapture } from "./use-quick-capture";
 
 export function QuickCaptureGroup() {
@@ -52,6 +53,7 @@ export function QuickCaptureGroup() {
           {recording ? <span className="sc-chip-prompt">Press new shortcut…</span> : <ComboKeys combo={capture.state.shortcut} />}
         </button>
       </Row>
+      <CaptureTargetRows state={capture.state} onChange={capture.setTarget} />
     </Group>
   );
 }

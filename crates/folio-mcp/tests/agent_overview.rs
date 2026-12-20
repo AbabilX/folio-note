@@ -98,7 +98,9 @@ fn recent_pages_lists_newest_first_with_a_since_filter() {
     let text = folio.ok("recent_pages", json!({}));
     assert!(text.contains(&format!("[page {old}]")) && text.contains(&format!("[page {fresh}]")), "{text}");
     assert!(!text.contains("Dir"), "{text}");
-    assert!(text.contains("UTC"), "{text}");
+    assert!(text.contains("local time") && (text.contains("(UTC+") || text.contains("(UTC-")), "{text}");
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+    assert!(text.contains(&today), "{text}");
     assert!(folio.ok("recent_pages", json!({"since": "1h"})).contains("Fresh"));
     assert!(folio.ok("recent_pages", json!({"since": "2999-01-01"})).contains("Nothing changed"));
     assert!(folio.ok("recent_pages", json!({"since": "2000-01-01T00:00:00Z"})).contains("Old"));

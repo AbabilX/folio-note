@@ -57,6 +57,16 @@ export async function chooseAccessMode(mode: AccessMode): Promise<void> {
   }
 }
 
+export async function resetAlwaysAllowed(): Promise<void> {
+  const store = useAgentStore.getState();
+  if (!store.session || store.exited) return;
+  try {
+    store.setSession(await agentApi.resetAlwaysAllowed(store.thread.id));
+  } catch (error) {
+    report(error);
+  }
+}
+
 export async function authenticateSession(methodId: string): Promise<{ ok: boolean; error?: string }> {
   const store = useAgentStore.getState();
   try {

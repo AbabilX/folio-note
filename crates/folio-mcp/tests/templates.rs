@@ -99,11 +99,11 @@ fn open_daily_note_uses_the_daily_template_and_checks_its_input() {
 }
 
 #[test]
-fn open_daily_note_without_a_date_uses_todays_utc_date() {
+fn open_daily_note_without_a_date_uses_todays_local_date() {
     let mut folio = Folio::started();
     let space = folio.home_space();
     let said = folio.ok("open_daily_note", json!({"space_id": space}));
-    assert!(said.contains("UTC"), "{said}");
-    let (today, _) = folio_store::utc_date_time(folio_store::now_millis());
+    assert!(said.contains("local"), "{said}");
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
     assert!(said.contains(&today), "{said}");
 }

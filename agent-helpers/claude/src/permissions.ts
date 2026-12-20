@@ -1,30 +1,42 @@
 import type { CanUseTool, HookCallback, PermissionResult } from "@anthropic-ai/claude-agent-sdk";
-import { decideTool } from "./access";
+import { decideTool, sdkModeOf } from "./access";
+import { hookVerdict } from "./guard";
 import { reportSession } from "./mode";
-import { isQuestionInput, parseQuestionAnswers, questionOptions } from "./question";
+import { KEEP_PLANNING_REASON, approvedMode, planOptions } from "./plan";
+import { BAD_QUESTION, parseQuestionAnswers, questionOptions, readQuestionInput } from "./question";
 import { state } from "./state";
-import { toolCard } from "./tools";
+import { folioToolName, toolCard } from "./tools";
 import type { PermissionOption } from "./types";
 import { emit } from "./wire";
 
-export const ASK_IN_CHAT = "Folio Note cannot show question forms. Ask the user in plain text in your reply instead.";
+const NEVER_REMEMBER = ["attach_file", "batch"];
 
 function reportDenied(id: string, name: string, input: unknown, reason: string): void {
   emit({ type: "permission_auto_denied", tool: toolCard(id, name, input, "declined"), reason });
 }
 
+function hookAnswer(decision: "allow" | "ask" | "deny", reason?: string) {
+  const output = { hookEventName: "PreToolUse" as const, permissionDecision: decision };
+  return { hookSpecificOutput: reason ? { ...output, permissionDecisionReason: reason } : output };
+}
+
 export const writeGuard: HookCallback = async (input, toolUseID) => {
   if (input.hook_event_name !== "PreToolUse") return {};
-  const decision = decideTool(state.accessMode, input.tool_name, input.tool_input);
-  if (decision === "ask") return {};
-  if (decision === "allow") return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "allow" } };
-  reportDenied(toolUseID ?? input.tool_use_id, input.tool_name, input.tool_input, decision.deny);
-  return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: decision.deny } };
+  const verdict = hookVerdict(state.accessMode, input.tool_name, input.tool_input, state.alwaysAllowed);
+  if (verdict === "defer") return {};
+  if (verdict === "allow" || verdict === "ask") return hookAnswer(verdict);
+  reportDenied(toolUseID ?? input.tool_use_id, input.tool_name, input.tool_input, verdict.deny);
+  return hookAnswer("deny", verdict.deny);
 };
 
-export function permissionOptions(canRemember: boolean): PermissionOption[] {
+export function canRemember(name: string): boolean {
+  const folio = folioToolName(name);
+  return Boolean(folio) && !NEVER_REMEMBER.includes(folio!);
+}
+
+export function permissionOptions(remember: boolean): PermissionOption[] {
   const options: PermissionOption[] = [{ id: "allow_once", name: "Allow", kind: "allow_once" }];
-  if (canRemember) options.push({ id: "allow_always", name: "Always allow", kind: "allow_always" });
+  if (remember) options.push({ id: "allow_always", name: "Always allow", kind: "allow_always" });
   options.push({ id: "reject_once", name: "Deny", kind: "reject_once" });
   return options;
 }
@@ -39,20 +51,25 @@ export function waitForAnswer(id: string, signal?: AbortSignal): Promise<string>
   });
 }
 
-export function decisionFor(optionId: string, input: Record<string, unknown>, suggestions: unknown[] | undefined): PermissionResult {
-  if (optionId === "allow_once") return { behavior: "allow", updatedInput: input };
-  if (optionId === "allow_always") return { behavior: "allow", updatedInput: input, updatedPermissions: (suggestions ?? []) as never };
+export function decisionFor(optionId: string, input: Record<string, unknown>): PermissionResult {
+  if (optionId === "allow_once" || optionId === "allow_always") return { behavior: "allow", updatedInput: input };
   return { behavior: "deny", message: "The user declined this action." };
 }
 
-function leavePlanMode(): void {
-  state.accessMode = "manual";
-  void state.query?.setPermissionMode("default").catch(() => undefined);
+async function handlePlanExit(id: string, input: Record<string, unknown>, signal?: AbortSignal): Promise<PermissionResult> {
+  if (state.accessMode !== "plan") return { behavior: "allow", updatedInput: input };
+  const tool = toolCard(id, "ExitPlanMode", input, "pending");
+  emit({ type: "permission_requested", request: { request_id: id, tool, options: planOptions(state.modeBeforePlan) } });
+  const mode = approvedMode(await waitForAnswer(id, signal));
+  if (!mode) return { behavior: "deny", message: KEEP_PLANNING_REASON };
+  state.accessMode = mode;
   reportSession();
+  return { behavior: "allow", updatedInput: input, updatedPermissions: [{ type: "setMode", mode: sdkModeOf(mode), destination: "session" }] };
 }
 
-async function handleQuestion(id: string, input: Record<string, unknown>, signal?: AbortSignal): Promise<PermissionResult> {
-  if (!isQuestionInput(input)) return { behavior: "deny", message: ASK_IN_CHAT };
+async function handleQuestion(id: string, raw: Record<string, unknown>, signal?: AbortSignal): Promise<PermissionResult> {
+  const input = readQuestionInput(raw);
+  if (!input) return { behavior: "deny", message: BAD_QUESTION };
   const tool = toolCard(id, "AskUserQuestion", input, "pending");
   emit({ type: "permission_requested", request: { request_id: id, tool, options: questionOptions() } });
   const picked = await waitForAnswer(id, signal);
@@ -62,22 +79,31 @@ async function handleQuestion(id: string, input: Record<string, unknown>, signal
   return { behavior: "allow", updatedInput: { ...input, answers } };
 }
 
+async function askUser(id: string, name: string, input: Record<string, unknown>, reason: string | undefined, signal?: AbortSignal): Promise<PermissionResult> {
+  const tool = toolCard(id, name, input, "pending");
+  if (reason) tool.output = reason;
+  const remember = canRemember(name);
+  emit({ type: "permission_requested", request: { request_id: id, tool, options: permissionOptions(remember) } });
+  const picked = await waitForAnswer(id, signal);
+  if (picked === "allow_always" && remember) {
+    state.alwaysAllowed.add(name);
+    reportSession();
+  }
+  return decisionFor(picked, input);
+}
+
 export const canUseTool: CanUseTool = async (name, input, options) => {
   const id = String((options as { toolUseID?: string }).toolUseID ?? `tool-${Date.now()}`);
   if (name === "AskUserQuestion") return handleQuestion(id, input, options.signal);
+  if (name === "ExitPlanMode") return handlePlanExit(id, input, options.signal);
   const decision = decideTool(state.accessMode, name, input);
   if (decision === "allow") return { behavior: "allow", updatedInput: input };
   if (decision !== "ask") {
     reportDenied(id, name, input, decision.deny);
     return { behavior: "deny", message: decision.deny };
   }
-  const tool = toolCard(id, name, input, "pending");
-  if (options.decisionReason) tool.output = options.decisionReason;
-  emit({ type: "permission_requested", request: { request_id: id, tool, options: permissionOptions(Boolean(options.suggestions?.length)) } });
-  const picked = await waitForAnswer(id, options.signal);
-  const result = decisionFor(picked, input, options.suggestions);
-  if (name === "ExitPlanMode" && result.behavior === "allow") leavePlanMode();
-  return result;
+  if (state.alwaysAllowed.has(name)) return { behavior: "allow", updatedInput: input };
+  return askUser(id, name, input, options.decisionReason, options.signal);
 };
 
 export function answer(requestId: string, optionId: string): void {

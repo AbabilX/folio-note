@@ -1,4 +1,5 @@
 use super::{first_space, new_store};
+use crate::Store;
 use serde_json::Value;
 
 fn block_texts(content: &str) -> Vec<String> {
@@ -78,4 +79,57 @@ fn an_unreadable_saved_body_is_not_overwritten() {
     store.save_page(inbox.id, "not json").unwrap();
     assert!(store.append_to_inbox("b").is_err());
     assert_eq!(store.get_page(inbox.id).unwrap().content, "not json");
+}
+
+fn second_space(store: &Store) -> i64 {
+    store.create_space("Work", "W").unwrap().id
+}
+
+#[test]
+fn a_chosen_space_receives_the_capture() {
+    let store = new_store();
+    let work = second_space(&store);
+    let page = store.append_to_capture_target(Some(work), "Inbox", "for work").unwrap();
+    assert_eq!(page.space_id, work);
+    assert!(store.list_nodes(first_space(&store)).unwrap().iter().all(|node| node.title != "Inbox"));
+}
+
+#[test]
+fn no_chosen_space_means_the_first_space() {
+    let store = new_store();
+    second_space(&store);
+    let page = store.append_to_capture_target(None, "Inbox", "x").unwrap();
+    assert_eq!(page.space_id, first_space(&store));
+}
+
+#[test]
+fn a_deleted_space_falls_back_to_the_first_space() {
+    let store = new_store();
+    let page = store.append_to_capture_target(Some(99_999), "Inbox", "x").unwrap();
+    assert_eq!(page.space_id, first_space(&store));
+}
+
+#[test]
+fn a_custom_page_name_is_used_and_reused() {
+    let store = new_store();
+    let first = store.append_to_capture_target(None, "  Quick notes ", "one").unwrap();
+    let second = store.append_to_capture_target(None, "Quick notes", "two").unwrap();
+    assert_eq!(first.title, "Quick notes");
+    assert_eq!(first.id, second.id);
+    assert!(store.list_nodes(first.space_id).unwrap().iter().all(|node| node.title != "Inbox"));
+}
+
+#[test]
+fn a_blank_page_name_means_inbox() {
+    let store = new_store();
+    assert_eq!(store.append_to_capture_target(None, "   ", "x").unwrap().title, "Inbox");
+}
+
+#[test]
+fn the_same_page_name_in_two_spaces_stays_separate() {
+    let store = new_store();
+    let work = second_space(&store);
+    let home_page = store.append_to_capture_target(None, "Inbox", "a").unwrap();
+    let work_page = store.append_to_capture_target(Some(work), "Inbox", "b").unwrap();
+    assert_ne!(home_page.id, work_page.id);
 }

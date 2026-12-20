@@ -40,19 +40,20 @@ export function ChangesBar() {
 
   const firstReviewable = pending.find((item) => !item.trashed) ?? null;
   const keepAll = () => markReviewed(summary.replyId, pending.map((item) => item.nodeId));
+  const revertedAll = () => markReviewed(summary.replyId, pending.map((item) => item.nodeId), "reverted");
 
   async function revertAll() {
     setBusy(true);
     setEditedTitles([]);
-    const ok = await revertItems(pending, summary?.undoSteps ?? []);
+    const ok = await revertItems(pending, summary?.undoSteps ?? [], summary?.endedAt);
     setBusy(false);
-    if (ok) keepAll();
+    if (ok) revertedAll();
   }
 
   async function onRevertAll() {
     if (busy) return;
     setBusy(true);
-    const titles = await pagesEditedAfterAgent(pending);
+    const titles = await pagesEditedAfterAgent(pending, summary?.endedAt);
     setBusy(false);
     if (titles.length > 0) setEditedTitles(titles);
     else await revertAll();
@@ -98,7 +99,7 @@ export function ChangesBar() {
       {open && (
         <div className="ap-changes-list">
           {pending.map((item) => (
-            <ChangesRow key={item.nodeId} replyId={summary.replyId} item={item} steps={summary.undoSteps} />
+            <ChangesRow key={item.nodeId} replyId={summary.replyId} item={item} steps={summary.undoSteps} endedAt={summary.endedAt} />
           ))}
         </div>
       )}

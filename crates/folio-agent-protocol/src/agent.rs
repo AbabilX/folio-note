@@ -17,5 +17,8 @@ pub trait Agent: Send + Sync {
     fn answer_permission(&self, request_id: &str, option_id: &str) -> Result<(), String>;
     fn authenticate(&self, method_id: &str) -> Result<SessionInfo, String>;
     fn set_access_mode(&self, mode: AccessMode) -> Result<SessionInfo, String>;
+    fn reset_always_allowed(&self) -> Result<SessionInfo, String> {
+        Err("This agent keeps its own allow list.".into())
+    }
     fn shutdown(&self);
 }

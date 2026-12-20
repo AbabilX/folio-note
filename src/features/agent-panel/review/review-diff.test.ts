@@ -16,6 +16,16 @@ describe("blockKey", () => {
   test("ignores key order", () => {
     expect(blockKey({ type: "paragraph", attrs: { a: 1, b: 2 } })).toBe(blockKey({ attrs: { b: 2, a: 1 }, type: "paragraph" }));
   });
+
+  test("ignores table layout attributes the editor adds, so an untouched table is not a user change", () => {
+    const agent = { type: "tableCell", attrs: { colspan: 1, rowspan: 1, colwidth: null, background: null }, content: [p("a")] };
+    const editor = { type: "tableCell", attrs: { colspan: 1, rowspan: 1, colwidth: [120], background: "" }, content: [p("a")] };
+    expect(blockKey({ type: "table", content: [{ type: "tableRow", content: [agent] }] })).toBe(
+      blockKey({ type: "table", content: [{ type: "tableRow", content: [editor] }] }),
+    );
+    const coloured = { ...editor, attrs: { ...editor.attrs, background: "red" } };
+    expect(blockKey(coloured)).not.toBe(blockKey(agent));
+  });
 });
 
 describe("blockText", () => {

@@ -111,13 +111,9 @@
 
 .ap-step-error {
   margin-left: 21px;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   overflow-wrap: anywhere;
   font-size: 12px;
-  color: var(--danger);
+  color: var(--text-2);
 }
 
 .ap-dots {

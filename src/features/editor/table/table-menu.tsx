@@ -4,7 +4,7 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import { Fragment } from "react";
 import { selectedCellValue } from "./cell-style";
 import { CellStyleMenu } from "./cell-style-menu";
-import { hasHeaderColumn, hasHeaderRow, isActionAvailable, TABLE_ACTIONS, type TableActionId } from "./table-actions";
+import { actionTooltip, hasHeaderColumn, hasHeaderRow, isActionAvailable, TABLE_ACTIONS, type TableActionId } from "./table-actions";
 import { shouldShowTableMenu, tablePosition } from "./table-location";
 
 const ABOVE_THE_TABLE = { placement: "top-start" as const, offset: 6, flip: false, shift: { padding: 8, crossAxis: true } };
@@ -49,8 +49,8 @@ export function TableMenu({ editor }: { editor: Editor }) {
             className="bubble-button"
             data-active={active[action.id]}
             disabled={state ? !state.available[action.id] : false}
-            title={action.title}
-            aria-label={action.title}
+            data-tooltip={actionTooltip(action)}
+            aria-label={actionTooltip(action)}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => action.run(editor.chain().focus()).run()}
           >

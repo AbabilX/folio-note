@@ -1,7 +1,8 @@
 import { PaintBucketIcon, TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { Editor } from "@tiptap/react";
-import { useState } from "react";
+import type { ChainedCommands, Editor } from "@tiptap/react";
+import { useCallback, useRef, useState } from "react";
+import { useDismiss } from "../../agent-panel/shared/use-dismiss";
 import { COLOR_NAMES } from "../text-color/color-names";
 import "../text-color/text-colors.css";
 import { setCellAlign, setCellBackground, type CellAlign } from "./cell-style";
@@ -20,16 +21,25 @@ interface CellStyleMenuProps {
 
 export function CellStyleMenu({ editor, background, align }: CellStyleMenuProps) {
   const [open, setOpen] = useState(false);
+  const pickerRef = useRef<HTMLSpanElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(pickerRef, open, close);
+
+  function apply(chain: ChainedCommands) {
+    chain.run();
+    close();
+  }
+
   return (
-    <span className="color-picker" onMouseDown={(event) => event.preventDefault()}>
-      <button type="button" className="bubble-button" data-active={open} title="Cell colour and alignment" aria-label="Cell colour and alignment" onClick={() => setOpen(!open)}>
+    <span ref={pickerRef} className="color-picker" onMouseDown={(event) => event.preventDefault()}>
+      <button type="button" className="bubble-button" data-active={open} data-tooltip="Cell colour and alignment" aria-label="Cell colour and alignment" onClick={() => setOpen(!open)}>
         <HugeiconsIcon icon={PaintBucketIcon} size={16} strokeWidth={1.8} />
       </button>
       {open && (
-        <div className="color-palette">
+        <div className="color-palette cell-palette">
           <div className="color-row" role="group" aria-label="Cell background">
             <span className="color-row-label">Background</span>
-            <button type="button" className="color-swatch color-swatch-none" title="Default" aria-label="Default background" onClick={() => setCellBackground(editor.chain().focus(), null).run()} />
+            <button type="button" className="color-swatch color-swatch-none" data-tooltip="Default background" aria-label="Default background" onClick={() => apply(setCellBackground(editor.chain().focus(), null))} />
             {COLOR_NAMES.map((color) => (
               <button
                 key={color}
@@ -37,9 +47,9 @@ export function CellStyleMenu({ editor, background, align }: CellStyleMenuProps)
                 className="color-swatch color-swatch-highlight"
                 data-color={color}
                 data-active={background === color}
-                title={`Background: ${color}`}
+                data-tooltip={`Background: ${color}`}
                 aria-label={`Background: ${color}`}
-                onClick={() => setCellBackground(editor.chain().focus(), color).run()}
+                onClick={() => apply(setCellBackground(editor.chain().focus(), color))}
               />
             ))}
           </div>
@@ -51,9 +61,9 @@ export function CellStyleMenu({ editor, background, align }: CellStyleMenuProps)
                 type="button"
                 className="bubble-button"
                 data-active={align === item.align}
-                title={item.label}
+                data-tooltip={item.label}
                 aria-label={item.label}
-                onClick={() => setCellAlign(editor.chain().focus(), align === item.align ? null : item.align).run()}
+                onClick={() => apply(setCellAlign(editor.chain().focus(), align === item.align ? null : item.align))}
               >
                 <HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.8} />
               </button>

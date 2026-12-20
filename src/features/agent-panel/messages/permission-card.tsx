@@ -5,8 +5,10 @@ import { PeachMascot } from "../../../components/peach-mascot";
 import { useTreeStore } from "../../../stores/tree-store";
 import type { PermissionRequest } from "../model/agent-types";
 import { permissionCard } from "../model/permission";
+import { parsePlanApproval } from "../model/plan-approval";
 import { parseQuestionRequest } from "../model/question";
 import { answerToolPermission } from "../model/send-message";
+import { PlanApprovalCard } from "./plan-approval-card";
 import { QuestionCard } from "./question-card";
 import "./cards.css";
 
@@ -22,6 +24,10 @@ export function PermissionCard({ replyId, request, answer }: PermissionCardProps
   const questions = parseQuestionRequest(request);
   if (questions) {
     return <QuestionCard replyId={replyId} request={request} questions={questions} answer={answer} />;
+  }
+  const approval = parsePlanApproval(request);
+  if (approval) {
+    return <PlanApprovalCard replyId={replyId} request={request} approval={approval} answer={answer} />;
   }
   const card = permissionCard(request, answer, (id) => nodes.find((node) => node.id === id)?.title);
 

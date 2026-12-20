@@ -1,5 +1,6 @@
 import type { Editor } from "@tiptap/core";
-import { parsePageContent } from "../content/parse-page-content";
+import type { Transaction } from "@tiptap/pm/state";
+import { replaceContentOutsideHistory } from "./load-content";
 
 interface RemembersContent {
   remember: (content: string) => void;
@@ -10,10 +11,14 @@ export function editorContent(editor: Editor): string {
 }
 
 export function showStoredPage(editor: Editor, storedContent: string, scheduler: RemembersContent) {
-  editor.commands.setContent(parsePageContent(storedContent) ?? "", { emitUpdate: false });
+  replaceContentOutsideHistory(editor, storedContent);
   scheduler.remember(editorContent(editor));
 }
 
 export function setPageLocked(editor: Editor, locked: boolean) {
   editor.setEditable(!locked, false);
+}
+
+export function isUndoThatEmptiesPage(editor: Editor, transaction: Transaction, openedWithContent: boolean): boolean {
+  return openedWithContent && transaction.getMeta("history$") !== undefined && editor.isEmpty;
 }

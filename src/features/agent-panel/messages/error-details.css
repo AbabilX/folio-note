@@ -1,0 +1,23 @@
+.ap-error-details summary {
+  cursor: pointer;
+}
+
+.ap-error-details summary::after {
+  content: " · details";
+  color: var(--text-3);
+}
+
+.ap-error-details[open] summary::after {
+  content: " · hide details";
+}
+
+.ap-error-raw {
+  margin: 6px 0 0;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}

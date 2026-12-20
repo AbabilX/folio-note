@@ -7,6 +7,7 @@ import { usePopupPosition } from "../../../lib/popup-position/use-popup-position
 import { useAgentStore } from "../../../stores/agent-store";
 import { accessRows } from "../model/access-mode";
 import type { AccessMode } from "../model/agent-types";
+import { AlwaysAllowedSection } from "./always-allowed-section";
 
 interface AccessModePopoverProps {
   anchor: PopupAnchor;
@@ -56,6 +57,7 @@ export function AccessModePopover({ anchor, mode, onPick, close }: AccessModePop
           {row.checked && <HugeiconsIcon className="ap-access-tick" icon={Tick02Icon} size={14} strokeWidth={2} />}
         </button>
       ))}
+      <AlwaysAllowedSection />
     </div>,
     document.body,
   );

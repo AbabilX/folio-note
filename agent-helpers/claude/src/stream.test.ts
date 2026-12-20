@@ -19,16 +19,29 @@ describe("stream", () => {
     expect(state.turn).toBeNull();
   });
 
-  test("a mode change made inside Claude Code reaches Folio Note", () => {
+  test("Claude Code cannot leave plan or loosen the mode by itself; Folio Note puts its mode back", () => {
+    const asked: string[] = [];
+    state.query = { setPermissionMode: async (mode: string) => (asked.push(mode), { mode }) } as never;
     state.accessMode = "plan";
-    const events = readMessage({ type: "system", subtype: "status", status: null, permissionMode: "default" } as never);
-    expect(events).toMatchObject([{ type: "session_updated", session: { access_mode: "manual" } }]);
     expect(readMessage({ type: "system", subtype: "status", status: null, permissionMode: "default" } as never)).toEqual([]);
+    expect(state.accessMode as string).toBe("plan");
+    state.accessMode = "manual";
+    expect(readMessage({ type: "system", subtype: "status", status: null, permissionMode: "auto" } as never)).toEqual([]);
+    expect(readMessage({ type: "system", subtype: "status", status: null, permissionMode: "bypassPermissions" } as never)).toEqual([]);
+    expect(state.accessMode as string).toBe("manual");
+    expect(asked).toEqual(["plan", "default", "default"]);
     state.accessMode = "auto";
     expect(readMessage({ type: "system", subtype: "status", status: null, permissionMode: "default" } as never)).toEqual([]);
     expect(state.accessMode as string).toBe("auto");
+    state.query = null;
+  });
+
+  test("entering plan inside Claude Code is adopted and remembers the mode before", () => {
+    state.accessMode = "accept_edits";
+    const events = readMessage({ type: "system", subtype: "status", status: null, permissionMode: "plan" } as never);
+    expect(events).toMatchObject([{ type: "session_updated", session: { access_mode: "plan" } }]);
+    expect(state.modeBeforePlan as string).toBe("accept_edits");
     state.accessMode = "manual";
-    expect(readMessage({ type: "system", subtype: "status", status: null, permissionMode: "bypassPermissions" } as never)).toEqual([]);
   });
 
   test("a stopped turn ends as cancelled and subagent chatter is skipped", () => {

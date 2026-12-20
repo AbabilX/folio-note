@@ -11,6 +11,7 @@ export type SessionInfo = {
   commands: SlashCommand[];
   needs_sign_in: boolean;
   access_mode: AccessMode;
+  always_allowed: string[];
 };
 export type ToolStatus = "pending" | "running" | "completed" | "failed" | "declined";
 export type ToolCard = { id: string; title: string; kind: string; status: ToolStatus; input?: unknown; output?: string; folio_tool?: string };
@@ -57,4 +58,5 @@ export type HelperCommand =
   | { type: "set_option"; option_id: string; value: string }
   | { type: "answer_permission"; request_id: string; option_id: string }
   | { type: "set_access_mode"; mode: AccessMode }
+  | { type: "reset_allowed" }
   | { type: "shutdown" };

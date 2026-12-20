@@ -9,6 +9,7 @@ import { readEditRange, replaceWithMarkdown, type EditRange } from "./editor/edi
 import { currentEditTarget, setEditTarget } from "./editor/target-plugin";
 import { buildEditPrompt } from "./model/edit-prompt";
 import { needsSetup, reduceEdit, type EditPhase } from "./model/edit-state";
+import { openCheck } from "./model/open-check";
 import { cancelInlineEdit, runInlineEdit } from "./model/run-edit";
 
 export interface OpenEdit {
@@ -41,7 +42,12 @@ export function useInlineEdit(editor: Editor, pageId: number) {
   }, []);
 
   const open = useCallback((): boolean => {
-    if (!editor.isEditable || !editor.view.hasFocus() || editor.isActive("codeBlock")) return false;
+    const check = openCheck({ editable: editor.isEditable, focused: editor.view.hasFocus(), inCodeBlock: editor.isActive("codeBlock") });
+    if (check.kind === "ignore") return false;
+    if (check.kind === "explain") {
+      useToastStore.getState().show(check.message);
+      return true;
+    }
     const range = readEditRange(editor);
     if (!range) return false;
     if (range.markdown.length > MAX_SELECTION_CHARS) {
@@ -66,9 +72,7 @@ export function useInlineEdit(editor: Editor, pageId: number) {
       const current = editRef.current;
       if (!current) return;
       if (await agentNeedsSetup()) {
-        useToastStore.getState().show(SETUP_MESSAGE);
-        close();
-        openAgentSetup();
+        setPhase(() => ({ kind: "failed", instruction, message: SETUP_MESSAGE, setup: true }));
         return;
       }
       const pageTitle = useTreeStore.getState().nodes.find((node) => node.id === pageId)?.title ?? "";
@@ -77,7 +81,7 @@ export function useInlineEdit(editor: Editor, pageId: number) {
       setPhase(() => ({ kind: "running", instruction, text: "" }));
       void runInlineEdit(prompt, (event) => setPhase((phase) => reduceEdit(phase, event, fenced)));
     },
-    [pageId, setPhase, close],
+    [pageId, setPhase],
   );
 
   const stop = useCallback(() => {

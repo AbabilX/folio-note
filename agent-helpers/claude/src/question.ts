@@ -1,5 +1,8 @@
 import type { PermissionOption } from "./types";
 
+export const BAD_QUESTION =
+  "Folio Note shows question forms, but this one was not valid. Send 1 to 4 questions, each with question text and at least one option with a label, then try again.";
+
 const MAX_QUESTIONS = 4;
 const MAX_ANSWER_BYTES = 16_384;
 
@@ -43,6 +46,17 @@ export function isQuestionInput(input: unknown): input is AskUserQuestionPayload
   if (!isObject(input) || !Array.isArray(input.questions)) return false;
   if (input.questions.length === 0 || input.questions.length > MAX_QUESTIONS) return false;
   return input.questions.every(isQuestion);
+}
+
+export function readQuestionInput(input: Record<string, unknown>): Record<string, unknown> | null {
+  if (isQuestionInput({ ...input })) return input;
+  if (typeof input.questions !== "string") return null;
+  try {
+    const fixed: Record<string, unknown> = { ...input, questions: JSON.parse(input.questions) };
+    return isQuestionInput({ ...fixed }) ? fixed : null;
+  } catch {
+    return null;
+  }
 }
 
 export function questionOptions(): PermissionOption[] {

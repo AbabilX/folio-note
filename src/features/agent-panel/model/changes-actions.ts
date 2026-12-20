@@ -7,6 +7,7 @@ import { useToastStore } from "../../../stores/toast-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useViewerStore } from "../../../stores/viewer-store";
 import { useLiveSyncStore } from "../../live-sync";
+import { useEssentialsStore } from "../../sidebar/essentials/essentials-store";
 import type { TurnChangeItem, UndoStep } from "./changes-model";
 
 interface NodeSnapshot {
@@ -38,7 +39,20 @@ async function takeChange(
   return found;
 }
 
+async function undoLook(step: UndoStep, usedIds: Set<number>): Promise<void> {
+  if (step.action === "pinned") await notes.unpinEssential(step.nodeId);
+  if (step.action === "unpinned") await notes.pinEssential(step.nodeId);
+  if (step.action === "icon") {
+    const change = await takeChange(step.nodeId, (tool) => tool === "set_icon", usedIds);
+    const before = change ? parseSnapshot(change.before) : null;
+    if (!before || typeof before.title !== "string") throw new Error("Could not find the previous icon.");
+    await notes.renameNode(step.nodeId, before.title, before.icon ?? "");
+  }
+  await useEssentialsStore.getState().load();
+}
+
 async function undoOne(step: UndoStep, usedIds: Set<number>): Promise<void> {
+  if (step.action === "icon" || step.action === "pinned" || step.action === "unpinned") return undoLook(step, usedIds);
   if (step.action === "created" || step.action === "restored") {
     await notes.trashNode(step.nodeId);
     usePanesStore.getState().closePage(step.nodeId);

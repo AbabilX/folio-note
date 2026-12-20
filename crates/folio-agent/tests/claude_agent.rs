@@ -64,6 +64,7 @@ fn a_turn_streams_and_records_the_new_session_id() {
     assert_eq!(agent.set_access_mode(AccessMode::AcceptEdits).unwrap().access_mode, AccessMode::AcceptEdits);
     agent.prompt("hi").unwrap();
     assert_eq!(text(&until(&events, ended)), "hello mode=accept_edits");
+    assert!(agent.reset_always_allowed().unwrap().always_allowed.is_empty());
 }
 
 #[test]

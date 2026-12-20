@@ -7,7 +7,7 @@ let chain: Promise<void> = Promise.resolve();
 
 readCommands(
   (command) => {
-    if (command.type === "answer_permission" || command.type === "cancel" || command.type === "set_access_mode") {
+    if (command.type === "answer_permission" || command.type === "cancel" || command.type === "set_access_mode" || command.type === "reset_allowed") {
       void handle(command).catch(report);
       return;
     }

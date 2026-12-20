@@ -12,6 +12,8 @@ export const state = {
   models: [] as ModelInfo[],
   choices: { model: "", effort: "" } as Choices,
   accessMode: "manual" as AccessMode,
+  modeBeforePlan: "manual" as AccessMode,
+  alwaysAllowed: new Set<string>(),
   sessionId: null as string | null,
   commands: [] as SlashCommand[],
   turn: null as Turn | null,

@@ -2,11 +2,14 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
   AiMagicIcon,
   HighlighterIcon,
+  Link01Icon,
   SourceCodeIcon,
   TextBoldIcon,
   TextItalicIcon,
   TextStrikethroughIcon,
+  TextUnderlineIcon,
 } from "@hugeicons/core-free-icons";
+import { useEffect, useState } from "react";
 import { isTextSelection, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { pageWindowParams } from "../../../app/page-window/page-window-params";
@@ -14,13 +17,16 @@ import { useAgentContextStore } from "../../../stores/agent-context-store";
 import { useLayoutStore } from "../../../stores/layout-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { trimExcerpt } from "../../agent-panel/model/selection-context";
+import { inlineEditKey } from "../inline-edit/editor/target-plugin";
 import { ColorPaletteButton } from "../text-color/color-palette";
+import { LinkEditor } from "./link-editor";
 
-type MarkName = "bold" | "italic" | "strike" | "code" | "highlight";
+type MarkName = "bold" | "italic" | "underline" | "strike" | "code" | "highlight";
 
 const BUTTONS: { mark: MarkName; icon: IconSvgElement; title: string }[] = [
   { mark: "bold", icon: TextBoldIcon, title: "Bold (⌘B)" },
   { mark: "italic", icon: TextItalicIcon, title: "Italic (⌘I)" },
+  { mark: "underline", icon: TextUnderlineIcon, title: "Underline (⌘U)" },
   { mark: "strike", icon: TextStrikethroughIcon, title: "Strikethrough" },
   { mark: "code", icon: SourceCodeIcon, title: "Inline code (⌘E)" },
   { mark: "highlight", icon: HighlighterIcon, title: "Highlight" },
@@ -35,6 +41,7 @@ function canShowAgent(): boolean {
 function shouldShowMenu({ editor }: { editor: Editor }) {
   const { selection } = editor.state;
   if (selection.empty || !isTextSelection(selection)) return false;
+  if (inlineEditKey.getState(editor.state)) return false;
   const canFormat = editor.isEditable && !editor.isActive("codeBlock");
   return canFormat || canShowAgent();
 }
@@ -45,9 +52,14 @@ export function TextBubbleMenu({ editor, pageId }: { editor: Editor; pageId: num
     editor,
     selector: ({ editor: current }) => ({
       marks: BUTTONS.map((button) => current.isActive(button.mark)),
+      linkActive: current.isActive("link"),
+      selectionStart: current.state.selection.from,
       canFormat: current.isEditable && !current.isActive("codeBlock"),
     }),
   });
+  const [editingLink, setEditingLink] = useState(false);
+
+  useEffect(() => setEditingLink(false), [state.selectionStart]);
 
   function mentionSelection() {
     const { from, to } = editor.state.selection;
@@ -63,7 +75,9 @@ export function TextBubbleMenu({ editor, pageId }: { editor: Editor; pageId: num
 
   return (
     <BubbleMenu editor={editor} shouldShow={shouldShowMenu} options={KEEP_INSIDE_WINDOW} className="bubble-menu">
+      {state.canFormat && editingLink && <LinkEditor editor={editor} onClose={() => setEditingLink(false)} />}
       {state.canFormat &&
+        !editingLink &&
         BUTTONS.map((button, index) => (
           <button
             key={button.mark}
@@ -78,9 +92,22 @@ export function TextBubbleMenu({ editor, pageId }: { editor: Editor; pageId: num
             <HugeiconsIcon icon={button.icon} size={16} strokeWidth={1.8} />
           </button>
         ))}
-      {state.canFormat && <ColorPaletteButton editor={editor} />}
-      {state.canFormat && showAgent && <span className="bubble-divider" aria-hidden="true" />}
-      {showAgent && (
+      {state.canFormat && !editingLink && (
+        <button
+          type="button"
+          className="bubble-button"
+          data-active={state.linkActive}
+          title="Link"
+          aria-label="Link"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => setEditingLink(true)}
+        >
+          <HugeiconsIcon icon={Link01Icon} size={16} strokeWidth={1.8} />
+        </button>
+      )}
+      {state.canFormat && !editingLink && <ColorPaletteButton editor={editor} />}
+      {state.canFormat && !editingLink && showAgent && <span className="bubble-divider" aria-hidden="true" />}
+      {showAgent && !editingLink && (
         <button
           type="button"
           className="bubble-button bubble-button-agent"

@@ -1,5 +1,6 @@
 import type { Editor } from "@tiptap/react";
 import { parsePageContent } from "../editor/content/parse-page-content";
+import { replaceContentOutsideHistory } from "../editor/hooks/load-content";
 import { diffBlocks, type BlockDiff } from "./block-diff";
 import { jumpDirection, type JumpDirection } from "./changed-jump";
 import { clearLiveChanges, markLiveChanges } from "./live-changes-plugin";
@@ -45,7 +46,7 @@ export function applyLiveContent(editor: Editor, content: string): ChangedSpot |
   const scroller = scrollerOf(editor);
   const scrollTop = scroller?.scrollTop ?? 0;
 
-  editor.commands.setContent(newDoc ?? "", { emitUpdate: false });
+  replaceContentOutsideHistory(editor, content);
   editor.commands.setTextSelection({ from, to });
   if (scroller) scroller.scrollTop = scrollTop;
   requestAnimationFrame(() => {

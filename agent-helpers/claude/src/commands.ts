@@ -1,4 +1,4 @@
-import { applyAccessMode } from "./mode";
+import { applyAccessMode, resetAllowed } from "./mode";
 import { effortsOf, isAllowedChoice } from "./options";
 import { answer, rejectAllPending } from "./permissions";
 import { currentSession, startQuery } from "./session";
@@ -11,6 +11,7 @@ export async function handle(command: HelperCommand): Promise<void> {
   if (command.type === "start") {
     state.start = command;
     state.accessMode = command.access_mode ?? "manual";
+    state.modeBeforePlan = state.accessMode === "plan" ? "manual" : state.accessMode;
     state.sessionId = command.resume;
     return startQuery(command, command.resume);
   }
@@ -19,6 +20,7 @@ export async function handle(command: HelperCommand): Promise<void> {
   if (command.type === "set_option") return setOption(command.option_id, command.value);
   if (command.type === "answer_permission") return answer(command.request_id, command.option_id);
   if (command.type === "set_access_mode") return applyAccessMode(command.mode);
+  if (command.type === "reset_allowed") return resetAllowed();
   if (command.type === "shutdown") {
     rejectAllPending();
     state.query?.close();

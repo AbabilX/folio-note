@@ -41,6 +41,7 @@ export interface TableAction {
   group: number;
   run: (chain: ChainedCommands) => ChainedCommands;
   onlyWhenPossible?: boolean;
+  shortcut?: string;
 }
 
 export const TABLE_ACTIONS: TableAction[] = [
@@ -56,8 +57,12 @@ export const TABLE_ACTIONS: TableAction[] = [
   { id: "deleteColumn", title: "Delete column", icon: ColumnDeleteIcon, group: 3, run: (chain) => chain.deleteColumn() },
   { id: "headerRow", title: "Header row", icon: Table01Icon, group: 4, run: (chain) => chain.toggleHeaderRow() },
   { id: "headerColumn", title: "Header column", icon: Table02Icon, group: 4, run: (chain) => chain.toggleHeaderColumn() },
-  { id: "deleteTable", title: "Delete table", icon: Delete02Icon, group: 5, run: (chain) => chain.deleteTable() },
+  { id: "deleteTable", title: "Delete table", icon: Delete02Icon, group: 5, run: (chain) => chain.deleteTable(), shortcut: "select all cells, then ⌫" },
 ];
+
+export function actionTooltip(action: TableAction): string {
+  return action.shortcut ? `${action.title} (${action.shortcut})` : action.title;
+}
 
 export function isActionAvailable(action: TableAction, editor: Editor): boolean {
   if (action.id === "moveRowUp") return canMoveRow(editor.state, -1);

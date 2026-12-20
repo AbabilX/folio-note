@@ -1,6 +1,7 @@
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { accessModeOf } from "./access";
-import { sessionInfo } from "./options";
+import { accessModeOf, sdkModeOf } from "./access";
+import { enterMode, sessionNow } from "./mode";
+import { reconcileMode } from "./reconcile";
 import { visibleCommands } from "./slash";
 import { state } from "./state";
 import { resultText, toolCard } from "./tools";
@@ -22,10 +23,14 @@ export function readMessage(message: SDKMessage): AgentEvent[] {
 }
 
 function modeEvents(sdkMode: unknown): AgentEvent[] {
-  const mode = accessModeOf(sdkMode as never);
-  if (!mode || mode === "bypass" || mode === state.accessMode || (state.accessMode === "auto" && mode === "manual")) return [];
-  state.accessMode = mode;
-  return [{ type: "session_updated", session: sessionInfo(state.models, state.choices, state.sessionId, state.commands, state.accessMode) }];
+  const fix = reconcileMode(state.accessMode, accessModeOf(sdkMode as never));
+  if (!fix) return [];
+  if ("reassert" in fix) {
+    void state.query?.setPermissionMode(sdkModeOf(fix.reassert)).catch(() => undefined);
+    return [];
+  }
+  enterMode(fix.adopt);
+  return [{ type: "session_updated", session: sessionNow() }];
 }
 
 function systemEvents(m: any): AgentEvent[] {
@@ -33,7 +38,7 @@ function systemEvents(m: any): AgentEvent[] {
   if (m.subtype === "status") return modeEvents(m.permissionMode);
   if (m.subtype === "commands_changed" && Array.isArray(m.commands)) {
     state.commands = visibleCommands(m.commands);
-    return [{ type: "session_updated", session: sessionInfo(state.models, state.choices, state.sessionId, state.commands, state.accessMode) }];
+    return [{ type: "session_updated", session: sessionNow() }];
   }
   if (m.subtype !== "init" || !m.session_id || m.session_id === state.sessionId) return [];
   state.sessionId = String(m.session_id);

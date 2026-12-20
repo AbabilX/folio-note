@@ -16,6 +16,7 @@ export interface BlockContext {
   images: DocxImages;
   level: number;
   quoted: boolean;
+  align?: "left" | "center" | "right";
   nextListNumber: () => number;
   renderBlock: (node: JSONContent, context: BlockContext) => DocxBlock[];
 }

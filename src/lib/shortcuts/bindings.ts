@@ -1,5 +1,6 @@
 import { SHORTCUT_ACTIONS, findAction, type ShortcutActionId } from "./actions";
 import { normalizeCombo } from "./combo";
+import { reservedReason } from "./reserved";
 
 export const DISABLED = "none";
 
@@ -31,7 +32,8 @@ export function cleanOverrides(stored: unknown): ShortcutOverrides {
     const action = findAction(id);
     if (!action || typeof value !== "string") continue;
     const combo = value === DISABLED ? DISABLED : normalizeCombo(value);
-    if (combo && combo !== action.defaultCombo) clean[action.id] = combo;
+    if (!combo || combo === action.defaultCombo) continue;
+    if (combo === DISABLED || reservedReason(combo) === null) clean[action.id] = combo;
   }
   return clean;
 }

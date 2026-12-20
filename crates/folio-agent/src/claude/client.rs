@@ -158,6 +158,13 @@ impl Agent for ClaudeAgent {
         Ok(state.session.clone())
     }
 
+    fn reset_always_allowed(&self) -> Result<SessionInfo, String> {
+        self.inner.send(&HelperCommand::ResetAllowed)?;
+        let mut state = self.inner.state();
+        state.session.always_allowed.clear();
+        Ok(state.session.clone())
+    }
+
     fn shutdown(&self) {
         let _ = self.inner.send(&HelperCommand::Shutdown);
         self.inner.process.kill();

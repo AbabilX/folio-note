@@ -83,4 +83,39 @@ describe("pasting spreadsheet text", () => {
     expect(pasteDelimitedText(view, "1\t2\n3\t4\n5\t6", "")).toBe(true);
     expect(tables(view.state.doc)).toEqual([[["h1", "h2"], ["1", "b"], ["3", "d"]]]);
   });
+
+  test("pasting over styled cells keeps their colour, alignment and width", () => {
+    const editor = headlessEditor(sampleTable());
+    putCursorIn(editor, "a");
+    editor.chain().setCellAttribute("background", "purple").setCellAttribute("align", "right").setCellAttribute("colwidth", [200]).run();
+    putCursorIn(editor, "d");
+    editor.commands.setCellAttribute("background", "yellow");
+    putCursorIn(editor, "a");
+    const view = fakeView(editor.state);
+    pasteDelimitedText(view, "1\t2\n3\t4", "");
+    const body = view.state.doc.firstChild!;
+    expect(tables(view.state.doc)).toEqual([[["h1", "h2"], ["1", "2"], ["3", "4"]]]);
+    expect(body.child(1).child(0).attrs).toMatchObject({ background: "purple", align: "right", colwidth: [200] });
+    expect(body.child(2).child(1).attrs.background).toBe("yellow");
+  });
+
+  test("pasting into the header row keeps those cells headers", () => {
+    const editor = headlessEditor(sampleTable());
+    putCursorIn(editor, "h1");
+    const view = fakeView(editor.state);
+    pasteDelimitedText(view, "x\ty\n1\t2", "");
+    expect(tables(view.state.doc)[0][0]).toEqual(["x", "y"]);
+    expect(view.state.doc.firstChild!.child(0).child(1).type.name).toBe("tableHeader");
+  });
+
+  test("pasting into selected styled cells keeps their colours", () => {
+    const editor = headlessEditor(sampleTable());
+    putCursorIn(editor, "c");
+    editor.commands.setCellAttribute("background", "red");
+    selectCells(editor, "a", "c");
+    const view = fakeView(editor.state);
+    pasteDelimitedText(view, "1\t9\n2\t8", "");
+    expect(view.state.doc.firstChild!.child(2).child(0).attrs.background).toBe("red");
+    expect(tables(view.state.doc)[0][2]).toEqual(["2", "d"]);
+  });
 });

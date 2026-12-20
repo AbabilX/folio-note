@@ -134,11 +134,31 @@ fn pipes_in_an_image_name_or_caption_do_not_break_the_row() {
     assert_eq!(row, "| [📎 a\\|b.png](attachment:abc123#w=80 \"x\\|y\") |");
 }
 
+fn aligned(kind: &str, text: &str, align: Option<&str>) -> Value {
+    json!({"type": kind, "attrs": {"align": align}, "content": [paragraph(text)]})
+}
+
+fn second_column_separator(header_align: Option<&str>, body: &[Option<&str>]) -> String {
+    let mut rows = vec![vec![header("a"), aligned("tableHeader", "b", header_align)]];
+    rows.extend(body.iter().map(|align| vec![cell(vec![paragraph("1")]), aligned("tableCell", "2", *align)]));
+    doc_to_markdown(&table(rows)).lines().nth(1).unwrap().to_string()
+}
+
 #[test]
-fn a_column_takes_its_alignment_from_the_first_aligned_cell_like_the_editor() {
-    let right = json!({"type": "tableCell", "attrs": {"align": "right"}, "content": [paragraph("2")]});
-    let doc = table(vec![vec![header("a"), header("b")], vec![cell(vec![paragraph("1")]), right]]);
-    assert_eq!(doc_to_markdown(&doc), "| a | b |\n| --- | ---: |\n| 1 | 2 |\n");
+fn a_column_takes_its_alignment_from_its_header_cell_first() {
+    assert_eq!(second_column_separator(Some("center"), &[Some("right"), Some("right")]), "| --- | :---: |");
+}
+
+#[test]
+fn without_a_header_alignment_the_majority_of_the_column_wins() {
+    assert_eq!(second_column_separator(None, &[Some("right"), Some("right"), None]), "| --- | ---: |");
+    assert_eq!(second_column_separator(None, &[Some("right")]), "| --- | ---: |");
+}
+
+#[test]
+fn one_odd_cell_does_not_decide_the_column_and_a_tie_means_no_alignment() {
+    assert_eq!(second_column_separator(None, &[None, Some("right"), None, Some("center")]), "| --- | --- |");
+    assert_eq!(second_column_separator(None, &[Some("right"), Some("center")]), "| --- | --- |");
 }
 
 #[test]

@@ -148,4 +148,22 @@ describe("collectTurnChanges", () => {
     const summary = collectTurnChanges(agentReply([edit("t1", "insert_lines"), edit("t2", "edit_lines")]), titleOf);
     expect(summary?.items[0].tools).toEqual(["insert_lines", "edit_lines"]);
   });
+
+  test("icon changes and Essentials pins are listed so they can be reverted", () => {
+    const tool = (id: string, name: string, output: string): ToolCard => ({ id, title: name, kind: "edit", status: "completed", folio_tool: name, input: { node_id: 5 }, output });
+    const summary = collectTurnChanges(
+      agentReply([
+        tool("t1", "set_icon", 'Icon of page 5 "Notes" is now hi:Rocket01:purple.'),
+        tool("t2", "pin_node", 'Pinned page 5 "Notes" to Essentials (1 of 12 used).'),
+        tool("t3", "unpin_node", 'Removed page 6 "Old" from Essentials.'),
+      ]),
+      titleOf,
+    );
+    expect(summary?.undoSteps.map((step) => [step.nodeId, step.action])).toEqual([
+      [5, "unpinned"],
+      [5, "pinned"],
+      [5, "icon"],
+    ]);
+    expect(summary?.items).toMatchObject([{ nodeId: 5, action: "unpinned" }]);
+  });
 });

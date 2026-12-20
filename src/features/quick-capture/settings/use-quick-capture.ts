@@ -20,11 +20,21 @@ export function useQuickCapture() {
     }
   }
 
+  async function setTarget(spaceId: number | null, pageName: string) {
+    try {
+      setState(await captureApi.setTarget(spaceId, pageName));
+      setProblem("");
+    } catch (error) {
+      setProblem(String(error));
+    }
+  }
+
   return {
     state,
     problem,
     setEnabled: (enabled: boolean) => state && change(enabled, state.shortcut),
     setShortcut: (shortcut: string) => state && change(state.enabled, shortcut),
+    setTarget,
     report: setProblem,
   };
 }

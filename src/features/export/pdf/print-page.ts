@@ -1,6 +1,7 @@
 import type { Editor } from "@tiptap/react";
 import { renderMathIn } from "../../editor/math/render-latex";
 import { fillAttachments } from "./print-attachments";
+import { liftHeaderRows } from "./print-tables";
 import "./print.css";
 
 const PRINT_ROOT_ID = "folio-print-root";
@@ -23,6 +24,7 @@ function buildPrintView(editor: Editor, title: string): HTMLElement {
   body.className = "print-body";
   body.innerHTML = editor.getHTML();
   body.querySelectorAll("input").forEach((input) => input.setAttribute("disabled", ""));
+  liftHeaderRows(body);
   root.append(heading, body);
   return root;
 }

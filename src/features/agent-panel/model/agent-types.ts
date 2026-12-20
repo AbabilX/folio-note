@@ -64,6 +64,7 @@ export interface SessionInfo {
   prompt_support?: PromptSupport;
   access_mode: AccessMode;
   access_modes: AccessMode[];
+  always_allowed?: string[];
 }
 
 export type ToolStatus = "pending" | "running" | "completed" | "failed" | "declined";

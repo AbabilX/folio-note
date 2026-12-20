@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
-import { blockText, blocksOf, type BlockHunk } from "./review-diff";
+import { blocksOf, type BlockHunk } from "./review-diff";
+import { hunkLines } from "./review-lines";
 import type { HunkStatus } from "./review-rebase";
 
 interface HunkViewProps {
@@ -11,15 +12,10 @@ interface HunkViewProps {
   onRevert: () => void;
 }
 
-function linesOf(blocks: JSONContent[]): string[] {
-  return blocks.flatMap((block) => blockText(block).split("\n"));
-}
-
 const STATUS_LABEL = { reverted: "Reverted", conflict: "Changed by you" } as const;
 
 export function HunkView({ hunk, before, after, status, busy, onRevert }: HunkViewProps) {
-  const removed = linesOf(blocksOf(before).slice(hunk.oldFrom, hunk.oldTo));
-  const added = linesOf(blocksOf(after).slice(hunk.newFrom, hunk.newTo));
+  const { removed, added } = hunkLines(blocksOf(before).slice(hunk.oldFrom, hunk.oldTo), blocksOf(after).slice(hunk.newFrom, hunk.newTo));
 
   return (
     <div className={`ap-review-hunk${status.state === "reverted" ? " ap-review-hunk-done" : ""}`}>

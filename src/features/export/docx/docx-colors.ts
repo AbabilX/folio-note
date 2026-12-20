@@ -29,3 +29,26 @@ export function textColorHex(color: unknown): string | undefined {
 export function highlightName(color: unknown): HighlightName {
   return (typeof color === "string" && HIGHLIGHT_NAMES[color]) || "yellow";
 }
+
+const CELL_TONES: Record<string, string> = {
+  gray: "7D8894",
+  brown: "A85A2A",
+  orange: "E8780F",
+  yellow: "E0C020",
+  green: "3F9A5C",
+  blue: "3A86C8",
+  purple: "9A62C8",
+  red: "E04848",
+};
+
+const CELL_STRENGTH = 0.3;
+
+function mixWithWhite(hex: string): string {
+  const channels = [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
+  const mixed = channels.map((channel) => Math.round(channel * CELL_STRENGTH + 255 * (1 - CELL_STRENGTH)));
+  return mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+export function cellFillHex(color: unknown): string | undefined {
+  return typeof color === "string" && CELL_TONES[color] ? mixWithWhite(CELL_TONES[color]) : undefined;
+}

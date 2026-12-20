@@ -3,14 +3,18 @@ import { closesOutline } from "./outline-escape";
 
 describe("closing the outline from the keyboard", () => {
   test("Escape closes it", () => {
-    expect(closesOutline({ key: "Escape", defaultPrevented: false })).toBe(true);
+    expect(closesOutline({ key: "Escape", isComposing: false })).toBe(true);
   });
 
-  test("an Escape another menu already used does not", () => {
-    expect(closesOutline({ key: "Escape", defaultPrevented: true })).toBe(false);
+  test("Escape closes it even when the editor or a code block already used the key", () => {
+    expect(closesOutline({ key: "Escape", isComposing: false, defaultPrevented: true } as never)).toBe(true);
+  });
+
+  test("Escape that ends typing with an input method does not", () => {
+    expect(closesOutline({ key: "Escape", isComposing: true })).toBe(false);
   });
 
   test("other keys do not", () => {
-    expect(closesOutline({ key: "Enter", defaultPrevented: false })).toBe(false);
+    expect(closesOutline({ key: "Enter", isComposing: false })).toBe(false);
   });
 });

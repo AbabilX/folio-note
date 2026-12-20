@@ -75,6 +75,11 @@ pub fn set_access_mode(sessions: State<'_, AgentSessions>, thread_id: String, mo
     sessions.get(&thread_id)?.agent.set_access_mode(mode)
 }
 
+#[tauri::command(async)]
+pub fn reset_always_allowed(sessions: State<'_, AgentSessions>, thread_id: String) -> Result<SessionInfo, String> {
+    sessions.get(&thread_id)?.agent.reset_always_allowed()
+}
+
 #[tauri::command]
 pub fn respond_permission(sessions: State<'_, AgentSessions>, thread_id: String, request_id: String, option_id: String) -> Result<(), String> {
     sessions.get(&thread_id)?.agent.answer_permission(&request_id, &option_id)

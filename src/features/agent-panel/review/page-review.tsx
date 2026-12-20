@@ -10,10 +10,12 @@ import {
   revertWholePage,
   type PageReview as PageReviewData,
 } from "./review-actions";
+import { freshnessLabel } from "./review-freshness";
 import { RevertWarning } from "./revert-warning";
 
 interface PageReviewProps {
   item: TurnChangeItem;
+  endedAt?: number;
   askRevert: boolean;
   onDone: () => void;
   onCancelAsk: () => void;
@@ -22,15 +24,15 @@ interface PageReviewProps {
 const EDITED_LATER =
   "You edited this page after the agent. Reverting the whole page brings back the version from before the agent, and your later edits will be lost.";
 
-export function PageReview({ item, askRevert, onDone, onCancelAsk }: PageReviewProps) {
+export function PageReview({ item, endedAt, askRevert, onDone, onCancelAsk }: PageReviewProps) {
   const [review, setReview] = useState<PageReviewData | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
 
   const reload = useCallback(() => {
-    loadPageReview(item)
+    loadPageReview(item, endedAt)
       .then(setReview)
       .catch(() => setReview(null));
-  }, [item]);
+  }, [item, endedAt]);
 
   useEffect(reload, [reload]);
 
@@ -51,11 +53,13 @@ export function PageReview({ item, askRevert, onDone, onCancelAsk }: PageReviewP
 
   const current = review;
   const agentOnly = current.userEdited && canRevertOnCurrent(current, current.hunks);
-  const showWarning = askRevert && current.userEdited;
+  const fresh = current.freshness === "fresh";
+  const showWarning = askRevert && current.userEdited && fresh;
 
   return (
     <div className="ap-review">
-      {current.userEdited && !showWarning && <div className="ap-review-note">You edited this page after the agent.</div>}
+      {!fresh && <div className="ap-review-note">{freshnessLabel(current.freshness)}</div>}
+      {fresh && current.userEdited && !showWarning && <div className="ap-review-note">You edited this page after the agent.</div>}
       {showWarning && (
         <RevertWarning
           message={EDITED_LATER}
@@ -71,7 +75,7 @@ export function PageReview({ item, askRevert, onDone, onCancelAsk }: PageReviewP
           hunk={hunk}
           before={current.before}
           after={current.after}
-          status={hunkStatus(hunk, current.before, current.after, current.current)}
+          status={fresh ? hunkStatus(hunk, current.before, current.after, current.current) : { state: "reverted" }}
           busy={busy}
           onRevert={() => void run(() => revertSomeHunks(current, [hunk]), false)}
         />

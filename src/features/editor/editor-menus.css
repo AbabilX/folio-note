@@ -172,3 +172,27 @@
   font-size: 13px;
   color: var(--text-3);
 }
+
+.bubble-link {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.bubble-link-input {
+  width: 220px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+}
+
+.bubble-link-input:focus {
+  border-color: var(--accent);
+}
+
+.bubble-link-input[data-invalid="true"] {
+  border-color: var(--danger);
+}

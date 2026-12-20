@@ -1,7 +1,7 @@
 use super::shortcut_rules::to_accelerator;
 use super::window::hide_capture;
 use super::{CaptureState, CaptureView, IS_MAC, register};
-use super::settings::save_settings;
+use super::settings::{CaptureSettings, clean_page_name, save_settings};
 use crate::commands::{Db, lock};
 use tauri::{AppHandle, State};
 
@@ -23,13 +23,23 @@ pub fn set_quick_capture(app: AppHandle, state: State<CaptureState>, enabled: bo
     Ok(register::apply(&app, &state))
 }
 
-fn save_capture(db: &Db, text: &str) -> Result<(), String> {
-    lock(db)?.append_to_inbox(text).map(|_| ())
+#[tauri::command]
+pub fn set_capture_target(state: State<CaptureState>, space_id: Option<i64>, page_name: String) -> Result<CaptureView, String> {
+    let mut current = state.current.lock().map_err(|_| "quick capture is busy, try again".to_string())?;
+    current.settings.space_id = space_id;
+    current.settings.page_name = clean_page_name(&page_name);
+    save_settings(&state.file, &current.settings)?;
+    Ok(CaptureState::view(&current))
+}
+
+fn save_capture(db: &Db, target: &CaptureSettings, text: &str) -> Result<(), String> {
+    lock(db)?.append_to_capture_target(target.space_id, &target.page_name, text).map(|_| ())
 }
 
 #[tauri::command]
-pub fn capture_to_inbox(db: State<Db>, text: String) -> Result<(), String> {
-    save_capture(&db, &text)
+pub fn capture_to_inbox(db: State<Db>, state: State<CaptureState>, text: String) -> Result<(), String> {
+    let target = state.current.lock().map_err(|_| "quick capture is busy, try again".to_string())?.settings.clone();
+    save_capture(&db, &target, &text)
 }
 
 #[tauri::command]
@@ -64,23 +74,44 @@ mod tests {
     #[test]
     fn a_saved_capture_creates_the_inbox_page() {
         let db = new_db();
-        save_capture(&db, "buy milk").unwrap();
+        save_capture(&db, &CaptureSettings::default(), "buy milk").unwrap();
         assert!(inbox_text(&db).contains("buy milk"));
     }
 
     #[test]
     fn bangla_and_emoji_survive_the_trip() {
         let db = new_db();
-        save_capture(&db, "আজকের কাজ 🌿").unwrap();
+        save_capture(&db, &CaptureSettings::default(), "আজকের কাজ 🌿").unwrap();
         assert!(inbox_text(&db).contains("আজকের কাজ 🌿"));
     }
 
     #[test]
     fn a_blank_capture_is_refused_and_makes_no_page() {
         let db = new_db();
-        assert!(save_capture(&db, "  \n ").is_err());
+        assert!(save_capture(&db, &CaptureSettings::default(), "  \n ").is_err());
         let store = lock(&db).unwrap();
         let space = store.list_spaces().unwrap().remove(0);
         assert!(store.list_nodes(space.id).unwrap().iter().all(|node| node.title != "Inbox"));
+    }
+
+    #[test]
+    fn a_capture_goes_to_the_chosen_space_and_page_name() {
+        let db = new_db();
+        let work = lock(&db).unwrap().create_space("Work", "W").unwrap().id;
+        let target = CaptureSettings { space_id: Some(work), page_name: "Jots".to_string(), ..CaptureSettings::default() };
+        save_capture(&db, &target, "call Rahim").unwrap();
+        let store = lock(&db).unwrap();
+        let page = store.list_nodes(work).unwrap().into_iter().find(|node| node.title == "Jots").unwrap();
+        assert!(store.get_page(page.id).unwrap().content.contains("call Rahim"));
+        let first = store.list_spaces().unwrap().remove(0);
+        assert!(store.list_nodes(first.id).unwrap().iter().all(|node| node.title != "Jots"));
+    }
+
+    #[test]
+    fn a_target_space_that_no_longer_exists_uses_the_first_space() {
+        let db = new_db();
+        let target = CaptureSettings { space_id: Some(99_999), ..CaptureSettings::default() };
+        save_capture(&db, &target, "x").unwrap();
+        assert!(inbox_text(&db).contains("x"));
     }
 }

@@ -1,6 +1,6 @@
 import { query, type McpServerConfig, type Options } from "@anthropic-ai/claude-agent-sdk";
 import { sdkModeOf } from "./access";
-import { sessionInfo } from "./options";
+import { sessionNow } from "./mode";
 import { canUseTool, rejectAllPending, writeGuard } from "./permissions";
 import { state } from "./state";
 import { visibleCommands } from "./slash";
@@ -20,7 +20,7 @@ export function queryOptions(start: HelperStart, resume: string | null): Options
     allowDangerouslySkipPermissions: true,
     includePartialMessages: true,
     canUseTool,
-    hooks: { PreToolUse: [{ matcher: "mcp__(folio|cairn)__.*", hooks: [writeGuard] }] },
+    hooks: { PreToolUse: [{ matcher: ".*", hooks: [writeGuard] }] },
     settingSources: ["user", "project", "local"],
     systemPrompt: { type: "preset", preset: "claude_code", append: start.system_prompt },
     mcpServers,
@@ -28,7 +28,7 @@ export function queryOptions(start: HelperStart, resume: string | null): Options
 }
 
 export function currentSession() {
-  return sessionInfo(state.models, state.choices, state.sessionId, state.commands, state.accessMode);
+  return sessionNow();
 }
 
 export async function startQuery(start: HelperStart, resume: string | null): Promise<void> {

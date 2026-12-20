@@ -24,10 +24,28 @@ function blockRange(editor: Editor): { from: number; to: number } | null {
   return null;
 }
 
-function pickRange(editor: Editor): { from: number; to: number } | null {
+function spansSeveralBlocks(editor: Editor, from: number, to: number): boolean {
+  const start = editor.state.doc.resolve(from);
+  const end = editor.state.doc.resolve(to);
+  return !(start.parent.isTextblock && start.sameParent(end));
+}
+
+function wholeTopBlocks(editor: Editor, from: number, to: number): { from: number; to: number } {
+  const start = editor.state.doc.resolve(from);
+  const end = editor.state.doc.resolve(to);
+  const blockFrom = start.depth > 0 ? start.before(1) : from;
+  const blockTo = end.depth > 0 ? end.after(1) : to;
+  return { from: blockFrom, to: blockTo };
+}
+
+function pickRange(editor: Editor): { from: number; to: number; several: boolean } | null {
   const { from, to, empty } = editor.state.selection;
-  if (!empty) return { from, to };
-  return blockRange(editor);
+  if (empty) {
+    const block = blockRange(editor);
+    return block ? { ...block, several: false } : null;
+  }
+  if (!spansSeveralBlocks(editor, from, to)) return { from, to, several: false };
+  return { ...wholeTopBlocks(editor, from, to), several: true };
 }
 
 function rangeText(editor: Editor, from: number, to: number): string {
@@ -40,9 +58,10 @@ function sliceBlocks(editor: Editor, from: number, to: number): JSONContent[] {
   return inlineOnly ? [{ type: "paragraph", content }] : content;
 }
 
-function rangeMarkdown(editor: Editor, from: number, to: number): { markdown: string; plain: boolean } {
+function rangeMarkdown(editor: Editor, from: number, to: number, several: boolean): { markdown: string; plain: boolean } {
   const blocks = sliceBlocks(editor, from, to);
   const markdown = editor.markdown?.serialize({ type: "doc", content: blocks }).trim() ?? "";
+  if (several && markdown) return { markdown, plain: false };
   if (!markdown) return { markdown: rangeText(editor, from, to), plain: true };
   const parsed = editor.markdown?.parse(markdown).content ?? [];
   const survives = runsSignature(parsed) === runsSignature(blocks);
@@ -63,11 +82,12 @@ function firstMarks(editor: Editor, from: number, to: number): MarkJson {
 export function readEditRange(editor: Editor): EditRange | null {
   const range = pickRange(editor);
   if (!range) return null;
-  const { markdown, plain } = rangeMarkdown(editor, range.from, range.to);
+  const { markdown, plain } = rangeMarkdown(editor, range.from, range.to, range.several);
   if (!markdown.trim()) return null;
   const doc = editor.state.doc;
   return {
-    ...range,
+    from: range.from,
+    to: range.to,
     markdown,
     plain,
     marks: plain ? firstMarks(editor, range.from, range.to) : [],

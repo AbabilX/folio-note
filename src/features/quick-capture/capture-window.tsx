@@ -11,7 +11,7 @@ export function CaptureWindow() {
       <textarea
         ref={form.box}
         className="qc-text"
-        placeholder="Write a quick note. It goes to your Inbox."
+        placeholder="Write a quick note. It is saved to your capture page."
         value={form.text}
         spellCheck={false}
         disabled={form.saved}
@@ -23,7 +23,7 @@ export function CaptureWindow() {
       <div className="qc-foot">
         {form.problem ? <span className="qc-problem">{form.problem}</span> : <span>Enter saves · Shift+Enter new line · Esc closes</span>}
       </div>
-      {form.saved && <div className="qc-saved">Saved to Inbox</div>}
+      {form.saved && <div className="qc-saved">Saved</div>}
     </div>
   );
 }

@@ -19,6 +19,7 @@ export interface TurnBodies {
   before: string;
   after: string;
   firstAt: number;
+  lastAt: number;
 }
 
 export function bodyOf(tool: string, raw: string): string {
@@ -41,7 +42,7 @@ export function pickTurnBodies(newestFirst: AgentChange[], turnTools: string[]):
   if (taken.length === 0) return null;
   const newest = taken[0];
   const oldest = taken[taken.length - 1];
-  return { before: bodyOf(oldest.tool, oldest.before), after: bodyOf(newest.tool, newest.after), firstAt: oldest.created_at };
+  return { before: bodyOf(oldest.tool, oldest.before), after: bodyOf(newest.tool, newest.after), firstAt: oldest.created_at, lastAt: newest.created_at };
 }
 
 export function beforeVersionCandidates(newestFirst: PageVersion[], firstAt: number, limit = 3): number[] {

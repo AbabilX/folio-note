@@ -97,3 +97,15 @@ fn nested_child_pages_get_their_real_folder_in_links() {
     assert!(zip_names(&out).contains(&"Home/Parent/Child.md".to_string()));
     assert!(zip_text(&out, "Home/Index.md").contains("[kid](Parent/Child.md)"));
 }
+
+#[test]
+fn export_all_writes_images_as_pictures_and_other_files_as_links() {
+    let notes = Notes::new();
+    let picture = notes.attach("sun set.webp", b"W");
+    let report = notes.attach("report.pdf", b"P");
+    notes.page_with_blocks(None, "Gallery", vec![image_block(&picture, "sun set.webp"), image_block(&report, "report.pdf")]);
+    let (out, _) = export(&notes, "pictures");
+    let page = zip_text(&out, "Home/Gallery.md");
+    assert!(page.contains("![sun set.webp](attachments/sun%20set.webp)"), "{page}");
+    assert!(page.contains("[📎 report.pdf](attachments/report.pdf)"), "{page}");
+}

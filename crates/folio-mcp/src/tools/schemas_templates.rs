@@ -18,8 +18,8 @@ pub fn template_tools() -> Vec<Value> {
                 "space_id": id_field("Optional: space for the copy. Default: the parent's space, else the template's space."),
                 "parent_id": id_field("Optional: folder or page to put the copy in. Default: the top level."),
                 "title": text_field("Optional: title of the copy. Default: the template's title."),
-                "date": text_field("Optional: the user's local date as YYYY-MM-DD. Default: today by the UTC clock."),
-                "time": text_field("Optional: the user's local time as HH:MM. Default: now by the UTC clock.")
+                "date": text_field("Optional: the user's local date as YYYY-MM-DD. Default: today in the user's local time."),
+                "time": text_field("Optional: the user's local time as HH:MM. Default: now in the user's local time.")
             }),
             &["template_id"],
             false,
@@ -29,7 +29,7 @@ pub fn template_tools() -> Vec<Value> {
             "Get the daily note: the page titled with the date (YYYY-MM-DD) inside the \"Journal\" folder of a space. Creates the folder and the page when missing, using the user's template named \"Daily\" if there is one. Returns the page id for read_page and append_to_page.",
             json!({
                 "space_id": id_field("Space id from list_spaces."),
-                "date": text_field("Optional: the user's local date as YYYY-MM-DD. Default: today by the UTC clock.")
+                "date": text_field("Optional: the user's local date as YYYY-MM-DD. Default: today in the user's local time.")
             }),
             &["space_id"],
             false,
