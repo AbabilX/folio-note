@@ -10,6 +10,7 @@ mod essentials;
 mod favorites;
 mod file_map;
 mod files;
+mod inbox;
 mod lock;
 mod match_query;
 mod migration;

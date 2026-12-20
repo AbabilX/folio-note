@@ -1,0 +1,138 @@
+.ap-review-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.ap-review-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ap-review-row .ap-changes-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.ap-review-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--text-3);
+  border-radius: var(--radius-sm);
+}
+
+button.ap-review-chevron:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.ap-review-mini {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.ap-review-mini:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.ap-review-mini:disabled {
+  opacity: 0.45;
+}
+
+.ap-review {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 4px 8px 22px;
+}
+
+.ap-review-note {
+  font-size: 11.5px;
+  color: var(--text-3);
+  padding: 2px 4px 2px 22px;
+}
+
+.ap-review .ap-review-note {
+  padding-left: 0;
+}
+
+.ap-review-hunk {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.ap-review-hunk-done {
+  opacity: 0.6;
+}
+
+.ap-review-hunk-body {
+  padding: 2px 0;
+}
+
+.ap-review-line {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  padding: 0 8px 0 6px;
+}
+
+.ap-review-line .ap-diff-code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ap-review-line-del {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.ap-review-sign {
+  color: var(--danger);
+  user-select: none;
+}
+
+.ap-review-sign-add {
+  color: #2ea043;
+}
+
+.ap-review-hunk-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 3px 6px;
+  border-top: 1px solid var(--border);
+}
+
+.ap-review-warn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.ap-review-warn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.ap-review-danger {
+  color: var(--danger);
+}
+
+.ap-changes-bar .ap-changes-list {
+  max-height: 50vh;
+  overflow: auto;
+}

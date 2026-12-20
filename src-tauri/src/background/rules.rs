@@ -8,6 +8,20 @@ pub fn should_hide_on_close(background_on: bool, quitting: bool) -> bool {
     background_on && !quitting
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DockPolicy {
+    Regular,
+    Accessory,
+}
+
+pub fn dock_policy(main_visible: bool, background_on: bool) -> DockPolicy {
+    if main_visible || !background_on {
+        DockPolicy::Regular
+    } else {
+        DockPolicy::Accessory
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -51,5 +65,21 @@ mod tests {
     fn quitting_is_never_blocked() {
         assert!(!should_hide_on_close(true, true));
         assert!(!should_hide_on_close(false, true));
+    }
+
+    #[test]
+    fn a_shown_main_window_keeps_the_dock_icon() {
+        assert_eq!(dock_policy(true, true), DockPolicy::Regular);
+        assert_eq!(dock_policy(true, false), DockPolicy::Regular);
+    }
+
+    #[test]
+    fn a_hidden_main_window_in_background_mode_drops_the_dock_icon() {
+        assert_eq!(dock_policy(false, true), DockPolicy::Accessory);
+    }
+
+    #[test]
+    fn without_background_mode_the_dock_icon_stays() {
+        assert_eq!(dock_policy(false, false), DockPolicy::Regular);
     }
 }

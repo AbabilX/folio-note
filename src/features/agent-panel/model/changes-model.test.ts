@@ -134,4 +134,18 @@ describe("collectTurnChanges", () => {
     const summary = collectTurnChanges(agentReply([tool]), titleOf);
     expect(summary?.items).toMatchObject([{ nodeId: 31, kind: "page", action: "created", title: "Standup" }]);
   });
+
+  test("keeps the tools that touched each item, oldest first", () => {
+    const edit = (id: string, tool: string): ToolCard => ({
+      id,
+      title: tool,
+      kind: "edit",
+      status: "completed",
+      folio_tool: tool,
+      input: { page_id: 5 },
+      output: 'Edited page 5 "Notes".',
+    });
+    const summary = collectTurnChanges(agentReply([edit("t1", "insert_lines"), edit("t2", "edit_lines")]), titleOf);
+    expect(summary?.items[0].tools).toEqual(["insert_lines", "edit_lines"]);
+  });
 });

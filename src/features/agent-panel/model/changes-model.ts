@@ -14,6 +14,7 @@ export interface TurnChangeItem {
   removed: number;
   spaceId?: number;
   trashed: boolean;
+  tools: string[];
 }
 
 export interface UndoStep {
@@ -131,6 +132,7 @@ export function collectTurnChanges(
       existing.removed += change.removed;
       existing.trashed = change.action === "trashed";
       if (change.spaceId !== undefined) existing.spaceId = change.spaceId;
+      existing.tools.push(part.tool.folio_tool ?? "");
     } else {
       byNode.set(change.nodeId, {
         nodeId: change.nodeId,
@@ -141,6 +143,7 @@ export function collectTurnChanges(
         removed: change.removed,
         spaceId: change.spaceId,
         trashed: change.action === "trashed",
+        tools: [part.tool.folio_tool ?? ""],
       });
     }
 

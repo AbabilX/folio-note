@@ -1,6 +1,7 @@
 import { useOpeningGlanceStore } from "../../../../app/opening-glance/opening-glance-store";
 import { playBreezeSound } from "../../../../lib/sound/breeze-sound";
 import { useSettingsStore } from "../../../../stores/settings-store";
+import { QuickCaptureGroup } from "../../../quick-capture/settings/quick-capture-group";
 import { AutoCheckSwitch } from "../../../updates";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
@@ -66,6 +67,7 @@ export function GeneralSection() {
           </div>
         </Row>
       </Group>
+      <QuickCaptureGroup />
       <Group title="Updates">
         <AutoCheckSwitch />
       </Group>

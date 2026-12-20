@@ -1,4 +1,5 @@
 use super::window::{quit, show_main};
+use crate::quick_capture::open_capture;
 use tauri::{
     AppHandle, Emitter, Wry,
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem},
@@ -7,6 +8,7 @@ use tauri::{
 
 const OPEN_ID: &str = "tray-open";
 const NEW_PAGE_ID: &str = "tray-new-page";
+const CAPTURE_ID: &str = "tray-quick-capture";
 const QUIT_ID: &str = "tray-quit";
 const NEW_PAGE_EVENT: &str = "folio://new-page";
 
@@ -16,6 +18,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         &[
             &MenuItem::with_id(app, OPEN_ID, "Open Folio Note", true, None::<&str>)?,
             &MenuItem::with_id(app, NEW_PAGE_ID, "New page", true, None::<&str>)?,
+            &MenuItem::with_id(app, CAPTURE_ID, "Quick capture", true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, QUIT_ID, "Quit Folio Note", true, None::<&str>)?,
         ],
@@ -29,6 +32,7 @@ fn on_menu_event(app: &AppHandle, event: MenuEvent) {
             show_main(app);
             let _ = app.emit_to("main", NEW_PAGE_EVENT, ());
         }
+        CAPTURE_ID => open_capture(app),
         QUIT_ID => quit(app),
         _ => {}
     }

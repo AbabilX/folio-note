@@ -14,6 +14,7 @@ mod essentials;
 mod favorites;
 mod file_map;
 pub mod files;
+mod inbox;
 pub mod icon_gallery;
 mod node_moves;
 mod nodes;

@@ -4,7 +4,9 @@ mod app_menu;
 mod background;
 mod commands;
 mod data_backup;
+mod data_import;
 mod old_data;
+mod quick_capture;
 mod updates;
 mod window_buttons;
 
@@ -16,7 +18,11 @@ use tauri_plugin_autostart::MacosLauncher;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(all(desktop, not(target_os = "macos")))]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| background::show_main(app)));
+    builder
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![background::HIDDEN_ARG])))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -29,17 +35,22 @@ pub fn run() {
             app.manage(Db(Mutex::new(store)));
             app.manage(notes_version::open_probe(&dir.join(DATABASE_FILE))?);
             app.manage(FilesDir(files_dir));
+            app.manage(data_import::PendingImport::default());
             app.manage(agents::sessions::AgentSessions::default());
             app.manage(app_lock::OwnerCheck::default());
             data_backup::start_auto_backup(app.handle().clone());
             background::manage_state(app.handle());
             background::build_tray(app.handle())?;
+            quick_capture::setup(app.handle(), &dir);
             background::start_hidden_if_asked(app.handle());
             #[cfg(target_os = "macos")]
             app.set_menu(app_menu::build(app.handle())?)?;
             Ok(())
         })
-        .on_window_event(background::on_window_event)
+        .on_window_event(|window, event| {
+            background::on_window_event(window, event);
+            quick_capture::on_window_event(window, event);
+        })
         .on_menu_event(|app, event| {
             #[cfg(target_os = "macos")]
             app_menu::on_menu_event(app, event);
@@ -54,6 +65,10 @@ pub fn run() {
             spaces::set_space_theme,
             window_buttons::set_window_buttons_visible,
             background::set_background_run,
+            quick_capture::commands::get_quick_capture,
+            quick_capture::commands::set_quick_capture,
+            quick_capture::commands::capture_to_inbox,
+            quick_capture::commands::hide_quick_capture,
             nodes::list_nodes,
             nodes::create_node,
             nodes::rename_node,
@@ -97,6 +112,8 @@ pub fn run() {
             data_backup::auto_commands::get_auto_backup,
             data_backup::auto_commands::choose_auto_backup_folder,
             data_backup::auto_commands::set_auto_backup_enabled,
+            data_import::pick_import_source,
+            data_import::run_import,
             attachment_copy::save_attachment_copy,
             web_link::open_web_link,
             app_info::data_dir,

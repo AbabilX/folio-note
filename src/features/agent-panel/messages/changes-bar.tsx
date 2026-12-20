@@ -1,27 +1,18 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon, ArrowRight01Icon, File01Icon, Folder01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { useAgentReviewStore } from "../../../stores/agent-review-store";
 import { useAgentStore } from "../../../stores/agent-store";
 import { useTreeStore } from "../../../stores/tree-store";
-import { reviewChangedItem, undoTurnChanges } from "../model/changes-actions";
-import { collectTurnChanges, type ChangeAction, type TurnChangeItem } from "../model/changes-model";
+import { reviewChangedItem } from "../model/changes-actions";
+import { collectTurnChanges, type TurnChangeItem } from "../model/changes-model";
+import { ChangesRow } from "../review/changes-row";
+import { pagesEditedAfterAgent, revertItems } from "../review/review-actions";
+import { pendingItems } from "../review/review-state";
+import { RevertWarning } from "../review/revert-warning";
 import "./edit-diff.css";
 import "./changes-bar.css";
-
-const ACTION_LABEL: Record<ChangeAction, string> = {
-  created: "Created",
-  edited: "Edited",
-  renamed: "Renamed",
-  moved: "Moved",
-  trashed: "Trashed",
-  restored: "Restored",
-};
-
-function itemIcon(kind: TurnChangeItem["kind"]) {
-  if (kind === "folder") return Folder01Icon;
-  if (kind === "file") return File01Icon;
-  return Note01Icon;
-}
+import "../review/review.css";
 
 function summaryLabel(items: TurnChangeItem[]): string {
   const count = items.length;
@@ -30,24 +21,41 @@ function summaryLabel(items: TurnChangeItem[]): string {
   return `${count} ${count === 1 ? "Change" : "Changes"}`;
 }
 
+function editedLaterMessage(titles: string[]): string {
+  return `You edited ${titles.map((title) => `"${title}"`).join(", ")} after the agent. Revert all brings back the versions from before the agent, and your later edits there will be lost.`;
+}
+
 export function ChangesBar() {
   const messages = useAgentStore((state) => state.thread.messages);
   const nodes = useTreeStore((state) => state.nodes);
-  const [dismissedReplyId, setDismissedReplyId] = useState<string | null>(null);
+  const reviewed = useAgentReviewStore((state) => state.reviewed);
+  const markReviewed = useAgentReviewStore((state) => state.markReviewed);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editedTitles, setEditedTitles] = useState<string[]>([]);
 
   const summary = collectTurnChanges(messages, (id) => nodes.find((node) => node.id === id)?.title);
-  if (!summary || summary.replyId === dismissedReplyId) return null;
+  const pending = summary ? pendingItems(summary.items, reviewed[summary.replyId] ?? []) : [];
+  if (!summary || pending.length === 0) return null;
 
-  const firstReviewable = summary.items.find((item) => !item.trashed) ?? null;
+  const firstReviewable = pending.find((item) => !item.trashed) ?? null;
+  const keepAll = () => markReviewed(summary.replyId, pending.map((item) => item.nodeId));
 
-  async function onUndo() {
-    if (busy || !summary) return;
+  async function revertAll() {
     setBusy(true);
-    const ok = await undoTurnChanges(summary.undoSteps);
+    setEditedTitles([]);
+    const ok = await revertItems(pending, summary?.undoSteps ?? []);
     setBusy(false);
-    if (ok) setDismissedReplyId(summary.replyId);
+    if (ok) keepAll();
+  }
+
+  async function onRevertAll() {
+    if (busy) return;
+    setBusy(true);
+    const titles = await pagesEditedAfterAgent(pending);
+    setBusy(false);
+    if (titles.length > 0) setEditedTitles(titles);
+    else await revertAll();
   }
 
   return (
@@ -55,47 +63,42 @@ export function ChangesBar() {
       <div className="ap-changes-head">
         <button type="button" className="ap-changes-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           <HugeiconsIcon icon={open ? ArrowDown01Icon : ArrowRight01Icon} size={12} strokeWidth={2} />
-          <span>{summaryLabel(summary.items)}</span>
+          <span>{summaryLabel(pending)}</span>
         </button>
         <div className="ap-changes-actions">
-          <button type="button" className="ap-changes-btn" disabled={busy} onClick={() => void onUndo()}>
-            {busy ? "Undoing…" : "Undo"}
+          <button type="button" className="ap-changes-btn" disabled={busy} onClick={() => void onRevertAll()}>
+            {busy ? "Reverting…" : "Revert all"}
           </button>
-          <button type="button" className="ap-changes-btn" disabled={busy} onClick={() => setDismissedReplyId(summary.replyId)}>
-            Keep
+          <button type="button" className="ap-changes-btn" disabled={busy} onClick={keepAll}>
+            Keep all
           </button>
           {firstReviewable && (
             <button
               type="button"
               className="ap-changes-btn ap-changes-btn-primary"
               disabled={busy}
-              onClick={() => void reviewChangedItem(firstReviewable)}
+              onClick={() => {
+                setOpen(true);
+                void reviewChangedItem(firstReviewable);
+              }}
             >
               Review
             </button>
           )}
         </div>
       </div>
+      {editedTitles.length > 0 && (
+        <RevertWarning
+          message={editedLaterMessage(editedTitles)}
+          busy={busy}
+          onConfirm={() => void revertAll()}
+          onCancel={() => setEditedTitles([])}
+        />
+      )}
       {open && (
         <div className="ap-changes-list">
-          {summary.items.map((item) => (
-            <button
-              key={item.nodeId}
-              type="button"
-              className="ap-changes-row"
-              disabled={item.trashed}
-              onClick={() => void reviewChangedItem(item)}
-            >
-              <HugeiconsIcon className="ap-diff-icon" icon={itemIcon(item.kind)} size={13} strokeWidth={1.8} />
-              <span className="ap-changes-name">{item.title}</span>
-              {item.added > 0 && <span className="ap-diff-add">+{item.added}</span>}
-              {item.removed > 0 && <span className="ap-diff-del">-{item.removed}</span>}
-              {item.added === 0 && item.removed === 0 && (
-                <span className={`ap-changes-tag${item.trashed ? " ap-changes-tag-trash" : ""}`}>
-                  {ACTION_LABEL[item.action]}
-                </span>
-              )}
-            </button>
+          {pending.map((item) => (
+            <ChangesRow key={item.nodeId} replyId={summary.replyId} item={item} steps={summary.undoSteps} />
           ))}
         </div>
       )}

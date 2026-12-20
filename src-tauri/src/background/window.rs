@@ -1,4 +1,5 @@
-use super::rules::{launched_hidden, should_hide_on_close};
+use super::dock::apply_dock;
+use super::rules::{dock_policy, launched_hidden, should_hide_on_close};
 use super::{BackgroundRun, Quitting};
 use crate::commands::{Db, lock};
 use folio_store::now_millis;
@@ -8,6 +9,7 @@ const MAIN_WINDOW: &str = "main";
 const LOCK_NOW_EVENT: &str = "folio://lock-now";
 
 pub fn show_main(app: &AppHandle) {
+    apply_dock(app, dock_policy(true, true));
     if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
         let _ = window.unminimize();
         let _ = window.show();
@@ -17,7 +19,9 @@ pub fn show_main(app: &AppHandle) {
 
 pub fn start_hidden_if_asked(app: &AppHandle) {
     let args: Vec<String> = std::env::args().collect();
-    if !launched_hidden(&args) {
+    if launched_hidden(&args) {
+        apply_dock(app, dock_policy(false, app.state::<BackgroundRun>().is_on()));
+    } else {
         show_main(app);
     }
 }
@@ -41,6 +45,7 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
     api.prevent_close();
     lock_if_enabled(app);
     let _ = window.hide();
+    apply_dock(app, dock_policy(false, true));
 }
 
 pub fn on_run_event(app: &AppHandle, event: &RunEvent) {

@@ -5,6 +5,7 @@ import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
 import { AutoBackupGroup } from "./auto-backup-group";
 import { ExportBackupGroup } from "./export-backup-group";
+import { ImportGroup } from "./import-group";
 
 export function DataSection() {
   const [path, setPath] = useState<string | null>(null);
@@ -23,6 +24,7 @@ export function DataSection() {
           {path && <CopyButton text={path} />}
         </Row>
       </Group>
+      {isTauri() && <ImportGroup />}
       {isTauri() && <ExportBackupGroup />}
       {isTauri() && <AutoBackupGroup />}
     </>
