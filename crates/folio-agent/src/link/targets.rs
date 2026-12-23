@@ -3,9 +3,18 @@ use std::path::{Path, PathBuf};
 pub const SERVER_NAME: &str = "folio";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LinkKind {
+    /// Registered by running the agent's own command line (`claude mcp add ...`).
+    Cli,
+    /// Registered by editing the agent's JSON settings file (Claude Desktop).
+    JsonConfig,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LinkTarget {
     pub id: &'static str,
     pub name: &'static str,
+    pub kind: LinkKind,
     pub program: &'static str,
     add_before_name: &'static [&'static str],
     add_after_name: &'static [&'static str],
@@ -16,6 +25,7 @@ pub struct LinkTarget {
 const CLAUDE: LinkTarget = LinkTarget {
     id: "claude",
     name: "Claude Code",
+    kind: LinkKind::Cli,
     program: "claude",
     add_before_name: &["--scope", "user"],
     add_after_name: &["--"],
@@ -26,6 +36,7 @@ const CLAUDE: LinkTarget = LinkTarget {
 const ANTIGRAVITY: LinkTarget = LinkTarget {
     id: "antigravity",
     name: "Antigravity",
+    kind: LinkKind::Cli,
     program: "agy",
     add_before_name: &[],
     add_after_name: &[],
@@ -36,6 +47,7 @@ const ANTIGRAVITY: LinkTarget = LinkTarget {
 const GEMINI_CLI: LinkTarget = LinkTarget {
     id: "gemini-cli",
     name: "Gemini CLI",
+    kind: LinkKind::Cli,
     program: "gemini",
     add_before_name: &["--scope", "user"],
     add_after_name: &[],
@@ -43,7 +55,18 @@ const GEMINI_CLI: LinkTarget = LinkTarget {
     rules_file: Some(".gemini/GEMINI.md"),
 };
 
-pub const LINK_TARGETS: [LinkTarget; 3] = [CLAUDE, ANTIGRAVITY, GEMINI_CLI];
+const CLAUDE_DESKTOP: LinkTarget = LinkTarget {
+    id: "claude-desktop",
+    name: "Claude Desktop",
+    kind: LinkKind::JsonConfig,
+    program: "",
+    add_before_name: &[],
+    add_after_name: &[],
+    remove_flags: &[],
+    rules_file: None,
+};
+
+pub const LINK_TARGETS: [LinkTarget; 4] = [CLAUDE, CLAUDE_DESKTOP, ANTIGRAVITY, GEMINI_CLI];
 
 pub fn find_link_target(id: &str) -> Option<&'static LinkTarget> {
     LINK_TARGETS.iter().find(|target| target.id == id)

@@ -1,9 +1,12 @@
 import { useState, type MouseEvent } from "react";
 import type { Space } from "../../../lib/types";
 import { useSpacesStore } from "../../../stores/spaces-store";
-import { MenuItem, PopupMenu, type MenuPoint } from "../row-menu/popup-menu";
+import { PopupMenu, type MenuPoint } from "../row-menu/popup-menu";
+import "./space-reorder.css";
 import { SpaceForm } from "./space-form";
+import { SpaceList } from "./space-list";
 import { SpaceMenu } from "./space-menu";
+import { useSpaceReorder } from "./use-space-reorder";
 
 const MAX_VISIBLE_STACK = 4;
 
@@ -27,6 +30,7 @@ export function SpaceSwitcher() {
   const [menu, setMenu] = useState<{ space: Space; at: MenuPoint } | null>(null);
   const [listAt, setListAt] = useState<MenuPoint | null>(null);
   const [creating, setCreating] = useState(false);
+  const reorder = useSpaceReorder();
 
   if (spaces.length === 0) return null;
 
@@ -45,11 +49,12 @@ export function SpaceSwitcher() {
           <button
             key={space.id}
             type="button"
-            className={`sb-space-chip${active ? " sb-space-chip-active" : ""}`}
+            className={`sb-space-chip${active ? " sb-space-chip-active" : ""}${reorder.dragClassFor(space)}`}
             style={{ zIndex: active ? shown.length + 1 : index + 1 }}
             title={space.name}
             aria-label={space.name}
             aria-current={active ? "page" : undefined}
+            {...reorder.dragPropsFor(space)}
             onClick={(event) => {
               if (active) {
                 setCreating(false);
@@ -97,19 +102,16 @@ export function SpaceSwitcher() {
               }}
             />
           ) : (
-            <>
-              {spaces.map((space) => (
-                <MenuItem
-                  key={space.id}
-                  label={`${space.icon ? `${space.icon} ` : ""}${space.name}${space.id === activeSpaceId ? " ✓" : ""}`}
-                  onPick={() => {
-                    closeList();
-                    switchTo(space.id);
-                  }}
-                />
-              ))}
-              <MenuItem label="+ New space…" onPick={() => setCreating(true)} />
-            </>
+            <SpaceList
+              spaces={spaces}
+              activeSpaceId={activeSpaceId}
+              reorder={reorder}
+              onPick={(id) => {
+                closeList();
+                switchTo(id);
+              }}
+              onNew={() => setCreating(true)}
+            />
           )}
         </PopupMenu>
       )}

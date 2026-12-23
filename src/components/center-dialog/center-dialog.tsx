@@ -13,6 +13,7 @@ export interface CenterDialogProps {
   badge?: ReactNode;
   width?: number;
   searchPlaceholder?: string;
+  searchValue?: string;
   onSearch?: (query: string) => void;
   onSearchKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   largeSearch?: boolean;
@@ -20,7 +21,7 @@ export interface CenterDialogProps {
   children: ReactNode;
 }
 
-function DialogPanel({ onClose, title, badge, width = 560, searchPlaceholder, onSearch, onSearchKeyDown, largeSearch, footer, children }: Omit<CenterDialogProps, "open">) {
+function DialogPanel({ onClose, title, badge, width = 560, searchPlaceholder, searchValue, onSearch, onSearchKeyDown, largeSearch, footer, children }: Omit<CenterDialogProps, "open">) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const handleKeyDown = useDialogKeys(dialogRef, onClose);
@@ -54,7 +55,7 @@ function DialogPanel({ onClose, title, badge, width = 560, searchPlaceholder, on
         {onSearch && (
           <label className={`cd-search${largeSearch ? " cd-search-large" : ""}`}>
             <HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={1.7} />
-            <input autoFocus placeholder={searchPlaceholder ?? "Search"} value={query} onChange={(event) => changeQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
+            <input autoFocus placeholder={searchPlaceholder ?? "Search"} value={searchValue ?? query} onChange={(event) => changeQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
           </label>
         )}
         <div className="cd-body">{children}</div>

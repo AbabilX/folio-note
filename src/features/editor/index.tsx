@@ -15,6 +15,7 @@ import { usePageEditor } from "./hooks/use-page-editor";
 import { PageHeader } from "./page-header";
 import { MentionMenu } from "./page-mention/mention-menu";
 import { PageOutline } from "./page-outline";
+import { PagePropertiesRow } from "./page-properties";
 import { PageTitle } from "./page-title/page-title";
 import { TableMenu } from "./table/table-menu";
 import { SlashMenu } from "./slash-menu/slash-menu";
@@ -61,6 +62,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
       )}
       <div className="page-column">
         <PageTitle pageId={pageId} locked={locked} onEnter={() => editor.chain().focus("start").run()} />
+        <PagePropertiesRow pageId={pageId} locked={locked} />
         <EditorContent editor={editor} className="page-body" />
         <BacklinksSection pageId={pageId} />
       </div>

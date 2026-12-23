@@ -6,11 +6,12 @@ mod commands;
 mod data_backup;
 mod data_import;
 mod old_data;
+mod previews;
 mod quick_capture;
 mod updates;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachment_copy, attachments, backlinks, essentials, export, file_map, nodes, notes_version, pages, profile, search, spaces, templates, trash, versions, web_link};
+use commands::{Db, FilesDir, app_info, attachment_copy, attachments, backlinks, essentials, export, file_map, nodes, notes_version, pages, profile, properties, search, spaces, templates, trash, versions, web_link};
 use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -38,10 +39,13 @@ pub fn run() {
             app.manage(data_import::PendingImport::default());
             app.manage(agents::sessions::AgentSessions::default());
             app.manage(app_lock::OwnerCheck::default());
+            app.manage(previews::OpenPreviews::default());
+            app.manage(previews::ActiveSpace::default());
             data_backup::start_auto_backup(app.handle().clone());
             background::manage_state(app.handle());
             background::build_tray(app.handle())?;
             quick_capture::setup(app.handle(), &dir);
+            previews::start_watcher(app.handle().clone(), dir.join(DATABASE_FILE));
             background::start_hidden_if_asked(app.handle());
             #[cfg(target_os = "macos")]
             app.set_menu(app_menu::build(app.handle())?)?;
@@ -50,6 +54,7 @@ pub fn run() {
         .on_window_event(|window, event| {
             background::on_window_event(window, event);
             quick_capture::on_window_event(window, event);
+            previews::on_window_event(window, event);
         })
         .on_menu_event(|app, event| {
             #[cfg(target_os = "macos")]
@@ -61,6 +66,7 @@ pub fn run() {
             spaces::list_spaces,
             spaces::create_space,
             spaces::update_space,
+            spaces::move_space,
             spaces::delete_space,
             spaces::set_space_theme,
             window_buttons::set_window_buttons_visible,
@@ -70,6 +76,10 @@ pub fn run() {
             quick_capture::commands::set_capture_target,
             quick_capture::commands::capture_to_inbox,
             quick_capture::commands::hide_quick_capture,
+            previews::commands::get_preview,
+            previews::commands::save_preview,
+            previews::commands::close_preview,
+            previews::commands::set_active_space,
             nodes::list_nodes,
             nodes::create_node,
             nodes::rename_node,
@@ -101,6 +111,10 @@ pub fn run() {
             backlinks::get_backlinks,
             pages::get_page,
             pages::save_page,
+            properties::get_page_properties,
+            properties::set_page_properties,
+            properties::list_tags,
+            properties::find_pages,
             search::search_pages,
             attachments::save_attachment,
             attachments::get_attachment,

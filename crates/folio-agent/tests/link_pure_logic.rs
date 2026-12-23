@@ -12,6 +12,7 @@ fn block_is_appended_to_an_empty_file() {
     assert!(text.contains("The `folio` MCP server gives you"));
     assert!(text.contains("Keep notes for this project in Folio Note?"));
     assert!(text.contains("Never put secrets"));
+    assert!(text.contains("call the folio `show_preview` tool so Folio Note pops it up in a window; the user decides whether to save it."));
     assert!(has_folio_block(&text));
 }
 
@@ -104,5 +105,5 @@ fn the_shown_command_quotes_paths_with_spaces() {
 fn unknown_agents_are_not_targets() {
     assert!(find_link_target("cursor").is_none());
     let ids: Vec<&str> = LINK_TARGETS.iter().map(|target| target.id).collect();
-    assert_eq!(ids, ["claude", "antigravity", "gemini-cli"]);
+    assert_eq!(ids, ["claude", "claude-desktop", "antigravity", "gemini-cli"]);
 }

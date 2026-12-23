@@ -126,6 +126,7 @@ button.ap-diff-title:hover {
   color: var(--text-2);
   font-weight: 500;
   margin-right: auto;
+  white-space: nowrap;
 }
 
 .ap-changes-toggle:hover {
@@ -152,10 +153,8 @@ button.ap-diff-title:hover {
   color: var(--text);
 }
 
-.ap-changes-btn-primary {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
+.ap-changes-actions .ap-icon-button:hover:not(:disabled) {
+  background: var(--border);
 }
 
 .ap-changes-btn:disabled {

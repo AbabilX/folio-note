@@ -1,0 +1,121 @@
+.page-properties {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  margin: -6px 0 14px;
+  font-size: 13px;
+}
+
+.prop-chip,
+.prop-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
+.prop-chip {
+  max-width: 100%;
+  background: var(--surface-2);
+}
+
+.prop-tag {
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+  color: color-mix(in srgb, var(--tag-color) 45%, var(--text));
+}
+
+.prop-chip-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+}
+
+.prop-chip-part[aria-label],
+.prop-chip svg {
+  flex: none;
+}
+
+.prop-chip-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+button.prop-chip:hover,
+.prop-chip-part:hover,
+.prop-add:hover {
+  color: var(--text);
+}
+
+.prop-add {
+  color: var(--text-3);
+}
+
+.prop-add:hover {
+  background: var(--surface-2);
+}
+
+.prop-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.prop-dot-doing {
+  background: var(--accent);
+}
+
+.prop-dot-done {
+  background: #30a46c;
+}
+
+.prop-popup-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.prop-input {
+  width: 100%;
+  margin: 4px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.prop-input:focus {
+  border-color: var(--accent);
+}
+
+.prop-tab-stop {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.prop-remove {
+  color: var(--danger);
+}
+
+.prop-refused {
+  padding: 2px 10px 6px;
+  color: var(--danger);
+  font-size: 12px;
+}

@@ -1,11 +1,13 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type { AgentChange, Attachment, DailyNote, Backlinks, FileMap, NodeKind, Page, PageVersion, PageVersionBody, Space, SpaceThemeInput, TextMatch, TreeNode } from "./types";
+import type { PageProperties, PropertiesChange, TagCount } from "./types";
 
 export const notes = {
   listSpaces: () => invoke<Space[]>("list_spaces"),
   createSpace: (name: string, icon: string) => invoke<Space>("create_space", { name, icon }),
   updateSpace: (id: number, name: string, icon: string) =>
     invoke<Space>("update_space", { id, name, icon }),
+  moveSpace: (id: number, index: number) => invoke<void>("move_space", { id, index }),
   deleteSpace: (id: number) => invoke<void>("delete_space", { id }),
   setSpaceTheme: (id: number, theme: SpaceThemeInput) => invoke<Space>("set_space_theme", { id, theme }),
 
@@ -49,6 +51,11 @@ export const notes = {
   notesVersion: () => invoke<number>("notes_version"),
   getFileMap: (spaceId: number | null) => invoke<FileMap>("get_file_map", { spaceId }),
   getBacklinks: (pageId: number) => invoke<Backlinks>("get_backlinks", { pageId }),
+
+  getPageProperties: (pageId: number) => invoke<PageProperties>("get_page_properties", { pageId }),
+  setPageProperties: (pageId: number, change: PropertiesChange) => invoke<PageProperties>("set_page_properties", { pageId, change }),
+  listTags: (spaceId: number | null) => invoke<TagCount[]>("list_tags", { spaceId }),
+  findPages: (tag: string | null, status: string | null, spaceId: number | null) => invoke<TreeNode[]>("find_pages", { tag, status, spaceId }),
 
   getPage: (id: number) => invoke<Page>("get_page", { id }),
   savePage: (id: number, content: string) => invoke<void>("save_page", { id, content }),

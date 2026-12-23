@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { PageEditor } from "../../features/editor";
 import { useLiveSync } from "../../features/live-sync";
 import { PageMenuLayer } from "../../features/page-menu";
+import { PageWindowSwitcher } from "../../features/quick-switcher";
 import { useApplySettings } from "../../features/settings/apply/use-apply-settings";
 import { SplitView } from "../../features/split-view";
 import { AttachmentViewer } from "../../features/viewers";
@@ -34,6 +35,7 @@ export function PageWindow({ pageId, spaceId }: PageWindowParams) {
       <SplitView main={body} />
       <AttachmentViewer />
       <PageMenuLayer />
+      <PageWindowSwitcher />
       <Toast />
     </div>
   );

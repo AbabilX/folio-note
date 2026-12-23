@@ -1,6 +1,7 @@
 import { CenterDialog } from "../../components/center-dialog";
 import type { AgentLink } from "./model/agent-link-types";
-import { WHAT_AGENTS_WILL_DO, plannedChanges } from "./model/planned-changes";
+import { WHAT_AGENTS_WILL_DO } from "./model/planned-changes";
+import { PlannedChangesList } from "./planned-changes-list";
 import { LiquidFill } from "../../components/liquid-fill";
 
 interface ConnectDialogProps {
@@ -30,11 +31,7 @@ export function ConnectDialog({ links, busy, onConnect, onCancel }: ConnectDialo
         {links.map((link) => (
           <section key={link.id} className="al-dialog-agent">
             <h3 className="al-dialog-name">{link.name}</h3>
-            <ul className="al-dialog-changes">
-              {plannedChanges(link).map((change) => (
-                <li key={change}>{change}</li>
-              ))}
-            </ul>
+            <PlannedChangesList link={link} />
           </section>
         ))}
         <p className="al-dialog-note">Disconnect removes exactly these changes. Nothing happens until you press Connect.</p>

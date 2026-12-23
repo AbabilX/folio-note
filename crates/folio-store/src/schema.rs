@@ -71,6 +71,23 @@ CREATE TABLE IF NOT EXISTS templates (
     node_id INTEGER PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS page_properties (
+    page_id INTEGER PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT '' CHECK (status IN ('', 'todo', 'doing', 'done')),
+    date TEXT,
+    url TEXT
+);
+
+CREATE TABLE IF NOT EXISTS page_tags (
+    page_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+    tag_key TEXT NOT NULL,
+    tag TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    PRIMARY KEY (page_id, tag_key)
+);
+
+CREATE INDEX IF NOT EXISTS page_tags_by_key ON page_tags (tag_key, page_id);
+
 CREATE TABLE IF NOT EXISTS profile (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     name TEXT NOT NULL,
@@ -85,6 +102,13 @@ CREATE TABLE IF NOT EXISTS app_lock (
     rounds INTEGER NOT NULL,
     failed_attempts INTEGER NOT NULL DEFAULT 0,
     locked_until INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS preview_requests (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    markdown TEXT NOT NULL,
+    created_at INTEGER NOT NULL
 );
 ";
 

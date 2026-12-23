@@ -19,7 +19,9 @@ impl Store {
                 params![parent_id, title, position, now_millis(), source_id, space_id],
             )
             .map_err(db_err)?;
-        Ok(self.conn.last_insert_rowid())
+        let copy_id = self.conn.last_insert_rowid();
+        self.copy_properties(source_id, copy_id)?;
+        Ok(copy_id)
     }
 
     pub(super) fn copy_children(&self, source_id: i64, copy_id: i64, space_id: i64) -> Result<()> {

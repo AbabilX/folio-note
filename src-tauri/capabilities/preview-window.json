@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "preview-window",
+  "description": "Preview windows opened by show_preview: read-only view, theme, events",
+  "windows": [
+    "preview-*"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-theme",
+    "core:webview:allow-set-webview-zoom"
+  ]
+}

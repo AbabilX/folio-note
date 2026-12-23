@@ -31,12 +31,15 @@ const VERBS: Record<string, string> = {
   trash_node: "Moved to trash",
   restore_node: "Restored from trash",
   batch: "Made several changes",
+  set_properties: "Set properties",
+  list_tags: "Listed tags",
+  find_pages: "Found pages",
 };
 
 const WRITE_TOOLS = [
   "create_page", "create_folder", "create_file", "write_file", "update_page", "append_to_page", "edit_page", "edit_lines",
   "insert_lines", "delete_lines", "replace_section", "set_task", "edit_table_cell", "rename_node", "move_node", "duplicate_node",
-  "attach_file", "trash_node", "restore_node", "batch",
+  "attach_file", "trash_node", "restore_node", "set_properties", "batch",
 ];
 
 export function fieldsOf(input: unknown): Record<string, unknown> {

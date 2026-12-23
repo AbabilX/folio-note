@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useToastStore } from "../../../stores/toast-store";
 import type { AgentLink } from "./agent-link-types";
+import { needsRestart } from "./planned-changes";
 import { agentLinksApi } from "./agent-links-api";
 
 function showError(error: unknown) {
@@ -40,10 +41,16 @@ export function useAgentLinks() {
     return allSucceeded;
   }
 
+  async function connect(ids: string[]): Promise<boolean> {
+    const allSucceeded = await runEach(ids, agentLinksApi.connect);
+    if (allSucceeded && needsRestart(links ?? [], ids)) useToastStore.getState().show("Restart Claude Desktop to pick up Folio Note.");
+    return allSucceeded;
+  }
+
   return {
     links,
     busy,
-    connect: (ids: string[]) => runEach(ids, agentLinksApi.connect),
+    connect,
     disconnect: (id: string) => runEach([id], agentLinksApi.disconnect),
   };
 }

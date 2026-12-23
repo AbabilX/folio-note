@@ -23,7 +23,7 @@ fn days_in_month(year: i64, month: i64) -> i64 {
     }
 }
 
-fn is_valid_date(text: &str) -> bool {
+pub(super) fn is_valid_date(text: &str) -> bool {
     let mut parts = text.split('-');
     let (Some(year), Some(month), Some(day), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
         return false;

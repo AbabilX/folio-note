@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-pub const FOLIO_READ_TOOLS: [&str; 8] = [
+pub const FOLIO_READ_TOOLS: [&str; 10] = [
     "list_spaces",
     "list_tree",
     "list_trash",
@@ -9,8 +9,10 @@ pub const FOLIO_READ_TOOLS: [&str; 8] = [
     "read_page",
     "read_file",
     "page_outline",
+    "list_tags",
+    "find_pages",
 ];
-pub const FOLIO_WRITE_TOOLS: [&str; 20] = [
+pub const FOLIO_WRITE_TOOLS: [&str; 21] = [
     "create_page",
     "create_folder",
     "create_file",
@@ -30,6 +32,7 @@ pub const FOLIO_WRITE_TOOLS: [&str; 20] = [
     "attach_file",
     "trash_node",
     "restore_node",
+    "set_properties",
     "batch",
 ];
 const PROMPT_ALWAYS_TOOLS: [&str; 1] = ["attach_file"];

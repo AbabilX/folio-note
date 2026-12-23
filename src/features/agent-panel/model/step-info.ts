@@ -27,6 +27,8 @@ const FOLIO_KINDS: Record<string, StepKind> = {
   list_essentials: "list",
   list_icons: "list",
   list_templates: "list",
+  list_tags: "list",
+  find_pages: "list",
   create_space: "create",
   create_page: "create",
   create_folder: "create",

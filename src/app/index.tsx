@@ -26,6 +26,7 @@ import { rightSlotWidth } from "./panel-motion/slot-width";
 import { type PanelSide } from "./resize/panel-limits";
 import { ResizeHandle } from "./resize/resize-handle";
 import { usePanelWidths } from "./resize/use-panel-widths";
+import { usePreviewBridge } from "./preview-window/use-preview-bridge";
 import { useLayoutShortcuts } from "./shortcuts/use-layout-shortcuts";
 import { useSidebarPeek } from "./sidebar-peek/use-sidebar-peek";
 import { useWindowButtons } from "./sidebar-peek/use-window-buttons";
@@ -54,6 +55,7 @@ export function App() {
   useLayoutShortcuts();
   useLiveSync();
   useAutoUpdateCheck();
+  usePreviewBridge();
 
   useEffect(() => {
     loadSpaces().catch((error) => useToastStore.getState().show(String(error)));

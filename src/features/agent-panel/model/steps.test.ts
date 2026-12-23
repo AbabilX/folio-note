@@ -57,6 +57,20 @@ describe("changedLines", () => {
   });
 });
 
+describe("page property tools", () => {
+  test("read as a verb and a page", () => {
+    expect(toolLabel(card({ folio_tool: "set_properties", input: { page_id: 7, status: "done" } }), titleOf)).toBe("Set properties · Statistics notes");
+    expect(toolLabel(card({ folio_tool: "list_tags", input: {} }), titleOf)).toBe("Listed tags");
+    expect(toolLabel(card({ folio_tool: "find_pages", input: { tag: "work" } }), titleOf)).toBe("Found pages");
+  });
+
+  test("only setting properties counts as a write", () => {
+    expect(isNotesWriteDone(card({ folio_tool: "set_properties" }))).toBe(true);
+    expect(isNotesWriteDone(card({ folio_tool: "list_tags" }))).toBe(false);
+    expect(isNotesWriteDone(card({ folio_tool: "find_pages" }))).toBe(false);
+  });
+});
+
 describe("isNotesWriteDone", () => {
   test("only completed folio write tools count", () => {
     expect(isNotesWriteDone(card({ folio_tool: "edit_lines" }))).toBe(true);

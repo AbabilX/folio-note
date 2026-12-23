@@ -37,6 +37,7 @@ mod text_search_speed;
 mod trash;
 mod versions;
 mod place;
+mod previews;
 
 use super::Store;
 use std::path::PathBuf;
@@ -58,3 +59,8 @@ pub fn temp_dir() -> PathBuf {
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }
+mod properties;
+mod property_lifecycle;
+mod property_rules;
+mod tag_search;
+mod property_repairs;

@@ -97,6 +97,23 @@ impl Store {
         self.get_space(id)
     }
 
+    pub fn move_space(&self, id: i64, index: i64) -> Result<()> {
+        let transaction = self.write_transaction()?;
+        self.get_space(id)?;
+        let mut ids: Vec<i64> = self.list_spaces()?.into_iter().map(|space| space.id).collect();
+        ids.retain(|other| *other != id);
+        ids.insert(index.clamp(0, ids.len() as i64) as usize, id);
+        for (position, space_id) in ids.iter().enumerate() {
+            self.conn
+                .execute(
+                    "UPDATE spaces SET position = ?1 WHERE id = ?2",
+                    params![position as i64, space_id],
+                )
+                .map_err(db_err)?;
+        }
+        transaction.commit().map_err(db_err)
+    }
+
     pub fn delete_space(&self, id: i64) -> Result<()> {
         self.get_space(id)?;
         if self.count_spaces()? <= 1 {

@@ -33,6 +33,12 @@ describe("stepKind", () => {
     expect(stepKind(card({ folio_tool: "open_daily_note" }))).toBe("create");
   });
 
+  test("page property tools read as lists and an edit", () => {
+    expect(stepKind(card({ folio_tool: "list_tags" }))).toBe("list");
+    expect(stepKind(card({ folio_tool: "find_pages" }))).toBe("list");
+    expect(stepKind(card({ folio_tool: "set_properties" }))).toBe("edit");
+  });
+
   test("other tools map by the agent's kind", () => {
     expect(stepKind(card({ kind: "execute" }))).toBe("command");
     expect(stepKind(card({ kind: "fetch" }))).toBe("web");

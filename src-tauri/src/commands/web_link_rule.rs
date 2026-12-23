@@ -2,7 +2,7 @@ const MAX_LINK_LENGTH: usize = 4096;
 
 pub fn checked_web_link(link: &str) -> Option<String> {
     let link = link.trim();
-    if link.is_empty() || link.len() > MAX_LINK_LENGTH {
+    if link.is_empty() || link.chars().count() > MAX_LINK_LENGTH {
         return None;
     }
     if link.chars().any(|c| c.is_whitespace() || c.is_control()) {
@@ -34,5 +34,11 @@ mod tests {
             assert!(checked_web_link(bad).is_none(), "{bad}");
         }
         assert!(checked_web_link(&format!("https://x.com/{}", "a".repeat(5000))).is_none());
+    }
+
+    #[test]
+    fn accepts_a_long_non_english_link_that_a_page_can_store() {
+        let link = format!("https://bn.wikipedia.org/wiki/{}", "\u{0995}".repeat(1970));
+        assert!(checked_web_link(&link).is_some());
     }
 }

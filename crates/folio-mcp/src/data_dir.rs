@@ -33,6 +33,15 @@ fn default_dir_with_old_notes() -> Result<PathBuf, String> {
     Ok(dir)
 }
 
+/// True when `dir` is the folder the Folio Note app itself keeps its notes in.
+pub fn is_app_dir(dir: &std::path::Path) -> bool {
+    let same = |a: &std::path::Path, b: &std::path::Path| match (a.canonicalize(), b.canonicalize()) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => a == b,
+    };
+    app_dir().map(|app| same(&app, dir)).unwrap_or(false)
+}
+
 fn app_dir() -> Result<PathBuf, String> {
     base_dir()
         .map(|base| base.join(APP_ID))
@@ -57,7 +66,7 @@ fn base_dir() -> Option<PathBuf> {
 
 #[cfg(test)]
 mod tests {
-    use super::chosen_dir;
+    use super::{chosen_dir, is_app_dir};
     use std::path::PathBuf;
 
     fn args(list: &[&str]) -> Vec<String> {
@@ -86,5 +95,10 @@ mod tests {
     #[test]
     fn missing_value_is_an_error() {
         assert!(chosen_dir(&args(&["--data-dir"]), None).is_err());
+    }
+
+    #[test]
+    fn a_test_folder_is_not_the_apps_own_folder() {
+        assert!(!is_app_dir(&std::env::temp_dir().join("folio-not-the-app")));
     }
 }

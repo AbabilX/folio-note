@@ -54,3 +54,14 @@ fn a_server_that_only_contains_the_word_is_not_folio() {
     assert_eq!(folio_write_tool("portfolio/create_page"), None);
     assert_eq!(folio_write_tool("mcp__cairns__edit_page"), None);
 }
+
+#[test]
+fn page_property_tools_are_known() {
+    assert_eq!(folio_tool_name("mcp__folio__list_tags"), Some("list_tags"));
+    assert_eq!(folio_tool_name("folio/find_pages"), Some("find_pages"));
+    assert_eq!(folio_write_tool("mcp__folio__set_properties"), Some("set_properties"));
+    assert_eq!(folio_write_tool("mcp__folio__find_pages"), None);
+    assert!(is_auto_safe_folio_call(Some("set_properties"), None));
+    let calls = json!({ "calls": [{ "tool": "set_properties" }, { "tool": "find_pages" }] });
+    assert!(is_auto_safe_folio_call(Some("batch"), Some(&calls)));
+}

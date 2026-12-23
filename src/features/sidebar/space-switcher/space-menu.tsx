@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Space } from "../../../lib/types";
+import { neighbourIndex } from "../../../lib/space-order/space-order";
 import { useSpacesStore } from "../../../stores/spaces-store";
 import { openThemePicker } from "../../space-theme";
 import { ConfirmDelete } from "../row-menu/confirm-delete";
@@ -15,7 +16,10 @@ interface SpaceMenuProps {
 
 export function SpaceMenu({ space, at, canDelete, onClose }: SpaceMenuProps) {
   const [mode, setMode] = useState<"menu" | "rename" | "create" | "delete">("menu");
-  const { create, update, remove } = useSpacesStore.getState();
+  const { create, update, remove, move } = useSpacesStore.getState();
+  const spaces = useSpacesStore((state) => state.spaces);
+  const earlierIndex = neighbourIndex(spaces, space.id, -1);
+  const laterIndex = neighbourIndex(spaces, space.id, 1);
 
   return (
     <PopupMenu at={at} preferred="above" onClose={onClose}>
@@ -30,6 +34,24 @@ export function SpaceMenu({ space, at, canDelete, onClose }: SpaceMenuProps) {
               openThemePicker(space.id, at);
             }}
           />
+          {earlierIndex !== null && (
+            <MenuItem
+              label="Move earlier"
+              onPick={() => {
+                onClose();
+                void move(space.id, earlierIndex);
+              }}
+            />
+          )}
+          {laterIndex !== null && (
+            <MenuItem
+              label="Move later"
+              onPick={() => {
+                onClose();
+                void move(space.id, laterIndex);
+              }}
+            />
+          )}
           {canDelete && <MenuItem label="Delete space…" danger onPick={() => setMode("delete")} />}
         </>
       )}

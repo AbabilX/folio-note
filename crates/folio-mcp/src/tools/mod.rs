@@ -27,6 +27,8 @@ mod schemas;
 mod schemas_lines;
 mod schemas_look;
 mod schemas_overview;
+mod schemas_preview;
+mod schemas_properties;
 mod schemas_table;
 mod schemas_templates;
 mod schemas_more;
@@ -44,6 +46,10 @@ mod templates;
 mod task_list;
 mod tasks;
 mod place;
+mod preview;
+mod preview_launch;
+mod properties;
+mod property_search;
 mod read_attachment;
 mod recent;
 mod recent_time;
@@ -59,6 +65,8 @@ use std::sync::OnceLock;
 pub struct Context<'a> {
     pub store: &'a Store,
     pub files_dir: &'a Path,
+    /// Start Folio Note when a preview is queued (only when this server uses the app's own notes).
+    pub launch_app: bool,
 }
 
 pub fn definitions() -> &'static [Value] {
@@ -72,6 +80,8 @@ pub fn definitions() -> &'static [Value] {
         all.extend(schemas_overview::overview_tools());
         all.extend(schemas_table::table_tools());
         all.extend(schemas_templates::template_tools());
+        all.extend(schemas_preview::preview_tools());
+        all.extend(schemas_properties::property_tools());
         all
     })
 }
@@ -128,6 +138,10 @@ pub fn call(context: &Context, name: &str, arguments: &Value) -> Result<String, 
         "list_templates" => templates::list_templates(context),
         "create_from_template" => templates::create_from_template(context, arguments),
         "open_daily_note" => templates::open_daily_note(context, arguments),
+        "show_preview" => preview::show_preview(context, arguments),
+        "set_properties" => properties::set_properties(context, arguments),
+        "list_tags" => property_search::list_tags(context, arguments),
+        "find_pages" => property_search::find_pages(context, arguments),
         "batch" => batch::batch(context, arguments),
         _ => Err(format!("unknown tool: {name}")),
     }

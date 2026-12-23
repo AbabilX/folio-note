@@ -21,6 +21,11 @@ Shared by every part of the app. Change it only together with both sides.
   - layout: per-page JSON `{ font: "default"|"serif"|"mono", small: bool, full: bool }` ("" = default), max 500 chars. Overrides the global editor settings on that page only.
 - Template: a page listed in the `templates` table (own table, so Node is unchanged). Trashed pages drop out of the list and return on restore. Dates and times come from the caller (the app sends the computer's local clock; folio-mcp uses UTC when the agent passes no date). Unknown `{{...}}` text stays as typed.
 - Page version: `{ id, page_id, title, source: "you"|"agent", created_at }` (body via get_version). Saved on a page save when the newest version is 10+ minutes old, always before and after an MCP write, and before a restore. Empty bodies and unchanged bodies are not saved. Newest 100 per page are kept.
+- Page properties: `{ tags: string[], status: ""|"todo"|"doing"|"done", date: string|null, url: string|null }`. Pages only. Own tables (`page_properties`, `page_tags`), so Node and the page body are unchanged. A page without a row has empty properties.
+  - tags: at most 20 per page, 1 to 40 characters each. Trimmed, one leading `#` dropped, inner spaces collapsed; commas, line breaks, control and invisible characters are refused. Same tag in other letter case = same tag (Unicode lowercase); the first spelling in the page wins and order is kept.
+  - date: a real calendar day, `YYYY-MM-DD`, year 1900 to 2999. url: http or https only, at most 2000 characters, no spaces or control characters.
+  - A change is partial: a field that is left out stays; `[]`, `""` or null clears it. It is all or nothing, refused on a locked page, and updates `updated_at`. Duplicates and pages from a template copy the properties; trashed pages drop out of tag lists and searches and return on restore.
+  - Tags have no stored colour: `src/lib/tag-color.ts` picks one of 8 from the tag key, so one tag has one colour everywhere. Agent tools: `set_properties`, `list_tags`, `find_pages`.
 - Page links: `folio://page/<id>`; clicking one inside a page opens that page.
 - Page body: TipTap JSON, stored as a string, max 5 MB. `{ id, title, content: string }` ("" = empty page).
 - Page markdown (what agents read and write; TipTap `@tiptap/markdown` and `crates/folio-markdown` agree, checked by the golden fixtures):
@@ -67,6 +72,10 @@ Shared by every part of the app. Change it only together with both sides.
 | restore_version | id | Page |
 | get_page | id | { id, title, content } |
 | get_backlinks | pageId | { items: { node: Node, snippet: string }[], more: bool } (live pages in any space that link to this page, newest 200 at most; snippet = text of the linking line, 140 chars) |
+| get_page_properties | pageId | PageProperties |
+| set_page_properties | pageId, change (only the fields to change) | PageProperties |
+| list_tags | spaceId (null = every space) | { tag, count }[] |
+| find_pages | tag, status, spaceId (each may be null) | Node[] (live pages, newest edited first) |
 | save_page | id, content | void |
 | save_attachment | RAW body = file bytes; headers `x-file-name` (encodeURIComponent), `x-file-type` (mime) | Attachment |
 | get_attachment | id | Attachment |

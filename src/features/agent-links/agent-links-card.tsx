@@ -40,7 +40,7 @@ export function AgentLinksCard() {
           </div>
         ))}
       </div>
-      <p className="st-group-note">Lets Claude Code, Antigravity or Gemini CLI save notes here when you use them in Terminal.</p>
+      <p className="st-group-note">Lets Claude Code, Claude Desktop, Antigravity or Gemini CLI save notes here. Claude Desktop needs a restart after connecting.</p>
       {asking && <ConnectDialog links={[asking]} busy={busy} onConnect={() => void confirmConnect()} onCancel={() => setAsking(null)} />}
     </section>
   );

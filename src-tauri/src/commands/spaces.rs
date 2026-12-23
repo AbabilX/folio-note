@@ -18,6 +18,11 @@ pub fn update_space(db: State<Db>, id: i64, name: String, icon: String) -> Resul
 }
 
 #[tauri::command]
+pub fn move_space(db: State<Db>, id: i64, index: i64) -> Result<(), String> {
+    lock(&db)?.move_space(id, index)
+}
+
+#[tauri::command]
 pub fn delete_space(db: State<Db>, id: i64) -> Result<(), String> {
     lock(&db)?.delete_space(id)
 }

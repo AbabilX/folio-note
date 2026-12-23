@@ -7,13 +7,13 @@ import { useTreeStore } from "../../../stores/tree-store";
 import { reviewChangedItem } from "../model/changes-actions";
 import { collectTurnChanges, type TurnChangeItem } from "../model/changes-model";
 import { ChangesRow } from "../review/changes-row";
+import { ChangesActions } from "./changes-actions";
 import { pagesEditedAfterAgent, revertItems } from "../review/review-actions";
 import { pendingItems } from "../review/review-state";
 import { RevertWarning } from "../review/revert-warning";
 import "./edit-diff.css";
 import "./changes-bar.css";
 import "../review/review.css";
-import { LiquidFill } from "../../../components/liquid-fill";
 
 function summaryLabel(items: TurnChangeItem[]): string {
   const count = items.length;
@@ -60,6 +60,11 @@ export function ChangesBar() {
     else await revertAll();
   }
 
+  function openReview(item: TurnChangeItem) {
+    setOpen(true);
+    void reviewChangedItem(item);
+  }
+
   return (
     <div className="ap-changes-bar">
       <div className="ap-changes-head">
@@ -67,28 +72,12 @@ export function ChangesBar() {
           <HugeiconsIcon icon={open ? ArrowDown01Icon : ArrowRight01Icon} size={12} strokeWidth={2} />
           <span>{summaryLabel(pending)}</span>
         </button>
-        <div className="ap-changes-actions">
-          <button type="button" className="ap-changes-btn" disabled={busy} onClick={() => void onRevertAll()}>
-            {busy && <LiquidFill size="xs" label="Reverting" />}
-            {busy ? "Reverting…" : "Revert all"}
-          </button>
-          <button type="button" className="ap-changes-btn" disabled={busy} onClick={keepAll}>
-            Keep all
-          </button>
-          {firstReviewable && (
-            <button
-              type="button"
-              className="ap-changes-btn ap-changes-btn-primary"
-              disabled={busy}
-              onClick={() => {
-                setOpen(true);
-                void reviewChangedItem(firstReviewable);
-              }}
-            >
-              Review
-            </button>
-          )}
-        </div>
+        <ChangesActions
+          busy={busy}
+          onRevertAll={() => void onRevertAll()}
+          onKeepAll={keepAll}
+          onReview={firstReviewable ? () => openReview(firstReviewable) : undefined}
+        />
       </div>
       {editedTitles.length > 0 && (
         <RevertWarning

@@ -1,9 +1,10 @@
+use super::desktop_link;
 use super::link_record::{LinkEntry, load_record, rules_file_still_used, save_record};
 use super::link_status::{AgentLink, LinkContext, link_status};
 use super::rules_block::{with_folio_block, without_folio_block};
 use super::run_cli::run_cli;
 use super::safe_write::{keep_backup, real_path, write_atomic};
-use super::targets::{LinkTarget, find_link_target};
+use super::targets::{LinkKind, LinkTarget, find_link_target};
 use std::path::Path;
 
 fn known_target(id: &str) -> Result<&'static LinkTarget, String> {
@@ -48,6 +49,10 @@ fn change_rules_file(file: &Path, change: fn(&str) -> String) -> Result<(), Stri
 
 pub fn connect_agent(context: &LinkContext, id: &str) -> Result<AgentLink, String> {
     let target = known_target(id)?;
+    if target.kind == LinkKind::JsonConfig {
+        desktop_link::connect(context)?;
+        return Ok(link_status(context, target));
+    }
     let program = context.find(target).ok_or_else(|| format!("{} is not installed on this computer", target.name))?;
     register_server(context, target, &program)?;
     let rules_file = target.rules_file(&context.home);
@@ -65,6 +70,10 @@ pub fn connect_agent(context: &LinkContext, id: &str) -> Result<AgentLink, Strin
 
 pub fn disconnect_agent(context: &LinkContext, id: &str) -> Result<AgentLink, String> {
     let target = known_target(id)?;
+    if target.kind == LinkKind::JsonConfig {
+        desktop_link::disconnect(context)?;
+        return Ok(link_status(context, target));
+    }
     if let Some(program) = context.find(target) {
         match run(context, &program, &target.remove_args()) {
             Err(error) if !server_was_missing(&error) => return Err(error),

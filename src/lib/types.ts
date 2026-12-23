@@ -117,3 +117,19 @@ export interface Backlinks {
   items: Backlink[];
   more: boolean;
 }
+
+export type PageStatus = "" | "todo" | "doing" | "done";
+
+export interface PageProperties {
+  tags: string[];
+  status: PageStatus;
+  date: string | null;
+  url: string | null;
+}
+
+export type PropertiesChange = Partial<PageProperties>;
+
+export interface TagCount {
+  tag: string;
+  count: number;
+}

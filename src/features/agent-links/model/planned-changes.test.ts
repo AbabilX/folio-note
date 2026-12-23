@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { AgentLink } from "./agent-link-types";
-import { formatAgentNames, linkState, plannedChanges, readyToConnect } from "./planned-changes";
+import { formatAgentNames, linkState, needsRestart, plannedChanges, readyToConnect } from "./planned-changes";
 
 const claude: AgentLink = {
   id: "claude",
@@ -12,6 +12,17 @@ const claude: AgentLink = {
   mcp_path: "/Applications/Folio Note.app/Contents/MacOS/folio-mcp",
   command: "claude mcp add --scope user folio -- '/Applications/Folio Note.app/Contents/MacOS/folio-mcp'",
   rules_file: "/Users/me/.claude/CLAUDE.md",
+  config_file: null,
+};
+
+const desktop: AgentLink = {
+  ...claude,
+  id: "claude-desktop",
+  name: "Claude Desktop",
+  program: "",
+  command: "",
+  rules_file: null,
+  config_file: "/Users/me/Library/Application Support/Claude/claude_desktop_config.json",
 };
 
 describe("plannedChanges", () => {
@@ -27,6 +38,27 @@ describe("plannedChanges", () => {
 
   test("an agent without a rules file gets no block line", () => {
     expect(plannedChanges({ ...claude, rules_file: null })).toHaveLength(2);
+  });
+});
+
+describe("plannedChanges for an agent with a settings file", () => {
+  test("names the file, says other settings stay and asks for a restart", () => {
+    const changes = plannedChanges(desktop);
+    expect(changes).toHaveLength(3);
+    expect(changes[0]).toContain('"folio"');
+    expect(changes[0]).toContain(desktop.config_file!);
+    expect(changes[0]).toContain(desktop.mcp_path);
+    expect(changes[1]).toContain("Everything else in that file stays");
+    expect(changes[2]).toContain("Restart Claude Desktop");
+    expect(changes.join(" ")).not.toContain("Runs:");
+  });
+});
+
+describe("needsRestart", () => {
+  test("is true only when a connected id belongs to an agent with a settings file", () => {
+    expect(needsRestart([claude, desktop], ["claude"])).toBe(false);
+    expect(needsRestart([claude, desktop], ["claude", "claude-desktop"])).toBe(true);
+    expect(needsRestart([claude, desktop], [])).toBe(false);
   });
 });
 

@@ -8,7 +8,6 @@ use tauri::{AppHandle, Manager, State};
 
 pub use rules::HIDDEN_ARG;
 pub use tray::build_tray;
-#[cfg(not(target_os = "macos"))]
 pub use window::show_main;
 pub use window::{on_run_event, on_window_event, quit, start_hidden_if_asked};
 

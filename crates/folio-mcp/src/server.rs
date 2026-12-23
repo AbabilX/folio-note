@@ -21,12 +21,13 @@ fn text_item(text: &str) -> Value {
 pub struct Server {
     store: Store,
     files_dir: PathBuf,
+    launch_app: bool,
 }
 
 impl Server {
     pub fn open(dir: &Path) -> Result<Self, String> {
         let store = Store::open_waiting(&dir.join(folio_store::DATABASE_FILE), DATABASE_WAIT)?;
-        Ok(Self { store, files_dir: dir.join("files") })
+        Ok(Self { store, files_dir: dir.join("files"), launch_app: crate::data_dir::is_app_dir(dir) })
     }
 
     pub fn run(&self, input: &mut impl BufRead, output: &mut impl Write) -> Result<(), String> {
@@ -81,7 +82,7 @@ impl Server {
             Value::Null => json!({}),
             other => other.clone(),
         };
-        let context = Context { store: &self.store, files_dir: &self.files_dir };
+        let context = Context { store: &self.store, files_dir: &self.files_dir, launch_app: self.launch_app };
         let outcome = catch_unwind(AssertUnwindSafe(|| tools::call_content(&context, name, &arguments)));
         let (content, is_error) = match outcome {
             Ok(Ok(content)) => (content, false),

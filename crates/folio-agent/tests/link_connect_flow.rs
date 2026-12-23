@@ -43,6 +43,7 @@ impl Sandbox {
             record_file: root.join("data/agent-links.json"),
             search_dirs: vec![bin, PathBuf::from("/usr/bin"), PathBuf::from("/bin")],
             timeout: Duration::from_secs(5),
+            app_data: None,
         };
         Sandbox { root, context }
     }
@@ -187,4 +188,16 @@ fn disconnect_still_cleans_up_when_the_server_was_removed_by_hand() {
     std::fs::remove_file(sandbox.context.home.join(".fake-claude-folio")).unwrap();
     disconnect_agent(&sandbox.context, "claude").unwrap();
     assert!(!has_folio_block(&sandbox.read(".claude/CLAUDE.md")));
+}
+
+#[test]
+fn connecting_again_refreshes_an_old_rules_block() {
+    let sandbox = Sandbox::new("refresh", &["claude"]);
+    std::fs::create_dir_all(sandbox.context.home.join(".claude")).unwrap();
+    std::fs::write(sandbox.context.home.join(".claude/CLAUDE.md"), "top\n\n<!-- folio-note:start -->\nold words\n<!-- folio-note:end -->\n").unwrap();
+    connect_agent(&sandbox.context, "claude").unwrap();
+    let rules = sandbox.read(".claude/CLAUDE.md");
+    assert!(!rules.contains("old words"));
+    assert!(rules.contains("show_preview"));
+    assert_eq!(rules.matches("folio-note:start").count(), 1);
 }

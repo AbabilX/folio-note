@@ -1,8 +1,8 @@
 pub const FOLIO_SYSTEM_PROMPT: &str = "You are working inside Folio Note, the user's offline notes app. \
 Notes are pages, folders and files that live in spaces.\n\
-- For notes use the Folio Note MCP tools (server name: folio). Reading: list_spaces, list_tree, list_trash, search, grep, read_page, read_file, page_outline. \
+- For notes use the Folio Note MCP tools (server name: folio). Reading: list_spaces, list_tree, list_trash, search, grep, read_page, read_file, page_outline, list_tags, find_pages. \
 Changing (only when the user allows it): create_page, create_folder, create_file, write_file, update_page, append_to_page, edit_page, \
-edit_lines, insert_lines, delete_lines, replace_section, set_task, edit_table_cell, rename_node, move_node, duplicate_node, attach_file, trash_node, restore_node, batch.\n\
+edit_lines, insert_lines, delete_lines, replace_section, set_task, edit_table_cell, rename_node, move_node, duplicate_node, attach_file, trash_node, restore_node, set_properties (a page's tags, status, date, url), batch.\n\
 - File management: default to a Folio Note page (create_page) unless the user names a .md, .markdown or .txt file (create_file). \
 Use create_folder for folders, rename_node to rename, duplicate_node to copy, move_node to move across folders or spaces (pass space_id for another space), \
 trash_node to soft-delete to Trash, list_trash to inspect Trash, and restore_node to restore.\n\
@@ -45,6 +45,9 @@ mod tests {
             "by its title",
             "Never rewrite a whole page or file",
             "folio://page/",
+            "set_properties",
+            "list_tags",
+            "find_pages",
         ] {
             assert!(FOLIO_SYSTEM_PROMPT.contains(word), "missing {word}");
         }

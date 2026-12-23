@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { OnboardingAgentsStep } from "../../agent-links";
+import { OnboardingShortcutStep } from "../../quick-capture/onboarding-shortcut-step";
 import { useToastStore } from "../../../stores/toast-store";
 import { AvatarChooser } from "../avatar/avatar-chooser";
 import { useAvatarPicker } from "../avatar/use-avatar-picker";
 import { MAX_NAME_LENGTH, nameProblem } from "../model/profile-name";
+import { nextStep, showsFollowUpStep, type OnboardingStep } from "./onboarding-steps";
 import { useProfileStore } from "../profile-store";
 import "./onboarding.css";
 import { LiquidFill } from "../../../components/liquid-fill";
@@ -11,19 +13,23 @@ import { LiquidFill } from "../../../components/liquid-fill";
 export function Onboarding() {
   const loaded = useProfileStore((state) => state.loaded);
   const profile = useProfileStore((state) => state.profile);
-  const [askAboutAgents, setAskAboutAgents] = useState(false);
-  const finishAgentsStep = useCallback(() => setAskAboutAgents(false), []);
+  const [step, setStep] = useState<OnboardingStep>("welcome");
+  const finishAgentsStep = useCallback(() => setStep(nextStep("agents")), []);
+  const finishShortcutStep = useCallback(() => setStep(nextStep("shortcut")), []);
 
   useEffect(() => {
     useProfileStore.getState().load().catch((error) => useToastStore.getState().show(String(error)));
   }, []);
 
-  if (askAboutAgents && profile) return <OnboardingAgentsStep onDone={finishAgentsStep} />;
+  if (profile && showsFollowUpStep(step)) {
+    if (step === "agents") return <OnboardingAgentsStep onDone={finishAgentsStep} />;
+    return <OnboardingShortcutStep onDone={finishShortcutStep} />;
+  }
   if (!loaded || profile) return null;
-  return <WelcomeForm onAskAgents={setAskAboutAgents} />;
+  return <WelcomeForm onStep={setStep} />;
 }
 
-function WelcomeForm({ onAskAgents }: { onAskAgents: (ask: boolean) => void }) {
+function WelcomeForm({ onStep }: { onStep: (step: OnboardingStep) => void }) {
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const picker = useAvatarPicker(null);
@@ -34,10 +40,10 @@ function WelcomeForm({ onAskAgents }: { onAskAgents: (ask: boolean) => void }) {
     if (problem || saving) return;
     setSaving(true);
     try {
-      onAskAgents(true);
+      onStep(nextStep("welcome"));
       await useProfileStore.getState().save(name, picker.imageId);
     } catch (error) {
-      onAskAgents(false);
+      onStep("welcome");
       useToastStore.getState().show(String(error));
       setSaving(false);
     }

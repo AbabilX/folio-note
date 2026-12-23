@@ -8,4 +8,5 @@ export interface AgentLink {
   mcp_path: string;
   command: string;
   rules_file: string | null;
+  config_file: string | null;
 }

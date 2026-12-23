@@ -9,7 +9,7 @@ folio-agent-protocol = { path = "../folio-agent-protocol" }
 folio-agent-acp = { path = "../folio-agent-acp" }
 folio-agent-openrouter = { path = "../folio-agent-openrouter" }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [[bin]]
 name = "folio-fake-claude-helper"

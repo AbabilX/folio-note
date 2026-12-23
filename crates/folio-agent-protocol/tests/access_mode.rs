@@ -44,6 +44,21 @@ fn folio_writes_follow_the_mode() {
 }
 
 #[test]
+fn page_property_tools_follow_the_mode() {
+    for mode in ACCESS_MODES {
+        for tool in ["list_tags", "find_pages"] {
+            assert_eq!(decide_tool(mode, "read", Some(tool), None), ToolDecision::Allow, "{tool}");
+        }
+    }
+    let change = Some("set_properties");
+    assert_eq!(decide_tool(AccessMode::Manual, "edit", change, None), ToolDecision::Ask);
+    assert_eq!(decide_tool(AccessMode::AcceptEdits, "edit", change, None), ToolDecision::Allow);
+    assert_eq!(decide_tool(AccessMode::Auto, "edit", change, None), ToolDecision::Allow);
+    assert_eq!(decide_tool(AccessMode::Plan, "edit", change, None), ToolDecision::Deny(PLAN_REASON));
+    assert_eq!(decide_tool(AccessMode::Bypass, "edit", change, None), ToolDecision::Allow);
+}
+
+#[test]
 fn other_tools_follow_the_mode() {
     assert_eq!(decide_tool(AccessMode::Manual, "execute", None, None), ToolDecision::Ask);
     assert_eq!(decide_tool(AccessMode::Manual, "read", None, None), ToolDecision::Ask);
