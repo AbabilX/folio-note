@@ -133,3 +133,61 @@ export interface TagCount {
   tag: string;
   count: number;
 }
+
+export type FieldKind = "text" | "number" | "select" | "multi_select" | "date" | "checkbox" | "url";
+
+export type OptionColor = "gray" | "brown" | "orange" | "yellow" | "green" | "blue" | "purple" | "red";
+
+export interface FieldOption {
+  id: number;
+  name: string;
+  color: OptionColor;
+}
+
+export interface DatabaseField {
+  id: number;
+  database_id: number;
+  name: string;
+  kind: FieldKind;
+  options: FieldOption[];
+  position: number;
+}
+
+export type ViewKind = "table" | "board" | "calendar" | "gallery" | "list";
+
+export interface DatabaseViewInfo {
+  id: number;
+  database_id: number;
+  name: string;
+  kind: ViewKind;
+  config: string;
+  position: number;
+}
+
+export interface DatabaseRow extends PageProperties {
+  node: TreeNode;
+  values: Record<number, string>;
+  preview: string;
+  image: string | null;
+}
+
+export interface DatabaseSnapshot {
+  node: TreeNode;
+  fields: DatabaseField[];
+  views: DatabaseViewInfo[];
+  rows: DatabaseRow[];
+}
+
+export interface RowFields {
+  database: TreeNode;
+  fields: DatabaseField[];
+  values: Record<number, string>;
+}
+
+export interface TaskEntry {
+  page: TreeNode;
+  index: number | null;
+  text: string;
+  done: boolean;
+  date: string | null;
+}
