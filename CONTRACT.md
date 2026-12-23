@@ -26,6 +26,13 @@ Shared by every part of the app. Change it only together with both sides.
   - date: a real calendar day, `YYYY-MM-DD`, year 1900 to 2999. url: http or https only, at most 2000 characters, no spaces or control characters.
   - A change is partial: a field that is left out stays; `[]`, `""` or null clears it. It is all or nothing, refused on a locked page, and updates `updated_at`. Duplicates and pages from a template copy the properties; trashed pages drop out of tag lists and searches and return on restore.
   - Tags have no stored colour: `src/lib/tag-color.ts` picks one of 8 from the tag key, so one tag has one colour everywhere. Agent tools: `set_properties`, `list_tags`, `find_pages`.
+- Database: a page with a row in the `databases` table; its live child pages are its rows. The page itself, its body and Node are unchanged, so an older app version shows plain pages. Own tables: `databases`, `database_fields`, `database_values`, `database_views` (all cascade on delete).
+  - Field: `{ id, database_id, name, kind: "text"|"number"|"select"|"multi_select"|"date"|"checkbox"|"url", options: { id, name, color }[], position }`. At most 50 per database, names 1 to 60 characters, unique without letter case. Options only on select kinds: at most 100, names 1 to 40 characters, own id from 1 up, one of the 8 colour names. Field ids are never reused.
+  - Value: text by kind (text at most 2000 characters; number a plain decimal, stored without extra zeros; option id; JSON list of option ids; `YYYY-MM-DD`; `1`; http or https link). Empty = no stored value. Control characters (except a line break in text) and direction overrides are refused.
+  - View: `{ id, database_id, name, kind: "table"|"board"|"calendar"|"gallery"|"list", config, position }`. At most 30, the last one cannot be deleted. `config` is a JSON object of at most 20 000 characters; Rust checks only that, the app cleans it on read. A field is named `f:<id>` inside it.
+  - Row in a snapshot: `{ node, tags, status, date, url, values: { [fieldId]: string }, preview (first 140 characters of the body text), image (attachment id of the first image block, or null) }`.
+  - A page moved out keeps its values and shows them again when it returns. Duplicating a row copies its values; duplicating a database (or using one as a template) makes new fields and views and changes `f:<id>` in values and configs to the new ids. A locked database refuses field and view changes but its unlocked rows still take values. Removing an option clears it from every row, locked and trashed ones too. A restore drops damaged parts and leaves at least one view.
+- Dates in text: `@YYYY-MM-DD` (real date, 1900-2999) is a date only in plain text: not in code, code blocks or links. The character before `@` must not be a letter, mark, digit or one of `_ . @ / \ : # = ? & % + -`. The character after the date must not be a letter, mark, digit, `_`, `@`, or `-` followed by a digit. It stays plain text in the page and in markdown; the editor only draws it as a chip.
 - Page links: `folio://page/<id>`; clicking one inside a page opens that page.
 - Page body: TipTap JSON, stored as a string, max 5 MB. `{ id, title, content: string }` ("" = empty page).
 - Page markdown (what agents read and write; TipTap `@tiptap/markdown` and `crates/folio-markdown` agree, checked by the golden fixtures):
@@ -76,6 +83,22 @@ Shared by every part of the app. Change it only together with both sides.
 | set_page_properties | pageId, change (only the fields to change) | PageProperties |
 | list_tags | spaceId (null = every space) | { tag, count }[] |
 | find_pages | tag, status, spaceId (each may be null) | Node[] (live pages, newest edited first) |
+| list_databases | - | number[] (page ids of live databases) |
+| create_database | spaceId, parentId, title | Node (page + one "Table" view) |
+| make_database | pageId | Node (an unlocked page becomes a database; already one = no change) |
+| get_database | pageId | `{ node, fields, views, rows }` (rows in tree order; runs off the UI thread) |
+| get_row_fields | pageId | `{ database, fields, values }` or null when the page is not a row |
+| set_row_value | pageId, fieldId, value (null or "" clears) | void |
+| add_database_field | databaseId, name, kind | DatabaseField |
+| update_database_field | id, name, options (the whole list) | DatabaseField |
+| move_database_field / delete_database_field | id, index / id | void |
+| add_database_view | databaseId, kind, name, config | DatabaseViewInfo |
+| update_database_view | id, name, config | DatabaseViewInfo |
+| move_database_view / delete_database_view | id, index / id | void |
+| list_page_tasks | spaceId (null = every space) | TaskEntry[] `{ page, index, text, done, date }` |
+| set_page_task | pageId, index, text, done | void |
+| set_page_task_date | pageId, index, text, date (null removes it) | void |
+| add_page_task | spaceId, text, date | TaskEntry |
 | save_page | id, content, expected (body the editor last saw, or null) | null when saved. If the stored body is no longer `expected`, nothing is saved and the stored body comes back. With `expected` null it always saves and keeps the replaced body in the page history |
 | save_attachment | RAW body = file bytes; headers `x-file-name` (encodeURIComponent), `x-file-type` (mime) | Attachment |
 | get_attachment | id | Attachment |
@@ -105,6 +128,28 @@ Errors are plain strings.
 - Windows and Linux: `tauri-plugin-single-instance` is registered first. A second launch shows and focuses the main window; its arguments and folder are ignored.
 - macOS Dock: the app uses the Accessory policy (no Dock icon, no app menu) while the main window is hidden in background mode, including a `--hidden` start, and the Regular policy whenever the main window is shown (tray Open, Dock reopen, quick open). The rule is `dock_policy` in `src-tauri/src/background/rules.rs`.
 
+## Tasks
+- A task is page id + index (its place among all taskItems of the page, nested ones count) + text (the item's own first paragraph). A different text at that place is refused with "This task changed. Look at the page and try again."; locked pages are refused.
+- A task date is the first real `@YYYY-MM-DD` (1900 to 2999) at a word edge, outside code and links. Setting replaces it or appends ` @date`; null removes it.
+- The list also holds one entry with `index: null` for every live page with a status (text = title, date = page date). At most 5000 entries; open ones are kept first.
+- `add_page_task` takes one line of 1 to 500 characters and puts it in the last task list at the end of the top-level page "Tasks" of the space (made when missing).
+- Tasks page: sidebar row "Tasks" and Mod+Shift+T (`toggle-tasks`); it replaces the main pane, only one of Tasks and the file map is open, and selecting a page closes it. Sections: Overdue, Today, Next 7 days (1-7 days ahead), Later, No date, Done (folded, 50 most recently edited pages first). Quick add always adds to the active space; a trailing date phrase is taken as the date (single words only: today, tomorrow, yesterday, a full weekday name, আজ, কাল, পরশু, YYYY-MM-DD, or any word with `@`). A page-status entry is ticked as status `done` and unticked as `todo`.
+
+## Database views
+- Database view config (`ViewConfig`): `{ group, dateField, filters: [{ id, field, op, value }], match: "all"|"any", sorts: [{ field, direction: "asc"|"desc" }], hidden, order, widths, calculations, cardSize: "small"|"medium"|"large", wrap }`. Field refs are a built-in name or `f:<id>`. Every read is cleaned: damaged parts and refs to deleted fields are dropped. A field not in `order` shows in tables and is hidden in the other view kinds. "Next 7 days" is tomorrow to today + 7.
+- Database views in the app: changing the kind of a view adds a new view with the same settings, moves it to the same place and deletes the old one, so its id changes. The last opened view of each database is kept in localStorage `folio-database-views` as `{ [databaseId]: viewId }`.
+- Table keys: arrows move, Shift+arrows extend, Mod+arrows jump to the edge, Enter or typing edits, Tab and Shift+Tab move, Backspace clears, Space toggles a checkbox, Mod+Enter opens the row beside, Mod+C / Mod+X / Mod+V use tab separated text, Mod+Z and Mod+Shift+Z undo and redo. Pasted rows past the end become new rows (at most 500 in one paste).
+- Typed numbers are cleaned before saving: Bangla and other digits, thousands separators and a leading currency sign become a plain decimal. Text that is not a number is refused.
+- View config may hold `hiddenGroups` and `foldedGroups`: lists of `"<field ref>:<group key>"` strings (at most 200 each, left out when empty). A folded group shows folded only while it is empty.
+- Board keys: arrows move the focus between cards, Mod+arrows move the card (a locked row cannot move), Enter or Space opens beside, Mod+Enter in the main pane. With a sort on, dropping changes only the group. A locked database keeps group changes but not reordering.
+- Calendar keys: arrows move the day, Enter adds a row on the day, Mod+arrows on a chip move its date by a day or a week. A calendar by "Edited" cannot add or move rows.
+
+## Agent database tools (folio-mcp)
+- `read_database`, `create_database`, `add_database_row`, `set_row_values`, `add_database_field`, `update_database_field`, `delete_database_field`, `add_database_view`. Fields and options are named, never numbered; names match without letter case, and a custom field wins over a built-in of the same name. Missing select options are created; null clears. Each call is one write (`Store::in_one_write`).
+- `delete_database_field` always asks for permission (with `attach_file`); its field and values are kept in the agent change record.
+- In `read_database` table cells `\|` is a pipe, `\n` a line break and `\\` a backslash; option names with a comma or quote are JSON-quoted. Rows are paged (50, at most 200) and a reply stops near 200 000 bytes of rows.
+- `list_tasks` shows `date YYYY-MM-DD` and takes `due` = overdue | today | week (today and 7 days) | none, with `today` (UTC when missing).
+
 ## Frontend files and owners
 - `src/lib/**`, `src/stores/**`, `src/app/**`, `src/main.tsx`, `src/styles.css` — shared. State lives in Zustand stores in `src/stores/`.
 - `src-tauri/**` — backend.
@@ -113,6 +158,8 @@ Errors are plain strings.
 - `src/features/viewers/**` — `<AttachmentViewer />` (full-window viewer, `useViewerStore.expand`) and `<ViewerBody />` (renders a file inside any container).
 - `src/features/split-view/**` — `<SplitView main />`: main page plus an optional side pane of page/file tabs, state in `usePanesStore`. `useViewerStore.open` / `openById` open a file as a side tab.
 - `src/features/agent-panel/**` — the right panel. It drives the user's own agent (Claude Code through the Claude Agent SDK, Gemini CLI over ACP, or OpenRouter with the user's key) with Folio Note's MCP server attached. The OpenRouter card (`setup/openrouter/`, also in Settings → Agents) has the masked key (`••••` + last 4), Test key, Replace, Remove, a searchable list of tool-capable models and Use OpenRouter. State in `agent-store`, `agent-prefs-store`, `agent-context-store`. Backend in `src-tauri/src/agents/` and `crates/folio-agent*`; the contract is "Agents" below.
+- `src/features/editor/block-selection/**` — picking whole blocks. State is a ProseMirror plugin (`currentPick`, `pickedRange`), edits are pure functions that return a transaction, one undo step each. Keys while blocks are picked: arrows, Shift+arrows, Mod+A, Mod+Shift+Up/Down, Backspace/Delete, Mod+D, Tab, Enter, Escape, Mod+/ (block menu). Mod+Shift+Up/Down also moves the current block while typing. Mod+D belongs to picked blocks only while they are picked, otherwise it duplicates the page. A locked page allows picking and copying only.
+- `src/features/editor/drag-handle/**` — plus button, handle, drag and drop, block menu. The handle targets list items and the content of toggles and columns, not only top-level blocks. Copied blocks carry `data-folio-blocks` in their HTML and markdown as plain text.
 - `src/features/page-menu/**` — the page "…" menu (`<PageMenu node at variant>`), Move to picker, Trash view, version history, page shortcuts (⌘D, ⌘⇧R, ⌘⇧P, ⌘⇧↵, ⌘⌥L). `src/features/editor/page-header/**` — breadcrumb, edited time, copy link, star, "…".
 - `src/features/templates/**` — template list store (`useTemplatesStore`); "Use as template" is in the page menu. `src/features/new-item/from-template/**` — the "New page from template…" picker (⌘⌥N, sidebar menu). `src/features/daily-note/**` — ⌘⇧D and the sidebar "Today" row open today's page in "Journal"; journal pages get previous/next day arrows in the page header. Both shortcuts are rebindable in Settings.
 - `index.html?page=<id>&space=<id>` opens a window (label `page-*`) that shows only that page. Two windows editing the same page: the later save wins.
