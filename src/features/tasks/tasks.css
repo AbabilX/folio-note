@@ -1,0 +1,137 @@
+.tk-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  container: tk-view / inline-size;
+}
+
+.tk-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tk-body {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 32px 64px;
+  font-size: 14px;
+}
+
+.tk-body h1 {
+  margin: 0 0 14px;
+  font-size: 28px;
+}
+
+.tk-add,
+.tk-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-3);
+}
+
+.tk-add {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.tk-add:focus-within,
+.tk-search:focus-within {
+  border-color: var(--accent);
+}
+
+.tk-add input,
+.tk-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.tk-add-date {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+
+.tk-scope {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.tk-scope button {
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
+.tk-scope button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.tk-search {
+  flex: 1;
+  min-width: 160px;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.tk-view button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tk-error {
+  margin: 12px 0;
+  color: var(--danger);
+}
+
+.tk-error button {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.tk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 48px 16px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.tk-empty-title {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@container tk-view (max-width: 560px) {
+  .tk-body {
+    padding: 8px 14px 48px;
+  }
+}

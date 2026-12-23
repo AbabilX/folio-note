@@ -3,6 +3,7 @@ import { notes } from "../lib/api-notes";
 import type { NodeKind, TreeNode } from "../lib/types";
 import { useFileMapStore } from "./file-map-store";
 import { usePanesStore } from "./panes-store";
+import { useTasksPageStore } from "./tasks-page-store";
 import { useToastStore } from "./toast-store";
 
 interface TreeState {
@@ -95,6 +96,7 @@ export const useTreeStore = create<TreeState>((set, get) => ({
 
   select: (id) => {
     if (id !== null && useFileMapStore.getState().open) useFileMapStore.getState().closeMap();
+    if (id !== null) useTasksPageStore.getState().closeTasks();
     set({ selectedId: id, targetId: id });
   },
   setTarget: (id) => set({ targetId: id }),

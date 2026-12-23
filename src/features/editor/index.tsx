@@ -14,6 +14,7 @@ import { InlineEdit } from "./inline-edit";
 import { usePageEditor } from "./hooks/use-page-editor";
 import { PageHeader } from "./page-header";
 import { MentionMenu } from "./page-mention/mention-menu";
+import { DateMenu } from "./date-chip/date-menu";
 import { PageOutline } from "./page-outline";
 import { PagePropertiesRow } from "./page-properties";
 import { PageTitle } from "./page-title/page-title";
@@ -71,6 +72,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
       <SlashMenu editor={editor} />
       <BlockMenu editor={editor} />
       <MentionMenu editor={editor} />
+      <DateMenu editor={editor} />
       <InlineEdit editor={editor} pageId={pageId} />
       <input {...inputProps} />
       {live.changedSpot && <ChangedPill spot={live.changedSpot} onDone={live.clearChangedSpot} />}

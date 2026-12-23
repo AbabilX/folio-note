@@ -13,6 +13,7 @@ export const SHORTCUT_ACTIONS = [
   { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+Shift+\\" },
   { id: "toggle-agent-panel", label: "Show or hide the agent panel", group: "Layout", defaultCombo: "Mod+L" },
   { id: "toggle-file-map", label: "Show or hide the file map", group: "Layout", defaultCombo: "Mod+Shift+M" },
+  { id: "toggle-tasks", label: "Show or hide the Tasks page", group: "Layout", defaultCombo: "Mod+Shift+T" },
   { id: "toggle-side-pane", label: "Show or hide the side pane", group: "Layout", defaultCombo: "Mod+\\" },
   { id: "close-side-tab", label: "Close the tab of the focused pane (while split)", group: "Layout", defaultCombo: "Mod+W" },
   { id: "duplicate-page", label: "Duplicate the open page", group: "Page", defaultCombo: "Mod+D" },

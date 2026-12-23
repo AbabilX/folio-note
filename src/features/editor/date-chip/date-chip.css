@@ -1,0 +1,34 @@
+.page-body .ProseMirror .date-chip-source {
+  display: none;
+}
+
+.page-body .ProseMirror .date-chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.page-body .ProseMirror .date-chip:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page-body .ProseMirror .date-chip-overdue {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.page-body .ProseMirror li[data-checked="true"] > div .date-chip {
+  background: var(--surface-2);
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+
+.page-editor-locked .ProseMirror .date-chip {
+  cursor: default;
+}

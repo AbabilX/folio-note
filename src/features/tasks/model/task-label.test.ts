@@ -1,0 +1,29 @@
+import { describe, expect, test } from "bun:test";
+import { matchesSearch, taskKey, taskLabel } from "./task-label";
+import { entry, page } from "./test-entries";
+
+describe("taskLabel", () => {
+  test("hides dates and leaves the rest", () => {
+    expect(taskLabel(entry({ text: "Pay @2026-12-30 rent" }))).toBe("Pay rent");
+    expect(taskLabel(entry({ text: "mail a@2026-12-30" }))).toBe("mail a@2026-12-30");
+    expect(taskLabel(entry({ text: "due @2026-13-40" }))).toBe("due @2026-13-40");
+  });
+
+  test("names an empty task", () => {
+    expect(taskLabel(entry({ text: "@2026-12-30" }))).toBe("Untitled task");
+    expect(taskLabel(entry({ index: null, text: "" }))).toBe("Untitled");
+  });
+
+  test("key tells a page entry from a to-do", () => {
+    expect(taskKey(entry({ page: page(4), index: 2 }))).toBe("4:2");
+    expect(taskKey(entry({ page: page(4), index: null }))).toBe("4:page");
+  });
+
+  test("search looks at text and page name, without letter case", () => {
+    const item = entry({ text: "Pay Rent", page: page(1, "বাড়ি") });
+    expect(matchesSearch(item, "rent")).toBe(true);
+    expect(matchesSearch(item, "বাড়ি")).toBe(true);
+    expect(matchesSearch(item, "  ")).toBe(true);
+    expect(matchesSearch(item, "milk")).toBe(false);
+  });
+});

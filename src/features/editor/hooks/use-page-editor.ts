@@ -5,6 +5,7 @@ import { useLiveSyncStore } from "../../live-sync/live-sync-store";
 import { useToastStore } from "../../../stores/toast-store";
 import { buildExtensions } from "../editor-extensions";
 import { editorContent, isUndoThatEmptiesPage, setPageLocked, showStoredPage } from "./page-load";
+import { registerPendingSave } from "./pending-saves";
 import { savePageBody } from "./save-page-body";
 import { createSaveScheduler, type SaveResult, type SaveStatus } from "./save-scheduler";
 
@@ -73,6 +74,8 @@ export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept
   useEffect(() => {
     if (loaded && !editor.isDestroyed) setPageLocked(editor, locked);
   }, [editor, loaded, locked]);
+
+  useEffect(() => registerPendingSave(scheduler.flush), [scheduler]);
 
   useEffect(() => {
     const saveNow = () => {

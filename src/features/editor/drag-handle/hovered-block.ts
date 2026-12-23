@@ -1,21 +1,32 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import type { EditorView } from "@tiptap/pm/view";
+import { blockPosAt } from "../block-selection/block-tree";
 
 export interface HoveredBlock {
   pos: number;
   node: ProseMirrorNode;
 }
 
-const BLOCK_DEPTH_INSIDE_COLUMNS = 3;
-
 export function blockAt(doc: ProseMirrorNode, pos: number): HoveredBlock | null {
-  const safe = Math.max(0, Math.min(pos, doc.content.size));
-  const $pos = doc.resolve(safe);
-  if ($pos.depth === 0) {
-    const node = doc.nodeAt(safe) ?? $pos.nodeBefore;
-    if (!node) return null;
-    return { pos: doc.nodeAt(safe) ? safe : safe - node.nodeSize, node };
-  }
-  const insideColumn = $pos.node(1).type.name === "columns" && $pos.depth >= BLOCK_DEPTH_INSIDE_COLUMNS;
-  const depth = insideColumn ? BLOCK_DEPTH_INSIDE_COLUMNS : 1;
-  return { pos: $pos.before(depth), node: $pos.node(depth) };
+  const blockPos = blockPosAt(doc, pos);
+  const node = blockPos === null ? null : doc.nodeAt(blockPos);
+  return blockPos === null || !node ? null : { pos: blockPos, node };
+}
+
+export function blockElement(view: EditorView, pos: number): HTMLElement | null {
+  const element = view.nodeDOM(pos) as HTMLElement | null;
+  if (!element?.getBoundingClientRect) return null;
+  const drawnInstead = element.previousElementSibling as HTMLElement | null;
+  const isDrawnAsWidget = element.offsetHeight === 0 && drawnInstead?.classList.contains("ProseMirror-widget");
+  return isDrawnAsWidget ? drawnInstead : element;
+}
+
+export function blockAtPoint(view: EditorView, x: number, y: number): HoveredBlock | null {
+  const box = view.dom.getBoundingClientRect();
+  const found = view.posAtCoords({ left: Math.min(Math.max(x, box.left + 2), box.right - 2), top: y });
+  if (!found) return null;
+  const { doc } = view.state;
+  const inside = found.inside >= 0 ? doc.nodeAt(found.inside) : null;
+  const isPreciseHit = inside !== null && (inside.isAtom || inside.isTextblock || inside.type.name === "columns");
+  return blockAt(doc, isPreciseHit ? found.inside : found.pos);
 }

@@ -10,7 +10,9 @@ export function useCloseOnEscape(open: boolean, close: () => void) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (closesOutline(event)) close();
+      if (!closesOutline(event)) return;
+      if ((event.target as Element | null)?.closest?.(".ProseMirror")) event.preventDefault();
+      close();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);

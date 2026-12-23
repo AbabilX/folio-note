@@ -4,6 +4,7 @@ import { useFileMapStore } from "../../../stores/file-map-store";
 import { useLayoutStore } from "../../../stores/layout-store";
 import { useTreeStore } from "../../../stores/tree-store";
 import { openDailyNote } from "../../daily-note";
+import { TasksSidebarRow } from "../../tasks/tasks-sidebar-row";
 import { TrashDialog } from "../../trash-dialog";
 import { Icon } from "../icons";
 
@@ -49,6 +50,7 @@ export function QuickActions() {
           </span>
           <span className="sb-quick-label">Today</span>
         </button>
+        <TasksSidebarRow />
         <button
           type="button"
           className={`sb-quick-row${rightOpen ? " sb-quick-row-active" : ""}`}

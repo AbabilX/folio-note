@@ -21,8 +21,8 @@ describe("blockAt", () => {
     expect(blockAt(doc, 2)).toMatchObject({ pos: 0, node: { type: { name: "paragraph" } } });
   });
 
-  test("text inside a list picks the whole list", () => {
-    expect(blockAt(doc, 9)?.node.type.name).toBe("bulletList");
+  test("text inside a list picks its item", () => {
+    expect(blockAt(doc, 9)?.node.type.name).toBe("listItem");
   });
 
   test("text inside a column picks the block in that column", () => {
@@ -33,6 +33,6 @@ describe("blockAt", () => {
   });
 
   test("a position between blocks picks the next block", () => {
-    expect(blockAt(doc, 5)?.node.type.name).toBe("bulletList");
+    expect(blockAt(doc, 5)?.node.type.name).toBe("listItem");
   });
 });

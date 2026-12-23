@@ -1,110 +1,127 @@
-import { DragDropVerticalIcon } from "@hugeicons/core-free-icons";
 import type { Editor } from "@tiptap/core";
+import type { EditorState } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
-import { iconSvg } from "../link-card/link-card-icon";
-import { blockDragging } from "./block-drag";
-import { blockAt, type HoveredBlock } from "./hovered-block";
+import { focusPage, pickBlocks } from "../block-selection/apply-block-change";
+import { blockRange } from "../block-selection/block-range";
+import { currentPick, pickedRange } from "../block-selection/block-selection-plugin";
+import { isMarginElement } from "../click-to-type/margin-click";
+import { addLineWithSlashMenu } from "./add-line";
+import { requestBlockMenu } from "./block-menu-request";
+import { DragSession } from "./drag-session";
+import { createHandleElements } from "./handle-elements";
+import { placeHandle } from "./handle-place";
+import { blockAtPoint, blockElement } from "./hovered-block";
 
-export const BLOCK_MENU_EVENT = "folio-block-menu";
-
-export interface BlockMenuRequest {
-  pos: number;
-  rect: DOMRect;
-}
-
-const HANDLE_SIZE = 24;
-const HANDLE_GAP = 4;
-const FIRST_LINE_HEIGHT = 27;
+const REACH_ABOVE_AND_BELOW = 12;
 
 export class HandleView {
-  private handle = document.createElement("button");
-  private hovered: HoveredBlock | null = null;
-  private attachedTo: HTMLElement | null = null;
+  private elements = createHandleElements();
+  private session: DragSession;
+  private hovered: number | null = null;
+  private page: HTMLElement | null = null;
 
-  constructor(private view: EditorView, private editor: Editor) {
-    this.handle.type = "button";
-    this.handle.className = "block-handle";
-    this.handle.draggable = true;
-    this.handle.title = "Drag to move, click for options";
-    this.handle.setAttribute("aria-label", "Block options");
-    this.handle.append(iconSvg(DragDropVerticalIcon, 16));
-    this.handle.addEventListener("mousedown", (event) => event.stopPropagation());
-    this.handle.addEventListener("click", this.openMenu);
-    this.handle.addEventListener("dragstart", this.startDrag);
-    this.handle.addEventListener("dragend", this.hide);
-    this.handle.addEventListener("mouseleave", this.hideUnlessOnEditor);
-    view.dom.addEventListener("mousemove", this.follow);
-    view.dom.addEventListener("mouseleave", this.hideUnlessOnHandle);
+  constructor(private view: EditorView, editor: Editor) {
+    this.session = new DragSession(view, editor);
+    this.elements.plus.addEventListener("click", this.addBlock);
+    this.elements.grip.addEventListener("click", this.openMenu);
+    this.elements.grip.addEventListener("dragstart", this.startDrag);
+    this.elements.grip.addEventListener("dragend", this.endDrag);
+    view.dom.addEventListener("mousemove", this.attach);
   }
 
-  private attach() {
-    const host = this.host();
-    if (host && host !== this.attachedTo) {
-      host.append(this.handle);
-      this.attachedTo = host;
-    }
-  }
+  private attach = () => {
+    const page = this.view.dom.closest<HTMLElement>(".page-editor");
+    const host = this.view.dom.parentElement;
+    if (!page || !host) return;
+    if (this.elements.root.parentElement !== host) host.append(this.elements.root);
+    if (page === this.page) return;
+    this.detach();
+    this.page = page;
+    page.addEventListener("mousemove", this.follow);
+    page.addEventListener("mouseleave", this.hide);
+    page.addEventListener("dragover", this.session.over, true);
+    page.addEventListener("drop", this.session.drop, true);
+  };
 
-  private host(): HTMLElement | null {
-    return this.view.dom.parentElement;
+  private detach() {
+    this.page?.removeEventListener("mousemove", this.follow);
+    this.page?.removeEventListener("mouseleave", this.hide);
+    this.page?.removeEventListener("dragover", this.session.over, true);
+    this.page?.removeEventListener("drop", this.session.drop, true);
   }
 
   private follow = (event: MouseEvent) => {
-    if (!this.editor.isEditable || event.target === this.handle || this.handle.contains(event.target as Node)) return;
-    this.attach();
-    const box = this.view.dom.getBoundingClientRect();
-    const left = Math.min(Math.max(event.clientX, box.left + 2), box.right - 2);
-    const found = this.view.posAtCoords({ left, top: event.clientY });
-    const block = found ? blockAt(this.view.state.doc, found.inside >= 0 ? found.inside : found.pos) : null;
-    const element = block ? (this.view.nodeDOM(block.pos) as HTMLElement | null) : null;
-    if (!block || !element?.getBoundingClientRect) return this.hide();
-    this.hovered = block;
-    this.place(element);
+    const target = event.target as HTMLElement;
+    if (this.elements.root.contains(target)) return;
+    const isOverText = this.view.dom.contains(target);
+    if (!isOverText && !isMarginElement(target.classList)) return this.hide();
+    const block = blockAtPoint(this.view, event.clientX, event.clientY);
+    const element = block && blockElement(this.view, block.pos);
+    if (!block || !element || !this.isBeside(element, event.clientY)) return this.hide();
+    this.show(block.pos, element);
   };
 
-  private place(element: HTMLElement) {
-    const host = this.host();
-    if (!host) return;
-    const hostBox = host.getBoundingClientRect();
+  private isBeside(element: HTMLElement, y: number): boolean {
     const box = element.getBoundingClientRect();
-    const lineHeight = Math.min(box.height, FIRST_LINE_HEIGHT);
-    this.handle.style.top = `${box.top - hostBox.top + (lineHeight - HANDLE_SIZE) / 2}px`;
-    this.handle.style.left = `${box.left - hostBox.left - HANDLE_SIZE - HANDLE_GAP}px`;
-    this.handle.dataset.visible = "true";
+    return y >= box.top - REACH_ABOVE_AND_BELOW && y <= box.bottom + REACH_ABOVE_AND_BELOW;
+  }
+
+  private show(pos: number, element: HTMLElement) {
+    const { root, grip } = this.elements;
+    const host = root.parentElement;
+    if (!host || !this.page) return;
+    this.hovered = pos;
+    grip.draggable = this.view.editable;
+    placeHandle(root, host, this.page, element);
+    if (!this.view.editable) root.classList.remove("has-plus");
+    root.dataset.visible = "true";
   }
 
   private hide = () => {
-    delete this.handle.dataset.visible;
+    delete this.elements.root.dataset.visible;
   };
 
-  private hideUnlessOnHandle = (event: MouseEvent) => {
-    if (event.relatedTarget !== this.handle && !this.handle.contains(event.relatedTarget as Node)) this.hide();
+  private addBlock = (event: MouseEvent) => {
+    if (this.hovered === null) return;
+    addLineWithSlashMenu(this.view, this.hovered, event.altKey ? "before" : "after");
+    this.hide();
   };
 
-  private hideUnlessOnEditor = (event: MouseEvent) => {
-    if (!this.view.dom.contains(event.relatedTarget as Node)) this.hide();
+  private isPicked(pos: number): boolean {
+    const range = pickedRange(this.view.state);
+    return range !== null && pos >= range.from && pos < range.to;
+  }
+
+  private openMenu = (event: MouseEvent) => {
+    const pos = this.hovered;
+    if (pos === null) return;
+    if (event.shiftKey) pickBlocks(this.view, { anchor: currentPick(this.view.state)?.anchor ?? pos, head: pos });
+    else if (!this.isPicked(pos)) pickBlocks(this.view, { anchor: pos, head: pos });
+    focusPage(this.view);
+    if (!event.shiftKey) requestBlockMenu(this.view.dom, this.elements.grip);
   };
 
   private startDrag = (event: DragEvent) => {
-    const block = this.hovered;
-    if (!block || !event.dataTransfer || !this.view.state.doc.nodeAt(block.pos)) return;
-    const dragging = blockDragging(this.view.state.doc, block.pos);
-    event.dataTransfer.effectAllowed = "copyMove";
-    event.dataTransfer.setData("text/plain", block.node.textContent);
-    const element = this.view.nodeDOM(block.pos);
-    if (element instanceof HTMLElement) event.dataTransfer.setDragImage(element, 0, 0);
-    this.view.dragging = dragging;
+    const pos = this.hovered;
+    if (pos === null || !this.view.editable) return event.preventDefault();
+    const range = this.isPicked(pos) ? pickedRange(this.view.state) : blockRange(this.view.state.doc, { anchor: pos, head: pos });
+    if (!range) return event.preventDefault();
+    this.session.start(event, range, blockElement(this.view, pos));
   };
 
-  private openMenu = () => {
-    if (!this.hovered) return;
-    const detail: BlockMenuRequest = { pos: this.hovered.pos, rect: this.handle.getBoundingClientRect() };
-    this.view.dom.dispatchEvent(new CustomEvent(BLOCK_MENU_EVENT, { detail }));
+  private endDrag = () => {
+    this.session.end();
+    this.hide();
   };
+
+  update(view: EditorView, before: EditorState) {
+    if (view.state.doc !== before.doc) this.hide();
+  }
 
   destroy() {
-    this.view.dom.removeEventListener("mousemove", this.follow);
-    this.view.dom.removeEventListener("mouseleave", this.hideUnlessOnHandle);
-    this.handle.remove();
+    this.view.dom.removeEventListener("mousemove", this.attach);
+    this.detach();
+    this.session.end();
+    this.elements.root.remove();
   }
 }

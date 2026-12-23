@@ -5,6 +5,7 @@ import { Placeholder } from "@tiptap/extension-placeholder";
 import { Markdown } from "@tiptap/markdown";
 import { LiveChanges } from "../live-sync/live-changes-extension";
 import { AttachmentNode } from "./attachment-node/attachment-node";
+import { BlockSelection } from "./block-selection/block-selection-extension";
 import { CalloutNode } from "./callout-node/callout-node";
 import { ClickToType } from "./click-to-type/click-to-type";
 import { CodeBlock } from "./code-block/code-block-extension";
@@ -23,6 +24,7 @@ import { MarkdownPaste } from "./markdown/markdown-paste-extension";
 import { WikiLink } from "./page-mention/wiki-link-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
 import { PageMention } from "./page-mention/mention-extension";
+import { DateChip } from "./date-chip/date-chip-extension";
 import { SlashCommand } from "./slash-menu/slash-extension";
 import { tableExtensions } from "./table/table-extensions";
 import { TableOfContents } from "./toc-block/toc-extension";
@@ -55,6 +57,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     MathBlock,
     ColumnsNode,
     ColumnNode,
+    BlockSelection,
     BlockDragHandle,
     ClickToType,
     ControlCharGuard,
@@ -65,6 +68,7 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     PageLinkClick,
     LinkCard,
     PageMention,
+    DateChip,
     SlashCommand.configure({ pickFile }),
     LiveChanges,
     NoTextSuggestions,

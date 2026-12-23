@@ -1,5 +1,6 @@
 import { useShortcut } from "../../../lib/shortcuts/use-shortcut";
 import { useTreeStore } from "../../../stores/tree-store";
+import { duplicatesBlocks } from "../../editor/block-selection/duplicate-key";
 import { runAction } from "../actions/run-action";
 import type { MenuAction } from "../model/menu-items";
 import { shortcutTarget } from "./shortcut-target";
@@ -12,7 +13,7 @@ function runOnSelectedPage(action: MenuAction) {
 }
 
 export function useMenuShortcuts() {
-  useShortcut("duplicate-page", () => runOnSelectedPage("duplicate"));
+  useShortcut("duplicate-page", (event) => (duplicatesBlocks(event) ? false : runOnSelectedPage("duplicate")));
   useShortcut("rename-page", () => runOnSelectedPage("rename"));
   useShortcut("move-page", () => runOnSelectedPage("move"));
   useShortcut("open-page-in-tab", () => runOnSelectedPage("open-tab"));

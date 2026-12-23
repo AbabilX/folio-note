@@ -1,0 +1,45 @@
+.page-body .ProseMirror.has-picked-blocks {
+  caret-color: transparent;
+}
+
+.page-body .ProseMirror .picked-block {
+  position: relative;
+  scroll-margin: 72px 0 32px;
+}
+
+.page-body .ProseMirror .picked-block::after,
+.page-body .ProseMirror > .ProseMirror-widget:has(+ .picked-block)::after {
+  content: "";
+  position: absolute;
+  inset: -2px -4px;
+  z-index: 2;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+
+.page-body .ProseMirror > .ProseMirror-widget:has(+ .picked-block) {
+  position: relative;
+}
+
+.page-body .ProseMirror li.picked-block::after {
+  left: -26px;
+}
+
+.page-body .ProseMirror ul[data-type="taskList"] > li.picked-block::after {
+  left: -4px;
+}
+
+.page-body .ProseMirror .tableWrapper.picked-block::after {
+  content: none;
+}
+
+.page-body .ProseMirror .tableWrapper.picked-block th,
+.page-body .ProseMirror .tableWrapper.picked-block td {
+  box-shadow: inset 0 0 0 9999px var(--accent-soft);
+}
+
+.page-body .ProseMirror hr.picked-block {
+  border-top-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}

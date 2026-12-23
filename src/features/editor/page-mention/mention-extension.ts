@@ -1,8 +1,11 @@
 import { Extension, type Editor } from "@tiptap/react";
 import { PluginKey } from "@tiptap/pm/state";
 import Suggestion from "@tiptap/suggestion";
-import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
+import { localDate } from "../../daily-note/model/local-clock";
+import { atMenuItems, blocksAtMenu, type AtMenuItem } from "../date-chip/date-items";
+import { dateRanges } from "../date-chip/date-view-plugin";
+import { insertDate } from "../date-chip/insert-date";
 import { insertMention } from "./insert-mention";
 import { mentionKeysPlugin } from "./mention-keys-plugin";
 import { mentionCandidates } from "./mention-pages";
@@ -19,18 +22,26 @@ const AT_TRIGGER: Trigger = { name: "pageMentionSuggestion", char: "@", wiki: fa
 const WIKI_TRIGGER: Trigger = { name: "pageWikiSuggestion", char: "[[", wiki: true };
 
 function suggestionFor(editor: Editor, trigger: Trigger) {
-  const showMenu = (props: { items: TreeNode[]; clientRect?: (() => DOMRect | null) | null; command: (page: TreeNode) => void }) =>
+  const showMenu = (props: { items: AtMenuItem[]; clientRect?: (() => DOMRect | null) | null; command: (item: AtMenuItem) => void }) =>
     useMentionStore.getState().show(props.items, props.clientRect?.() ?? null, props.command, editor);
-  return Suggestion<TreeNode, TreeNode>({
+  return Suggestion<AtMenuItem, AtMenuItem>({
     pluginKey: new PluginKey(trigger.name),
     editor,
     char: trigger.char,
-    allowSpaces: trigger.wiki,
+    allowSpaces: true,
     allowedPrefixes: trigger.wiki ? null : [" "],
-    items: ({ query }) => mentionCandidates(useTreeStore.getState().nodes, query),
-    allow: ({ editor: current, state, range }) =>
-      !current.isActive("codeBlock") && !current.isActive("code") && !(trigger.wiki && state.doc.textBetween(range.from, range.to).includes("]")),
-    command: ({ editor: current, range, props }) => insertMention(current, range, props),
+    items: ({ query }) => {
+      const { nodes } = useTreeStore.getState();
+      return trigger.wiki ? mentionCandidates(nodes, query) : atMenuItems(nodes, query, localDate(new Date()));
+    },
+    allow: ({ editor: current, state, range }) => {
+      if (current.isActive("codeBlock") || current.isActive("code")) return false;
+      const typed = state.doc.textBetween(range.from, range.to);
+      if (trigger.wiki) return !typed.includes("]");
+      const isChip = dateRanges(state).some((found) => found.from === range.from && found.to === range.to);
+      return !isChip && !blocksAtMenu(typed.slice(trigger.char.length), localDate(new Date()));
+    },
+    command: ({ editor: current, range, props }) => (props.date ? insertDate(current, range, props.date) : insertMention(current, range, props)),
     render: () => ({
       onStart: showMenu,
       onUpdate: showMenu,

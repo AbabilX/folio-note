@@ -1,13 +1,26 @@
-import { Note01Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { NodeIcon, iconFromValue } from "../../node-icon";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { Editor } from "@tiptap/react";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
+import type { AtMenuItem } from "../date-chip/date-items";
 import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
 import { useMentionStore } from "./mention-store";
 import "./page-mention.css";
 
 const MENU_MAX_HEIGHT = 320;
 const GAP_UNDER_CARET = 6;
+
+function headingFor(items: AtMenuItem[], index: number): string | null {
+  const isDate = Boolean(items[index].date);
+  if (index > 0 && isDate === Boolean(items[index - 1].date)) return null;
+  return isDate ? "Date" : "Link to page";
+}
+
+function itemIcon(item: AtMenuItem) {
+  if (item.date) return <HugeiconsIcon icon={Calendar03Icon} size={16} strokeWidth={1.6} />;
+  return <NodeIcon icon={iconFromValue(item.icon, Note01Icon)} strokeWidth={1.6} emojiClassName="" />;
+}
 
 function OpenMentionMenu({ rect }: { rect: DOMRect }) {
   const { pages, selected, choose } = useMentionStore();
@@ -21,23 +34,18 @@ function OpenMentionMenu({ rect }: { rect: DOMRect }) {
 
   return (
     <div className="slash-menu mention-menu" style={hiddenStyle} ref={popupRef} onMouseDown={(event) => event.preventDefault()}>
-      <div className="mention-menu-heading">Link to page</div>
       {pages.length === 0 && <div className="slash-menu-empty">No pages found</div>}
-      {pages.map((page, index) => (
-        <button
-          key={page.id}
-          className="slash-menu-item"
-          data-active={index === selected}
-          onMouseEnter={() => useMentionStore.setState({ selected: index })}
-          onClick={() => choose(page)}
-        >
-          <span className="slash-menu-icon">
-            <NodeIcon icon={iconFromValue(page.icon, Note01Icon)} strokeWidth={1.6} emojiClassName="" />
-          </span>
-          <span className="slash-menu-text">
-            <span className="slash-menu-title">{page.title || "Untitled"}</span>
-          </span>
-        </button>
+      {pages.map((page: AtMenuItem, index) => (
+        <Fragment key={page.id}>
+          {headingFor(pages, index) && <div className="mention-menu-heading">{headingFor(pages, index)}</div>}
+          <button className="slash-menu-item" data-active={index === selected} onMouseEnter={() => useMentionStore.setState({ selected: index })} onClick={() => choose(page)}>
+            <span className="slash-menu-icon">{itemIcon(page)}</span>
+            <span className="slash-menu-text">
+              <span className="slash-menu-title">{page.title || "Untitled"}</span>
+              {page.date && <span className="slash-menu-hint">{page.date}</span>}
+            </span>
+          </button>
+        </Fragment>
       ))}
     </div>
   );

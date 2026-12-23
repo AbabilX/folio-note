@@ -11,11 +11,13 @@ import { Settings } from "../features/settings";
 import { Sidebar } from "../features/sidebar";
 import { ThemePickerPopover, useChromeStyle } from "../features/space-theme";
 import { SplitView } from "../features/split-view";
+import { TasksView } from "../features/tasks";
 import { useAutoUpdateCheck } from "../features/updates";
 import { AttachmentLightbox, AttachmentViewer } from "../features/viewers";
 import { useFileMapStore } from "../stores/file-map-store";
 import { useLayoutStore } from "../stores/layout-store";
 import { useSpacesStore } from "../stores/spaces-store";
+import { useTasksPageStore } from "../stores/tasks-page-store";
 import { useToastStore } from "../stores/toast-store";
 import { useTreeStore } from "../stores/tree-store";
 import { EmptyPage } from "./empty-page";
@@ -44,6 +46,7 @@ export function App() {
   const leftOpen = useLayoutStore((state) => state.leftOpen);
   const rightOpen = useLayoutStore((state) => state.rightOpen);
   const fileMapOpen = useFileMapStore((state) => state.open);
+  const tasksOpen = useTasksPageStore((state) => state.open);
   const selected = nodes.find((node) => node.id === selectedId && node.kind === "page");
   const chromeStyle = useChromeStyle();
   const panels = usePanelWidths();
@@ -71,7 +74,7 @@ export function App() {
       <main className="app-main">
         <div className="app-center">
           <SplitView
-            main={fileMapOpen ? <FileMapView /> : selected ? <MainPage pageId={selected.id} /> : <EmptyMain />}
+            main={tasksOpen ? <TasksView /> : fileMapOpen ? <FileMapView /> : selected ? <MainPage pageId={selected.id} /> : <EmptyMain />}
             leading={<SidebarToggleWhenHidden />}
             trailing={<PanelToggles />}
           />
