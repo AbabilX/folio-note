@@ -1,0 +1,82 @@
+.db-button {
+  display: inline-flex;
+  height: 28px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.db-button:hover,
+.db-icon-button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.db-note .db-button,
+.db-confirm .db-button {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.db-button-primary,
+.db-button-primary:hover {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.db-confirm .db-button-danger,
+.db-confirm .db-button-danger:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.db-button-primary:hover,
+.db-confirm .db-button-danger:hover {
+  filter: brightness(1.06);
+}
+
+.db-icon-button {
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
+}
+
+.db button:focus-visible,
+.db-popup .db-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.db-confirm {
+  padding: 8px;
+}
+
+.db-confirm-question {
+  margin: 0 0 4px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.db-confirm-detail {
+  margin: 0 0 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.db-confirm-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}

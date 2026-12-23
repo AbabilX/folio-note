@@ -1,0 +1,35 @@
+.db {
+  min-width: 0;
+  margin: 8px 0 24px;
+  container: database / inline-size;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.db-inline {
+  margin: 4px 0 12px;
+}
+
+.db p {
+  margin: 0;
+}
+
+.db-loading {
+  display: grid;
+  min-height: 120px;
+  place-items: center;
+}
+
+.db-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  color: var(--text-2);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

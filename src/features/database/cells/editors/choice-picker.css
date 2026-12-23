@@ -1,0 +1,43 @@
+.db-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 4px 4px 0;
+}
+
+.db-chosen-item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 1px;
+}
+
+.db-chosen-remove {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
+}
+
+.db-chosen-remove:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.db-choice-label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+}
+
+.db-popup-body > .db-choices {
+  flex: 1 1 auto;
+  min-height: 64px;
+  overflow-y: auto;
+}

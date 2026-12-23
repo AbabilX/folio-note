@@ -1,0 +1,35 @@
+@container database (max-width: 1000px) {
+  .db-list-row .db-prop:nth-child(n + 6) {
+    display: none;
+  }
+}
+
+@container database (max-width: 860px) {
+  .db-list-row .db-prop:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@container database (max-width: 720px) {
+  .db-list-row .db-prop:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@container database (max-width: 600px) {
+  .db-list-row .db-prop:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@container database (max-width: 480px) {
+  .db-list-row .db-prop:nth-child(n + 2) {
+    display: none;
+  }
+}
+
+@container database (max-width: 340px) {
+  .db-list-row .db-props {
+    display: none;
+  }
+}

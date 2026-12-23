@@ -1,0 +1,60 @@
+.db-chip {
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 8px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--picked, var(--text-3)) 20%, transparent);
+  color: color-mix(in srgb, var(--picked, var(--text-3)) 40%, var(--text));
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-chip-tag {
+  --picked: var(--tag-color);
+}
+
+.db-chip-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.db-chip[data-color="gray"], .db-swatch[data-color="gray"] { --picked: var(--swatch-gray); }
+.db-chip[data-color="brown"], .db-swatch[data-color="brown"] { --picked: var(--swatch-brown); }
+.db-chip[data-color="orange"], .db-swatch[data-color="orange"] { --picked: var(--swatch-orange); }
+.db-chip[data-color="yellow"], .db-swatch[data-color="yellow"] { --picked: var(--swatch-yellow); }
+.db-chip[data-color="green"], .db-swatch[data-color="green"] { --picked: var(--swatch-green); }
+.db-chip[data-color="blue"], .db-swatch[data-color="blue"] { --picked: var(--swatch-blue); }
+.db-chip[data-color="purple"], .db-swatch[data-color="purple"] { --picked: var(--swatch-purple); }
+.db-chip[data-color="red"], .db-swatch[data-color="red"] { --picked: var(--swatch-red); }
+
+.db-chips {
+  display: flex;
+  min-width: 0;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.db-check {
+  display: inline-grid;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid var(--text-3);
+  border-radius: 5px;
+  color: var(--surface);
+}
+
+.db-check-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}

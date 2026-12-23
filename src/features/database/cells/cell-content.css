@@ -1,0 +1,46 @@
+.db-text {
+  min-width: 0;
+  line-height: 22px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-title {
+  font-weight: 500;
+}
+
+.db-title-blank {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.db-number {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.db-link {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+
+.db-link-open {
+  opacity: 0;
+}
+
+.db-row-icon,
+.db-row-lock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--text-3);
+}
+
+.db-row-emoji {
+  font-size: 15px;
+  line-height: 1;
+}

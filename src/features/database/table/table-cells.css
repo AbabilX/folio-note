@@ -1,0 +1,137 @@
+.db-body-row:hover > .db-cell,
+.db-row-menu-open > .db-cell {
+  background: color-mix(in srgb, var(--surface-2) 60%, var(--surface));
+}
+
+.db-table .db-body-row > .db-cell-selected {
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+}
+
+.db-cell-title,
+.db-cell-text,
+.db-cell-number,
+.db-cell-url {
+  cursor: text;
+}
+
+.db-cell-checkbox,
+.db-cell-select,
+.db-cell-multi_select,
+.db-cell-status,
+.db-cell-tags,
+.db-cell-date {
+  cursor: pointer;
+}
+
+.db-cell-edited {
+  color: var(--text-2);
+}
+
+.db-table:focus .db-cell-active::before,
+.db-cell-editing::before {
+  position: absolute;
+  inset: -1px 0 0 -1px;
+  z-index: 3;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  content: "";
+  pointer-events: none;
+}
+
+.db-row > .db-cell-editing,
+.db-row > .db-cell-editing:first-child {
+  z-index: 3;
+}
+
+.db-cell-title .db-inline-input {
+  padding-left: 32px;
+  font-weight: 500;
+}
+
+.db-cell-editing > .db-row-icon {
+  position: relative;
+  z-index: 7;
+}
+
+.db-row-tools {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 0 20px;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--surface-2) 60%, var(--surface)) 16px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.db-body-row:hover .db-row-tools,
+.db-row-menu-open .db-row-tools,
+.db-table:focus-visible .db-cell-active .db-row-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.db-cell-editing .db-row-tools {
+  display: none;
+}
+
+.db-open {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.db-open:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.db-cell:hover > .db-link-open,
+.db-cell-active > .db-link-open {
+  opacity: 1;
+}
+
+.db-cell-url > .db-link {
+  flex: 1;
+}
+
+.db-table-wrap .db-body-row > .db-cell {
+  align-items: flex-start;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.db-table-wrap .db-body-row .db-text {
+  display: -webkit-box;
+  max-height: 66px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.db-table-wrap .db-body-row .db-chips {
+  max-height: 70px;
+  flex-wrap: wrap;
+}
+
+.db-table-wrap .db-row-icon {
+  height: 20px;
+}
+
+@container database (max-width: 640px) {
+  .db-open-label {
+    display: none;
+  }
+}

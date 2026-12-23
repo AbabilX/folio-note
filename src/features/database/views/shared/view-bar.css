@@ -1,0 +1,27 @@
+.db-view-bar {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.db-view-pick {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.db-view-pick .db-select {
+  max-width: 200px;
+}
+
+.db-view-hint {
+  color: var(--text-3);
+  font-size: 12px;
+}

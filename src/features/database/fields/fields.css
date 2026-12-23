@@ -1,0 +1,49 @@
+.db-option {
+  position: relative;
+  padding: 1px 4px;
+}
+
+.db-option-line,
+.db-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.db-option-line .prop-input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 8px;
+}
+
+.db-swatches {
+  flex-wrap: wrap;
+  padding: 6px 0 6px 26px;
+}
+
+.db-swatch {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--picked) 60%, transparent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--picked) 45%, var(--surface));
+}
+
+.db-swatch[aria-checked="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.db-drag-handle {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-3);
+  cursor: grab;
+}
+
+.db-column-icon {
+  flex: none;
+  color: var(--text-3);
+}

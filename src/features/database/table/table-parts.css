@@ -1,0 +1,120 @@
+.db-head-cell {
+  padding: 0;
+}
+
+.db-head-button {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.db-head-button:disabled {
+  cursor: default;
+}
+
+.db-head-button:not(:disabled):hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.db-head-sort {
+  flex: none;
+  color: var(--accent);
+}
+
+.db-head-add {
+  padding: 0 8px;
+}
+
+.db-resize {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  z-index: 4;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.db-resize:hover::after,
+.db-resize:active::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 3px;
+  background: var(--accent);
+  content: "";
+}
+
+.db-new {
+  position: sticky;
+  left: 0;
+  width: 100%;
+}
+
+.db-new-row {
+  display: flex;
+  width: 100%;
+  height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  color: var(--text-2);
+}
+
+.db-new-row:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.db-foot-cell {
+  padding: 0;
+}
+
+.db-foot-button {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 10px;
+  color: var(--text-2);
+  font-size: 12px;
+  opacity: 0;
+}
+
+.db-foot:hover .db-foot-button,
+.db-foot-button:focus-visible,
+.db-foot-button[aria-expanded="true"],
+.db-foot-button-used {
+  opacity: 1;
+}
+
+.db-foot-button:not(:disabled):hover {
+  background: var(--surface-2);
+}
+
+.db-foot-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-foot-value {
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

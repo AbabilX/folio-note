@@ -1,0 +1,52 @@
+.db [data-drop]::after {
+  position: absolute;
+  z-index: 5;
+  border-radius: 1px;
+  background: var(--accent);
+  content: "";
+  pointer-events: none;
+}
+
+.db-tab-place[data-drop]::after,
+.db-head-cell[data-drop]::after {
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+}
+
+.db [data-drop="before"]::after {
+  left: -1px;
+}
+
+.db [data-drop="after"]::after {
+  right: -1px;
+}
+
+.db-tab-place[data-dragged],
+.db-head-cell[data-dragged] .db-head-button {
+  opacity: 0.45;
+}
+
+.db-popup [data-drop]::after {
+  position: absolute;
+  right: 6px;
+  left: 6px;
+  z-index: 5;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  content: "";
+  pointer-events: none;
+}
+
+.db-popup [data-drop="before"]::after {
+  top: -1px;
+}
+
+.db-popup [data-drop="after"]::after {
+  bottom: -1px;
+}
+
+.db-popup [data-dragged] {
+  opacity: 0.45;
+}

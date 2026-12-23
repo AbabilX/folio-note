@@ -1,0 +1,94 @@
+@import "./view-bar.css";
+@import "../../controls.css";
+@import "../../popup/popup.css";
+
+.db-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 120ms, background 120ms;
+}
+
+.db-card:hover {
+  border-color: color-mix(in srgb, var(--text-3) 45%, var(--border));
+}
+
+.db-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.db-card-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.db-card-title {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.db-card-title .db-row-icon,
+.db-card-title .db-row-lock {
+  height: 22px;
+}
+
+.db-card-title .db-title {
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.db-props {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.db-prop {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.db-prop .db-number {
+  flex: 0 1 auto;
+  text-align: left;
+}
+
+.db-prop .db-chips {
+  flex-wrap: wrap;
+}
+
+.db-card:hover .db-link-open,
+.db-list-row:hover .db-link-open {
+  opacity: 1;
+}
+
+.db-more,
+.db-add-row {
+  align-self: flex-start;
+}

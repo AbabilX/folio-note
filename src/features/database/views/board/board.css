@@ -1,0 +1,125 @@
+.db-board {
+  display: flex;
+  max-height: max(340px, calc(100vh - 230px));
+  align-items: flex-start;
+  gap: 10px;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.db-board-inline {
+  max-height: 460px;
+}
+
+.db-board-column {
+  display: flex;
+  width: 260px;
+  min-height: 100%;
+  flex: none;
+  flex-direction: column;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--picked, var(--text-3)) 7%, var(--surface-2));
+}
+
+.db-board-target {
+  border-color: var(--accent);
+}
+
+.db-board-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: color-mix(in srgb, var(--picked, var(--text-3)) 7%, var(--surface-2));
+}
+
+.db-board-none {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.db-board-count {
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-board-tools {
+  display: flex;
+  margin-left: auto;
+  opacity: 0;
+}
+
+.db-board-head:hover .db-board-tools,
+.db-board-tools:focus-within,
+.db-board-folded .db-board-tools {
+  opacity: 1;
+}
+
+.db-board-folded {
+  width: 46px;
+}
+
+.db-board-folded .db-board-head {
+  flex-direction: column;
+}
+
+.db-board-folded .db-board-head > .db-chip,
+.db-board-folded .db-board-head > .db-text {
+  max-height: 180px;
+  writing-mode: vertical-rl;
+}
+
+.db-board-folded .db-board-tools {
+  flex-direction: column;
+  margin-left: 0;
+}
+
+.db-board-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 6px 6px;
+}
+
+.db-board-cards .db-card {
+  flex: none;
+  overflow: visible;
+}
+
+.db-board .db-card[data-drop="before"]::after {
+  top: -5px;
+  right: 0;
+  left: 0;
+  height: 2px;
+}
+
+.db-board .db-card[data-dragged] {
+  opacity: 0.45;
+}
+
+.db-board-end {
+  height: 2px;
+  flex: none;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+@container database (max-width: 520px) {
+  .db-board-column:not(.db-board-folded) {
+    width: min(260px, 82cqw);
+  }
+
+  .db-board-tools {
+    opacity: 1;
+  }
+}

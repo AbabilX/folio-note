@@ -1,0 +1,103 @@
+.db-table {
+  position: relative;
+  isolation: isolate;
+  max-height: max(340px, calc(100vh - 230px));
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding: 36px 44px 36px var(--db-first-width);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--surface);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.db-table-inline {
+  max-height: 460px;
+}
+
+.db-table:focus-visible:not(:has(.db-cell-active)) {
+  border-color: var(--accent);
+}
+
+.db-table textarea,
+.db-table input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.db-row {
+  display: grid;
+  width: max(100%, var(--db-width));
+  grid-template-columns: var(--db-columns);
+}
+
+.db-body-row {
+  height: var(--db-row-height);
+}
+
+.db-table-wrap:not(.db-table-windowed) .db-body-row {
+  height: auto;
+  min-height: 36px;
+}
+
+.db-cell {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.db-cell:last-child {
+  border-right: 0;
+}
+
+.db-row > .db-cell:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.db-head,
+.db-foot {
+  position: sticky;
+  z-index: 4;
+  height: 36px;
+}
+
+.db-head {
+  top: 0;
+}
+
+.db-foot {
+  bottom: 0;
+}
+
+.db-foot .db-cell {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+}
+
+.db-head > .db-cell:first-child,
+.db-foot > .db-cell:first-child {
+  z-index: 5;
+}
+
+@container database (max-width: 520px) {
+  .db-table {
+    scroll-padding-left: 0;
+  }
+
+  .db-row > .db-cell:first-child {
+    position: relative;
+    left: auto;
+  }
+}

@@ -1,0 +1,57 @@
+.db-start {
+  padding: 20px 0 8px;
+}
+
+.db-start-title {
+  margin-bottom: 12px;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.db-start-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.db-start-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.db-start-card:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.db-start-card:disabled {
+  cursor: default;
+}
+
+.db-start-icon {
+  display: inline-grid;
+  min-width: 24px;
+  height: 24px;
+  margin-bottom: 4px;
+  place-items: center;
+  color: var(--accent);
+}
+
+.db-start-name {
+  font-weight: 600;
+}
+
+.db-start-about {
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}

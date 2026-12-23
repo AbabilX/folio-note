@@ -1,0 +1,32 @@
+.db-inline-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  display: block;
+  width: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  max-height: 260px;
+  padding: 7px 10px;
+  overflow-y: auto;
+  resize: none;
+  border: 0;
+  border-radius: 3px;
+  outline: 2px solid var(--accent);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font: inherit;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.db-inline-number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.db-inline-input[aria-invalid="true"] {
+  outline-color: var(--danger);
+}

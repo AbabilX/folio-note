@@ -1,0 +1,51 @@
+@import "./list-narrow.css";
+
+.db-list {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.db-list .db-list-row {
+  overflow: visible;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.db-list .db-list-row:hover {
+  background: var(--surface-2);
+}
+
+.db-list-row .db-card-body {
+  min-height: 34px;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+}
+
+.db-list-row .db-card-title {
+  flex: 1 1 160px;
+}
+
+.db-list-row .db-card-title .db-title {
+  -webkit-line-clamp: 1;
+}
+
+.db-list-row .db-props {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.db-list-row .db-prop {
+  max-width: 160px;
+  flex: 0 1 auto;
+}
+
+.db-list-row .db-prop .db-chips {
+  flex-wrap: nowrap;
+}

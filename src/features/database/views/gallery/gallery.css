@@ -1,0 +1,64 @@
+.db-gallery-view,
+.db-list-view {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.db-sizes {
+  justify-content: flex-end;
+  gap: 2px;
+  margin-bottom: 0;
+}
+
+.db-size[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.db-gallery {
+  --db-card-min: 220px;
+  --db-cover-height: 130px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--db-card-min), 100%), 1fr));
+  gap: 10px;
+}
+
+.db-gallery[data-size="small"] {
+  --db-card-min: 160px;
+  --db-cover-height: 90px;
+}
+
+.db-gallery[data-size="large"] {
+  --db-card-min: 320px;
+  --db-cover-height: 190px;
+}
+
+.db-cover {
+  display: flex;
+  height: var(--db-cover-height);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.db-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.db-cover-text {
+  display: block;
+  padding: 10px 12px;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
