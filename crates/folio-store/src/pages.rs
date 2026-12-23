@@ -43,6 +43,25 @@ impl Store {
         self.record_version_if_due(id)
     }
 
+    pub fn save_page_if_unchanged(&self, id: i64, expected: &str, content: &str) -> Result<Option<String>> {
+        let transaction = self.write_transaction()?;
+        let stored = self.get_page(id)?.content;
+        if stored != expected {
+            return Ok(Some(stored));
+        }
+        self.save_page(id, content)?;
+        transaction.commit().map_err(db_err)?;
+        Ok(None)
+    }
+
+    pub fn save_page_over(&self, id: i64, content: &str) -> Result<()> {
+        let transaction = self.write_transaction()?;
+        self.check_unlocked(id)?;
+        self.record_version(id, "you")?;
+        self.save_page(id, content)?;
+        transaction.commit().map_err(db_err)
+    }
+
     pub fn save_page_by_agent(&self, id: i64, content: &str) -> Result<()> {
         self.check_unlocked(id)?;
         self.record_version(id, "you")?;

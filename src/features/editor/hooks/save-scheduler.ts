@@ -1,8 +1,13 @@
-export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "error";
+export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "conflict" | "error";
+export type SaveResult = "saved" | "conflict";
+
+export function hasUnsavedChanges(status: SaveStatus): boolean {
+  return status !== "idle" && status !== "saved";
+}
 
 interface SaveSchedulerOptions {
   delay: number;
-  save: (content: string) => Promise<void>;
+  save: (content: string) => Promise<SaveResult>;
   onStatus: (status: SaveStatus) => void;
 }
 
@@ -16,20 +21,37 @@ export function createSaveScheduler({ delay, save, onStatus }: SaveSchedulerOpti
     storedContent = content;
   }
 
-  async function flush() {
+  function stopTimer() {
     if (timer) clearTimeout(timer);
     timer = null;
+  }
+
+  function adopt(content: string) {
+    stopTimer();
+    pendingContent = null;
+    storedContent = content;
+    onStatus("saved");
+  }
+
+  function keepUnsaved(content: string, status: SaveStatus) {
+    pendingContent ??= content;
+    onStatus(status);
+  }
+
+  async function flush() {
+    stopTimer();
     if (pendingContent === null) return;
     const content = pendingContent;
     pendingContent = null;
     onStatus("saving");
     saving = true;
     try {
-      await save(content);
+      const result = await save(content);
+      if (result === "conflict") return keepUnsaved(content, "conflict");
       storedContent = content;
       onStatus(pendingContent === null ? "saved" : "pending");
     } catch {
-      onStatus("error");
+      keepUnsaved(content, "error");
     } finally {
       saving = false;
     }
@@ -40,9 +62,9 @@ export function createSaveScheduler({ delay, save, onStatus }: SaveSchedulerOpti
     if (nothingWaiting && content === storedContent) return;
     pendingContent = content;
     onStatus("pending");
-    if (timer) clearTimeout(timer);
+    stopTimer();
     timer = setTimeout(flush, delay);
   }
 
-  return { schedule, flush, remember };
+  return { schedule, flush, remember, adopt };
 }

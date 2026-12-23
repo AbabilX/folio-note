@@ -65,3 +65,9 @@ fn page_property_tools_are_known() {
     let calls = json!({ "calls": [{ "tool": "set_properties" }, { "tool": "find_pages" }] });
     assert!(is_auto_safe_folio_call(Some("batch"), Some(&calls)));
 }
+
+#[test]
+fn a_name_that_holds_a_read_and_a_write_counts_as_the_write() {
+    assert_eq!(folio_tool_name("MCP Tool read_page folio trash_node"), Some("trash_node"));
+    assert_eq!(folio_tool_name("folio search"), Some("search"));
+}

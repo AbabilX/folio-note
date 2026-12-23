@@ -1,7 +1,7 @@
 import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { notes } from "../../lib/api-notes";
-import type { SaveStatus } from "../editor/hooks/save-scheduler";
+import { hasUnsavedChanges, type SaveStatus } from "../editor/hooks/save-scheduler";
 import { applyLiveContent, type ChangedSpot } from "./apply-live-content";
 import { useLiveSyncStore } from "./live-sync-store";
 import { decideReload } from "./reload-decision";
@@ -12,13 +12,11 @@ interface LivePageSyncInput {
   status: SaveStatus;
   loaded: boolean;
   syncedContent: RefObject<string>;
+  saveMine: () => void;
+  takeStored: () => void;
 }
 
-function hasUnsavedChanges(status: SaveStatus): boolean {
-  return status === "pending" || status === "saving" || status === "error";
-}
-
-export function useLivePageSync({ editor, pageId, status, loaded, syncedContent }: LivePageSyncInput) {
+export function useLivePageSync({ editor, pageId, status, loaded, syncedContent, saveMine, takeStored }: LivePageSyncInput) {
   const tick = useLiveSyncStore((state) => state.tick);
   const conflict = useLiveSyncStore((state) => state.conflicts[pageId]);
   const lastTick = useRef(tick);
@@ -44,11 +42,7 @@ export function useLivePageSync({ editor, pageId, status, loaded, syncedContent 
         });
         if (decision === "ignore") store.clearConflict(pageId);
         if (decision === "ask") store.setConflict(pageId, page.content);
-        if (decision === "reload") {
-          setChangedSpot(applyLiveContent(editor, page.content));
-          syncedContent.current = page.content;
-          store.clearConflict(pageId);
-        }
+        if (decision === "reload") showStored(page.content);
       })
       .catch(() => undefined);
     return () => {
@@ -56,17 +50,22 @@ export function useLivePageSync({ editor, pageId, status, loaded, syncedContent 
     };
   }, [tick, loaded, editor, pageId, syncedContent]);
 
-  function reload() {
-    if (conflict === undefined) return;
-    setChangedSpot(applyLiveContent(editor, conflict));
-    syncedContent.current = conflict;
+  function showStored(content: string) {
+    setChangedSpot(applyLiveContent(editor, content));
+    syncedContent.current = content;
+    takeStored();
     useLiveSyncStore.getState().clearConflict(pageId);
+  }
+
+  function reload() {
+    if (conflict !== undefined) showStored(conflict);
   }
 
   function keepMine() {
     if (conflict === undefined) return;
     syncedContent.current = conflict;
     useLiveSyncStore.getState().clearConflict(pageId);
+    saveMine();
   }
 
   return { hasConflict: conflict !== undefined, reload, keepMine, changedSpot, clearChangedSpot };

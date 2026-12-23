@@ -40,6 +40,8 @@ const WRITE_TOOLS = [
   "create_page", "create_folder", "create_file", "write_file", "update_page", "append_to_page", "edit_page", "edit_lines",
   "insert_lines", "delete_lines", "replace_section", "set_task", "edit_table_cell", "rename_node", "move_node", "duplicate_node",
   "attach_file", "trash_node", "restore_node", "set_properties", "batch",
+  "create_space", "rename_space", "set_icon", "pin_node", "unpin_node", "lock_page", "add_table_row", "delete_table_row",
+  "add_table_column", "delete_table_column", "create_from_template", "open_daily_note",
 ];
 
 export function fieldsOf(input: unknown): Record<string, unknown> {

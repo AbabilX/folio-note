@@ -8,5 +8,6 @@ describe("saveLabel", () => {
     expect(saveLabel("saving")).toBe("Saving…");
   });
   test("saved", () => expect(saveLabel("saved")).toBe("Saved"));
+  test("conflict", () => expect(saveLabel("conflict")).toBe("Not saved"));
   test("error", () => expect(saveLabel("error")).toBe("Not saved"));
 });

@@ -30,7 +30,10 @@ fn fresh_dir() -> PathBuf {
 
 impl Folio {
     pub fn start() -> Self {
-        let data_dir = fresh_dir();
+        Self::start_in(fresh_dir())
+    }
+
+    fn start_in(data_dir: PathBuf) -> Self {
         let mut child = Command::new(env!("CARGO_BIN_EXE_folio-mcp"))
             .arg("--data-dir")
             .arg(&data_dir)
@@ -53,10 +56,18 @@ impl Folio {
     }
 
     pub fn started() -> Self {
-        let mut folio = Self::start();
+        Self::start().greeted()
+    }
+
+    pub fn second_agent(&self) -> Self {
+        Self::start_in(self.data_dir.clone()).greeted()
+    }
+
+    fn greeted(mut self) -> Self {
+        let folio = &mut self;
         folio.request("initialize", json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}}));
         folio.send_raw(r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#);
-        folio
+        self
     }
 
     pub fn send_raw(&mut self, line: &str) {

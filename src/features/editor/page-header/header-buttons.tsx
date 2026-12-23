@@ -4,7 +4,7 @@ import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { copyLink } from "../../page-menu/actions/copy-actions";
 import { exactTime, lastEditedLabel } from "../../page-menu/model/relative-time";
-import type { SaveStatus } from "../hooks/save-scheduler";
+import { hasUnsavedChanges, type SaveStatus } from "../hooks/save-scheduler";
 import { saveLabel } from "./save-label";
 import { useEditedAt } from "./use-edited-at";
 import { LiquidFill } from "../../../components/liquid-fill";
@@ -15,8 +15,7 @@ interface HeaderButtonsProps {
 }
 
 function editedText(editedAt: number, status: SaveStatus) {
-  const busy = status === "pending" || status === "saving" || status === "error";
-  return busy ? saveLabel(status) : `Edited ${lastEditedLabel(editedAt, Date.now())}`;
+  return hasUnsavedChanges(status) ? saveLabel(status) : `Edited ${lastEditedLabel(editedAt, Date.now())}`;
 }
 
 export function HeaderButtons({ node, status }: HeaderButtonsProps) {

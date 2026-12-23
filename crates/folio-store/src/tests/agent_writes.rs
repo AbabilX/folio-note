@@ -54,3 +54,27 @@ fn text_sources_skip_trash_and_folders() {
         .unwrap();
     assert_eq!(seen, vec![kept.id]);
 }
+
+#[test]
+fn a_change_by_an_agent_starts_from_the_newest_text() {
+    let store = new_store();
+    let page = store.create_node(first_space(&store), None, "page", "P", None).unwrap();
+    store.save_page(page.id, "one").unwrap();
+    store.change_page_by_agent(page.id, "append_to_page", |body| Ok(Some(format!("{body} two")))).unwrap();
+    assert_eq!(store.get_page(page.id).unwrap().content, "one two");
+    let change = &store.list_agent_changes(page.id).unwrap()[0];
+    assert_eq!((change.tool.as_str(), change.before.as_str(), change.after.as_str()), ("append_to_page", "one", "one two"));
+}
+
+#[test]
+fn a_refused_or_empty_change_by_an_agent_writes_nothing() {
+    let store = new_store();
+    let page = store.create_node(first_space(&store), None, "page", "P", None).unwrap();
+    store.save_page(page.id, "one").unwrap();
+    assert_eq!(store.change_page_by_agent(page.id, "x", |_| Err("no".to_string())).unwrap_err(), "no");
+    store.change_page_by_agent(page.id, "x", |_| Ok(None)).unwrap();
+    assert!(store.list_agent_changes(page.id).unwrap().is_empty());
+    store.set_locked(page.id, true).unwrap();
+    assert!(store.change_page_by_agent(page.id, "x", |_| Ok(Some("two".to_string()))).unwrap_err().contains("locked"));
+    assert_eq!(store.get_page(page.id).unwrap().content, "one");
+}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createSaveScheduler } from "./save-scheduler";
+import { createSaveScheduler, type SaveResult } from "./save-scheduler";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -10,6 +10,7 @@ function setup() {
     delay: 20,
     save: async (content) => {
       saved.push(content);
+      return "saved";
     },
     onStatus: (status) => statuses.push(status),
   });
@@ -98,9 +99,9 @@ test("going back to the loaded content while a save is running is still saved", 
   let finishSave = () => {};
   const scheduler = createSaveScheduler({
     delay: 5,
-    save: (content) => new Promise<void>((resolve) => {
+    save: (content) => new Promise<SaveResult>((resolve) => {
       saved.push(content);
-      finishSave = resolve;
+      finishSave = () => resolve("saved");
     }),
     onStatus: () => {},
   });

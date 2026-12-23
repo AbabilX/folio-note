@@ -58,7 +58,8 @@ export const notes = {
   findPages: (tag: string | null, status: string | null, spaceId: number | null) => invoke<TreeNode[]>("find_pages", { tag, status, spaceId }),
 
   getPage: (id: number) => invoke<Page>("get_page", { id }),
-  savePage: (id: number, content: string) => invoke<void>("save_page", { id, content }),
+  savePage: (id: number, content: string, expected: string | null = null) =>
+    invoke<string | null>("save_page", { id, content, expected }),
   searchPages: (query: string, spaceId: number | null, limit = 20) =>
     invoke<TextMatch[]>("search_pages", { query, spaceId, limit }),
 

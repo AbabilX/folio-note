@@ -1,4 +1,5 @@
 use super::schemas::{id_field, text_field, tool};
+use super::schemas_lines::revision_field;
 use serde_json::{Value, json};
 
 const MARKDOWN_HELP: &str = "Markdown body: headings, **bold**, lists, `- [ ] to-do`, tables, ``` code ```, > quotes.";
@@ -32,14 +33,14 @@ pub fn write_tools() -> Vec<Value> {
         tool(
             "update_page",
             "Replace the whole body of a page with new markdown. The title stays. Only for brand-new content or a full rewrite the user asked for; to change part of a page use edit_lines, insert_lines, delete_lines or replace_section.",
-            json!({ "page_id": id_field("Page id."), "markdown": text_field(MARKDOWN_HELP) }),
+            json!({ "page_id": id_field("Page id."), "markdown": text_field(MARKDOWN_HELP), "if_revision": revision_field() }),
             &["page_id", "markdown"],
             false,
         ),
         tool(
             "append_to_page",
             "Add markdown blocks at the end of a page, keeping everything already there.",
-            json!({ "page_id": id_field("Page id."), "markdown": text_field(MARKDOWN_HELP) }),
+            json!({ "page_id": id_field("Page id."), "markdown": text_field(MARKDOWN_HELP), "if_revision": revision_field() }),
             &["page_id", "markdown"],
             false,
         ),

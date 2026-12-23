@@ -1,8 +1,8 @@
 use crate::state::{PendingKind, PendingPermission, State};
 use crate::tool_map::merge;
-use crate::tool_names::{is_safe_folio_lookup, names_of};
+use crate::tool_names::{folio_tool_of, is_safe_folio_lookup};
 use folio_agent_protocol::{
-    AccessMode, AgentEvent, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolDecision, ToolStatus, folio_tool_name, decide_tool,
+    AccessMode, AgentEvent, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolDecision, ToolStatus, decide_tool,
 };
 use serde_json::{Value, json};
 
@@ -24,9 +24,8 @@ fn decision_for(mode: AccessMode, tool: &ToolCard, call: &Value) -> ToolDecision
     if is_safe_folio_lookup(call) {
         return ToolDecision::Allow;
     }
-    let named = names_of(call).iter().find_map(|name| folio_tool_name(name)).map(str::to_string);
-    let folio_tool = tool.folio_tool.clone().or(named);
-    decide_tool(mode, &tool.kind, folio_tool.as_deref(), tool.input.as_ref())
+    let folio_tool = tool.folio_tool.as_deref().or(folio_tool_of(call));
+    decide_tool(mode, &tool.kind, folio_tool, tool.input.as_ref())
 }
 
 pub fn decide(state: &mut State, mode: AccessMode, rpc_id: Value, params: &Value) -> PermissionStep {

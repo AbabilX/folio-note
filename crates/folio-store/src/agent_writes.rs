@@ -1,5 +1,5 @@
 use super::nodes::{NODE_COLUMN_COUNT, NODE_COLUMNS, node_from_row};
-use super::{Node, Result, Store, db_err, now_millis};
+use super::{Node, Page, Result, Store, db_err, now_millis};
 use rusqlite::{Transaction, TransactionBehavior, params};
 
 const CHANGED_MESSAGE: &str = "this item changed while it was being edited; read it again";
@@ -12,6 +12,17 @@ impl Store {
         }
         self.save_page_by_agent(id, content)?;
         transaction.commit().map_err(db_err)
+    }
+
+    pub fn change_page_by_agent(&self, id: i64, tool: &str, change: impl FnOnce(&str) -> Result<Option<String>>) -> Result<Page> {
+        let transaction = self.write_transaction()?;
+        let page = self.get_page(id)?;
+        if let Some(after) = change(&page.content)? {
+            self.save_page_by_agent(id, &after)?;
+            self.record_agent_change(id, tool, &page.content, &after)?;
+        }
+        transaction.commit().map_err(db_err)?;
+        Ok(page)
     }
 
     pub fn set_file_attachment(&self, id: i64, expected: &str, attachment_id: &str) -> Result<Node> {

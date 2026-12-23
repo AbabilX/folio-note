@@ -1,5 +1,5 @@
 import type { PermissionMode } from "@anthropic-ai/claude-agent-sdk";
-import { folioToolName, kindOf } from "./tools";
+import { FOLIO_READ_TOOLS, folioToolName, kindOf } from "./tools";
 import type { AccessMode } from "./types";
 
 export const PLAN_REASON = "Plan mode is on in Folio Note, so nothing can be changed. Present your plan; the user switches the mode when they want you to edit.";
@@ -15,7 +15,6 @@ const SDK_MODES: Record<AccessMode, PermissionMode> = {
   plan: "plan",
   bypass: "bypassPermissions",
 };
-const FOLIO_READS = ["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"];
 const ASK_ALWAYS_FOLIO = ["attach_file"];
 
 export function sdkModeOf(mode: AccessMode): PermissionMode {
@@ -57,7 +56,7 @@ function decideOtherTool(mode: AccessMode, kind: string): ToolDecision {
 export function decideTool(mode: AccessMode, name: string, input: unknown): ToolDecision {
   if (mode === "bypass") return "allow";
   const folio = folioToolName(name);
-  if (folio && FOLIO_READS.includes(folio)) return "allow";
+  if (folio && FOLIO_READ_TOOLS.includes(folio)) return "allow";
   if (folio) return decideNoteWrite(mode, folio, input);
   return decideOtherTool(mode, kindOf(name));
 }

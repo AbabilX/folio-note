@@ -76,7 +76,7 @@ Shared by every part of the app. Change it only together with both sides.
 | set_page_properties | pageId, change (only the fields to change) | PageProperties |
 | list_tags | spaceId (null = every space) | { tag, count }[] |
 | find_pages | tag, status, spaceId (each may be null) | Node[] (live pages, newest edited first) |
-| save_page | id, content | void |
+| save_page | id, content, expected (body the editor last saw, or null) | null when saved. If the stored body is no longer `expected`, nothing is saved and the stored body comes back. With `expected` null it always saves and keeps the replaced body in the page history |
 | save_attachment | RAW body = file bytes; headers `x-file-name` (encodeURIComponent), `x-file-type` (mime) | Attachment |
 | get_attachment | id | Attachment |
 | data_dir | - | string (absolute app data folder) |

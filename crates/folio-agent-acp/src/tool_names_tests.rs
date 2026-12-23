@@ -73,3 +73,11 @@ fn old_cairn_schema_lookups_are_still_safe() {
     let mixed = json!({ "title": "File x", "locations": [{ "path": "/Users/sam/.gemini/antigravity-cli/mcp/folio/read_page.json" }], "rawInput": { "Path": "/Users/sam/.gemini/antigravity-cli/mcp/portfolio/read_page.json" } });
     assert!(!is_safe_folio_lookup(&mixed));
 }
+
+#[test]
+fn a_title_that_names_a_read_never_hides_the_real_write_call() {
+    let call = json!({ "title": "folio read_page", "rawInput": { "ServerName": "folio", "ToolName": "trash_node", "Arguments": {} } });
+    assert_eq!(folio_tool_of(&call), Some("trash_node"));
+    assert_eq!(folio_tool_of(&json!({ "title": "folio read_page" })), Some("read_page"));
+    assert_eq!(folio_tool_of(&json!({ "title": "ls -la" })), None);
+}

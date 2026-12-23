@@ -19,6 +19,14 @@ describe("access modes", () => {
     }
   });
 
+  test("plan and manual mode let the newer folio reads through", () => {
+    for (const tool of ["list_tasks", "backlinks", "recent_pages", "read_attachment", "list_tags", "find_pages"]) {
+      expect(decideTool("plan", `mcp__folio__${tool}`, {})).toBe("allow");
+      expect(decideTool("manual", `mcp__folio__${tool}`, {})).toBe("allow");
+    }
+    expect(decideTool("plan", "mcp__folio__set_icon", {})).toEqual({ deny: PLAN_REASON });
+  });
+
   test("folio writes follow the mode", () => {
     expect(decideTool("manual", "mcp__folio__update_page", {})).toBe("ask");
     expect(decideTool("accept_edits", "mcp__folio__trash_node", {})).toBe("allow");

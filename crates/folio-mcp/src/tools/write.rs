@@ -1,4 +1,5 @@
-use super::{Context, args, doc, snapshot};
+use super::{Context, args, doc, revision, snapshot};
+use folio_store::Page;
 use serde_json::{Value, json};
 
 fn parent_and_space(arguments: &Value) -> Result<(i64, Option<i64>), String> {
@@ -30,30 +31,38 @@ pub fn create_page(context: &Context, arguments: &Value) -> Result<String, Strin
     Ok(format!("Created page {} \"{}\" in space {space_id}.", page.id, page.title))
 }
 
-pub fn save_body(context: &Context, page_id: i64, tool: &str, before: &str, new_doc: &Value) -> Result<(), String> {
-    if doc::parse(before).as_ref() == Ok(new_doc) {
+pub fn change_body(
+    context: &Context,
+    arguments: &Value,
+    page_id: i64,
+    tool: &str,
+    new_doc: impl FnOnce(&str) -> Result<Value, String>,
+) -> Result<Page, String> {
+    context.store.change_page_by_agent(page_id, tool, |before| {
+        check_page_revision(arguments, page_id, before)?;
+        let after = new_doc(before)?;
+        let unchanged = doc::parse(before).as_ref() == Ok(&after);
+        Ok((!unchanged).then(|| doc::to_content(&after)))
+    })
+}
+
+fn check_page_revision(arguments: &Value, page_id: i64, body: &str) -> Result<(), String> {
+    if arguments["if_revision"].is_null() {
         return Ok(());
     }
-    let after = doc::to_content(new_doc);
-    context.store.save_page_by_agent(page_id, &after)?;
-    context.store.record_agent_change(page_id, tool, before, &after)
+    revision::check(arguments, &doc::to_markdown(body)?, &format!("page {page_id}"), "it with read_page")
 }
 
 pub fn update_page(context: &Context, arguments: &Value) -> Result<String, String> {
     let page_id = args::id(arguments, "page_id")?;
-    let markdown = args::text(arguments, "markdown")?;
-    let page = context.store.get_page(page_id)?;
-    let new_doc = doc::from_markdown(context, markdown);
-    save_body(context, page_id, "update_page", &page.content, &new_doc)?;
+    let new_doc = doc::from_markdown(context, args::text(arguments, "markdown")?);
+    let page = change_body(context, arguments, page_id, "update_page", |_| Ok(new_doc))?;
     Ok(format!("Replaced the body of page {page_id} \"{}\".", page.title))
 }
 
 pub fn append_to_page(context: &Context, arguments: &Value) -> Result<String, String> {
     let page_id = args::id(arguments, "page_id")?;
-    let markdown = args::text(arguments, "markdown")?;
-    let page = context.store.get_page(page_id)?;
-    let current = doc::parse(&page.content)?;
-    let added = doc::from_markdown(context, markdown);
-    save_body(context, page_id, "append_to_page", &page.content, &doc::append(&current, &added))?;
+    let added = doc::from_markdown(context, args::text(arguments, "markdown")?);
+    let page = change_body(context, arguments, page_id, "append_to_page", |before| Ok(doc::append(&doc::parse(before)?, &added)))?;
     Ok(format!("Added to the end of page {page_id} \"{}\".", page.title))
 }

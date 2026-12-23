@@ -1,4 +1,4 @@
-use super::write::save_body;
+use super::write::change_body;
 use super::file_guard::refuse_private_file;
 use super::{Context, args, doc};
 use serde_json::{Value, json};
@@ -58,8 +58,7 @@ pub fn attach_file(context: &Context, arguments: &Value) -> Result<String, Strin
     let page_id = args::id(arguments, "page_id")?;
     let path = args::text(arguments, "path")?;
     context.store.check_unlocked(page_id)?;
-    let page = context.store.get_page(page_id)?;
-    let current = doc::parse(&page.content)?;
+    context.store.get_page(page_id)?;
     let (name, bytes) = read_local_file(path)?;
     let attachment = context.store.save_attachment(&bytes, &name, mime_for(&name), context.files_dir)?;
     let block = json!({
@@ -73,7 +72,7 @@ pub fn attach_file(context: &Context, arguments: &Value) -> Result<String, Strin
         }
     });
     let added = json!({ "type": "doc", "content": [block] });
-    save_body(context, page_id, "attach_file", &page.content, &doc::append(&current, &added))?;
+    let page = change_body(context, arguments, page_id, "attach_file", |before| Ok(doc::append(&doc::parse(before)?, &added)))?;
     Ok(format!(
         "Attached {} ({} bytes, {}) to page {page_id} \"{}\". Attachment id: {}",
         attachment.name, attachment.size, attachment.kind, page.title, attachment.id

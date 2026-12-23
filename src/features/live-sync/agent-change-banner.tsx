@@ -8,7 +8,7 @@ interface AgentChangeBannerProps {
 export function AgentChangeBanner({ onReload, onKeepMine }: AgentChangeBannerProps) {
   return (
     <div className="live-banner" role="status">
-      <span className="live-banner-text">An agent changed this page</span>
+      <span className="live-banner-text">This page was changed somewhere else</span>
       <button type="button" className="live-banner-button" onClick={onReload}>
         Reload
       </button>

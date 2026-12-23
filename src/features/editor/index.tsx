@@ -42,10 +42,10 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
   const pickFileRef = useRef<(accept: string) => void>(() => {});
   const rootRef = useRef<HTMLDivElement>(null);
   const { style, locked } = usePageLook(pageId);
-  const { editor, status, loaded, syncedContent } = usePageEditor(pageId, locked, (accept) => pickFileRef.current(accept));
+  const { editor, status, loaded, syncedContent, saveMine, takeStored } = usePageEditor(pageId, locked, (accept) => pickFileRef.current(accept));
   const { pickFile, inputProps } = useFilePicker((files) => insertFiles(editor, files));
   pickFileRef.current = pickFile;
-  const live = useLivePageSync({ editor, pageId, status, loaded, syncedContent });
+  const live = useLivePageSync({ editor, pageId, status, loaded, syncedContent, saveMine, takeStored });
 
   return (
     <div ref={rootRef} className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style} onMouseDown={(event) => typeInPageMargin(editor, event)}>

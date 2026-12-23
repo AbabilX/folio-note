@@ -1,7 +1,10 @@
 import type { ToolCard, ToolStatus } from "./types";
 
 const NOTES_PREFIXES = ["mcp__folio__", "mcp__cairn__"];
-const FOLIO_READ_TOOLS = ["list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline"];
+export const FOLIO_READ_TOOLS = [
+  "list_spaces", "list_tree", "list_trash", "search", "grep", "read_page", "read_file", "page_outline", "list_tags", "find_pages",
+  "read_attachment", "list_icons", "list_essentials", "list_tasks", "backlinks", "recent_pages", "list_templates", "show_preview",
+];
 
 export function folioToolName(name: string): string | undefined {
   const prefix = NOTES_PREFIXES.find((start) => name.startsWith(start));

@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-pub const FOLIO_READ_TOOLS: [&str; 10] = [
+pub const FOLIO_READ_TOOLS: [&str; 18] = [
     "list_spaces",
     "list_tree",
     "list_trash",
@@ -11,8 +11,16 @@ pub const FOLIO_READ_TOOLS: [&str; 10] = [
     "page_outline",
     "list_tags",
     "find_pages",
+    "read_attachment",
+    "list_icons",
+    "list_essentials",
+    "list_tasks",
+    "backlinks",
+    "recent_pages",
+    "list_templates",
+    "show_preview",
 ];
-pub const FOLIO_WRITE_TOOLS: [&str; 21] = [
+pub const FOLIO_WRITE_TOOLS: [&str; 33] = [
     "create_page",
     "create_folder",
     "create_file",
@@ -33,6 +41,18 @@ pub const FOLIO_WRITE_TOOLS: [&str; 21] = [
     "trash_node",
     "restore_node",
     "set_properties",
+    "create_space",
+    "rename_space",
+    "set_icon",
+    "pin_node",
+    "unpin_node",
+    "lock_page",
+    "add_table_row",
+    "delete_table_row",
+    "add_table_column",
+    "delete_table_column",
+    "create_from_template",
+    "open_daily_note",
     "batch",
 ];
 const PROMPT_ALWAYS_TOOLS: [&str; 1] = ["attach_file"];
@@ -43,8 +63,7 @@ pub fn is_notes_server(name: &str) -> bool {
 }
 
 pub fn folio_tool_name(text: &str) -> Option<&'static str> {
-    let all = FOLIO_READ_TOOLS.iter().chain(FOLIO_WRITE_TOOLS.iter());
-    all.into_iter().copied().find(|tool| names_folio_tool(text, tool))
+    folio_write_tool(text).or_else(|| FOLIO_READ_TOOLS.iter().copied().find(|tool| names_folio_tool(text, tool)))
 }
 
 pub fn folio_write_tool(text: &str) -> Option<&'static str> {

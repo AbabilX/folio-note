@@ -1,6 +1,6 @@
-use crate::tool_names::{decoded_fields, mcp_call, names_of, schema_lookup};
+use crate::tool_names::{decoded_fields, folio_tool_of, mcp_call, schema_lookup};
 use crate::tool_paths::{home_dir, tidy_input, tidy_title};
-use folio_agent_protocol::{FOLIO_READ_TOOLS, ToolCard, ToolStatus, folio_tool_name, is_notes_server};
+use folio_agent_protocol::{FOLIO_READ_TOOLS, ToolCard, ToolStatus, is_notes_server};
 use serde_json::Value;
 
 const OUTPUT_LIMIT: usize = 20_000;
@@ -57,8 +57,7 @@ pub fn merge(card: &mut ToolCard, call: &Value) {
         card.folio_tool = None;
         return;
     }
-    let names = names_of(call);
-    card.folio_tool = names.iter().find_map(|name| folio_tool_name(name)).map(str::to_string).or(card.folio_tool.take());
+    card.folio_tool = folio_tool_of(call).map(str::to_string).or(card.folio_tool.take());
     match card.folio_tool.as_deref() {
         Some(folio) => card.kind = folio_kind(folio).into(),
         None => card.input = card.input.take().map(|input| tidy_input(&input, home.as_deref())),

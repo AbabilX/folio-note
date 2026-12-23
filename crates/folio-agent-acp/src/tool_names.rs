@@ -1,4 +1,4 @@
-use folio_agent_protocol::{folio_tool_name, is_notes_server};
+use folio_agent_protocol::{folio_tool_name, folio_write_tool, is_notes_server};
 use serde_json::{Map, Value};
 
 pub struct McpCall {
@@ -106,6 +106,12 @@ pub fn names_of(call: &Value) -> Vec<String> {
         }
     }
     names
+}
+
+pub fn folio_tool_of(call: &Value) -> Option<&'static str> {
+    let names = names_of(call);
+    let write = names.iter().find_map(|name| folio_write_tool(name));
+    write.or_else(|| names.iter().find_map(|name| folio_tool_name(name)))
 }
 
 #[cfg(test)]
