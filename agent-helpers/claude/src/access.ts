@@ -15,7 +15,7 @@ const SDK_MODES: Record<AccessMode, PermissionMode> = {
   plan: "plan",
   bypass: "bypassPermissions",
 };
-const ASK_ALWAYS_FOLIO = ["attach_file"];
+const ASK_ALWAYS_FOLIO = ["attach_file", "delete_database_field"];
 
 export function sdkModeOf(mode: AccessMode): PermissionMode {
   return SDK_MODES[mode];

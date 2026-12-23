@@ -167,3 +167,17 @@ describe("collectTurnChanges", () => {
     expect(summary?.items).toMatchObject([{ nodeId: 5, action: "unpinned" }]);
   });
 });
+
+describe("database changes", () => {
+  test("a new database and a new row can be undone as created pages", () => {
+    const tool = (id: string, folio_tool: string, input: unknown, output: string): ToolCard => ({ id, title: folio_tool, kind: "edit", status: "completed", folio_tool, input, output });
+    const summary = collectTurnChanges(
+      agentReply([
+        tool("1", "create_database", { space_id: 1, title: "Tracker" }, 'Created page 30 "Tracker", a database in space 1.'),
+        tool("2", "add_database_row", { database_id: 30, title: "Ship" }, 'Created page 31 "Ship" as a row of database 30.'),
+      ]),
+      titleOf,
+    );
+    expect(summary?.items.map((item) => [item.nodeId, item.action])).toEqual([[30, "created"], [31, "created"]]);
+  });
+});

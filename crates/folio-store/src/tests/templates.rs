@@ -158,3 +158,16 @@ fn starter_templates_hold_placeholders_that_fill_in() {
     let content = store.get_page(copy.id).unwrap().content;
     assert!(content.contains("2026-12-20") && !content.contains("{{date}}"), "{content}");
 }
+
+#[test]
+fn a_template_used_inside_itself_is_copied_once() {
+    let store = new_store();
+    let space = first_space(&store);
+    let template = template_page(&store, space, "Brief", "");
+    store.create_node(space, Some(template), "page", "Notes", None).unwrap();
+    let copy = store.create_from_template(template, space, Some(template), None, &moment()).unwrap();
+    let nodes = store.list_nodes(space).unwrap();
+    assert_eq!(copy.parent_id, Some(template));
+    assert_eq!(nodes.iter().filter(|node| node.parent_id == Some(copy.id)).count(), 1);
+    assert_eq!(nodes.len(), 4);
+}

@@ -66,6 +66,7 @@ impl Store {
         self.conn.pragma_update(None, "journal_mode", "WAL").map_err(db_err)?;
         schema::create_tables(&self.conn)?;
         self.drop_bad_properties()?;
+        self.drop_bad_databases()?;
         page_links::rename_old_page_links(&self.conn)?;
         search_index::create_search_index(&self.conn)?;
         self.seed_spaces()?;

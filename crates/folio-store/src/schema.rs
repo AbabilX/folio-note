@@ -1,3 +1,4 @@
+use super::database_schema::DATABASE_TABLES;
 use super::{Result, db_err};
 use rusqlite::Connection;
 
@@ -149,6 +150,7 @@ fn backfill_attachment_kinds(conn: &Connection) -> Result<()> {
 
 pub fn create_tables(conn: &Connection) -> Result<()> {
     conn.execute_batch(TABLES).map_err(db_err)?;
+    conn.execute_batch(DATABASE_TABLES).map_err(db_err)?;
     add_missing_columns(conn, "nodes", &ADDED_NODE_COLUMNS)?;
     add_missing_columns(conn, "spaces", &ADDED_SPACE_COLUMNS)?;
     backfill_attachment_kinds(conn)

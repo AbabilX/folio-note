@@ -97,3 +97,19 @@ describe("labels", () => {
     expect(endLabel(undefined)).toBe("");
   });
 });
+
+describe("database tools", () => {
+  test("read as plain words and name the database or row", () => {
+    expect(toolLabel(card({ folio_tool: "read_database", input: { database_id: 7 } }), titleOf)).toBe("Read database · Statistics notes");
+    expect(toolLabel(card({ folio_tool: "add_database_row", input: { database_id: 7, title: "Ship" } }), titleOf)).toBe("Added row · Ship");
+    expect(toolLabel(card({ folio_tool: "set_row_values", input: { page_id: 7 } }), titleOf)).toBe("Updated row · Statistics notes");
+    expect(toolLabel(card({ folio_tool: "delete_database_field", input: { database_id: 7, field: "Priority" } }), titleOf)).toBe("Deleted field · Statistics notes");
+  });
+
+  test("every database write counts as a write", () => {
+    for (const tool of ["create_database", "add_database_row", "set_row_values", "add_database_field", "update_database_field", "delete_database_field", "add_database_view"]) {
+      expect(isNotesWriteDone(card({ folio_tool: tool }))).toBe(true);
+    }
+    expect(isNotesWriteDone(card({ folio_tool: "read_database" }))).toBe(false);
+  });
+});

@@ -34,6 +34,14 @@ const VERBS: Record<string, string> = {
   set_properties: "Set properties",
   list_tags: "Listed tags",
   find_pages: "Found pages",
+  create_database: "Created database",
+  read_database: "Read database",
+  add_database_row: "Added row",
+  set_row_values: "Updated row",
+  add_database_field: "Added field",
+  update_database_field: "Changed field",
+  delete_database_field: "Deleted field",
+  add_database_view: "Added view",
 };
 
 const WRITE_TOOLS = [
@@ -42,6 +50,7 @@ const WRITE_TOOLS = [
   "attach_file", "trash_node", "restore_node", "set_properties", "batch",
   "create_space", "rename_space", "set_icon", "pin_node", "unpin_node", "lock_page", "add_table_row", "delete_table_row",
   "add_table_column", "delete_table_column", "create_from_template", "open_daily_note",
+  "create_database", "add_database_row", "set_row_values", "add_database_field", "update_database_field", "delete_database_field", "add_database_view",
 ];
 
 export function fieldsOf(input: unknown): Record<string, unknown> {
@@ -62,7 +71,7 @@ function targetText(fields: Record<string, unknown>, titleOf: (id: number) => st
   if (typeof fields.query === "string") return `'${fields.query}'`;
   if (typeof fields.title === "string") return fields.title;
   if (typeof fields.name === "string") return fields.name;
-  const id = fields.page_id ?? fields.node_id;
+  const id = fields.page_id ?? fields.node_id ?? fields.database_id;
   if (typeof id === "number") return titleOf(id) ?? `#${id}`;
   if (typeof fields.file_path === "string") return fields.file_path;
   if (typeof fields.command === "string") return fields.command;

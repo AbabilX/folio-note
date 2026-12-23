@@ -1,4 +1,5 @@
 use super::numbered::text_lines;
+use super::task_due::{Due, date_in};
 use super::tasks::task_of;
 use super::{Context, args, doc};
 use folio_store::Node;
@@ -65,7 +66,7 @@ fn in_fence(line: &str, inside: &mut bool) -> bool {
     *inside
 }
 
-fn page_tasks(node: &Node, content: &str, status: Status) -> Vec<String> {
+fn page_tasks(node: &Node, content: &str, status: Status, due: &Due) -> Vec<String> {
     if !content.contains("taskItem") {
         return Vec::new();
     }
@@ -82,9 +83,14 @@ fn page_tasks(node: &Node, content: &str, status: Status) -> Vec<String> {
         if in_fence(line, &mut fenced) || !status.wants(checked) {
             continue;
         }
+        let date = date_in(text);
+        if !due.wants(date.as_deref()) {
+            continue;
+        }
         let text: String = text.chars().take(MAX_TASK_CHARS).collect();
+        let dated = date.map(|date| format!("date {date} · ")).unwrap_or_default();
         let mark = if checked { "x" } else { " " };
-        found.push(format!("- [page {}] {} · line {} · [{mark}] {text}", node.id, node.title, index + 1));
+        found.push(format!("- [page {}] {} · line {} · {dated}[{mark}] {text}", node.id, node.title, index + 1));
     }
     found
 }
@@ -93,6 +99,7 @@ pub fn list_tasks(context: &Context, arguments: &Value) -> Result<String, String
     let space_id = args::id(arguments, "space_id")?;
     let space = context.store.get_space(space_id)?;
     let status = Status::read(arguments)?;
+    let due = Due::read(arguments)?;
     let limit = args::optional_integer(arguments, "limit")?.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT) as usize;
     let offset = args::optional_integer(arguments, "offset")?.unwrap_or(0).max(0) as usize;
     let inside = scope(context, space_id, args::optional_integer(arguments, "parent_id")?)?;
@@ -101,7 +108,7 @@ pub fn list_tasks(context: &Context, arguments: &Value) -> Result<String, String
         if node.kind != "page" || inside.as_ref().is_some_and(|ids| !ids.contains(&node.id)) {
             return true;
         }
-        for line in page_tasks(node, content, status) {
+        for line in page_tasks(node, content, status, &due) {
             if total >= offset && shown.len() < limit {
                 shown.push(line);
             }

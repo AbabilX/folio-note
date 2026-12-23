@@ -72,8 +72,7 @@ impl Store {
         self.check_room(parent_id, Some(template_id))?;
         let given = title.map(str::trim).filter(|text| !text.is_empty()).unwrap_or(&template.title);
         let position = self.next_position(space_id, parent_id)?;
-        let copy_id = self.copy_row(template_id, space_id, parent_id, &rules::title(given), position)?;
-        self.copy_children(template_id, copy_id, space_id)?;
+        let copy_id = self.copy_subtree(template_id, space_id, parent_id, &rules::title(given), position)?;
         self.fill_placeholders(copy_id, moment)?;
         Ok(copy_id)
     }

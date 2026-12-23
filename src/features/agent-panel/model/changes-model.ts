@@ -86,7 +86,7 @@ function parseTool(tool: ToolCard, titleOf: (id: number) => string | undefined):
   const fields = fieldsOf(tool.input);
   const parsed = parseOutputTarget(tool);
   const inputId = typeof fields.page_id === "number" ? fields.page_id : typeof fields.node_id === "number" ? fields.node_id : undefined;
-  const nodeId = name === "duplicate_node" || name.startsWith("create_") ? (parsed.id ?? inputId) : (inputId ?? parsed.id);
+  const nodeId = name === "duplicate_node" || name === "add_database_row" || name.startsWith("create_") ? (parsed.id ?? inputId) : (inputId ?? parsed.id);
   if (nodeId === undefined) return null;
 
   const fallbackKind: NodeKind =
@@ -98,7 +98,7 @@ function parseTool(tool: ToolCard, titleOf: (id: number) => string | undefined):
   const added = card?.added ?? 0;
   const removed = card?.removed ?? 0;
 
-  if (name === "create_page" || name === "create_folder" || name === "create_file" || name === "duplicate_node" || name === "create_from_template") {
+  if (name === "create_page" || name === "create_folder" || name === "create_file" || name === "duplicate_node" || name === "create_from_template" || name === "create_database" || name === "add_database_row") {
     return { nodeId, kind, action: "created", title, added, removed };
   }
   if (name === "rename_node") return { nodeId, kind, action: "renamed", title, added: 0, removed: 0 };

@@ -8,6 +8,17 @@ mod backup;
 mod backlinks;
 mod copy_tree;
 mod daily;
+mod database_body;
+mod database_cleanup;
+mod database_copy;
+mod database_fields;
+mod database_rules;
+mod database_schema;
+mod database_snapshot;
+mod database_value_rules;
+mod database_values;
+mod database_views;
+mod databases;
 mod depth;
 mod duplicate;
 mod essentials;
@@ -41,11 +52,18 @@ mod text_search;
 mod space_theme;
 mod starter_templates;
 mod tag_search;
+mod task_add;
+mod task_changes;
+mod task_date_edit;
+mod task_date_find;
+mod task_doc;
+mod page_tasks;
 mod spaces;
 mod template_text;
 mod templates;
 mod trash;
 mod versions;
+mod write_scope;
 
 #[cfg(test)]
 mod tests;
@@ -58,10 +76,17 @@ pub use agent_spaces::MAX_SPACES;
 pub use attachments::Attachment;
 pub use calendar::{Moment, utc_date_time};
 pub use daily::{DAILY_TEMPLATE, DailyNote, JOURNAL_FOLDER};
+pub use database_fields::DatabaseField;
+pub use database_rules::FieldOption;
+pub use database_snapshot::{DatabaseRow, DatabaseSnapshot, RowFields};
+pub use database_views::DatabaseViewInfo;
 pub use backlinks::{Backlink, Backlinks, link_snippet};
 pub use essentials::MAX_ESSENTIALS;
 pub use file_map::{FileMap, MapEdge, MapNode, extract_page_links};
 pub use nodes::Node;
+pub use page_tasks::TaskEntry;
+pub use property_rules::key_of as name_key;
+pub use task_date_find::block_date;
 pub use pages::Page;
 pub use pin_lock::{LockStatus, PinCheck};
 pub use place::NodePlace;
@@ -95,12 +120,6 @@ pub struct Store {
 }
 
 pub type Result<T> = std::result::Result<T, String>;
-
-impl Store {
-    pub(crate) fn write_transaction(&self) -> Result<rusqlite::Transaction<'_>> {
-        rusqlite::Transaction::new_unchecked(&self.conn, rusqlite::TransactionBehavior::Immediate).map_err(db_err)
-    }
-}
 
 pub(crate) fn db_err(e: rusqlite::Error) -> String {
     format!("database: {e}")

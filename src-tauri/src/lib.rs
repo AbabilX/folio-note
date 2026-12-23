@@ -11,7 +11,7 @@ mod quick_capture;
 mod updates;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachment_copy, attachments, backlinks, essentials, export, file_map, nodes, notes_version, pages, profile, properties, search, spaces, templates, trash, versions, web_link};
+use commands::{Db, FilesDir, app_info, attachment_copy, attachments, backlinks, databases, essentials, export, file_map, nodes, notes_version, pages, profile, properties, search, spaces, tasks, templates, trash, versions, web_link};
 use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -111,6 +111,11 @@ pub fn run() {
             backlinks::get_backlinks,
             pages::get_page,
             pages::save_page,
+            databases::list_databases, databases::create_database, databases::make_database, databases::get_database,
+            databases::get_row_fields, databases::set_row_value,
+            databases::add_database_field, databases::update_database_field, databases::move_database_field, databases::delete_database_field,
+            databases::add_database_view, databases::update_database_view, databases::move_database_view, databases::delete_database_view,
+            tasks::list_page_tasks, tasks::set_page_task, tasks::set_page_task_date, tasks::add_page_task,
             properties::get_page_properties,
             properties::set_page_properties,
             properties::list_tags,

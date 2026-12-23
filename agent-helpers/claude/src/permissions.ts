@@ -9,7 +9,7 @@ import { folioToolName, toolCard } from "./tools";
 import type { PermissionOption } from "./types";
 import { emit } from "./wire";
 
-const NEVER_REMEMBER = ["attach_file", "batch"];
+const NEVER_REMEMBER = ["attach_file", "delete_database_field", "batch"];
 
 function reportDenied(id: string, name: string, input: unknown, reason: string): void {
   emit({ type: "permission_auto_denied", tool: toolCard(id, name, input, "declined"), reason });

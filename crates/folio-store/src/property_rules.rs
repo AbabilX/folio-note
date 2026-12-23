@@ -21,7 +21,7 @@ fn compose_bangla(text: &str) -> String {
         .replace('\u{09DF}', "\u{09AF}\u{09BC}")
 }
 
-fn is_hidden(c: char) -> bool {
+pub fn is_hidden(c: char) -> bool {
     c.is_control()
         || matches!(c,
             '\u{00AD}' | '\u{034F}' | '\u{061C}' | '\u{115F}' | '\u{1160}' | '\u{17B4}' | '\u{17B5}'

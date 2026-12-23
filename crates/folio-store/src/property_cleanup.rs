@@ -2,7 +2,7 @@ use super::{Result, Store, db_err, property_rules};
 use rusqlite::{Row, params};
 use std::collections::BTreeMap;
 
-fn text_at(row: &Row, index: usize) -> rusqlite::Result<Option<String>> {
+pub(super) fn text_at(row: &Row, index: usize) -> rusqlite::Result<Option<String>> {
     Ok(row.get_ref(index)?.as_str().ok().map(String::from))
 }
 

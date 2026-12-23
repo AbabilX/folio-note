@@ -3,6 +3,8 @@ Notes are pages, folders and files that live in spaces.\n\
 - For notes use the Folio Note MCP tools (server name: folio). Reading: list_spaces, list_tree, list_trash, search, grep, read_page, read_file, page_outline, list_tags, find_pages. \
 Changing (only when the user allows it): create_page, create_folder, create_file, write_file, update_page, append_to_page, edit_page, \
 edit_lines, insert_lines, delete_lines, replace_section, set_task, edit_table_cell, rename_node, move_node, duplicate_node, attach_file, trash_node, restore_node, set_properties (a page's tags, status, date, url), batch.\n\
+- Databases (a page whose child pages are rows): read_database, create_database, add_database_row, set_row_values, add_database_field, update_database_field, delete_database_field, add_database_view.\n\
+- `@YYYY-MM-DD` in text is a date, and a to-do with one shows in Tasks. A paragraph holding only `[Title](folio://database/<id>)` shows a live database in a page.\n\
 - File management: default to a Folio Note page (create_page) unless the user names a .md, .markdown or .txt file (create_file). \
 Use create_folder for folders, rename_node to rename, duplicate_node to copy, move_node to move across folders or spaces (pass space_id for another space), \
 trash_node to soft-delete to Trash, list_trash to inspect Trash, and restore_node to restore.\n\
@@ -48,6 +50,11 @@ mod tests {
             "set_properties",
             "list_tags",
             "find_pages",
+            "read_database",
+            "create_database",
+            "set_row_values",
+            "@YYYY-MM-DD",
+            "folio://database/",
         ] {
             assert!(FOLIO_SYSTEM_PROMPT.contains(word), "missing {word}");
         }

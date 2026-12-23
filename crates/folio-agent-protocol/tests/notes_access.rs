@@ -71,3 +71,16 @@ fn a_name_that_holds_a_read_and_a_write_counts_as_the_write() {
     assert_eq!(folio_tool_name("MCP Tool read_page folio trash_node"), Some("trash_node"));
     assert_eq!(folio_tool_name("folio search"), Some("search"));
 }
+
+#[test]
+fn database_tools_are_known_and_deleting_a_field_always_asks() {
+    assert_eq!(folio_tool_name("folio/read_database"), Some("read_database"));
+    assert_eq!(folio_write_tool("mcp__folio__read_database"), None);
+    for tool in ["create_database", "add_database_row", "set_row_values", "add_database_field", "update_database_field", "add_database_view"] {
+        assert_eq!(folio_write_tool(&format!("mcp__folio__{tool}")), Some(tool));
+        assert!(is_auto_safe_folio_call(Some(tool), None), "{tool}");
+    }
+    assert!(!is_auto_safe_folio_call(Some("delete_database_field"), None));
+    let calls = json!({ "calls": [{ "tool": "add_database_row" }, { "tool": "delete_database_field" }] });
+    assert!(!is_auto_safe_folio_call(Some("batch"), Some(&calls)));
+}

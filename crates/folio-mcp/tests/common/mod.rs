@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+pub mod databases;
 pub mod fixtures;
 
 use serde_json::{Value, json};

@@ -6,6 +6,17 @@ mod attachment_source;
 mod attachment_text;
 mod backlinks;
 mod batch;
+mod database_cells;
+mod database_create;
+mod database_describe;
+mod database_fields;
+mod database_input;
+mod database_names;
+mod database_options;
+mod database_read;
+mod database_rows;
+mod database_snapshots;
+mod database_views;
 mod doc;
 mod docx_markdown;
 mod docx_parts;
@@ -24,6 +35,7 @@ mod outline;
 mod pdf_text;
 mod revision;
 mod schemas;
+mod schemas_databases;
 mod schemas_lines;
 mod schemas_look;
 mod schemas_overview;
@@ -43,6 +55,7 @@ mod table_edit;
 mod table_shape;
 mod target;
 mod templates;
+mod task_due;
 mod task_list;
 mod tasks;
 mod place;
@@ -82,6 +95,7 @@ pub fn definitions() -> &'static [Value] {
         all.extend(schemas_templates::template_tools());
         all.extend(schemas_preview::preview_tools());
         all.extend(schemas_properties::property_tools());
+        all.extend(schemas_databases::database_tools());
         all
     })
 }
@@ -142,6 +156,14 @@ pub fn call(context: &Context, name: &str, arguments: &Value) -> Result<String, 
         "set_properties" => properties::set_properties(context, arguments),
         "list_tags" => property_search::list_tags(context, arguments),
         "find_pages" => property_search::find_pages(context, arguments),
+        "create_database" => database_create::create_database(context, arguments),
+        "read_database" => database_read::read_database(context, arguments),
+        "add_database_row" => database_rows::add_database_row(context, arguments),
+        "set_row_values" => database_rows::set_row_values(context, arguments),
+        "add_database_field" => database_fields::add_database_field(context, arguments),
+        "update_database_field" => database_fields::update_database_field(context, arguments),
+        "delete_database_field" => database_fields::delete_database_field(context, arguments),
+        "add_database_view" => database_views::add_database_view(context, arguments),
         "batch" => batch::batch(context, arguments),
         _ => Err(format!("unknown tool: {name}")),
     }

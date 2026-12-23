@@ -93,3 +93,12 @@ describe("stepMeta", () => {
     expect(stepMeta(card({ title: "Bash", output: "ok" }), titleOf)).toBe("");
   });
 });
+
+describe("database steps", () => {
+  test("have the right kind and point at the database", () => {
+    expect(stepKind(card({ folio_tool: "read_database" }))).toBe("read");
+    expect(stepKind(card({ folio_tool: "create_database" }))).toBe("create");
+    expect(stepKind(card({ folio_tool: "add_database_row" }))).toBe("create");
+    expect(stepTarget(card({ folio_tool: "read_database", input: { database_id: 7 } }), () => "Tracker")).toEqual({ pageId: 7, text: "Tracker" });
+  });
+});

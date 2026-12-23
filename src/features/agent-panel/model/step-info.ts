@@ -29,6 +29,9 @@ const FOLIO_KINDS: Record<string, StepKind> = {
   list_templates: "list",
   list_tags: "list",
   find_pages: "list",
+  read_database: "read",
+  create_database: "create",
+  add_database_row: "create",
   create_space: "create",
   create_page: "create",
   create_folder: "create",
@@ -70,6 +73,8 @@ export function stepTarget(tool: ToolCard, titleOf: TitleOf): StepTarget | null 
   if (typeof id === "number") return { pageId: id, text: titleOf(id) ?? `#${id}` };
   if (typeof fields.title === "string") return { text: fields.title };
   if (typeof fields.name === "string") return { text: fields.name };
+  const database = fields.database_id;
+  if (typeof database === "number") return { pageId: database, text: titleOf(database) ?? `#${database}` };
   return null;
 }
 

@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-pub const FOLIO_READ_TOOLS: [&str; 18] = [
+pub const FOLIO_READ_TOOLS: [&str; 19] = [
     "list_spaces",
     "list_tree",
     "list_trash",
@@ -19,8 +19,9 @@ pub const FOLIO_READ_TOOLS: [&str; 18] = [
     "recent_pages",
     "list_templates",
     "show_preview",
+    "read_database",
 ];
-pub const FOLIO_WRITE_TOOLS: [&str; 33] = [
+pub const FOLIO_WRITE_TOOLS: [&str; 40] = [
     "create_page",
     "create_folder",
     "create_file",
@@ -54,8 +55,15 @@ pub const FOLIO_WRITE_TOOLS: [&str; 33] = [
     "create_from_template",
     "open_daily_note",
     "batch",
+    "create_database",
+    "add_database_row",
+    "set_row_values",
+    "add_database_field",
+    "update_database_field",
+    "delete_database_field",
+    "add_database_view",
 ];
-const PROMPT_ALWAYS_TOOLS: [&str; 1] = ["attach_file"];
+const PROMPT_ALWAYS_TOOLS: [&str; 2] = ["attach_file", "delete_database_field"];
 pub const NOTES_SERVER_NAMES: [&str; 2] = ["folio", "cairn"];
 
 pub fn is_notes_server(name: &str) -> bool {

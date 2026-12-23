@@ -38,6 +38,13 @@ describe("access modes", () => {
     expect(decideTool("auto", "mcp__folio__batch", { calls: [{ tool: "attach_file" }] })).toBe("ask");
   });
 
+  test("database tools follow the mode and deleting a field always asks", () => {
+    expect(decideTool("plan", "mcp__folio__read_database", {})).toBe("allow");
+    expect(decideTool("auto", "mcp__folio__set_row_values", {})).toBe("allow");
+    expect(decideTool("auto", "mcp__folio__delete_database_field", {})).toBe("ask");
+    expect(decideTool("accept_edits", "mcp__folio__batch", { calls: [{ tool: "delete_database_field" }] })).toBe("ask");
+  });
+
   test("tools from an old cairn registration count as notes tools", () => {
     expect(decideTool("auto", "mcp__cairn__read_page", {})).toBe("allow");
     expect(decideTool("plan", "mcp__cairn__create_page", {})).toEqual({ deny: PLAN_REASON });
