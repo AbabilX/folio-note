@@ -44,7 +44,7 @@ export const QUICK_STARTS: QuickStart[] = [
       { name: "Rating", kind: "number" },
     ],
     views: [
-      { kind: "table", name: "All", shown: ["Name", "Author", "Type", "Status", "Rating", "URL"] },
+      { kind: "table", name: "All", shown: ["Name", "Author", "Type", "Status", "Rating", "Link"] },
       { kind: "board", name: "By status", shown: ["Name", "Author", "Type"] },
       { kind: "gallery", name: "Shelf", shown: ["Name", "Author", "Rating"] },
     ],

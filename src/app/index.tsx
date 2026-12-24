@@ -30,6 +30,7 @@ import { type PanelSide } from "./resize/panel-limits";
 import { ResizeHandle } from "./resize/resize-handle";
 import { usePanelWidths } from "./resize/use-panel-widths";
 import { usePreviewBridge } from "./preview-window/use-preview-bridge";
+import { useFileDropGuard } from "./file-drop-guard/use-file-drop-guard";
 import { useLayoutShortcuts } from "./shortcuts/use-layout-shortcuts";
 import { useSidebarPeek } from "./sidebar-peek/use-sidebar-peek";
 import { useWindowButtons } from "./sidebar-peek/use-window-buttons";
@@ -58,6 +59,7 @@ export function App() {
   useWindowButtons(leftOpen || peek.shown);
   useLayoutShortcuts();
   useLiveSync();
+  useFileDropGuard();
   useLoadDatabaseIds();
   useAutoUpdateCheck();
   usePreviewBridge();

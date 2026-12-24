@@ -29,7 +29,7 @@ describe("a database in an export", () => {
 
   test("shows every field when there is no table view", () => {
     const text = markdown({ views: [view(1, "board", {})] });
-    expect(text.split("\n")[0]).toBe("| Name | Status | Date | Tags | URL | Note | Cost | Priority | Labels | Due | Done | Site | Edited |");
+    expect(text.split("\n")[0]).toBe("| Name | Status | Date | Tags | Link | Note | Cost | Priority | Labels | Due | Done | Site | Edited |");
     expect(text).toContain("two lines");
     expect(text).toContain("[https://a.com/x](https://a.com/x)");
   });

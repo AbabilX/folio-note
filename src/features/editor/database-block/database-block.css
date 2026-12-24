@@ -68,7 +68,8 @@
 }
 
 .database-heading:hover .database-heading-arrow,
-.database-heading:focus-visible .database-heading-arrow {
+.database-heading:focus-visible .database-heading-arrow,
+.database-heading-open:focus-visible .database-heading-arrow {
   opacity: 1;
 }
 
@@ -96,4 +97,51 @@
 
 .page-column-database .page-body .ProseMirror .is-editor-empty::before {
   content: "Add a description…";
+}
+
+.database-title-field {
+  display: inline-grid;
+  min-width: 80px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.database-title-field::after {
+  content: attr(data-value);
+  visibility: hidden;
+  white-space: pre;
+}
+
+.database-title-field::after,
+.database-title-field > input {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.database-title-field > input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.database-title-field > input::placeholder {
+  color: var(--text-3);
+}
+
+.database-title-field:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.database-heading-open {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: var(--radius-sm);
 }

@@ -3,7 +3,9 @@ import { useTasksPageStore } from "../../../stores/tasks-page-store";
 import { SECTIONS } from "../../settings/model/sections";
 import { THEMES } from "../../settings/model/theme";
 import { useSettingsWindow } from "../../settings/settings-window/window-store";
-import { createDatabaseHere } from "./new-database";
+import { createDatabase } from "../../new-item/create-database";
+import { newItemParent } from "../../new-item/model/new-item-parent";
+import { useTreeStore } from "../../../stores/tree-store";
 import type { PaletteCommand, PaletteContext } from "./palette-command";
 
 const OPEN_TASKS: PaletteCommand = {
@@ -14,9 +16,14 @@ const OPEN_TASKS: PaletteCommand = {
   run: () => useTasksPageStore.getState().openTasks(),
 };
 
+function createDatabaseHere() {
+  const { nodes, targetId } = useTreeStore.getState();
+  return createDatabase(newItemParent(nodes, targetId));
+}
+
 function databaseCommands({ spaceId }: PaletteContext): PaletteCommand[] {
   if (spaceId === null) return [];
-  return [{ id: "new-database", label: "New database", group: "General", run: () => createDatabaseHere(spaceId) }];
+  return [{ id: "new-database", label: "New database", group: "General", run: () => void createDatabaseHere() }];
 }
 
 const themeCommands: PaletteCommand[] = THEMES.map((theme) => ({

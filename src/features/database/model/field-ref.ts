@@ -46,7 +46,7 @@ export function listColumns(fields: DatabaseField[]): Column[] {
     builtIn("status", "Status", "status"),
     builtIn("date", "Date", "date"),
     builtIn("tags", "Tags", "tags"),
-    builtIn("url", "URL", "url"),
+    builtIn("url", "Link", "url"),
     ...[...fields].sort((left, right) => left.position - right.position).map(fromField),
     builtIn("edited", "Edited", "edited"),
   ];

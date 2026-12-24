@@ -9,6 +9,7 @@ import { SplitView } from "../../features/split-view";
 import { AttachmentViewer } from "../../features/viewers";
 import { useToastStore } from "../../stores/toast-store";
 import { useTreeStore } from "../../stores/tree-store";
+import { useFileDropGuard } from "../file-drop-guard/use-file-drop-guard";
 import { Toast } from "../toast";
 import type { PageWindowParams } from "./page-window-params";
 import "./page-window.css";
@@ -19,6 +20,7 @@ export function PageWindow({ pageId, spaceId }: PageWindowParams) {
   const loaded = useTreeStore((state) => state.spaceId === spaceId);
   useApplySettings();
   useLiveSync();
+  useFileDropGuard();
   useLoadDatabaseIds();
 
   useEffect(() => {
