@@ -17,7 +17,7 @@ The Mac was locked during the night, so no real mouse or keyboard could be used.
 | Database: gallery | passed | passed: opens and shows text cards | passed | passed | passed | passed | passed | passed: 2000 rows, 48 ms |
 | Database: list | passed | passed: opens | passed | passed | passed | passed | passed | passed: 2000 rows, 73 ms |
 | Database inside a page | passed | passed: `/board`, rename, trash card, restore | passed | passed | passed | passed | passed | unit only |
-| Locked database | passed | passed: no New or Add buttons, agent refused | passed | passed | not run | passed | passed | not run |
+| Locked database | passed | passed: filter, sort, properties and new-view buttons are gone, an agent adding a field is refused; New for rows stays, by design | passed | passed | not run | passed | passed | not run |
 | Row page fields | passed | passed: shown and in step with the table; editing there is unit only | nord seen | passed | not run | passed | passed | not run |
 | Tasks page | passed | passed: tick, quick add with Bangla date words | fixed: faint dates, name shown twice | passed | passed | passed | passed | passed: 2000 rows with dates, 277 ms |
 | Date chips | passed | passed: `@tom` and Enter | fixed: faint in nord and dark | passed | passed | passed | passed | unit only |
