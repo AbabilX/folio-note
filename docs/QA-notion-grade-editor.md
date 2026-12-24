@@ -112,3 +112,20 @@ Test runs after these fixes: type check clean, frontend 2544 passed and 0 failed
 | Plus button, Escape, undo | fixed: undo brought the slash back |
 
 Whether the sound is pleasant to the ear was not judged; it was measured. Pages were also printed to PDF files with the same WebKit engine by a small program outside the repo, to read every page.
+
+## Fourth round, 2026-12-24: page titles and what was left in the PDF
+Checked with the built front end in a WebKit window outside the repo and with PDFs printed from it, on throwaway data. Not repeated in the packaged app.
+
+| Check | Result |
+| --- | --- |
+| Bangla letters in a page title | fixed: the bottom of ূ and ট্রু was cut off |
+| Long page title | fixed: one line, cut in the middle of a word; now wraps and the field grows |
+| Title: typing, undo, redo, select all and replace, empty, markup in the text, 20,000 letters | passed |
+| Title: pasted line breaks | become spaces, undo works |
+| Title: Enter goes to the text, Enter that ends a composed word does not | passed (simulated keys; Avro itself not run) |
+| Title: six themes, cover with icon, locked, 900 x 560 with both panels | passed |
+| PDF: callout with bold, code or a link | fixed: every piece was its own column |
+| PDF: to-dos and coloured text from a dark theme | fixed: open to-dos were black boxes |
+| PDF: long address in a column | fixed: ran over the text beside it and made WebKit shrink the whole page |
+
+Seen and not changed: at 900 px with both panels open, the "Locked" badge covers the page name and the last header button is cut.

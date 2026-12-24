@@ -29,8 +29,8 @@
   color: var(--text);
 }
 
-.title-tools + .page-title-input {
-  margin-top: 4px;
+.title-tools + .page-title-field {
+  margin-top: -4px;
 }
 
 html.reduce-motion .title-tools {

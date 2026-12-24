@@ -5,6 +5,10 @@ export function shownTitle(stored: string | undefined): string {
   return stored;
 }
 
+export function oneLineTitle(title: string): string {
+  return title.replace(/\s*[\r\n\u2028\u2029]+\s*/g, " ");
+}
+
 export function shouldFocusTitle(title: string, locked: boolean, typingElsewhere: boolean): boolean {
   return title === "" && !locked && !typingElsewhere;
 }

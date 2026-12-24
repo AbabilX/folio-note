@@ -8,6 +8,7 @@ import { useCoverPicker } from "../page-cover/use-cover-picker";
 import { useHasCover } from "../page-cover/use-has-cover";
 import { TEXT_SUGGESTIONS_OFF } from "../text-suggestions/no-text-suggestions";
 import { isTypingInAField, shouldFocusTitle } from "./blank-title";
+import { TitleField } from "./title-field";
 import { usePageTitle } from "./use-page-title";
 
 interface PageTitleProps {
@@ -19,7 +20,7 @@ interface PageTitleProps {
 export function PageTitle({ pageId, locked, onEnter }: PageTitleProps) {
   const { title, icon, changeTitle, changeIcon } = usePageTitle(pageId);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const coverPicker = useCoverPicker();
   const hasCover = useHasCover(pageId);
 
@@ -54,20 +55,7 @@ export function PageTitle({ pageId, locked, onEnter }: PageTitleProps) {
           onClose={coverPicker.close}
         />
       )}
-      <input
-        ref={inputRef}
-        className="page-title-input"
-        value={title}
-        readOnly={locked}
-        placeholder="Untitled"
-        onChange={(event) => changeTitle(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-            event.preventDefault();
-            onEnter();
-          }
-        }}
-      />
+      <TitleField ref={inputRef} title={title} locked={locked} onChange={changeTitle} onEnter={onEnter} />
     </div>
   );
 }

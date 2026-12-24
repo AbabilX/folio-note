@@ -32,6 +32,10 @@
     margin: 0 0 12pt;
   }
 
+  #folio-print-root .print-body {
+    overflow-wrap: break-word;
+  }
+
   #folio-print-root h1,
   #folio-print-root h2,
   #folio-print-root h3 {
@@ -97,10 +101,9 @@
   }
 
   #folio-print-root .callout {
-    display: flex;
-    gap: 8pt;
+    position: relative;
     margin: 6pt 0;
-    padding: 8pt 12pt;
+    padding: 8pt 12pt 8pt 34pt;
     border-radius: 4px;
     background: color-mix(in srgb, var(--picked) 12%, #fff);
     overflow-wrap: anywhere;
@@ -110,11 +113,14 @@
 
   #folio-print-root .callout::before {
     content: attr(data-icon);
-    flex: none;
+    position: absolute;
+    left: 12pt;
   }
 
   #folio-print-root {
+    color-scheme: light;
     --surface: #fff;
+    --text: #1f1f1f;
     --cell-strength: 30%;
   }
 
