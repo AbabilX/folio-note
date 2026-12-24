@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { Space } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
+import { useDatabaseIdsStore } from "../../database/store";
 import { usePageTextSearch } from "../../page-search";
 import { useRootDrop } from "../drag-drop/use-root-drop";
 import { useEssentialsStore } from "../essentials/essentials-store";
@@ -10,6 +11,7 @@ import { useSearchStore } from "../search/search-store";
 import { SpaceHeader } from "../space-header/space-header";
 import { buildTree } from "./build-tree";
 import { EmptySpace } from "./empty-space";
+import { withoutDatabaseRows } from "./hide-database-rows";
 import { visibleTreeNodes } from "./hide-pinned";
 import { TreeBranch } from "./tree-branch";
 
@@ -18,6 +20,7 @@ export function TreeView({ space }: { space: Space | null }) {
   const query = useSearchStore((state) => state.query);
   const spaceId = useTreeStore((state) => state.spaceId);
   const pins = useEssentialsStore((state) => state.pins);
+  const databaseIds = useDatabaseIdsStore((state) => state.ids);
   const textMatches = usePageTextSearch(query, spaceId, 50);
   const visible = useMemo(
     () => visibleIds(nodes, query, textMatches.map((match) => match.node_id)),
@@ -25,8 +28,8 @@ export function TreeView({ space }: { space: Space | null }) {
   );
   const tree = useMemo(() => {
     const pinnedIds = pins.map((pin) => pin.id);
-    return buildTree(visible === null ? visibleTreeNodes(nodes, pinnedIds) : nodes);
-  }, [nodes, pins, visible]);
+    return buildTree(visible === null ? withoutDatabaseRows(visibleTreeNodes(nodes, pinnedIds), databaseIds) : nodes);
+  }, [nodes, pins, visible, databaseIds]);
   const { active, rootDropProps } = useRootDrop();
 
   return (

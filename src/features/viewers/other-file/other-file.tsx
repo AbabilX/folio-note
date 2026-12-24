@@ -2,7 +2,12 @@ import type { Attachment } from "../../../lib/types";
 import { extensionOf, formatSize } from "../file-info/file-info";
 import { KindIcon } from "../file-info/kind-icon";
 
-export function OtherFile({ attachment }: { attachment: Attachment }) {
+interface OtherFileProps {
+  attachment: Attachment;
+  note?: string;
+}
+
+export function OtherFile({ attachment, note = "Folio Note can't preview this kind of file yet." }: OtherFileProps) {
   const extension = extensionOf(attachment.name).toUpperCase() || "FILE";
 
   return (
@@ -13,7 +18,7 @@ export function OtherFile({ attachment }: { attachment: Attachment }) {
         <p className="vw-other-meta">
           {extension} · {formatSize(attachment.size)} · {attachment.mime || "unknown type"}
         </p>
-        <p className="vw-other-note">Folio Note can't preview this kind of file yet.</p>
+        <p className="vw-other-note">{note}</p>
       </div>
     </div>
   );

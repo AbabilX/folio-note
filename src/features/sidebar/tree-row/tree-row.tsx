@@ -3,6 +3,7 @@ import { IconPicker } from "../../node-icon";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useViewerStore } from "../../../stores/viewer-store";
+import { useIsDatabase } from "../../database/store/use-is-database";
 import { useRowDrop } from "../drag-drop/use-row-drop";
 import { Icon, NodeIcon } from "../icons";
 import { openBeside, type MenuPoint } from "../../page-menu";
@@ -29,6 +30,7 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
   const selected = useTreeStore((state) => state.selectedId === node.id);
   const { select, toggleFolder, create, rename } = useTreeStore.getState();
   const { hover, dragProps } = useRowDrop(node);
+  const isDatabase = useIsDatabase(node.id);
 
   function open(event: MouseEvent) {
     if (event.altKey && node.kind !== "folder") return openBeside(node);
@@ -51,7 +53,7 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
     rename(node.id, node.title, icon);
   }
 
-  const useNestedDot = depth > 0 && node.kind === "page" && !node.icon && !hasChildren;
+  const useNestedDot = depth > 0 && node.kind === "page" && !node.icon && !hasChildren && !isDatabase;
   const classes = [
     "sb-row",
     node.kind === "folder" && "sb-row-folder",
@@ -80,7 +82,7 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
             {useNestedDot ? (
               <span className={`sb-row-dot${selected ? " sb-row-dot-active" : ""}`} aria-hidden="true" />
             ) : (
-              <NodeIcon icon={rowIcon(node, isOpen)} />
+              <NodeIcon icon={rowIcon(node, isOpen, isDatabase)} />
             )}
           </span>
           {hasChildren && (
@@ -121,7 +123,7 @@ export function TreeRow({ node, depth, hasChildren, isOpen }: TreeRowProps) {
         )}
         <span className="sb-row-actions" onClick={(event) => event.stopPropagation()}>
           {roomInside && (
-            <button className="sb-icon-button" title="New page inside" onClick={() => create(node.id, "page", "Untitled")}>
+            <button className="sb-icon-button" title={isDatabase ? "New row" : "New page inside"} onClick={() => create(node.id, "page", "Untitled")}>
               <Icon name="plus" size={15} />
             </button>
           )}

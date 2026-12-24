@@ -1,13 +1,13 @@
 import type { TreeNode } from "../../../lib/types";
 import {
-  AI, COPY_CONTENTS, COPY_LINK, DUPLICATE, EXPORT, HISTORY, MORE, MOVE, OPEN_FILE, OPEN_FULL,
+  AI, COPY_CONTENTS, COPY_LINK, DUPLICATE, EXPORT, HISTORY, MAKE_DATABASE, MORE, MOVE, OPEN_FILE, OPEN_FULL,
   OPEN_PEEK, OPEN_TAB, OPEN_WINDOW, RENAME, TRASH, type MenuEntry, type MenuLine,
 } from "./menu-entries";
 import { parseLayout } from "./page-layout";
 
 export type { MenuAction, MenuEntry, MenuLine } from "./menu-entries";
 
-export type MenuNode = Pick<TreeNode, "kind" | "favorite_at" | "locked" | "layout"> & { template?: boolean };
+export type MenuNode = Pick<TreeNode, "kind" | "favorite_at" | "locked" | "layout"> & { template?: boolean; database?: boolean };
 export type MenuVariant = "row" | "header";
 
 function favoriteEntry(favorite: boolean): MenuEntry {
@@ -18,6 +18,10 @@ function favoriteEntry(favorite: boolean): MenuEntry {
 
 function templateEntry(on: boolean | undefined): MenuEntry {
   return { action: "template", label: "Use as template", checked: Boolean(on) };
+}
+
+function databaseEntries({ locked, database }: MenuNode): MenuEntry[] {
+  return locked || database ? [] : [MAKE_DATABASE];
 }
 
 function appearanceEntry(layout: string): MenuEntry {
@@ -38,7 +42,7 @@ function appearanceEntry(layout: string): MenuEntry {
 function headerItems(node: MenuNode): MenuLine[] {
   const lock: MenuEntry = { action: "lock", label: "Lock page", checked: node.locked };
   return [
-    COPY_LINK, COPY_CONTENTS, DUPLICATE, MOVE, HISTORY, templateEntry(node.template), "line",
+    COPY_LINK, COPY_CONTENTS, DUPLICATE, MOVE, HISTORY, templateEntry(node.template), ...databaseEntries(node), "line",
     appearanceEntry(node.layout), AI, EXPORT, lock, "line", TRASH, "line", MORE,
   ];
 }
@@ -48,7 +52,7 @@ export function menuItems(node: MenuNode, variant: MenuVariant = "row"): MenuLin
   const star = favoriteEntry(node.favorite_at !== null);
   if (node.kind === "folder") return [star, "line", DUPLICATE, RENAME, MOVE, TRASH];
   if (node.kind === "file") return [star, "line", RENAME, MOVE, TRASH, "line", OPEN_FILE, OPEN_FULL];
-  return [star, "line", COPY_LINK, DUPLICATE, RENAME, MOVE, templateEntry(node.template), TRASH, "line", OPEN_TAB, OPEN_WINDOW, OPEN_PEEK];
+  return [star, "line", COPY_LINK, DUPLICATE, RENAME, MOVE, templateEntry(node.template), ...databaseEntries(node), TRASH, "line", OPEN_TAB, OPEN_WINDOW, OPEN_PEEK];
 }
 
 function leaves(lines: MenuLine[]): MenuEntry[] {

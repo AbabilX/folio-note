@@ -6,8 +6,7 @@ import type { TreeNode } from "../../../../lib/types";
 import { useTreeStore } from "../../../../stores/tree-store";
 import { MenuFrame } from "../../../page-menu/menu/menu-frame";
 import { openNode } from "../../../quick-switcher/open-node";
-import { NodeIcon } from "../../icons";
-import { rowIcon } from "../../tree-row/row-icon";
+import { TreeNodeIcon } from "../../tree-row/tree-node-icon";
 import { childrenOf } from "./folder-children";
 
 interface FolderPopoverProps {
@@ -20,7 +19,7 @@ function ChildRow({ node, onPick }: { node: TreeNode; onPick: (event: MouseEvent
   return (
     <button className="pm-row" role="menuitem" onClick={onPick}>
       <span className="pm-row-icon">
-        <NodeIcon icon={rowIcon(node, false)} size={16} emojiClassName="es-folder-emoji" />
+        <TreeNodeIcon node={node} size={16} emojiClassName="es-folder-emoji" />
       </span>
       <span className="pm-row-label">{node.title || "Untitled"}</span>
       {node.kind === "folder" && <HugeiconsIcon className="pm-row-mark" icon={ArrowRight01Icon} size={14} strokeWidth={1.8} />}

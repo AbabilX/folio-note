@@ -5,8 +5,7 @@ import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { MenuRow, type MenuPoint } from "../../page-menu";
 import { MenuFrame } from "../../page-menu/menu/menu-frame";
-import { NodeIcon } from "../icons";
-import { rowIcon } from "../tree-row/row-icon";
+import { TreeNodeIcon } from "../tree-row/tree-node-icon";
 import { nextKeyboardIndex } from "./drag/sort-math";
 import { pressTile, takeSkippedClick } from "./drag/tile-sort";
 import { useEssentialsStore } from "./essentials-store";
@@ -63,7 +62,7 @@ export function EssentialTile({ node, index, count }: EssentialTileProps) {
         setMenuAt({ x: event.clientX, y: event.clientY });
       }}
     >
-      <NodeIcon icon={rowIcon(node, false)} size={20} emojiClassName="es-tile-emoji" />
+      <TreeNodeIcon node={node} size={20} emojiClassName="es-tile-emoji" />
       {menuAt && (
         <MenuFrame at={menuAt} onClose={() => setMenuAt(null)}>
           <MenuRow

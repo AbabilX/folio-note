@@ -1,0 +1,68 @@
+.vd-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 8px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.vd-summary {
+  margin-left: auto;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pm-history-body .ProseMirror .vd-block {
+  --vd-color: var(--accent);
+  margin-left: -12px;
+  padding-left: 9px;
+  border-left: 3px dotted var(--vd-color);
+  background-color: color-mix(in srgb, var(--vd-color) 9%, transparent);
+}
+
+.pm-history-body .ProseMirror .vd-added {
+  --vd-color: var(--swatch-green);
+  border-left-style: solid;
+}
+
+.pm-history-body .ProseMirror .vd-removed {
+  --vd-color: var(--danger);
+  border-left-style: dashed;
+  text-decoration: line-through;
+}
+
+.pm-history-body .ProseMirror .vd-block::before {
+  display: block;
+  color: color-mix(in srgb, var(--vd-color) 60%, var(--text));
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.pm-history-body .ProseMirror .vd-added::before {
+  content: "+ Added";
+}
+
+.pm-history-body .ProseMirror .vd-removed::before {
+  content: "− Removed";
+}
+
+.pm-history-body .ProseMirror .vd-changed::before {
+  content: "~ Changed";
+}
+
+.pm-history-body .ProseMirror .vd-word-added {
+  background: color-mix(in srgb, var(--swatch-green) 25%, transparent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pm-history-body .ProseMirror .vd-word-removed {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: var(--text-2);
+  text-decoration: line-through;
+}

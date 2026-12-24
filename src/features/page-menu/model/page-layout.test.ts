@@ -20,4 +20,11 @@ describe("page layout", () => {
     expect(variables["--editor-size"]).toBe("14px");
     expect(variables["--editor-font"]).toContain("monospace");
   });
+
+  test("keeps a cover and drops a damaged one", () => {
+    const layout = { ...DEFAULT_LAYOUT, cover: { kind: "image", id: "a".repeat(64), y: 100 } } as const;
+    expect(parseLayout(serializeLayout(layout))).toEqual(layout);
+    expect(serializeLayout({ ...layout, font: "default" }).length).toBeLessThanOrEqual(500);
+    expect(parseLayout('{"font":"serif","cover":{"kind":"gradient","name":"neon"}}')).toEqual({ ...DEFAULT_LAYOUT, font: "serif" });
+  });
 });

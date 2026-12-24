@@ -1,16 +1,25 @@
+import { useMemo, useState } from "react";
 import { CenterDialog, DialogEmpty, DialogList, DialogRow } from "../../../components/center-dialog";
 import { useTreeStore } from "../../../stores/tree-store";
 import { exactTime } from "../model/relative-time";
+import { ChangesBar } from "./changes/changes-bar";
+import { useCurrentContent } from "./changes/use-current-content";
+import { versionChanges } from "./changes/version-changes";
 import { useHistoryStore } from "./history-store";
 import { restoreVersion } from "./restore-version";
 import { useVersions } from "./use-versions";
 import { VersionPreview } from "./version-preview";
 import "./history.css";
+import "./changes/changes.css";
 
 function HistoryBody({ pageId }: { pageId: number }) {
   const close = useHistoryStore((state) => state.close);
   const locked = useTreeStore((state) => state.nodes.find((node) => node.id === pageId)?.locked ?? false);
   const { versions, selectedId, setSelectedId, body } = useVersions(pageId);
+  const current = useCurrentContent(pageId);
+  const [showChanges, setShowChanges] = useState(true);
+  const shown = body && body.id === selectedId ? body : null;
+  const changes = useMemo(() => (showChanges && shown && current !== null ? versionChanges(shown.content, current) : null), [showChanges, shown, current]);
 
   async function restore() {
     if (selectedId !== null && (await restoreVersion(pageId, selectedId))) close();
@@ -27,9 +36,10 @@ function HistoryBody({ pageId }: { pageId: number }) {
 
   return (
     <CenterDialog open onClose={close} title="Version history" badge={versions?.length || undefined} width={960} footer={footer}>
+      <ChangesBar shown={showChanges} summary={changes?.summary ?? ""} onToggle={setShowChanges} />
       <div className="pm-history">
         <div className="pm-history-preview">
-          {body && body.id === selectedId ? <VersionPreview content={body.content} /> : <p className="pm-history-note">Pick a version</p>}
+          {shown ? <VersionPreview content={changes?.content ?? shown.content} marks={changes?.marks} /> : <p className="pm-history-note">Pick a version</p>}
         </div>
         <aside className="pm-history-side">
           {versions?.length === 0 ? (

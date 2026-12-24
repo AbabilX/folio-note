@@ -3,8 +3,7 @@ import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useViewerStore } from "../../../stores/viewer-store";
 import { PageMenu, openBeside, type MenuPoint } from "../../page-menu";
-import { NodeIcon } from "../icons";
-import { rowIcon } from "../tree-row/row-icon";
+import { TreeNodeIcon } from "../tree-row/tree-node-icon";
 
 export function FavoriteRow({ node }: { node: TreeNode }) {
   const [menuAt, setMenuAt] = useState<MenuPoint | null>(null);
@@ -30,7 +29,7 @@ export function FavoriteRow({ node }: { node: TreeNode }) {
         setMenuAt({ x: event.clientX, y: event.clientY });
       }}
     >
-      <span className="sb-row-icon"><NodeIcon icon={rowIcon(node, false)} /></span>
+      <span className="sb-row-icon"><TreeNodeIcon node={node} /></span>
       <span className="sb-row-title">{node.title || "Untitled"}</span>
       {menuAt && <PageMenu node={node} at={menuAt} onClose={() => setMenuAt(null)} />}
     </div>

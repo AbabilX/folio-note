@@ -8,6 +8,7 @@ export type MenuAction =
   | "move"
   | "history"
   | "template"
+  | "make-database"
   | "appearance"
   | "font-default"
   | "font-serif"
@@ -46,6 +47,7 @@ export const DUPLICATE: MenuEntry = { action: "duplicate", label: "Duplicate" };
 export const RENAME: MenuEntry = { action: "rename", label: "Rename" };
 export const MOVE: MenuEntry = { action: "move", label: "Move to" };
 export const HISTORY: MenuEntry = { action: "history", label: "Version history" };
+export const MAKE_DATABASE: MenuEntry = { action: "make-database", label: "Turn into database" };
 export const TRASH: MenuEntry = { action: "trash", label: "Move to Trash", danger: true };
 export const OPEN_TAB: MenuEntry = { action: "open-tab", label: "Open in new tab" };
 export const OPEN_WINDOW: MenuEntry = { action: "open-window", label: "Open in new window" };

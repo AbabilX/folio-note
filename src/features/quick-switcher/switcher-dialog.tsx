@@ -12,6 +12,9 @@ import { rankMatches } from "./model/rank-matches";
 import { recentItems } from "./model/recent-list";
 import type { SwitcherItem } from "./model/switcher-item";
 import { openNode } from "./open-node";
+import { CommandSection } from "./palette/command-section";
+import type { PaletteCommand } from "./palette/palette-command";
+import { usePalette } from "./palette/use-palette";
 import { useRecentStore } from "./recent-store";
 import { SwitcherSection } from "./switcher-section";
 import { TagSection } from "./tag-section";
@@ -20,6 +23,7 @@ import "./quick-switcher.css";
 
 const NO_RECENT: number[] = [];
 const NO_NODES: TreeNode[] = [];
+const NO_ITEMS: SwitcherItem[] = [];
 
 function emptyTagState() {
   return (
@@ -42,6 +46,16 @@ function emptyState(query: string) {
   );
 }
 
+function noActionState() {
+  return <DialogEmpty icon={<HugeiconsIcon icon={Search01Icon} size={28} strokeWidth={1.4} />} title="No matching action" hint="Actions that do not fit right now are left out." />;
+}
+
+function footerText(actions: boolean, hint: boolean) {
+  if (actions) return "↑↓ to move · Enter to run";
+  const moving = `↑↓ to move · Enter to open · ${formatComboText("Mod+Enter", IS_MAC)} to open beside`;
+  return hint ? `${moving} · Type > for actions` : moving;
+}
+
 interface SwitcherDialogProps {
   initialQuery: string;
   tagSpaceId?: number;
@@ -54,25 +68,35 @@ export function SwitcherDialog({ initialQuery, tagSpaceId, besideOnly = false, o
   const spaceId = useTreeStore((state) => state.spaceId);
   const recentIds = useRecentStore((state) => (spaceId === null ? undefined : state.bySpace[spaceId])) ?? NO_RECENT;
   const [query, setQuery] = useState(initialQuery);
-  const searching = query.trim() !== "";
+  const palette = usePalette(query, !besideOnly);
+  const searching = !palette.active && query.trim() !== "";
   const searchedSpaceId = tagSpaceId ?? spaceId;
   const searchedNodes = useTreeStore((state) => (searchedSpaceId === state.spaceId ? state.nodes : (state.nodesBySpace[searchedSpaceId ?? -1] ?? NO_NODES)));
   const tagSearch = useTagSearch(query, searchedSpaceId, searchedNodes);
-  const nameItems = useMemo(() => (searching ? rankMatches(nodes, query) : recentItems(nodes, recentIds)), [nodes, query, recentIds, searching]);
+  const nameItems = useMemo(() => (palette.active ? NO_ITEMS : searching ? rankMatches(nodes, query) : recentItems(nodes, recentIds)), [nodes, query, recentIds, searching, palette.active]);
   const titleItems = tagSearch.active ? tagSearch.pages : nameItems;
-  const textMatches = usePageTextSearch(tagSearch.active ? "" : query, spaceId);
+  const textMatches = usePageTextSearch(tagSearch.active || palette.active ? "" : query, spaceId);
   const textItems = useMemo(
     () => (searching && !tagSearch.active ? bodyItems(textMatches, nodes, titleItems.map((item) => item.node.id)) : []),
     [searching, tagSearch.active, textMatches, nodes, titleItems],
   );
-  const items: (TagCount | SwitcherItem)[] = useMemo(() => [...tagSearch.tags, ...titleItems, ...textItems], [tagSearch.tags, titleItems, textItems]);
+  const items: (TagCount | SwitcherItem | PaletteCommand)[] = useMemo(
+    () => [...palette.commands, ...tagSearch.tags, ...titleItems, ...textItems],
+    [palette.commands, tagSearch.tags, titleItems, textItems],
+  );
 
   function chooseTag(item: TagCount) {
     changeQuery(`#${item.tag}`);
     resultsRef.current?.closest(".cd-panel")?.querySelector("input")?.focus();
   }
 
-  function choose(item: TagCount | SwitcherItem, beside: boolean) {
+  function runCommand(command: PaletteCommand) {
+    onClose();
+    window.setTimeout(command.run);
+  }
+
+  function choose(item: TagCount | SwitcherItem | PaletteCommand, beside: boolean) {
+    if ("run" in item) return runCommand(item);
     if ("tag" in item) return chooseTag(item);
     onClose();
     openNode(item.node, beside || besideOnly || item.node.space_id !== spaceId);
@@ -97,10 +121,11 @@ export function SwitcherDialog({ initialQuery, tagSpaceId, besideOnly = false, o
       searchPlaceholder="Search pages, folders and files…"
       onSearch={changeQuery}
       onSearchKeyDown={handleSearchKeys}
-      footer={<span className="cd-footer-note">↑↓ to move · Enter to open · {formatComboText("Mod+Enter", IS_MAC)} to open beside</span>}
+      footer={<span className="cd-footer-note">{footerText(palette.active, query === "" && !besideOnly)}</span>}
     >
       <div className="cd-results" ref={resultsRef}>
-        {items.length === 0 && !tagSearch.loading && (tagSearch.asked ? emptyTagState() : emptyState(query))}
+        {items.length === 0 && !tagSearch.loading && (palette.active ? noActionState() : tagSearch.asked ? emptyTagState() : emptyState(query))}
+        <CommandSection commands={palette.commands} activeIndex={active} onChoose={runCommand} />
         <TagSection tags={tagSearch.tags} activeIndex={active} onChoose={chooseTag} />
         <SwitcherSection
           heading={tagSearch.chosen !== null ? `Tagged #${tagSearch.chosen}` : searching ? "Best matches" : "Recent"}

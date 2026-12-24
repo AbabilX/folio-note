@@ -14,7 +14,7 @@ import { LightboxHeader } from "./lightbox-header";
 import { ZoomImage } from "./zoom-image";
 import "./lightbox.css";
 
-const FOCUSABLE = "button:not(:disabled), input, select, [tabindex='0']";
+const FOCUSABLE = "button:not(:disabled), input, select, audio, video, [tabindex='0']";
 
 function LightboxBody({ attachment }: { attachment: Attachment }) {
   const kind = resolveAttachmentKind(attachment.kind, attachment.name);

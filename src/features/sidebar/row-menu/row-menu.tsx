@@ -1,6 +1,8 @@
-import { Add01Icon, FolderAddIcon, SmileIcon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, FolderAddIcon, SmileIcon, Table01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
+import { useIsDatabase } from "../../database/store/use-is-database";
+import { createDatabase } from "../../new-item/create-database";
 import { MenuLine, MenuRow, PageMenu, type MenuPoint } from "../../page-menu";
 import { fitsUnder } from "../tree/depth-limit";
 import { EssentialsMenuRow } from "../essentials/essentials-menu-row";
@@ -16,6 +18,7 @@ interface RowMenuProps {
 
 function NewInside({ node, onClose }: { node: TreeNode; onClose: () => void }) {
   const tree = useTreeStore.getState();
+  const isDatabase = useIsDatabase(node.id);
 
   function run(action: () => void) {
     onClose();
@@ -30,7 +33,8 @@ function NewInside({ node, onClose }: { node: TreeNode; onClose: () => void }) {
 
   return (
     <>
-      <MenuRow icon={Add01Icon} label="New page inside" onPick={() => run(() => tree.create(node.id, "page", "Untitled"))} />
+      <MenuRow icon={Add01Icon} label={isDatabase ? "New row" : "New page inside"} onPick={() => run(() => tree.create(node.id, "page", "Untitled"))} />
+      {!isDatabase && <MenuRow icon={Table01Icon} label="New database inside" onPick={() => run(() => createDatabase(node.id))} />}
       <MenuRow icon={FolderAddIcon} label="New folder inside" onPick={() => run(() => tree.create(node.id, "folder", "New folder"))} />
       <MenuRow icon={Upload04Icon} label="Upload files…" onPick={upload} />
       <MenuLine />

@@ -4,8 +4,7 @@ import { useState } from "react";
 import { DialogRow } from "../../components/center-dialog";
 import type { TreeNode } from "../../lib/types";
 import { lastEditedLabel } from "../page-menu/model/relative-time";
-import { NodeIcon } from "../sidebar/icons";
-import { rowIcon } from "../sidebar/tree-row/row-icon";
+import { TreeNodeIcon } from "../sidebar/tree-row/tree-node-icon";
 
 interface TrashRowProps {
   node: TreeNode;
@@ -35,7 +34,7 @@ export function TrashRow({ node, from, onRestore, onDelete }: TrashRowProps) {
 
   return (
     <DialogRow
-      icon={<NodeIcon icon={rowIcon(node, false)} />}
+      icon={<TreeNodeIcon node={node} />}
       title={title}
       subtitle={`From ${from} · deleted ${lastEditedLabel(node.trashed_at ?? 0, Date.now())}`}
       trailing={

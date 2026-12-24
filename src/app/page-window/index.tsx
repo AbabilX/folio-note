@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLoadDatabaseIds } from "../../features/database/store/use-load-database-ids";
 import { PageEditor } from "../../features/editor";
 import { useLiveSync } from "../../features/live-sync";
 import { PageMenuLayer } from "../../features/page-menu";
@@ -18,6 +19,7 @@ export function PageWindow({ pageId, spaceId }: PageWindowParams) {
   const loaded = useTreeStore((state) => state.spaceId === spaceId);
   useApplySettings();
   useLiveSync();
+  useLoadDatabaseIds();
 
   useEffect(() => {
     useTreeStore

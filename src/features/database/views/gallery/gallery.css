@@ -62,3 +62,24 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+.db-cover .page-cover-art,
+.db-cover .page-cover-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.db-cover .page-cover-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.db-cover img.page-cover-art {
+  object-fit: cover;
+}
+
+.db-cover .page-cover-picture:has(img) > :not(img) {
+  display: none;
+}

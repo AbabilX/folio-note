@@ -3,6 +3,7 @@ import { useShortcutsStore } from "../../stores/shortcuts-store";
 import type { ShortcutActionId } from "./actions";
 import { effectiveCombo } from "./bindings";
 import { matchesCombo } from "./combo";
+import { registerRunner } from "./runners";
 import { IS_MAC } from "./platform";
 import { isTypingTarget } from "./typing-target";
 
@@ -30,6 +31,10 @@ export function useShortcut(actionId: ShortcutActionId, handler: ShortcutHandler
       event.stopPropagation();
     }
     window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
+    const stopRunner = registerRunner(actionId, handlerRef);
+    return () => {
+      stopRunner();
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
   }, [actionId]);
 }

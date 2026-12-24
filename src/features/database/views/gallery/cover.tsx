@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { LiquidFill } from "../../../../components/liquid-fill/liquid-fill";
 import type { DatabaseRow } from "../../../../lib/types";
+import { CoverArt } from "../../../editor/page-cover/cover-art";
+import { parseLayout } from "../../../page-menu/model/page-layout";
 import { useCoverUrl } from "./use-cover-url";
 
 const TextCover = ({ text }: { text: string }) => <span className="db-cover db-cover-text">{text}</span>;
@@ -17,6 +19,14 @@ function ImageCover({ imageId, preview }: { imageId: string; preview: string }) 
 }
 
 export function Cover({ row }: { row: DatabaseRow }) {
+  const { cover } = parseLayout(row.node.layout);
+  if (cover) {
+    return (
+      <span className="db-cover">
+        <CoverArt cover={cover} />
+      </span>
+    );
+  }
   if (row.image) return <ImageCover imageId={row.image} preview={row.preview} />;
   return <TextCover text={row.preview} />;
 }

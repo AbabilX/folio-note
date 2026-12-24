@@ -150,6 +150,22 @@ Errors are plain strings.
 - In `read_database` table cells `\|` is a pipe, `\n` a line break and `\\` a backslash; option names with a comma or quote are JSON-quoted. Rows are paged (50, at most 200) and a reply stops near 200 000 bytes of rows.
 - `list_tasks` shows `date YYYY-MM-DD` and takes `due` = overdue | today | week (today and 7 days) | none, with `today` (UTC when missing).
 
+## Editor pack
+- Database links: `folio://database/<id>`, optionally `?view=<viewId>`. A top-level paragraph holding only such a link is drawn as the live database (`src/features/editor/database-block/`); anywhere else it is a normal link that opens the database page. The view choice of an inline block lives in its link and is saved outside undo; a missing or unknown view means the first one. Inside its own description, its rows or pages under them the block is only a link card; a missing or trashed database shows "This database is not here any more".
+- `useDatabaseIdsStore` (`{ ids, isLoaded, load }`) says which pages are databases. It loads at app start, in page windows, when the number of pages in the tree changes and on every live-sync tick. Code that creates a database or turns a page into one must call `load()`; `makeDatabase`, `createDatabase` and `turnIntoDatabase` in `src/features/new-item/create-database.ts` do.
+- `<TreeNodeIcon node>` (`src/features/sidebar/tree-row/`) is the icon of a tree item everywhere: own icon, else table for a database, else page, folder or file.
+- `<DatabaseView databaseId locked? inline? viewId? onView? />`: with `inline` the open view comes from `viewId` and changes are told through `onView`; without it the last view is remembered per database in localStorage. Mod+Z / Mod+Shift+Z anywhere inside `.db`, except in a typing field, undo and redo cell changes of that database.
+- `buildExtensions(pickFile, pageId?)`: `pageId` is needed by the slash items that make something inside the page.
+- Export of a database page (Markdown, Word, PDF) = description + a table of the first table view with its columns, filters and sorts, or every field when there is no table view.
+- Callout node: attr `icon`, one of 💡 ℹ️ ✅ ⚠️ ❗ 📌 ❓ 🔥, default 💡; a missing or unknown value reads as 💡. Markdown is `> <icon> text`; U+FE0F is optional when reading; any other first emoji stays a quote. The lists in `editor/callout-node/callout-looks.ts` and `folio-markdown/src/callout_marker.rs` must stay the same. In HTML: `data-icon`, `data-look`.
+- MCP `list_tree` and `read_page` mark a database with "database, N rows, use read_database"; rows are its live child pages.
+- `Store::list_page_tasks` leaves out template pages and all pages below them.
+Page cover: the page layout JSON may hold `cover`: `{"kind":"gradient","name":<dawn|sea|forest|lavender|peach|sand|dusk|mint|rose|slate|meadow|ember>}` or `{"kind":"image","id":<attachment id, [A-Za-z0-9_-]{1,100}>,"y":0-100}` (y = vertical object-position, default 50). The frontend ignores unknown or damaged values; the whole layout stays within 500 characters.
+- Editor emoji: ":" plus two or more letters at a word start suggests emoji (English and some Bangla words); "word:" inserts an exact match; off in code and links. Recent choices are kept in localStorage `folio.recentEmoji` (30).
+- Media attachments: names ending mp3, m4a, wav, ogg, aac, flac (audio) or mp4, m4v, mov, webm (video) play in the page and in the viewer through the asset protocol. `kind` stays "other" and mime is not used. CSP has `media-src 'self' asset: http://asset.localhost`. Markdown and exports keep the ordinary file link.
+- Quick switcher: a query starting with ">" lists actions (`features/quick-switcher/palette`). Every `useShortcut` handler is registered in `lib/shortcuts/runners.ts`; a new shortcut appears in the palette by itself, and `shortcut-commands.ts` says when it fits.
+- Elements with `data-mention-page-id` or `data-preview-page-id` inside a page editor get the hover preview card (`features/editor/page-preview`).
+
 ## Frontend files and owners
 - `src/lib/**`, `src/stores/**`, `src/app/**`, `src/main.tsx`, `src/styles.css` — shared. State lives in Zustand stores in `src/stores/`.
 - `src-tauri/**` — backend.

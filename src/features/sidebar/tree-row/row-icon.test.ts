@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Folder01Icon, FolderOpenIcon, Note01Icon, Pdf01Icon, Rocket01Icon, Xls01Icon } from "@hugeicons/core-free-icons";
+import { Folder01Icon, FolderOpenIcon, Note01Icon, Pdf01Icon, Rocket01Icon, Table01Icon, Xls01Icon } from "@hugeicons/core-free-icons";
 import { colorCss } from "../../node-icon/model/icon-colors";
 import { makeNode } from "../tree/test-nodes";
 import { rowIcon } from "./row-icon";
@@ -28,6 +28,12 @@ describe("rowIcon", () => {
 
   test("pages default to a page icon", () => {
     expect(rowIcon(makeNode(1, null, 0), false)).toEqual({ icon: Note01Icon });
+  });
+
+  test("a database shows a table until it gets its own icon", () => {
+    expect(rowIcon(makeNode(1, null, 0), false, true)).toEqual({ icon: Table01Icon });
+    expect(rowIcon(makeNode(1, null, 0, { icon: "🌱" }), false, true)).toEqual({ emoji: "🌱" });
+    expect(rowIcon(makeNode(1, null, 0, { icon: "hi:Gone:red" }), false, true)).toEqual({ icon: Table01Icon });
   });
 
   test("files use the icon of their kind", () => {

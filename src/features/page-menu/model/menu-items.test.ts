@@ -8,7 +8,7 @@ const actions = (lines: ReturnType<typeof menuItems>) =>
 describe("menuItems", () => {
   test("a sidebar page gets the row menu", () => {
     expect(actions(menuItems(page))).toEqual([
-      "favorite", "line", "copy-link", "duplicate", "rename", "move", "template", "trash",
+      "favorite", "line", "copy-link", "duplicate", "rename", "move", "template", "make-database", "trash",
       "line", "open-tab", "open-window", "open-side",
     ]);
   });
@@ -20,6 +20,14 @@ describe("menuItems", () => {
     expect(entry({ ...page, kind: "file" })).toBeUndefined();
     expect(entry(page, "header")).toMatchObject({ label: "Use as template", checked: false });
     expect(entry({ ...page, template: true })).toMatchObject({ label: "Use as template", checked: true });
+  });
+
+  test("only an unlocked page that is not a database yet can turn into one", () => {
+    const offers = (node: MenuNode, variant?: "row" | "header") => actions(menuItems(node, variant)).includes("make-database");
+    expect(offers(page) && offers(page, "header")).toBe(true);
+    for (const node of [{ ...page, locked: true }, { ...page, database: true }, { ...page, kind: "folder" as const }, { ...page, kind: "file" as const }]) {
+      expect(offers(node) || offers(node, "header")).toBe(false);
+    }
   });
 
   test("a favorite page offers to remove it", () => {
@@ -39,7 +47,7 @@ describe("menuItems", () => {
 
   test("the page header gets the full menu with submenus", () => {
     expect(actions(menuItems(page, "header"))).toEqual([
-      "copy-link", "copy-contents", "duplicate", "move", "history", "template", "line",
+      "copy-link", "copy-contents", "duplicate", "move", "history", "template", "make-database", "line",
       "appearance", "ai", "export", "lock", "line", "trash", "line", "more",
     ]);
   });

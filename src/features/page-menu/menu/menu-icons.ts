@@ -3,7 +3,7 @@ import {
   AiMagicIcon, ArrowExpand01Icon, ArrowMoveUpRightIcon, BrowserIcon, CodeIcon, Copy01Icon, Copy02Icon,
   Delete02Icon, Download04Icon, File02Icon, FileExportIcon, File01Icon, Pdf01Icon, Link01Icon, MaximizeScreenIcon, MoreHorizontalCircle01Icon, PaintBrush01Icon,
   PencilEdit01Icon, SidebarRightIcon, SparklesIcon, SquareArrowUpRightIcon, SquareLock01Icon, StarIcon,
-  StarOffIcon, TextFontIcon, TextIcon, TextSmallcapsIcon, TimeHalfPassIcon,
+  StarOffIcon, Table01Icon, TextFontIcon, TextIcon, TextSmallcapsIcon, TimeHalfPassIcon,
 } from "@hugeicons/core-free-icons";
 import type { MenuAction } from "../model/menu-items";
 
@@ -17,6 +17,7 @@ export const MENU_ICONS: Record<MenuAction, IconSvgElement> = {
   move: ArrowMoveUpRightIcon,
   history: TimeHalfPassIcon,
   template: File02Icon,
+  "make-database": Table01Icon,
   appearance: PaintBrush01Icon,
   "font-default": TextFontIcon,
   "font-serif": TextIcon,

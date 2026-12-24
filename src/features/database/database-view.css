@@ -9,6 +9,10 @@
   text-align: left;
 }
 
+.db:focus {
+  outline: none;
+}
+
 .db-inline {
   margin: 4px 0 12px;
 }

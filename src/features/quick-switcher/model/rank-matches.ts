@@ -2,7 +2,7 @@ import type { TreeNode } from "../../../lib/types";
 import { nodePath } from "./node-path";
 import type { SwitcherItem } from "./switcher-item";
 
-const NO_MATCH = 99;
+export const NO_MATCH = 99;
 
 function hasLettersInOrder(title: string, wanted: string): boolean {
   let position = 0;
@@ -17,7 +17,7 @@ function startsAWord(title: string, wanted: string): boolean {
   return title.split(/[\s\-_./]+/).some((word) => word.startsWith(wanted));
 }
 
-function matchTier(title: string, wanted: string): number {
+export function matchTier(title: string, wanted: string): number {
   if (title.startsWith(wanted)) return 0;
   if (startsAWord(title, wanted)) return 1;
   if (title.includes(wanted)) return 2;

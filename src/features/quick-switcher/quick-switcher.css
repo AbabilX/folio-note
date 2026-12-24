@@ -6,3 +6,25 @@
   font-size: 12px;
   color: var(--text-3);
 }
+
+.qs-command-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qs-command-group {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.qs-command-keys {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}

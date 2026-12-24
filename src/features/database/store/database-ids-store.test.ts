@@ -24,4 +24,11 @@ describe("createDatabaseIdsStore", () => {
     await failing;
     expect([...store.getState().ids]).toEqual([2]);
   });
+
+  test("says when the ids are known, also when there are none", async () => {
+    const store = createDatabaseIdsStore(async () => []);
+    expect(store.getState().isLoaded).toBe(false);
+    await store.getState().load();
+    expect(store.getState().isLoaded).toBe(true);
+  });
 });

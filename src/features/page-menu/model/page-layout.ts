@@ -1,9 +1,12 @@
+import { parseCover, type PageCover } from "../../editor/page-cover/model/cover";
+
 export type PageFont = "default" | "serif" | "mono";
 
 export interface PageLayout {
   font: PageFont;
   small: boolean;
   full: boolean;
+  cover?: PageCover;
 }
 
 export const DEFAULT_LAYOUT: PageLayout = { font: "default", small: false, full: false };
@@ -24,6 +27,7 @@ export function parseLayout(saved: string): PageLayout {
       font: FONT_CHOICES.includes(value.font as PageFont) ? (value.font as PageFont) : "default",
       small: value.small === true,
       full: value.full === true,
+      cover: parseCover(value.cover),
     };
   } catch {
     return DEFAULT_LAYOUT;

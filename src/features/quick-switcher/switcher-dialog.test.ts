@@ -89,3 +89,33 @@ describe("SwitcherDialog", () => {
     expect(findByType(tree, "TagSection")!.props.tags).toHaveLength(1);
   });
 });
+
+describe("SwitcherDialog actions", () => {
+  test("> lists actions instead of pages", async () => {
+    restore = installAppWindow({ search_pages: () => [], list_tags: () => [] });
+    useTreeStore.setState({ spaceId: 1, nodes: [page(1, "> quoted")] });
+    const tree = await openDialog({ initialQuery: ">theme dark" }).settled();
+    expect(findByType(tree, "CommandSection")!.props.commands.map((item: { id: string }) => item.id)).toContain("theme-dark");
+    expect(sectionPages(tree).items).toEqual([]);
+  });
+
+  test("choosing an action closes the switcher and then runs it", async () => {
+    restore = installAppWindow({ search_pages: () => [], list_tags: () => [] });
+    useTreeStore.setState({ spaceId: 1, nodes: [] });
+    const order: string[] = [];
+    const render = runHooks(() => SwitcherDialog({ initialQuery: ">", onClose: () => order.push("closed") }));
+    const section = findByType(render(), "CommandSection")!;
+    section.props.onChoose({ id: "x", label: "X", group: "General", run: () => order.push("ran") });
+    expect(order).toEqual(["closed"]);
+    await settle();
+    expect(order).toEqual(["closed", "ran"]);
+  });
+
+  test("an empty switcher hints at actions, a page window does not", async () => {
+    restore = installAppWindow({ search_pages: () => [], list_tags: () => [] });
+    useTreeStore.setState({ spaceId: 1, nodes: [] });
+    const footer = async (besideOnly: boolean) => JSON.stringify((await openDialog({ initialQuery: "", besideOnly }).settled() as { props: { footer: unknown } }).props.footer);
+    expect(await footer(false)).toContain("Type > for actions");
+    expect(await footer(true)).not.toContain("Type > for actions");
+  });
+});

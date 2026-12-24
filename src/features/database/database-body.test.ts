@@ -11,7 +11,7 @@ const ROWS = [
   makeRow(11, "Untitled"),
 ];
 
-function draw(change: Partial<DatabaseSnapshot> = {}, props: { locked?: boolean; inline?: boolean } = {}) {
+function draw(change: Partial<DatabaseSnapshot> = {}, props: { locked?: boolean; inline?: boolean; viewId?: number | null } = {}) {
   const snapshot: DatabaseSnapshot = { node: makeRow(1, "Trips").node, fields: FIELDS, views: [view], rows: ROWS, ...change };
   return renderToStaticMarkup(createElement(DatabaseBody, { databaseId: 1, snapshot, locked: false, inline: false, ...props }));
 }
@@ -86,6 +86,12 @@ describe("other states", () => {
     const html = draw({ views: [{ ...view, id: 6, name: "Second", kind: "board", position: 2 }, view] });
     expect(html.indexOf(">All<")).toBeLessThan(html.indexOf(">Second<"));
     expect(count(html, 'aria-selected="true"')).toBe(1);
+  });
+
+  test("an inline block opens its own view, the first one when that is gone", () => {
+    const views = [view, { ...view, id: 6, name: "Second", position: 2 }];
+    const openTab = (viewId: number | null) => /aria-selected="true"[^>]*title="([^"]+)"/.exec(draw({ views }, { inline: true, viewId }))?.[1];
+    expect([6, 99, null].map(openTab)).toEqual(["Second", "All", "All"]);
   });
 
   test("a database without a view can get one", () => {

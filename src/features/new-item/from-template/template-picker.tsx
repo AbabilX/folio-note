@@ -4,8 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CenterDialog, DialogEmpty, DialogList, DialogRow, useListNavigation } from "../../../components/center-dialog";
 import { useSpacesStore } from "../../../stores/spaces-store";
 import { useTreeStore } from "../../../stores/tree-store";
-import { NodeIcon } from "../../node-icon";
-import { rowIcon } from "../../sidebar/tree-row/row-icon";
+import { TreeNodeIcon } from "../../sidebar/tree-row/tree-node-icon";
 import { templateRows, useTemplatesStore, type TemplateRow } from "../../templates";
 import { createFromTemplate } from "./create-from-template";
 import { useTemplatePickerStore } from "./picker-store";
@@ -62,7 +61,7 @@ function Picker({ onClose }: { onClose: () => void }) {
             {rows.map((row, index) => (
               <DialogRow
                 key={row.node.id}
-                icon={<NodeIcon icon={rowIcon(row.node, false)} />}
+                icon={<TreeNodeIcon node={row.node} />}
                 title={row.node.title || "Untitled"}
                 subtitle={row.spaceName}
                 selected={index === active}

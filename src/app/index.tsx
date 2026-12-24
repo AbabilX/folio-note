@@ -1,5 +1,6 @@
 import { useEffect, type CSSProperties } from "react";
 import { AgentPanel } from "../features/agent-panel";
+import { useLoadDatabaseIds } from "../features/database/store/use-load-database-ids";
 import { PageEditor } from "../features/editor";
 import { FileMapView } from "../features/file-map";
 import { useLiveSync } from "../features/live-sync";
@@ -57,6 +58,7 @@ export function App() {
   useWindowButtons(leftOpen || peek.shown);
   useLayoutShortcuts();
   useLiveSync();
+  useLoadDatabaseIds();
   useAutoUpdateCheck();
   usePreviewBridge();
 
