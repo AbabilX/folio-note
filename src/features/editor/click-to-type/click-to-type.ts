@@ -2,6 +2,7 @@ import { Extension, type Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
+import { isDatabaseParagraph } from "../database-block/database-paragraphs";
 import { isTocMarkerText } from "../toc-block/toc-marker";
 import { decideClick, type ClickDecision, type MeasuredBlock } from "./click-decision";
 import { blockStarts, clickTransaction } from "./click-transaction";
@@ -23,7 +24,8 @@ function isEmptyParagraph(node: ProseMirrorNode) {
 
 function blockKind(node: ProseMirrorNode): MeasuredBlock["kind"] {
   if (!TEXT_BLOCKS.has(node.type.name)) return "solid";
-  return node.type.name === "paragraph" && isTocMarkerText(node.textContent) ? "solid" : "text";
+  const isDrawnInstead = node.type.name === "paragraph" && (isTocMarkerText(node.textContent) || isDatabaseParagraph(node));
+  return isDrawnInstead ? "solid" : "text";
 }
 
 function measureBlocks(view: EditorView, starts: number[]): MeasuredBlock[] | null {
@@ -55,14 +57,16 @@ export function typeWhereClicked(view: EditorView, clientY: number): boolean {
 }
 
 function isPageMargin(target: EventTarget | null) {
-  return target instanceof HTMLElement && isMarginElement(target.classList);
+  return target instanceof HTMLElement && isMarginElement(target.classList) && !target.closest(".db");
 }
 
 function caretBesideLine(view: EditorView, clientX: number, clientY: number): boolean {
   const left = xInsideEditor(clientX, view.dom.getBoundingClientRect());
   const found = view.posAtCoords({ left, top: clientY });
   if (!found) return false;
-  view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(found.pos))));
+  const place = TextSelection.near(view.state.doc.resolve(found.pos));
+  if (isDatabaseParagraph(place.$from.parent)) return false;
+  view.dispatch(view.state.tr.setSelection(place));
   view.focus();
   return true;
 }

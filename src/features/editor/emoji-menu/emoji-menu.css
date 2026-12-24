@@ -1,0 +1,12 @@
+.emoji-menu .slash-menu-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+}
+
+.emoji-menu .slash-menu-title {
+  overflow: hidden;
+  max-width: 180px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

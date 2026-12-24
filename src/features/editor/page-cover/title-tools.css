@@ -1,0 +1,38 @@
+.title-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 24px;
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.page-title:hover .title-tools,
+.page-title:focus-within .title-tools {
+  opacity: 1;
+}
+
+.title-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.title-tools button:hover,
+.title-tools button:focus-visible {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.title-tools + .page-title-input {
+  margin-top: 4px;
+}
+
+html.reduce-motion .title-tools {
+  transition: none;
+}

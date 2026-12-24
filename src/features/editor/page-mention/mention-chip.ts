@@ -1,4 +1,4 @@
-import { Note01Icon } from "@hugeicons/core-free-icons";
+import { Note01Icon, Table01Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { fileUrl } from "../../../lib/api-notes";
 import { loadAttachment } from "../../../lib/attachment-cache";
@@ -47,8 +47,8 @@ function imageChipIcon(imageId: string, fallback: IconSvgElement): Element {
   return holder;
 }
 
-function chipIcon(label: MentionLabel): Element {
-  const shape = iconFromValue(label.icon, Note01Icon);
+function chipIcon(label: MentionLabel, isDatabase: boolean): Element {
+  const shape = iconFromValue(label.icon, isDatabase ? Table01Icon : Note01Icon);
   if ("imageId" in shape) return imageChipIcon(shape.imageId, shape.fallback);
   if ("icon" in shape) return iconSvg(shape.icon, shape.color);
   const emoji = document.createElement("span");
@@ -56,13 +56,14 @@ function chipIcon(label: MentionLabel): Element {
   return emoji;
 }
 
-export function createMentionChip(pageId: number, label: MentionLabel): HTMLElement {
+export function createMentionChip(pageId: number, label: MentionLabel, isDatabase = false): HTMLElement {
   const chip = document.createElement("span");
   chip.className = label.missing ? "page-mention page-mention-missing" : "page-mention";
   chip.contentEditable = "false";
   chip.dataset.mentionPageId = String(pageId);
-  chip.title = label.missing ? "This page was deleted" : `Open ${label.title}`;
-  const icon = chipIcon(label);
+  if (label.missing) chip.title = "This page was deleted";
+  else chip.setAttribute("aria-label", `Open ${label.title}`);
+  const icon = chipIcon(label, isDatabase);
   icon.classList.add("page-mention-icon");
   const title = document.createElement("span");
   title.className = "page-mention-title";

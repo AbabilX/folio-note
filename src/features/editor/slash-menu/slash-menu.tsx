@@ -1,42 +1,41 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import type { Editor } from "@tiptap/react";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
+import { headingAt } from "./slash-groups";
+import { SlashRow } from "./slash-row";
 import { useSlashStore } from "./slash-store";
+import "./slash-menu.css";
 
-const MENU_MAX_HEIGHT = 320;
+const MENU_MAX_HEIGHT = 360;
 const GAP_UNDER_CARET = 6;
 
 function OpenSlashMenu({ rect }: { rect: DOMRect }) {
-  const { items, selected, choose } = useSlashStore();
+  const { items, searching, selected, choose } = useSlashStore();
   const anchor = { x: rect.left, y: rect.top, height: rect.height + GAP_UNDER_CARET };
   const { popupRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(anchor, { maxHeightLimit: MENU_MAX_HEIGHT });
 
   useEffect(() => {
-    const active = popupRef.current?.querySelector<HTMLElement>("[data-active='true']");
-    active?.scrollIntoView({ block: "nearest" });
+    const menu = popupRef.current;
+    if (selected === 0) menu?.scrollTo({ top: 0 });
+    else menu?.querySelector("[data-active='true']")?.scrollIntoView({ block: "nearest" });
   }, [selected, popupRef]);
 
   return (
-    <div className="slash-menu" style={hiddenStyle} ref={popupRef} onMouseDown={(event) => event.preventDefault()}>
+    <div className="slash-menu" role="listbox" aria-label="Blocks" style={hiddenStyle} ref={popupRef} onMouseDown={(event) => event.preventDefault()}>
       {items.length === 0 && <div className="slash-menu-empty">No results</div>}
-      {items.map((item, index) => (
-        <button
-          key={item.id}
-          className="slash-menu-item"
-          data-active={index === selected}
-          onMouseEnter={() => useSlashStore.setState({ selected: index })}
-          onClick={() => choose(item)}
-        >
-          <span className="slash-menu-icon">
-            <HugeiconsIcon icon={item.icon} size={17} strokeWidth={1.6} />
-          </span>
-          <span className="slash-menu-text">
-            <span className="slash-menu-title">{item.title}</span>
-            <span className="slash-menu-hint">{item.hint}</span>
-          </span>
-        </button>
-      ))}
+      {items.map((item, index) => {
+        const heading = searching ? null : headingAt(items, index);
+        return (
+          <Fragment key={item.id}>
+            {heading && (
+              <div className="slash-menu-heading" role="presentation">
+                {heading}
+              </div>
+            )}
+            <SlashRow item={item} active={index === selected} onPoint={() => useSlashStore.setState({ selected: index })} onChoose={() => choose(item)} />
+          </Fragment>
+        );
+      })}
     </div>
   );
 }

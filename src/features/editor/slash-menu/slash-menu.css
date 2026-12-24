@@ -1,0 +1,10 @@
+.slash-menu-heading {
+  padding: 10px 8px 4px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.slash-menu-heading:first-child {
+  padding-top: 4px;
+}

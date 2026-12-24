@@ -1,8 +1,7 @@
-import { Note01Icon } from "@hugeicons/core-free-icons";
 import type { MouseEvent } from "react";
 import type { Backlink } from "../../../lib/types";
 import { openMapNode } from "../../file-map/open-map-node";
-import { NodeIcon, iconFromValue } from "../../node-icon";
+import { TreeNodeIcon } from "../../sidebar/tree-row/tree-node-icon";
 
 const MIDDLE_BUTTON = 1;
 
@@ -19,9 +18,9 @@ export function BacklinkRow({ item }: { item: Backlink }) {
   };
 
   return (
-    <button type="button" className="backlink-row" onClick={onClick} onAuxClick={onAuxClick}>
+    <button type="button" className="backlink-row" data-preview-page-id={item.node.id} onClick={onClick} onAuxClick={onAuxClick}>
       <span className="backlink-icon">
-        <NodeIcon icon={iconFromValue(item.node.icon, Note01Icon)} size={16} strokeWidth={1.6} emojiClassName="" />
+        <TreeNodeIcon node={item.node} size={16} strokeWidth={1.6} emojiClassName="" />
       </span>
       <span className="backlink-text">
         <span className="backlink-title">{item.node.title || "Untitled"}</span>

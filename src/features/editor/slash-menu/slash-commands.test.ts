@@ -26,3 +26,31 @@ describe("slash Diagram", () => {
     expect(codeBlocks(editor)[0].text).toBe("graph LR; A-->B ");
   });
 });
+
+describe("slash callouts", () => {
+  test("each item makes a callout with its own look", () => {
+    const icons = (["callout", "calloutInfo", "calloutWarning", "calloutSuccess"] as const).map((id) => {
+      const editor = headlessEditor(paragraph("/c"));
+      runSlashItem(editor, { from: 1, to: 3 }, id, () => {});
+      return editor.getJSON().content![0].attrs?.icon;
+    });
+    expect(icons).toEqual(["💡", "ℹ️", "⚠️", "✅"]);
+  });
+});
+
+describe("slash dates and page links", () => {
+  const typed = (id: "dateToday" | "linkToPage") => {
+    const editor = headlessEditor(paragraph("Due /x"));
+    editor.commands.setTextSelection(7);
+    runSlashItem(editor, { from: 5, to: 7 }, id, () => {});
+    return editor.state.doc.textContent;
+  };
+
+  test("Date today writes the day in the text", () => {
+    expect(typed("dateToday")).toMatch(/^Due @\d{4}-\d{2}-\d{2} $/);
+  });
+
+  test("Link to page opens the page list the same way as typing [[", () => {
+    expect(typed("linkToPage")).toBe("Due [[");
+  });
+});

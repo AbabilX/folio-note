@@ -1,4 +1,4 @@
-import type { Editor } from "@tiptap/react";
+import { getHTMLFromFragment, type Editor, type JSONContent } from "@tiptap/react";
 import { renderMathIn } from "../../editor/math/render-latex";
 import { fillAttachments } from "./print-attachments";
 import { liftHeaderRows } from "./print-tables";
@@ -14,7 +14,7 @@ function removePrintView() {
   restoreTitle = null;
 }
 
-function buildPrintView(editor: Editor, title: string): HTMLElement {
+function buildPrintView(editor: Editor, page: JSONContent, title: string): HTMLElement {
   const root = document.createElement("article");
   root.id = PRINT_ROOT_ID;
   const heading = document.createElement("h1");
@@ -22,10 +22,12 @@ function buildPrintView(editor: Editor, title: string): HTMLElement {
   heading.textContent = title;
   const body = document.createElement("div");
   body.className = "print-body";
-  body.innerHTML = editor.getHTML();
+  body.innerHTML = getHTMLFromFragment(editor.schema.nodeFromJSON(page).content, editor.schema);
   body.querySelectorAll("input").forEach((input) => input.setAttribute("disabled", ""));
   liftHeaderRows(body);
   root.append(heading, body);
+  const cover = editor.view.dom.closest(".page-editor")?.querySelector(".page-cover-art");
+  if (cover) root.prepend(cover.cloneNode(true));
   return root;
 }
 
@@ -39,9 +41,9 @@ function cleanUpAfterNextInteraction() {
   window.addEventListener("keydown", cleanUp, true);
 }
 
-export async function printPage(editor: Editor, title: string, fileName: string) {
+export async function printPage(editor: Editor, page: JSONContent, title: string, fileName: string) {
   removePrintView();
-  const root = buildPrintView(editor, title.trim() || "Untitled");
+  const root = buildPrintView(editor, page, title.trim() || "Untitled");
   document.body.append(root);
   await Promise.all([fillAttachments(root), renderMathIn(root)]);
   restoreTitle = document.title;

@@ -12,7 +12,7 @@ function linkHrefOf(node: ProseMirrorNode): string | null {
   return link ? String(link.attrs.href ?? "") : null;
 }
 
-function soleLinkOf(paragraph: ProseMirrorNode): { href: string; text: string } | null {
+export function soleLinkOf(paragraph: ProseMirrorNode): { href: string; text: string } | null {
   let href: string | null = null;
   let text = "";
   let valid = true;

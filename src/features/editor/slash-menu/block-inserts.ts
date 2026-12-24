@@ -11,7 +11,7 @@ export function newColumns(count: number): JSONContent {
   return { type: "columns", content: Array.from({ length: count }, () => column) };
 }
 
-export function insertBlock(chain: ChainedCommands, block: JSONContent, cursorOffset: number, topLevel = false): ChainedCommands {
+export function insertBlock(chain: ChainedCommands, block: JSONContent | JSONContent[], cursorOffset: number, topLevel = false): ChainedCommands {
   return chain.command(({ tr, state, commands }) => {
     const $from = tr.selection.$from;
     const depth = topLevel ? 1 : Math.max(1, $from.depth);

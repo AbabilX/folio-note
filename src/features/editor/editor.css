@@ -74,10 +74,6 @@
   background: var(--surface-2);
 }
 
-.page-icon.is-empty {
-  opacity: 0.35;
-}
-
 .page-title-input {
   display: block;
   width: 100%;

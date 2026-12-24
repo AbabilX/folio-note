@@ -97,9 +97,19 @@
   }
 
   #folio-print-root .callout {
+    display: flex;
+    gap: 8pt;
     padding: 8pt 12pt;
     border-radius: 4px;
-    background: #f4f4f2;
+    background: color-mix(in srgb, var(--picked) 12%, #fff);
+    overflow-wrap: anywhere;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #folio-print-root .callout::before {
+    content: attr(data-icon);
+    flex: none;
   }
 
   #folio-print-root {

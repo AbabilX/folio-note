@@ -1,5 +1,5 @@
-import { Calendar03Icon, Note01Icon } from "@hugeicons/core-free-icons";
-import { NodeIcon, iconFromValue } from "../../node-icon";
+import { Calendar03Icon } from "@hugeicons/core-free-icons";
+import { TreeNodeIcon } from "../../sidebar/tree-row/tree-node-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Editor } from "@tiptap/react";
 import { Fragment, useEffect } from "react";
@@ -19,7 +19,7 @@ function headingFor(items: AtMenuItem[], index: number): string | null {
 
 function itemIcon(item: AtMenuItem) {
   if (item.date) return <HugeiconsIcon icon={Calendar03Icon} size={16} strokeWidth={1.6} />;
-  return <NodeIcon icon={iconFromValue(item.icon, Note01Icon)} strokeWidth={1.6} emojiClassName="" />;
+  return <TreeNodeIcon node={item} strokeWidth={1.6} emojiClassName="" />;
 }
 
 function OpenMentionMenu({ rect }: { rect: DOMRect }) {

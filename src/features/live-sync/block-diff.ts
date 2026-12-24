@@ -62,6 +62,20 @@ export function diffBlocks(oldDoc: JSONContent | null, newDoc: JSONContent | nul
   return readGaps(oldMiddle.length, newMiddle.length, matches, start);
 }
 
+export function blockMatches(oldBlocks: string[], newBlocks: string[]): BlockMatch[] {
+  const start = sharedStart(oldBlocks, newBlocks);
+  const end = sharedEnd(oldBlocks, newBlocks, start);
+  const tooBig = oldBlocks.length > FULL_DIFF_LIMIT || newBlocks.length > FULL_DIFF_LIMIT;
+  const middle = middleMatches(oldBlocks.slice(start, oldBlocks.length - end), newBlocks.slice(start, newBlocks.length - end), tooBig);
+  const same = (oldIndex: number, newIndex: number, count: number) =>
+    Array.from({ length: count }, (_, step) => ({ oldIndex: oldIndex + step, newIndex: newIndex + step }));
+  return [
+    ...same(0, 0, start),
+    ...middle.map((match) => ({ oldIndex: match.oldIndex + start, newIndex: match.newIndex + start })),
+    ...same(oldBlocks.length - end, newBlocks.length - end, end),
+  ];
+}
+
 export function changedBlockIndexes(oldDoc: JSONContent | null, newDoc: JSONContent | null): number[] {
   return diffBlocks(oldDoc, newDoc).changed;
 }

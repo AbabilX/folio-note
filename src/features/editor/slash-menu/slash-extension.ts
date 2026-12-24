@@ -7,17 +7,19 @@ import { useSlashStore } from "./slash-store";
 
 interface SlashOptions {
   pickFile: (accept: string) => void;
+  pageId: number | null;
 }
 
 export const SlashCommand = Extension.create<SlashOptions>({
   name: "slashCommand",
 
   addOptions() {
-    return { pickFile: () => {} };
+    return { pickFile: () => {}, pageId: null };
   },
 
   addProseMirrorPlugins() {
     const pickFile = (accept: string) => this.options.pickFile(accept);
+    const { pageId } = this.options;
     const owner = this.editor;
     return [
       Suggestion<SlashItem, SlashItem>({
@@ -28,10 +30,10 @@ export const SlashCommand = Extension.create<SlashOptions>({
         shouldShow: ({ query }) => keepsSlashMenuOpen(query),
         items: ({ query }) => filterSlashItems(query),
         allow: ({ editor }) => !editor.isActive("codeBlock"),
-        command: ({ editor, range, props }) => runSlashItem(editor, range, props.id, pickFile),
+        command: ({ editor, range, props }) => runSlashItem(editor, range, props.id, pickFile, pageId),
         render: () => ({
-          onStart: (props) => useSlashStore.getState().show(props.items, props.clientRect?.() ?? null, props.command, owner),
-          onUpdate: (props) => useSlashStore.getState().show(props.items, props.clientRect?.() ?? null, props.command, owner),
+          onStart: (props) => useSlashStore.getState().show(props.items, props.clientRect?.() ?? null, props.command, owner, props.query),
+          onUpdate: (props) => useSlashStore.getState().show(props.items, props.clientRect?.() ?? null, props.command, owner, props.query),
           onExit: () => useSlashStore.getState().hide(),
           onKeyDown: ({ event }) => useSlashStore.getState().handleKey(event.key),
         }),

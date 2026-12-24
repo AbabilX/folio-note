@@ -5,11 +5,12 @@ import { wrapIndex } from "./wrap-index";
 interface SlashState {
   open: boolean;
   items: SlashItem[];
+  searching: boolean;
   selected: number;
   rect: DOMRect | null;
   owner: unknown;
   choose: (item: SlashItem) => void;
-  show: (items: SlashItem[], rect: DOMRect | null, choose: (item: SlashItem) => void, owner: unknown) => void;
+  show: (items: SlashItem[], rect: DOMRect | null, choose: (item: SlashItem) => void, owner: unknown, query: string) => void;
   hide: () => void;
   move: (step: number) => void;
   handleKey: (key: string) => boolean;
@@ -18,14 +19,16 @@ interface SlashState {
 export const useSlashStore = create<SlashState>((set, get) => ({
   open: false,
   items: [],
+  searching: false,
   selected: 0,
   rect: null,
   owner: null,
   choose: () => {},
 
-  show: (items, rect, choose, owner) => {
-    const sameItems = get().open && get().items.length === items.length;
-    set({ open: true, items, rect, choose, owner, selected: sameItems ? get().selected : 0 });
+  show: (items, rect, choose, owner, query) => {
+    const shown = get().open ? get().items : [];
+    const sameItems = shown.length === items.length && items.every((item, index) => item.id === shown[index].id);
+    set({ open: true, items, searching: query.trim() !== "", rect, choose, owner, selected: sameItems ? get().selected : 0 });
   },
 
   hide: () => set({ open: false, items: [], rect: null, owner: null, selected: 0 }),

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { JSONContent } from "@tiptap/core";
+import { databaseLine } from "../database-block/sample-database-state";
 import { leaveBlocks, selectTextOfBlocks } from "./leave-blocks";
 import { showPick } from "./block-selection-plugin";
 import { bullets, code, columns, divider, draw, image, liveState, paragraph, pickOf, quote, sampleTable, toggle } from "./sample-blocks";
@@ -33,6 +34,10 @@ describe("going back to typing", () => {
   test("a picture or divider gets a new line below and is kept", () => {
     expect(leave([image("i"), paragraph("p")], 0)).toMatchObject({ text: "", offset: 0, page: "image:i _ p" });
     expect(leave([divider], 0)).toMatchObject({ page: "--- _" });
+  });
+
+  test("a live database gets a new line below, its link is never typed into", () => {
+    expect(leave([databaseLine(), paragraph("p")], 0)).toMatchObject({ text: "", offset: 0, page: "Trips _ p" });
   });
 });
 

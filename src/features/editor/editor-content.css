@@ -130,19 +130,6 @@
   border-top-color: var(--accent);
 }
 
-.page-body .ProseMirror .callout {
-  display: flex;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-
-.page-body .ProseMirror .callout::before {
-  content: "💡";
-  flex: none;
-}
-
 .page-body .ProseMirror .is-empty::before {
   content: attr(data-placeholder);
   float: left;

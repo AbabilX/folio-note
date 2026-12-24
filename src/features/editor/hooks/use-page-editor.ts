@@ -43,7 +43,7 @@ export function usePageEditor(pageId: number, locked: boolean, pickFile: (accept
     scheduler.adopt(editorContent(editor));
   }
 
-  const [extensions] = useState(() => buildExtensions(pickFile));
+  const [extensions] = useState(() => buildExtensions(pickFile, pageId));
   const [loaded, setLoaded] = useState(false);
   const editor = useEditor({
     extensions,

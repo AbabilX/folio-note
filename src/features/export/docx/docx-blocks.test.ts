@@ -47,6 +47,11 @@ describe("docx blocks", () => {
     expect(body).toContain("<w:pBdr>");
   });
 
+  test("a callout keeps its own icon", async () => {
+    const { body } = await docxParts([{ type: "callout", attrs: { icon: "🔥" }, content: [text("hot")] }]);
+    expect(body).toContain(">🔥 <");
+  });
+
   test("tables keep their cells", async () => {
     const cell = (type: string, value: string) => ({ type, content: [paragraph(text(value))] });
     const { body } = await docxParts([

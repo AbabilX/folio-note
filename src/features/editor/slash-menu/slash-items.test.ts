@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { headingAt } from "./slash-groups";
 import { SLASH_ITEMS, filterSlashItems, keepsSlashMenuOpen } from "./slash-items";
 
 describe("filterSlashItems", () => {
@@ -31,7 +32,22 @@ describe("filterSlashItems", () => {
 
   test("titles that start with the query come first", () => {
     const ids = filterSlashItems("t").map((item) => item.id);
-    expect(ids.slice(0, 3)).toEqual(["text", "todo", "table"]);
+    expect(ids.slice(0, 5)).toEqual(["text", "table", "todo", "toggle", "toc"]);
+  });
+
+  test("a database view never comes before the plain block of the same name", () => {
+    const first = (query: string) => filterSlashItems(query)[0].id;
+    expect(["list", "tab", "table", "check"].map(first)).toEqual(["bullet", "table", "table", "todo"]);
+    expect(["board", "calendar", "gallery", "table view", "linked"].map(first)).toEqual(["boardView", "calendarView", "galleryView", "tableView", "linkedDatabase"]);
+  });
+
+  test("finds pages, links and dates", () => {
+    const ids = (query: string) => filterSlashItems(query).map((item) => item.id);
+    expect(ids("database")).toEqual(["tableView", "boardView", "calendarView", "galleryView", "listView", "linkedDatabase"]);
+    expect(ids("page")[0]).toBe("page");
+    expect(ids("link")[0]).toBe("linkToPage");
+    expect(ids("today")).toEqual(["dateToday"]);
+    expect(ids("date")).toEqual(["dateToday", "pickDate"]);
   });
 
   test("finds the table of contents by name and short words", () => {
@@ -47,10 +63,23 @@ describe("filterSlashItems", () => {
     expect(filterSlashItems("columns").map((item) => item.id)).toEqual(["columns2", "columns3"]);
   });
 
+  test("offers info, warning and success callouts", () => {
+    expect(filterSlashItems("callout").map((item) => item.id)).toEqual(["callout", "calloutInfo", "calloutWarning", "calloutSuccess"]);
+    expect(filterSlashItems("warning").map((item) => item.id)).toEqual(["calloutWarning"]);
+  });
+
   test("matches queries with several words", () => {
     expect(filterSlashItems("math eq").map((item) => item.id)).toEqual(["mathBlock"]);
     expect(filterSlashItems("2 col").map((item) => item.id)).toEqual(["columns2"]);
     expect(filterSlashItems("heading   2").map((item) => item.id)).toEqual(["heading2"]);
+  });
+});
+
+describe("groups", () => {
+  test("every item stands under one heading, in the order of the menu", () => {
+    const headings = SLASH_ITEMS.map((_item, index) => headingAt(SLASH_ITEMS, index)).filter(Boolean);
+    expect(headings).toEqual(["Basic", "Lists", "Media", "Database", "Layout", "Advanced"]);
+    expect(new Set(SLASH_ITEMS.map((item) => item.id)).size).toBe(SLASH_ITEMS.length);
   });
 });
 

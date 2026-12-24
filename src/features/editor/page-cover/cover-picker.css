@@ -1,0 +1,35 @@
+.cover-picker {
+  padding: 0 4px 4px;
+}
+
+.cover-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 2px 4px 8px;
+}
+
+.cover-swatch {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.cover-swatch:focus-visible,
+.cover-swatch[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cover-upload {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.cover-upload:hover,
+.cover-upload:focus-visible {
+  background: var(--surface-2);
+}

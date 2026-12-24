@@ -1,0 +1,111 @@
+.row-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  container: row-fields / inline-size;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.row-field {
+  display: grid;
+  grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.row-field-name {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 5px 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.row-field-name > span {
+  min-width: 0;
+}
+
+.row-field-name svg {
+  flex: none;
+  margin-top: 4px;
+}
+
+.row-field-value {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.row-field-editable {
+  cursor: pointer;
+}
+
+.row-field-editable:hover {
+  background: var(--surface-2);
+}
+
+.row-field-editable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.row-field-empty {
+  color: var(--text-3);
+}
+
+.row-field-value .db-text {
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.row-field-value .db-chips {
+  flex-wrap: wrap;
+}
+
+.row-field-value .db-link-open {
+  height: 22px;
+  opacity: 1;
+}
+
+.row-field-value .db-inline-input {
+  position: static;
+  min-height: 32px;
+  margin: -5px -8px;
+  width: calc(100% + 16px);
+  min-width: 0;
+  padding: 5px 8px;
+  text-align: left;
+}
+
+@container row-fields (max-width: 420px) {
+  .row-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .row-field-name {
+    padding-bottom: 0;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .row-field-name svg {
+    margin-top: 2px;
+  }
+
+  .row-field-value {
+    margin-left: -8px;
+  }
+}

@@ -1,5 +1,6 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Selection, TextSelection, type EditorState, type Transaction } from "@tiptap/pm/state";
+import { isDatabaseParagraph } from "../database-block/database-paragraphs";
 import { currentPick, pickedRange, showPick } from "./block-selection-plugin";
 import { isListItem } from "./block-tree";
 import { addEmptyBlock } from "./edit-blocks";
@@ -11,7 +12,7 @@ function textInside(doc: ProseMirrorNode, from: number, to: number, edge: "start
 
 export function textPlace(doc: ProseMirrorNode, blockPos: number, edge: "start" | "end"): Selection | null {
   const block = doc.nodeAt(blockPos);
-  if (!block) return null;
+  if (!block || isDatabaseParagraph(block)) return null;
   const hasTitle = isListItem(block) || block.type.name === "details";
   const from = hasTitle ? blockPos + 1 : blockPos;
   const to = from + (hasTitle ? block.child(0) : block).nodeSize;

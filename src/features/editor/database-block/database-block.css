@@ -1,0 +1,99 @@
+.page-body .ProseMirror .database-block {
+  position: relative;
+  margin: 10px 0 14px;
+  font-feature-settings: normal;
+  font-variant-ligatures: normal;
+  white-space: normal;
+}
+
+.page-body .ProseMirror .database-block:empty {
+  display: none;
+}
+
+.page-body .ProseMirror .database-block:not(:empty) + .database-source:not(.is-editing) {
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.page-body .ProseMirror .database-block:not(:empty) + .database-source.is-editing {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.database-heading {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 27px;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.database-heading:hover {
+  background: var(--surface-2);
+}
+
+.database-heading:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.database-heading-icon,
+.database-heading-arrow {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--text-2);
+}
+
+.database-heading-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.database-heading-arrow {
+  opacity: 0;
+}
+
+.database-heading:hover .database-heading-arrow,
+.database-heading:focus-visible .database-heading-arrow {
+  opacity: 1;
+}
+
+.page-body .ProseMirror .database-card {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.page-body .ProseMirror .database-card-gone {
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.page-column-database.page-column-database {
+  max-width: none;
+}
+
+.page-column-database .page-body .ProseMirror {
+  min-height: 0;
+}
+
+.page-column-database .page-body .ProseMirror .is-editor-empty::before {
+  content: "Add a description…";
+}

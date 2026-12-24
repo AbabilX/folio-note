@@ -1,0 +1,47 @@
+[data-gradient="dawn"] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--swatch-orange) 45%, var(--surface)), color-mix(in srgb, var(--swatch-red) 35%, var(--surface)), color-mix(in srgb, var(--swatch-purple) 45%, var(--surface)));
+}
+
+[data-gradient="sea"] {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--swatch-blue) 45%, var(--surface)), color-mix(in srgb, var(--swatch-green) 35%, var(--surface)));
+}
+
+[data-gradient="forest"] {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--swatch-green) 45%, var(--surface)), color-mix(in srgb, var(--swatch-blue) 35%, var(--surface)), color-mix(in srgb, var(--swatch-gray) 45%, var(--surface)));
+}
+
+[data-gradient="lavender"] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--swatch-purple) 45%, var(--surface)), color-mix(in srgb, var(--swatch-blue) 35%, var(--surface)));
+}
+
+[data-gradient="peach"] {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--swatch-red) 45%, var(--surface)), color-mix(in srgb, var(--swatch-orange) 35%, var(--surface)), color-mix(in srgb, var(--swatch-yellow) 45%, var(--surface)));
+}
+
+[data-gradient="sand"] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--swatch-yellow) 45%, var(--surface)), color-mix(in srgb, var(--swatch-brown) 35%, var(--surface)));
+}
+
+[data-gradient="dusk"] {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--swatch-blue) 45%, var(--surface)), color-mix(in srgb, var(--swatch-purple) 35%, var(--surface)), color-mix(in srgb, var(--swatch-red) 45%, var(--surface)));
+}
+
+[data-gradient="mint"] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--swatch-green) 45%, var(--surface)), color-mix(in srgb, var(--swatch-yellow) 35%, var(--surface)));
+}
+
+[data-gradient="rose"] {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--swatch-red) 45%, var(--surface)), color-mix(in srgb, var(--swatch-purple) 35%, var(--surface)));
+}
+
+[data-gradient="slate"] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--swatch-gray) 45%, var(--surface)), color-mix(in srgb, var(--swatch-blue) 35%, var(--surface)));
+}
+
+[data-gradient="meadow"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--swatch-blue) 45%, var(--surface)), color-mix(in srgb, var(--swatch-green) 35%, var(--surface)), color-mix(in srgb, var(--swatch-yellow) 45%, var(--surface)));
+}
+
+[data-gradient="ember"] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--swatch-brown) 45%, var(--surface)), color-mix(in srgb, var(--swatch-orange) 35%, var(--surface)), color-mix(in srgb, var(--swatch-red) 45%, var(--surface)));
+}

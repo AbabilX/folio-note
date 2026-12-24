@@ -1,14 +1,17 @@
 import {
   ArrowRight01Icon,
   Attachment01Icon,
+  Alert02Icon,
   BulbIcon,
   CheckListIcon,
+  CheckmarkCircle02Icon,
   FlowchartIcon,
   FunctionIcon,
   Heading01Icon,
   Heading02Icon,
   Heading03Icon,
   Image01Icon,
+  InformationCircleIcon,
   Layout3ColumnIcon,
   LayoutTwoColumnIcon,
   LeftToRightListBulletIcon,
@@ -22,6 +25,8 @@ import {
   TextIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
+import { groupOf, inGroupOrder } from "./slash-groups";
+import { DATABASE_ITEMS, PAGE_ITEMS } from "./slash-page-items";
 
 export type SlashItemId =
   | "text"
@@ -36,6 +41,9 @@ export type SlashItemId =
   | "divider"
   | "table"
   | "callout"
+  | "calloutInfo"
+  | "calloutWarning"
+  | "calloutSuccess"
   | "image"
   | "file"
   | "toc"
@@ -44,7 +52,17 @@ export type SlashItemId =
   | "mathInline"
   | "mermaid"
   | "columns2"
-  | "columns3";
+  | "columns3"
+  | "page"
+  | "linkToPage"
+  | "dateToday"
+  | "pickDate"
+  | "tableView"
+  | "boardView"
+  | "calendarView"
+  | "galleryView"
+  | "listView"
+  | "linkedDatabase";
 
 export interface SlashItem {
   id: SlashItemId;
@@ -54,7 +72,7 @@ export interface SlashItem {
   keywords: string[];
 }
 
-export const SLASH_ITEMS: SlashItem[] = [
+const BLOCK_ITEMS: SlashItem[] = [
   { id: "text", title: "Text", hint: "Plain paragraph", icon: TextIcon, keywords: ["paragraph", "plain"] },
   { id: "heading1", title: "Heading 1", hint: "Big section title", icon: Heading01Icon, keywords: ["h1", "title"] },
   { id: "heading2", title: "Heading 2", hint: "Medium section title", icon: Heading02Icon, keywords: ["h2", "subtitle"] },
@@ -67,13 +85,16 @@ export const SLASH_ITEMS: SlashItem[] = [
   { id: "divider", title: "Divider", hint: "Separate sections", icon: MinusSignIcon, keywords: ["hr", "line", "rule"] },
   { id: "table", title: "Table", hint: "Rows and columns", icon: Table01Icon, keywords: ["grid"] },
   { id: "callout", title: "Callout", hint: "Make text stand out", icon: BulbIcon, keywords: ["note", "info", "tip"] },
+  { id: "calloutInfo", title: "Info callout", hint: "Something to know", icon: InformationCircleIcon, keywords: ["note"] },
+  { id: "calloutWarning", title: "Warning callout", hint: "Something to watch out for", icon: Alert02Icon, keywords: ["alert", "caution"] },
+  { id: "calloutSuccess", title: "Success callout", hint: "Something that went well", icon: CheckmarkCircle02Icon, keywords: ["done", "check"] },
   { id: "image", title: "Image", hint: "Upload a picture", icon: Image01Icon, keywords: ["photo", "picture", "png", "jpg"] },
   {
     id: "file",
     title: "File",
     hint: "PDF, Excel or any file",
     icon: Attachment01Icon,
-    keywords: ["pdf", "excel", "sheet", "xlsx", "csv", "attachment", "upload"],
+    keywords: ["pdf", "excel", "sheet", "xlsx", "csv", "attachment", "upload", "mp3", "mp4", "audio", "video", "music"],
   },
   {
     id: "toc",
@@ -90,6 +111,8 @@ export const SLASH_ITEMS: SlashItem[] = [
   { id: "columns3", title: "3 columns", hint: "Three side by side", icon: Layout3ColumnIcon, keywords: ["columns", "layout", "side"] },
 ];
 
+export const SLASH_ITEMS = inGroupOrder([...BLOCK_ITEMS, ...PAGE_ITEMS, ...DATABASE_ITEMS]);
+
 function matchesWord(item: SlashItem, word: string): boolean {
   if (item.title.toLowerCase().includes(word)) return true;
   return item.keywords.some((keyword) => keyword.includes(word));
@@ -99,13 +122,15 @@ function matches(item: SlashItem, query: string): boolean {
   return query.split(/\s+/).every((word) => matchesWord(item, word));
 }
 
+function comesFirst(item: SlashItem, query: string): boolean {
+  return groupOf(item) !== "Database" && item.title.toLowerCase().startsWith(query);
+}
+
 export function filterSlashItems(rawQuery: string): SlashItem[] {
   const query = rawQuery.trim().toLowerCase().replace(/\s+/g, " ");
   if (!query) return SLASH_ITEMS;
   const found = SLASH_ITEMS.filter((item) => matches(item, query));
-  const startsWithQuery = found.filter((item) => item.title.toLowerCase().startsWith(query));
-  const others = found.filter((item) => !item.title.toLowerCase().startsWith(query));
-  return [...startsWithQuery, ...others];
+  return [...found.filter((item) => comesFirst(item, query)), ...found.filter((item) => !comesFirst(item, query))];
 }
 
 export function keepsSlashMenuOpen(rawQuery: string): boolean {

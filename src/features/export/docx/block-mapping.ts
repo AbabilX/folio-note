@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 import { BorderStyle, HeadingLevel, Paragraph, TextRun } from "docx";
+import { lookOf } from "../../editor/callout-node/callout-looks";
 import { attachmentBlock } from "./attachment-block";
 import { CODE_FONT } from "./docx-fonts";
 import type { BlockContext, DocxBlock } from "./docx-types";
@@ -50,7 +51,7 @@ export function blockToDocx(node: JSONContent, context: BlockContext): DocxBlock
   switch (node.type) {
     case "paragraph": return [textParagraph(node, context)];
     case "heading": return [headingParagraph(node, context)];
-    case "callout": return [textParagraph(node, context, "💡 ")];
+    case "callout": return [textParagraph(node, context, `${lookOf(node.attrs?.icon).icon} `)];
     case "codeBlock": return [codeParagraph(node, context)];
     case "mathBlock": return [codeParagraph({ content: [{ type: "text", text: String(node.attrs?.latex ?? "") }] }, context)];
     case "details": return toggleBlocks(node, context);

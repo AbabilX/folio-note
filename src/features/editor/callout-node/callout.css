@@ -1,0 +1,88 @@
+.callout,
+.callout-choice {
+  --picked: var(--swatch-yellow);
+}
+
+.callout[data-look="info"], .callout-choice[data-look="info"] { --picked: var(--swatch-blue); }
+.callout[data-look="success"], .callout-choice[data-look="success"] { --picked: var(--swatch-green); }
+.callout[data-look="warning"], .callout-choice[data-look="warning"] { --picked: var(--swatch-orange); }
+.callout[data-look="danger"], .callout-choice[data-look="danger"] { --picked: var(--swatch-red); }
+.callout[data-look="pin"], .callout-choice[data-look="pin"] { --picked: var(--swatch-purple); }
+.callout[data-look="question"], .callout-choice[data-look="question"] { --picked: var(--swatch-gray); }
+.callout[data-look="hot"], .callout-choice[data-look="hot"] { --picked: color-mix(in srgb, var(--swatch-orange) 60%, var(--swatch-red)); }
+
+.page-body .ProseMirror .callout {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px 14px 12px;
+  border: 1px solid color-mix(in srgb, var(--picked) 28%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--picked) 12%, var(--surface));
+}
+
+.page-body .ProseMirror .callout-icon {
+  flex: none;
+  width: 28px;
+  height: 1.6em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.page-body .ProseMirror .callout-icon:hover {
+  background: color-mix(in srgb, var(--picked) 22%, transparent);
+}
+
+.page-body .ProseMirror .callout-icon:focus-visible,
+.callout-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.page-editor-locked .ProseMirror .callout-icon {
+  background: none;
+  cursor: default;
+}
+
+.page-body .ProseMirror .callout-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-body .ProseMirror .callout.is-empty::before {
+  position: absolute;
+  left: 50px;
+  float: none;
+}
+
+.callout-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.callout-choice {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--picked) 12%, var(--surface));
+  color: var(--text);
+  font-size: 11px;
+}
+
+.callout-choice:hover,
+.callout-choice[aria-checked="true"] {
+  border-color: color-mix(in srgb, var(--picked) 70%, transparent);
+}

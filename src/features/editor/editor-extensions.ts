@@ -25,9 +25,11 @@ import { WikiLink } from "./page-mention/wiki-link-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
 import { PageMention } from "./page-mention/mention-extension";
 import { DateChip } from "./date-chip/date-chip-extension";
+import { EmojiSuggestion } from "./emoji-menu/emoji-extension";
 import { SlashCommand } from "./slash-menu/slash-extension";
 import { tableExtensions } from "./table/table-extensions";
 import { TableOfContents } from "./toc-block/toc-extension";
+import { DatabaseBlock } from "./database-block/database-block-extension";
 import { NoTextSuggestions } from "./text-suggestions/no-text-suggestions";
 
 function placeholderText({ node }: { node: { type: { name: string }; attrs: Record<string, unknown> } }) {
@@ -36,7 +38,7 @@ function placeholderText({ node }: { node: { type: { name: string }; attrs: Reco
   return "Type '/' for commands";
 }
 
-export function buildExtensions(pickFile: (accept: string) => void) {
+export function buildExtensions(pickFile: (accept: string) => void, pageId: number | null = null) {
   return [
     StarterKit.configure({ document: false, codeBlock: false, trailingNode: false, link: { openOnClick: false, autolink: true, protocols: ["folio", "cairn"] } }),
     FolioDocument,
@@ -63,13 +65,15 @@ export function buildExtensions(pickFile: (accept: string) => void) {
     ControlCharGuard,
     FindInPage,
     TableOfContents,
+    DatabaseBlock,
     FileDrop,
     MarkdownPaste,
     PageLinkClick,
     LinkCard,
     PageMention,
     DateChip,
-    SlashCommand.configure({ pickFile }),
+    EmojiSuggestion,
+    SlashCommand.configure({ pickFile, pageId }),
     LiveChanges,
     NoTextSuggestions,
   ];
