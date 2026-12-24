@@ -5,7 +5,7 @@ Rules: "Definition of done for every feature" in `CLAUDE.md`. Results: `passed`,
 ## How the real app was tested
 The Mac was locked during the night, so no real mouse or keyboard could be used. A debug build of the app ran with its own data folder (`com.lazyhumans.folionote.propsdev`), the real Rust backend, database and content policy. A script inside that build clicked, typed and dragged with **simulated** events, read the page back, and the stored data was checked in SQLite. Screens were also looked at in screenshots. The script is not part of the branch.
 
-**Still needs a person:** real mouse and trackpad feel, real drag and drop, Cmd+C / Cmd+V with blocks and table cells, Bangla typing with an input method (Avro), animations, sound of audio files, printing to PDF, VoiceOver.
+**Still needs a person:** Bangla typing with an input method (Avro), trackpad feel, sound of audio files, printing to PDF, VoiceOver. Real mouse, drag and clipboard were done on 2026-12-24 in the afternoon, see below.
 
 ## Results
 
@@ -58,3 +58,35 @@ A separate reviewer tried to break the branch and proved seven bugs with failing
 - Pasting hundreds of new rows into a very big database is slow, because it reloads after every row.
 - The agent panel cannot undo an agent's changes to row values and fields. They are recorded.
 - Not built: relation, rollup and formula fields, a timeline view, synced blocks, links to a heading or block, reminders as system notifications. Web embeds and comments are left out on purpose.
+
+## Second round, 2026-12-24 afternoon: real mouse, clipboard and a real agent
+Done with the Mac unlocked, real pointer and keyboard events, in the same test app and data.
+
+| Check | Result |
+| --- | --- |
+| Click and type in a cell, Escape cancels | passed |
+| Drag a card to another board column, a page to another calendar day | passed, stored |
+| Drag a to-do by its handle; plus button; date chip opens the calendar | passed |
+| Blocks: copy, paste, undo | passed |
+| Cells: copy, paste, cut, undo over a range | passed |
+| Move a column by dragging its header | passed, stored |
+| Widen a column, double click to fit | fixed: the width was never stored |
+| Plus button, then Escape | fixed: a stray "/" stayed in the page |
+
+Why the width was lost: as the column grew, the header beside it slid under the point where the press began, WebKit started dragging that header, and the "mouse let go" event never came. Simulated events do not start native drags, so the night run missed it.
+
+A real Claude Code session in the agent panel, on the user's own login:
+
+| Check | Result |
+| --- | --- |
+| Make a database with fields, three views and four Bangla rows from one sentence | passed, stored data matched the answer |
+| In one go: add a field, change rows by a rule, trash a row, put the live database in another page, add a dated to-do | passed |
+| Manual mode asks before writing; reading does not ask | passed. An old build of the Claude helper asked for reading; the fresh build does not |
+| Deleting a field asks even in Accept edits; Deny changes nothing | passed |
+| Plan mode | the agent declined by itself, nothing written; the refusal by rule is unit only |
+| Request card for several changes | fixed: showed raw JSON, now one readable line per change |
+| Tables in the chat | fixed: words broke in the middle, now full width with sideways scrolling and a header row |
+| Step that waits for an answer | fixed: looked like stuck work, now shows a clock |
+| Liquid progress | passed: moves while the agent works (measured). It stood still in the test app because Reduce motion had been left on by the night run |
+
+Test runs after these fixes: type check clean, frontend 2544 passed and 0 failed, folio-mcp 211 passed and 0 failed.

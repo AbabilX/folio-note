@@ -9,11 +9,12 @@ import "./edit-diff.css";
 interface EditDiffCardProps {
   tool: ToolCard;
   card: EditCardModel;
+  waiting?: boolean;
 }
 
-export function EditDiffCard({ tool, card }: EditDiffCardProps) {
+export function EditDiffCard({ tool, card, waiting = false }: EditDiffCardProps) {
   const select = useTreeStore((state) => state.select);
-  const running = tool.status === "running" || tool.status === "pending";
+  const running = !waiting && (tool.status === "running" || tool.status === "pending");
 
   return (
     <div className={`ap-diff${running ? " ap-diff-busy" : ""}`}>
@@ -33,6 +34,7 @@ export function EditDiffCard({ tool, card }: EditDiffCardProps) {
         {card.added > 0 && <span className="ap-diff-add">+{card.added}</span>}
         {card.removed > 0 && <span className="ap-diff-del">-{card.removed}</span>}
         {running && <span className="ap-diff-status">Editing…</span>}
+        {waiting && <span className="ap-diff-status">Waiting for you</span>}
       </div>
       {card.lines.length > 0 && (
         <div className="ap-diff-body">

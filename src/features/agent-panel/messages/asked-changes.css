@@ -1,0 +1,37 @@
+.ap-asked {
+  display: grid;
+  gap: 6px;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ap-asked-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.ap-asked-row .ap-step-kind {
+  flex: none;
+  margin-top: 3px;
+}
+
+.ap-asked-text {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ap-asked-label {
+  color: var(--text);
+}
+
+.ap-asked-detail,
+.ap-asked-more {
+  color: var(--text-2);
+  font-size: 12px;
+}

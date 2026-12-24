@@ -1,8 +1,7 @@
 import type { MouseEvent } from "react";
-import { Note01Icon } from "@hugeicons/core-free-icons";
 import type { TreeNode } from "../../../lib/types";
 import { openMentionedPage } from "../../editor/page-mention/open-mentioned-page";
-import { iconFromValue, NodeIcon } from "../../node-icon";
+import { TreeNodeIcon } from "../../sidebar/tree-row/tree-node-icon";
 
 interface PageChipProps {
   text: string;
@@ -14,7 +13,7 @@ function canOpen(node: TreeNode | undefined): node is TreeNode {
 }
 
 export function PageChip({ text, node }: PageChipProps) {
-  const icon = node ? <NodeIcon icon={iconFromValue(node.icon, Note01Icon)} size={12} strokeWidth={1.7} emojiClassName="ap-step-chip-emoji" /> : null;
+  const icon = node ? <TreeNodeIcon node={node} size={12} strokeWidth={1.7} emojiClassName="ap-step-chip-emoji" /> : null;
 
   if (!canOpen(node)) {
     return (

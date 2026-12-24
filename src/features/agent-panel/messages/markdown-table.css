@@ -1,0 +1,49 @@
+.ap-md-table {
+  margin-bottom: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ap-md-table:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ap-md-table table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ap-md-table th,
+.ap-md-table td {
+  max-width: 260px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: break-word;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ap-md-table th:not(:last-child),
+.ap-md-table td:not(:last-child) {
+  border-right: 1px solid var(--border);
+}
+
+.ap-md-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ap-md-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ap-md-table .ap-step-chip {
+  max-width: 240px;
+}

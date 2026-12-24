@@ -17,8 +17,10 @@ const request: PermissionRequest = {
 describe("permissionCard", () => {
   test("shows the tool, what it touches and the agent's own buttons", () => {
     expect(permissionCard(request, "", titleOf)).toEqual({
-      title: "Edited lines · Groceries",
-      preview: "Groceries · lines 2–4",
+      title: "Edit lines · Groceries",
+      preview: "lines 2–4",
+      changes: [],
+      more: 0,
       buttons: [
         { id: "a", name: "Allow once", tone: "allow" },
         { id: "b", name: "Always allow", tone: "allow" },
@@ -33,10 +35,11 @@ describe("permissionCard", () => {
     expect(permissionCard(request, "withdrawn", titleOf)).toMatchObject({ buttons: [], result: "No longer needed" });
   });
 
-  test("a tool without readable input falls back to a short JSON preview", () => {
+  test("a tool without readable input falls back to short readable text", () => {
     const other = { ...request, tool: { ...request.tool, folio_tool: undefined, title: "Bash", input: { x: "y".repeat(200) } } };
     const card = permissionCard(other, "", titleOf);
     expect(card.title).toBe("Bash");
-    expect(card.preview.length).toBeLessThanOrEqual(121);
+    expect(card.preview).toMatch(/^X: y+…$/);
+    expect(card.preview.length).toBeLessThanOrEqual(130);
   });
 });

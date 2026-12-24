@@ -9,8 +9,10 @@ interface SlashState {
   selected: number;
   rect: DOMRect | null;
   owner: unknown;
+  openedByPlus: boolean;
   choose: (item: SlashItem) => void;
   show: (items: SlashItem[], rect: DOMRect | null, choose: (item: SlashItem) => void, owner: unknown, query: string) => void;
+  openFromPlus: () => void;
   hide: () => void;
   move: (step: number) => void;
   handleKey: (key: string) => boolean;
@@ -23,6 +25,7 @@ export const useSlashStore = create<SlashState>((set, get) => ({
   selected: 0,
   rect: null,
   owner: null,
+  openedByPlus: false,
   choose: () => {},
 
   show: (items, rect, choose, owner, query) => {
@@ -31,7 +34,9 @@ export const useSlashStore = create<SlashState>((set, get) => ({
     set({ open: true, items, searching: query.trim() !== "", rect, choose, owner, selected: sameItems ? get().selected : 0 });
   },
 
-  hide: () => set({ open: false, items: [], rect: null, owner: null, selected: 0 }),
+  openFromPlus: () => set({ openedByPlus: true }),
+
+  hide: () => set({ open: false, items: [], rect: null, owner: null, openedByPlus: false, selected: 0 }),
 
   move: (step) => set({ selected: wrapIndex(get().selected, step, get().items.length) }),
 

@@ -17,7 +17,12 @@ function errorText(tool: ToolCard): string {
   return (tool.output ?? "").trim().slice(0, 2000);
 }
 
-function ToolStepRow({ tool }: { tool: ToolCard }) {
+interface ToolStepProps {
+  tool: ToolCard;
+  waiting?: boolean;
+}
+
+function ToolStepRow({ tool, waiting = false }: ToolStepProps) {
   const nodes = useTreeStore((state) => state.nodes);
   const titleOf = (id: number) => nodes.find((node) => node.id === id)?.title;
   const target = stepTarget(tool, titleOf);
@@ -27,14 +32,14 @@ function ToolStepRow({ tool }: { tool: ToolCard }) {
   const error = errorText(tool);
 
   return (
-    <div className={`ap-step ap-step-${tool.status}${isWritingToPage(tool) ? " ap-step-writing" : ""}`}>
+    <div className={`ap-step ap-step-${tool.status}${!waiting && isWritingToPage(tool) ? " ap-step-writing" : ""}`}>
       <div className="ap-step-row">
         <StepKindIcon kind={stepKind(tool)} />
         <span className="ap-step-verb" title={stepVerb(tool)}>{stepVerb(tool)}</span>
         {target && <PageChip text={target.text} node={targetNode} />}
         {tool.status === "declined" && <span className="ap-step-tag">Declined</span>}
         <span className="ap-step-meta">{meta}</span>
-        <StepStatusIcon status={tool.status} />
+        <StepStatusIcon status={tool.status} waiting={waiting} />
       </div>
       {error && <ErrorDetails raw={error} className="ap-step-error" />}
       {preview && <StepPreviewCard preview={preview} />}

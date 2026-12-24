@@ -1,5 +1,10 @@
 import type { PermissionRequest } from "./agent-types";
+import { askingVerb } from "./asking-verb";
+import { batchChanges, type AskedChange } from "./batch-preview";
+import { readableInput } from "./readable-input";
 import { inputPreview, toolLabel } from "./steps";
+
+type TitleOf = (id: number) => string | undefined;
 
 export interface PermissionButton {
   id: string;
@@ -10,16 +15,15 @@ export interface PermissionButton {
 export interface PermissionCardModel {
   title: string;
   preview: string;
+  changes: AskedChange[];
+  more: number;
   buttons: PermissionButton[];
   result: string;
 }
 
-const PREVIEW_LIMIT = 120;
-
-function jsonPreview(input: unknown): string {
-  if (input === undefined) return "";
-  const text = typeof input === "string" ? input : JSON.stringify(input);
-  return text.length > PREVIEW_LIMIT ? `${text.slice(0, PREVIEW_LIMIT)}…` : text;
+function previewText({ tool }: PermissionRequest, titleOf: TitleOf): string {
+  if (tool.folio_tool) return readableInput(tool.input, titleOf);
+  return inputPreview(tool.input, titleOf) || readableInput(tool.input, titleOf);
 }
 
 function resultText(request: PermissionRequest, answer: string): string {
@@ -28,7 +32,7 @@ function resultText(request: PermissionRequest, answer: string): string {
   return request.options.find((option) => option.id === answer)?.name ?? answer;
 }
 
-export function permissionCard(request: PermissionRequest, answer: string, titleOf: (id: number) => string | undefined): PermissionCardModel {
+export function permissionCard(request: PermissionRequest, answer: string, titleOf: TitleOf): PermissionCardModel {
   const buttons = answer
     ? []
     : request.options.map((option): PermissionButton => ({
@@ -37,8 +41,9 @@ export function permissionCard(request: PermissionRequest, answer: string, title
         tone: option.kind.startsWith("reject") ? "deny" : "allow",
       }));
   return {
-    title: toolLabel(request.tool, titleOf),
-    preview: inputPreview(request.tool.input, titleOf) || jsonPreview(request.tool.input),
+    title: askingVerb(toolLabel(request.tool, titleOf)),
+    preview: previewText(request, titleOf),
+    ...batchChanges(request.tool.input, titleOf),
     buttons,
     result: resultText(request, answer),
   };

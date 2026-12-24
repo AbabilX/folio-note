@@ -1,7 +1,7 @@
 use super::database_names::shaped;
 use folio_store::{FieldOption, now_millis};
 
-const COLORS: [&str; 8] = ["gray", "brown", "orange", "yellow", "green", "blue", "purple", "red"];
+const COLORS: [&str; 8] = ["blue", "green", "yellow", "orange", "red", "purple", "brown", "gray"];
 
 pub fn position_of(options: &[FieldOption], name: &str) -> Option<usize> {
     let wanted = shaped(name);

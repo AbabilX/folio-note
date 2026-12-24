@@ -155,21 +155,6 @@
   border-top: 1px solid var(--border);
 }
 
-.ap-md-table {
-  overflow-x: auto;
-  margin-bottom: 8px;
-}
-
-.ap-md table {
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.ap-md td {
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-}
-
 .ap-md-link {
   color: var(--accent);
   text-decoration: underline;

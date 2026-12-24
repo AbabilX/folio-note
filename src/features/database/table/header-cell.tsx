@@ -43,7 +43,7 @@ export function HeaderCell({ databaseId, column, index, count, locked, sort, men
         <span className="db-text">{column.label}</span>
         {sort && <HugeiconsIcon className="db-head-sort" icon={sort === "asc" ? ArrowUp02Icon : ArrowDown02Icon} size={13} strokeWidth={1.8} aria-hidden="true" />}
       </button>
-      {!locked && <span className="db-resize" title="Drag to resize, double click to fit" onPointerDown={onResize} onDoubleClick={onFit} />}
+      {!locked && <span className="db-resize" role="separator" aria-orientation="vertical" aria-label={`Resize ${column.label}`} title="Drag to resize, double click to fit" onPointerDown={onResize} onMouseDown={(event) => event.preventDefault()} onDoubleClick={onFit} />}
       {menuOpen && <HeaderMenu databaseId={databaseId} column={column} index={index} count={count} onChange={onChange} onClose={() => onMenu(false)} />}
     </div>
   );

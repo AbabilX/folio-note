@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Alert02Icon, CommandLineIcon, Delete02Icon, File01Icon, FileAddIcon, FolderMoveToIcon, FolderTreeIcon, Globe02Icon,
+  Alert02Icon, Clock01Icon, CommandLineIcon, Delete02Icon, File01Icon, FileAddIcon, FolderMoveToIcon, FolderTreeIcon, Globe02Icon,
   LeftToRightListBulletIcon, PencilEdit02Icon, Search01Icon, TextFontIcon, Tick02Icon, Wrench01Icon,
 } from "@hugeicons/core-free-icons";
 import type { ToolStatus } from "../model/agent-types";
@@ -26,7 +26,13 @@ export function StepKindIcon({ kind }: { kind: StepKind }) {
   return <HugeiconsIcon className="ap-step-kind" icon={KIND_ICONS[kind]} size={14} strokeWidth={1.7} />;
 }
 
-export function StepStatusIcon({ status }: { status: ToolStatus }) {
+interface StepStatusIconProps {
+  status: ToolStatus;
+  waiting?: boolean;
+}
+
+export function StepStatusIcon({ status, waiting = false }: StepStatusIconProps) {
+  if (waiting) return <HugeiconsIcon className="ap-step-status" icon={Clock01Icon} size={14} strokeWidth={1.8} aria-label="Waiting for your answer" />;
   if (status === "running" || status === "pending") {
     return (
       <span className="ap-step-working">

@@ -30,6 +30,7 @@ export function useColumnResize({ gridRef, columns, widths, onWidths }: ColumnRe
   function start(event: ReactPointerEvent<HTMLElement>, column: Column) {
     const grid = gridRef.current;
     if (!grid || event.button !== 0) return;
+    event.preventDefault();
     event.stopPropagation();
     const handle = event.currentTarget;
     const startX = event.clientX;

@@ -1,6 +1,7 @@
 import { Extension } from "@tiptap/react";
 import { PluginKey } from "@tiptap/pm/state";
 import Suggestion from "@tiptap/suggestion";
+import { withoutLeftoverSlash } from "./leftover-slash";
 import { filterSlashItems, keepsSlashMenuOpen, type SlashItem } from "./slash-items";
 import { runSlashItem } from "./slash-commands";
 import { useSlashStore } from "./slash-store";
@@ -35,7 +36,11 @@ export const SlashCommand = Extension.create<SlashOptions>({
           onStart: (props) => useSlashStore.getState().show(props.items, props.clientRect?.() ?? null, props.command, owner, props.query),
           onUpdate: (props) => useSlashStore.getState().show(props.items, props.clientRect?.() ?? null, props.command, owner, props.query),
           onExit: () => useSlashStore.getState().hide(),
-          onKeyDown: ({ event }) => useSlashStore.getState().handleKey(event.key),
+          onKeyDown: ({ event, view, range }) => {
+            const cleaned = event.key === "Escape" && withoutLeftoverSlash(view.state, range, useSlashStore.getState().openedByPlus);
+            if (cleaned) view.dispatch(cleaned);
+            return useSlashStore.getState().handleKey(event.key);
+          },
         }),
       }),
     ];

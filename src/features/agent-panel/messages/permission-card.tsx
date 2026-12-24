@@ -8,6 +8,7 @@ import { permissionCard } from "../model/permission";
 import { parsePlanApproval } from "../model/plan-approval";
 import { parseQuestionRequest } from "../model/question";
 import { answerToolPermission } from "../model/send-message";
+import { AskedChanges } from "./asked-changes";
 import { PlanApprovalCard } from "./plan-approval-card";
 import { QuestionCard } from "./question-card";
 import "./cards.css";
@@ -48,7 +49,8 @@ export function PermissionCard({ replyId, request, answer }: PermissionCardProps
         )}
         <span className="ap-perm-title">{card.title}</span>
       </div>
-      {card.preview && <div className="ap-perm-preview">{card.preview}</div>}
+      {card.changes.length > 0 && <AskedChanges changes={card.changes} more={card.more} />}
+      {card.preview && <div className={`ap-perm-preview${request.tool.folio_tool ? " ap-perm-plain" : ""}`}>{card.preview}</div>}
       {card.buttons.length > 0 ? (
         <div className="ap-perm-actions">
           {card.buttons.map((button) => (

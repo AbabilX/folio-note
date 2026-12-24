@@ -28,7 +28,13 @@
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-2);
+  line-height: 1.6;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.ap-perm-plain {
+  font-family: inherit;
 }
 
 .ap-perm-actions {

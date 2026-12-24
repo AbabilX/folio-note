@@ -57,7 +57,7 @@ export function fieldsOf(input: unknown): Record<string, unknown> {
   return input && typeof input === "object" && !Array.isArray(input) ? (input as Record<string, unknown>) : {};
 }
 
-function lineText(fields: Record<string, unknown>): string {
+export function lineText(fields: Record<string, unknown>): string {
   if (typeof fields.start_line === "number") {
     const end = typeof fields.end_line === "number" ? fields.end_line : fields.start_line;
     return end === fields.start_line ? `line ${end}` : `lines ${fields.start_line}–${end}`;

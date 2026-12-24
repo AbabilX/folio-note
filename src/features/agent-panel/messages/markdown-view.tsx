@@ -1,37 +1,6 @@
-import { Fragment } from "react";
-import { useTreeStore } from "../../../stores/tree-store";
-import { openExternalLink } from "../../editor/link-card/open-external-link";
-import { pageIdFromMentionHref } from "../../editor/page-mention/mention-href";
-import { type Block, parseBlocks, parseInline } from "../model/markdown";
-import { PageChip } from "../tool-step/page-chip";
-
-function LinkPart({ text, href }: { text: string; href: string }) {
-  const nodes = useTreeStore((state) => state.nodes);
-  const pageId = pageIdFromMentionHref(href);
-  if (pageId !== null) {
-    const node = nodes.find((item) => item.id === pageId);
-    return <PageChip text={node?.title || text} node={node} />;
-  }
-  return (
-    <button type="button" className="ap-md-link" title={href} onClick={() => openExternalLink(href)}>
-      {text}
-    </button>
-  );
-}
-
-function InlineText({ text }: { text: string }) {
-  return (
-    <>
-      {parseInline(text).map((part, index) => {
-        if (part.type === "strong") return <strong key={index}>{part.text}</strong>;
-        if (part.type === "em") return <em key={index}>{part.text}</em>;
-        if (part.type === "code") return <code key={index}>{part.text}</code>;
-        if (part.type === "link") return <LinkPart key={index} text={part.text} href={part.href} />;
-        return <Fragment key={index}>{part.text}</Fragment>;
-      })}
-    </>
-  );
-}
+import { type Block, parseBlocks } from "../model/markdown";
+import { InlineText } from "./inline-text";
+import { MarkdownTable } from "./markdown-table";
 
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
@@ -46,17 +15,7 @@ function BlockView({ block }: { block: Block }) {
     case "rule":
       return <hr />;
     case "table":
-      return (
-        <div className="ap-md-table">
-          <table>
-            <tbody>
-              {block.rows.map((row, rowIndex) => (
-                <tr key={rowIndex}>{row.map((cell, cellIndex) => <td key={cellIndex}><InlineText text={cell} /></td>)}</tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
+      return <MarkdownTable rows={block.rows} />;
     case "list": {
       const List = block.ordered ? "ol" : "ul";
       return (

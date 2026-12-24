@@ -9,6 +9,7 @@ import { editCardFor } from "../model/edit-card";
 import { endLabel } from "../model/steps";
 import type { AgentReply as AgentReplyData, ReplyPart } from "../model/types";
 import { usageLabel } from "../model/usage";
+import { waitingToolIds } from "../model/waiting-tools";
 import { groupReplyParts, type GroupedReplyItem } from "../model/work-groups";
 import { liveThoughtIndex } from "../model/live-thought";
 import { AgentSetupCard } from "../setup/agent-setup-card";
@@ -50,6 +51,7 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
   const end = endLabel(reply.end);
   const usage = usageLabel(reply.usage);
   const replyMood = deriveReplyMood(reply);
+  const waiting = waitingToolIds(reply.parts);
   const liveThought = liveThoughtIndex(reply.parts, reply.running);
 
   function renderPart(part: ReplyPart, index: number) {
@@ -57,8 +59,8 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
     if (part.type === "thought") return <ThoughtRow key={`thought-${part.itemId}-${index}`} text={part.text} running={index === liveThought} />;
     if (part.type === "tool") {
       const card = editCardFor(part.tool, titleOf);
-      if (card) return <EditDiffCard key={part.tool.id} tool={part.tool} card={card} />;
-      return <ToolStep key={part.tool.id} tool={part.tool} />;
+      if (card) return <EditDiffCard key={part.tool.id} tool={part.tool} card={card} waiting={waiting.has(part.tool.id)} />;
+      return <ToolStep key={part.tool.id} tool={part.tool} waiting={waiting.has(part.tool.id)} />;
     }
     if (part.type === "permission") {
       return <PermissionCard key={part.request.request_id} replyId={reply.id} request={part.request} answer={part.answer} />;
