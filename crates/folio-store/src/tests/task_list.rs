@@ -88,3 +88,21 @@ fn an_entry_serializes_as_the_frontend_type() {
     assert_eq!(entry["date"], json!(null));
     assert_eq!(entry["page"]["title"], json!("Home"));
 }
+
+#[test]
+fn templates_and_pages_below_them_are_left_out() {
+    let store = new_store();
+    let space = first_space(&store);
+    let template = page_with(&store, "Template", vec![list(vec![task("template")])]);
+    let child = store.create_node(space, Some(template.id), "page", "Child", None).unwrap();
+    let grandchild = store.create_node(space, Some(child.id), "page", "Grandchild", None).unwrap();
+    store.save_page(grandchild.id, &doc(vec![list(vec![task("deep")])])).unwrap();
+    let status = PropertiesChange { status: Some("todo".into()), ..Default::default() };
+    store.set_page_properties(child.id, &status).unwrap();
+    page_with(&store, "Kept", vec![list(vec![task("kept")])]);
+    store.set_template(template.id, true).unwrap();
+    assert_eq!(texts(&store.list_page_tasks(None).unwrap()), ["kept"]);
+    assert_eq!(texts(&store.list_page_tasks(Some(space)).unwrap()), ["kept"]);
+    store.set_template(template.id, false).unwrap();
+    assert_eq!(store.list_page_tasks(None).unwrap().len(), 4);
+}

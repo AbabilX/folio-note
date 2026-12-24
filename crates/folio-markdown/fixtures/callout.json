@@ -3,6 +3,9 @@
   "content": [
     {
       "type": "callout",
+      "attrs": {
+        "icon": "💡"
+      },
       "content": [
         {
           "type": "text",
@@ -34,6 +37,9 @@
     },
     {
       "type": "callout",
+      "attrs": {
+        "icon": "💡"
+      },
       "content": [
         {
           "type": "text",

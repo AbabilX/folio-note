@@ -304,6 +304,9 @@
     },
     {
       "type": "callout",
+      "attrs": {
+        "icon": "💡"
+      },
       "content": [
         {
           "type": "text",

@@ -1,6 +1,7 @@
 use super::escape::{Escaper, link_destination, link_title, longest_run};
 use super::inline::{Context, render_inline};
 use super::{layout_blocks, lists, tables};
+use crate::callout_marker;
 use crate::image_layout;
 use crate::node;
 use serde_json::Value;
@@ -69,7 +70,8 @@ fn heading(block: &Value) -> String {
 
 fn callout(block: &Value) -> String {
     let text = render_inline(node::children(block), Context::Normal);
-    if text.is_empty() { "💡".into() } else { format!("💡 {text}") }
+    let icon = callout_marker::icon_of(node::attr_str(block, "icon"));
+    if text.is_empty() { icon.into() } else { format!("{icon} {text}") }
 }
 
 fn code_block(block: &Value) -> String {

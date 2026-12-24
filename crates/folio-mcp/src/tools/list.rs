@@ -24,5 +24,5 @@ pub fn list_tree(context: &Context, arguments: &Value) -> Result<String, String>
     if nodes.is_empty() {
         return Ok(format!("(the space \"{}\" is empty)", space.name));
     }
-    Ok(outline::render(&nodes))
+    Ok(outline::render(&nodes, &context.store.list_databases()?))
 }

@@ -1,3 +1,4 @@
+use super::database_mark;
 use folio_store::Node;
 
 pub fn node_label(node: &Node) -> String {
@@ -5,16 +6,17 @@ pub fn node_label(node: &Node) -> String {
     format!("[{} {}] {icon}{}", node.kind, node.id, node.title)
 }
 
-pub fn render(nodes: &[Node]) -> String {
+pub fn render(nodes: &[Node], databases: &[i64]) -> String {
     let mut lines = Vec::new();
-    add_children(nodes, None, 0, &mut lines);
+    add_children(nodes, databases, None, 0, &mut lines);
     lines.join("\n")
 }
 
-fn add_children(nodes: &[Node], parent_id: Option<i64>, depth: usize, lines: &mut Vec<String>) {
+fn add_children(nodes: &[Node], databases: &[i64], parent_id: Option<i64>, depth: usize, lines: &mut Vec<String>) {
     for node in nodes.iter().filter(|node| node.parent_id == parent_id) {
-        lines.push(format!("{}- {}", "  ".repeat(depth), node_label(node)));
-        add_children(nodes, Some(node.id), depth + 1, lines);
+        let mark = if databases.contains(&node.id) { format!(" ({})", database_mark::text(nodes, node.id)) } else { String::new() };
+        lines.push(format!("{}- {}{mark}", "  ".repeat(depth), node_label(node)));
+        add_children(nodes, databases, Some(node.id), depth + 1, lines);
     }
 }
 
@@ -50,6 +52,6 @@ mod tests {
             node(7, Some(12), "file", "report.pdf", ""),
         ];
         let expected = "- [folder 3] Work\n  - [page 12] Plan\n    - [file 7] report.pdf\n- [page 9] ✅ Todo";
-        assert_eq!(render(&nodes), expected);
+        assert_eq!(render(&nodes, &[]), expected);
     }
 }

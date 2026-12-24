@@ -8,6 +8,12 @@ use serde_json::Value;
 
 const MAX_ENTRIES: usize = 5000;
 
+const TEMPLATE_PAGES: &str = "WITH RECURSIVE templated(id) AS (
+    SELECT node_id FROM templates
+    UNION
+    SELECT nodes.id FROM nodes JOIN templated ON nodes.parent_id = templated.id
+)";
+
 #[derive(Debug, Clone, Serialize)]
 pub struct TaskEntry {
     pub page: Node,
@@ -54,12 +60,14 @@ fn capped(mut entries: Vec<TaskEntry>) -> Vec<TaskEntry> {
 impl Store {
     pub fn list_page_tasks(&self, space_id: Option<i64>) -> Result<Vec<TaskEntry>> {
         let sql = format!(
-            "SELECT {NODE_COLUMNS},
+            "{TEMPLATE_PAGES}
+             SELECT {NODE_COLUMNS},
                     CASE WHEN instr(content, 'taskItem') > 0 THEN content ELSE '' END,
                     COALESCE(status, ''), date
              FROM nodes LEFT JOIN page_properties ON page_id = id
              WHERE kind = 'page' AND trashed_at IS NULL AND (?1 IS NULL OR space_id = ?1)
                AND (instr(content, 'taskItem') > 0 OR COALESCE(status, '') != '')
+               AND id NOT IN (SELECT id FROM templated)
              ORDER BY space_id, id"
         );
         let mut statement = self.conn.prepare_cached(&sql).map_err(db_err)?;

@@ -1,3 +1,4 @@
+mod callout_marker;
 mod colors;
 mod image_layout;
 mod lines;

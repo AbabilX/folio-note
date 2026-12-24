@@ -1,3 +1,4 @@
+use super::database_mark::database_line;
 use super::place::place_line;
 use super::properties::properties_line;
 use super::numbered::{numbered, owned_lines, range_label, text_lines};
@@ -42,12 +43,13 @@ fn show(context: &Context, target: &Target, arguments: &Value) -> Result<String,
         _ => String::new(),
     };
     let mut out = format!(
-        "# {}\n{} {} · {} · revision {}{}{}\n",
+        "# {}\n{} {} · {} · revision {}{}{}{}\n",
         target.title,
         target.kind(),
         target.id,
         range_label(start, end, total),
         revision::of(&target.text),
+        database_line(context, target.id),
         place_line(context, target.id),
         properties
     );

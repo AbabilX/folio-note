@@ -136,6 +136,14 @@ mod tests {
     }
 
     #[test]
+    fn sound_and_film_stay_ordinary_file_links() {
+        for path in ["attachments/a.mp3", "attachments/a.mp4", "attachments/a.webm"] {
+            let out = rewrite_attachment_links("[📎 a](attachment:a)", &one("a", path));
+            assert_eq!(out, format!("[📎 a]({path})"));
+        }
+    }
+
+    #[test]
     fn an_image_inside_a_table_cell_keeps_its_cell() {
         let text = "| [📎 p.png](attachment:i#w=80) | b |";
         let out = rewrite_attachment_links(text, &one("i", "attachments/p.png"));

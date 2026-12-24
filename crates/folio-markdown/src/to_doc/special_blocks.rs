@@ -1,9 +1,8 @@
 use crate::AttachmentInfo;
+use crate::callout_marker;
 use crate::image_layout;
 use crate::node;
 use serde_json::{Value, json};
-
-const BULB: &str = "💡";
 
 pub fn paragraph(content: Vec<Value>, find_attachment: &dyn Fn(&str) -> Option<AttachmentInfo>) -> Value {
     if let Some(attachment) = attachment_block(&content, find_attachment) {
@@ -37,8 +36,8 @@ fn link_of(inline: &Value) -> Option<(&str, Option<&str>)> {
 }
 
 pub fn quote(mut children: Vec<Value>) -> Vec<Value> {
-    if let Some(callout_content) = children.first().and_then(callout_content) {
-        let callout = node::block("callout", callout_content);
+    if let Some((icon, callout_content)) = children.first().and_then(callout_content) {
+        let callout = node::block_with_attrs("callout", json!({"icon": icon}), callout_content);
         children.remove(0);
         if children.is_empty() {
             return vec![callout];
@@ -51,23 +50,18 @@ pub fn quote(mut children: Vec<Value>) -> Vec<Value> {
     vec![node::block("blockquote", children)]
 }
 
-fn callout_content(first: &Value) -> Option<Vec<Value>> {
+fn callout_content(first: &Value) -> Option<(&'static str, Vec<Value>)> {
     if node::kind(first) != "paragraph" {
         return None;
     }
     let mut content = node::children(first).to_vec();
     let first_text = content.first()?;
     let text = first_text.get("text")?.as_str()?;
-    let rest = text.strip_prefix(BULB)?;
-    let rest = match rest.chars().next() {
-        None => "",
-        Some(' ') | Some('\n') => &rest[1..],
-        Some(_) => return None,
-    };
+    let (icon, rest) = callout_marker::read(text)?;
     if rest.is_empty() {
         content.remove(0);
     } else {
         content[0]["text"] = rest.into();
     }
-    Some(content)
+    Some((icon, content))
 }

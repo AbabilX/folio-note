@@ -8,6 +8,7 @@ import { TaskList } from "@tiptap/extension-task-list";
 import { TaskItem } from "@tiptap/extension-task-item";
 import { TableKit } from "@tiptap/extension-table";
 import { Node } from "@tiptap/core";
+import { calloutFromQuote } from "../../../src/features/editor/callout-node/callout-markdown";
 import { cleanCaption, readAttachmentHref } from "../../../src/features/editor/attachment-node/attachment-markdown";
 import { ColumnNode, ColumnsNode, FolioDocument } from "../../../src/features/editor/columns/columns-schema";
 import { MathBlockNode, MathInlineNode } from "../../../src/features/editor/math/math-schema";
@@ -25,7 +26,13 @@ const AttachmentNode = Node.create({
   },
 });
 
-const CalloutNode = Node.create({ name: "callout", group: "block", content: "inline*", defining: true });
+const CalloutNode = Node.create({
+  name: "callout",
+  group: "block",
+  content: "inline*",
+  defining: true,
+  addAttributes: () => ({ icon: { default: "💡" } }),
+});
 
 const knownAttachments: Record<string, JSONContent["attrs"]> = {
   abc123: { id: "abc123", name: "report.pdf", kind: "pdf", mime: "application/pdf", size: 2048 },
@@ -66,22 +73,11 @@ function attachmentFromParagraph(node: JSONContent): JSONContent | null {
   return { type: "attachment", attrs: { ...info, width: link.width, align: link.align, caption: cleanCaption(links[0]?.title) } };
 }
 
-function calloutFromBlockquote(node: JSONContent): JSONContent[] | null {
-  const [first, ...rest] = node.content ?? [];
-  const firstText = first?.content?.[0];
-  if (first?.type !== "paragraph" || firstText?.type !== "text") return null;
-  if (!firstText.text?.startsWith("💡 ")) return null;
-  const text = firstText.text.slice("💡 ".length);
-  const inline = text ? [{ ...firstText, text }, ...(first.content ?? []).slice(1)] : (first.content ?? []).slice(1);
-  const callout: JSONContent = inline.length ? { type: "callout", content: inline } : { type: "callout" };
-  return rest.length ? [callout, { type: "blockquote", content: rest }] : [callout];
-}
-
 function applyFolioConventions(nodes: JSONContent[]): JSONContent[] {
   return nodes.flatMap((node) => {
     if (node.type === "paragraph") return [attachmentFromParagraph(node) ?? node];
     const children = node.content ? { ...node, content: applyFolioConventions(node.content) } : node;
-    if (node.type === "blockquote") return calloutFromBlockquote(children) ?? [children];
+    if (node.type === "blockquote") return calloutFromQuote(children.content ?? []) ?? [children];
     return [children];
   });
 }
