@@ -1,4 +1,5 @@
 import type { JSONContent } from "@tiptap/react";
+import { comparableBlock } from "./comparable-block";
 import { matchBlocks, type BlockMatch } from "./block-match";
 
 export interface BlockDiff {
@@ -9,7 +10,7 @@ export interface BlockDiff {
 const FULL_DIFF_LIMIT = 2000;
 
 function blockTexts(doc: JSONContent | null): string[] {
-  return (doc?.content ?? []).map((block) => JSON.stringify(block));
+  return (doc?.content ?? []).map(comparableBlock);
 }
 
 function sharedStart(oldBlocks: string[], newBlocks: string[]): number {

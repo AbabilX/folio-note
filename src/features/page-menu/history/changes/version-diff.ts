@@ -1,6 +1,7 @@
 import type { JSONContent } from "@tiptap/react";
 import { diffWords, type DiffPart } from "../../../editor/inline-edit/model/word-diff";
 import { blockMatches } from "../../../live-sync/block-diff";
+import { comparableBlock } from "../../../live-sync/comparable-block";
 import { blockText, isTextBlock } from "./block-text";
 import { pairBlocks, type BlockPair } from "./pair-blocks";
 
@@ -43,8 +44,8 @@ function addPair(merged: Merged, { before, after }: BlockPair, path: number[]) {
 
 function mergeBlocks(before: JSONContent[], after: JSONContent[], path: number[]): Merged {
   const merged: Merged = { nodes: [], marks: [] };
-  const oldKeys = before.map((block) => JSON.stringify(block));
-  const newKeys = after.map((block) => JSON.stringify(block));
+  const oldKeys = before.map(comparableBlock);
+  const newKeys = after.map(comparableBlock);
   let oldFrom = 0;
   let newFrom = 0;
   for (const fence of [...blockMatches(oldKeys, newKeys), { oldIndex: before.length, newIndex: after.length }]) {

@@ -9,7 +9,7 @@ import {
   InsertRowUpIcon,
   RowDeleteIcon,
   LayoutTable01Icon,
-  Table02Icon,
+  LayoutTable02Icon,
   TableCellsMergeIcon,
   TableCellsSplitIcon,
 } from "@hugeicons/core-free-icons";
@@ -56,7 +56,7 @@ export const TABLE_ACTIONS: TableAction[] = [
   { id: "deleteRow", title: "Delete row", icon: RowDeleteIcon, group: 3, run: (chain) => chain.deleteRow() },
   { id: "deleteColumn", title: "Delete column", icon: ColumnDeleteIcon, group: 3, run: (chain) => chain.deleteColumn() },
   { id: "headerRow", title: "Header row", icon: LayoutTable01Icon, group: 4, run: (chain) => chain.toggleHeaderRow() },
-  { id: "headerColumn", title: "Header column", icon: Table02Icon, group: 4, run: (chain) => chain.toggleHeaderColumn() },
+  { id: "headerColumn", title: "Header column", icon: LayoutTable02Icon, group: 4, run: (chain) => chain.toggleHeaderColumn() },
   { id: "deleteTable", title: "Delete table", icon: Delete02Icon, group: 5, run: (chain) => chain.deleteTable(), shortcut: "select all cells, then ⌫" },
 ];
 

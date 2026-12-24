@@ -36,7 +36,9 @@ export function TableMenu({ editor }: { editor: Editor }) {
     <BubbleMenu
       editor={editor}
       pluginKey="tableMenu"
-      shouldShow={({ editor: current }) => shouldShowTableMenu(current.state, current.isEditable)}
+      shouldShow={({ editor: current, element }) =>
+        (current.isFocused || element.contains(document.activeElement)) && shouldShowTableMenu(current.state, current.isEditable)
+      }
       getReferencedVirtualElement={() => tableAnchor(editor)}
       options={ABOVE_THE_TABLE}
       className="bubble-menu table-menu"
