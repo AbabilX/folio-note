@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { liftHeaderRows } from "./print-tables";
+import { liftHeaderRows, tableSize } from "./print-tables";
 
 interface FakeElement {
   tagName: string;
@@ -55,4 +55,8 @@ describe("printing tables", () => {
     liftHeaderRows(asDom(element("DIV", table)));
     expect(names(table)).toEqual(["TBODY"]);
   });
+});
+
+test("wide tables get smaller text", () => {
+  expect([1, 5, 6, 9, 10, 40].map(tableSize)).toEqual(["", "", "print-wide", "print-wide", "print-widest", "print-widest"]);
 });

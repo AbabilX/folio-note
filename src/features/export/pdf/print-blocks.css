@@ -1,0 +1,68 @@
+@media print {
+  #folio-print-root mark,
+  #folio-print-root pre,
+  #folio-print-root code,
+  #folio-print-root .page-cover-art {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #folio-print-root mark:not([data-color]) {
+    background: #fbeeb2;
+    color: inherit;
+  }
+
+  #folio-print-root :not(pre) > code {
+    padding: 0 3pt;
+  }
+
+  #folio-print-root .toggle-block {
+    display: block;
+    margin: 6pt 0;
+  }
+
+  #folio-print-root .toggle-summary {
+    list-style: none;
+  }
+
+  #folio-print-root .toggle-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  #folio-print-root .toggle-block > :not(summary) {
+    margin-left: 12pt;
+  }
+
+  #folio-print-root .print-diagram {
+    margin: 10pt 0;
+    break-inside: avoid;
+    text-align: center;
+  }
+
+  #folio-print-root .print-diagram svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  #folio-print-root th p,
+  #folio-print-root td p {
+    margin: 0;
+    break-inside: avoid;
+  }
+
+  #folio-print-root .print-wide {
+    font-size: 9pt;
+  }
+
+  #folio-print-root .print-widest {
+    font-size: 7.5pt;
+  }
+
+  #folio-print-root .print-widest :is(th, td) {
+    padding: 3pt 4pt;
+  }
+
+  #folio-print-root :is(.print-wide, .print-widest) :is(th, td):first-child {
+    min-width: 80pt;
+  }
+}

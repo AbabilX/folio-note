@@ -90,3 +90,25 @@ A real Claude Code session in the agent panel, on the user's own login:
 | Liquid progress | passed: moves while the agent works (measured). It stood still in the test app because Reduce motion had been left on by the night run |
 
 Test runs after these fixes: type check clean, frontend 2544 passed and 0 failed, folio-mcp 211 passed and 0 failed.
+
+## Third round, 2026-12-24: PDF, sound and video
+| Check | Result |
+| --- | --- |
+| Export as PDF in the real app: print window, page count, file name from the page title | passed. The last click on Save was not made: the test tool may not confirm that sheet |
+| Bangla and conjuncts, bold, colours, callouts, columns, to-dos, code, formula, picture, cover | passed, read page by page |
+| Highlight and code backgrounds | fixed: were not printed |
+| Dates in text | fixed: printed as `@2026-12-25`, now `25 Dec 2026`. Word too |
+| Toggle | fixed: title and text stood side by side |
+| Diagram | fixed: printed its source, now the picture |
+| Database inside a page | fixed: printed only a link, now title and table, without columns nobody filled in. Word too |
+| `[[toc]]` | fixed: printed as typed, now a list of the headings. Unit only |
+| Wide tables | fixed: words broke in the middle; smaller text, first column stays readable |
+| Table rows at a page end | fixed: a row was cut in two |
+| Header row on every page | limit of WebKit on macOS: only on the first page |
+| mp3, m4a, wav, flac, ogg | passed: all play, macOS showed the app sending sound to the built-in speakers |
+| mp4, mov, webm (VP9) | passed: play with a real click |
+| First picture of a video | fixed: a blank box until it was played |
+| A video that cannot be decoded (VP9 in RGB) | fixed: waited forever; after 6 seconds it says it cannot be played |
+| Plus button, Escape, undo | fixed: undo brought the slash back |
+
+Whether the sound is pleasant to the ear was not judged; it was measured. Pages were also printed to PDF files with the same WebKit engine by a small program outside the repo, to read every page.

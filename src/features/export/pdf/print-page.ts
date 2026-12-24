@@ -1,8 +1,10 @@
 import { getHTMLFromFragment, type Editor, type JSONContent } from "@tiptap/react";
 import { renderMathIn } from "../../editor/math/render-latex";
 import { fillAttachments } from "./print-attachments";
-import { liftHeaderRows } from "./print-tables";
+import { drawDiagrams } from "./print-diagrams";
+import { liftHeaderRows, shrinkWideTables } from "./print-tables";
 import "./print.css";
+import "./print-blocks.css";
 
 const PRINT_ROOT_ID = "folio-print-root";
 
@@ -25,6 +27,7 @@ function buildPrintView(editor: Editor, page: JSONContent, title: string): HTMLE
   body.innerHTML = getHTMLFromFragment(editor.schema.nodeFromJSON(page).content, editor.schema);
   body.querySelectorAll("input").forEach((input) => input.setAttribute("disabled", ""));
   liftHeaderRows(body);
+  shrinkWideTables(body);
   root.append(heading, body);
   const cover = editor.view.dom.closest(".page-editor")?.querySelector(".page-cover-art");
   if (cover) root.prepend(cover.cloneNode(true));
@@ -45,7 +48,7 @@ export async function printPage(editor: Editor, page: JSONContent, title: string
   removePrintView();
   const root = buildPrintView(editor, page, title.trim() || "Untitled");
   document.body.append(root);
-  await Promise.all([fillAttachments(root), renderMathIn(root)]);
+  await Promise.all([fillAttachments(root), renderMathIn(root), drawDiagrams(root)]);
   restoreTitle = document.title;
   document.title = fileName;
   await window.print();

@@ -1,6 +1,6 @@
 import type { Editor, JSONContent } from "@tiptap/react";
 import { useToastStore } from "../../stores/toast-store";
-import { pageForExport } from "./database/page-for-export";
+import { documentForExport, pageForExport } from "./database/page-for-export";
 import { exportFileName } from "./model/export-file-name";
 import { hasAttachmentLinks } from "./model/has-attachment-links";
 import { markdownWithTitle } from "./model/markdown-with-title";
@@ -45,9 +45,9 @@ async function printToPdf(editor: Editor, page: JSONContent, title: string) {
 export async function exportPage(format: ExportFormat, title: string, editor?: Editor, pageId?: number) {
   if (!editor) return toast("Open the page to export it");
   try {
-    const page = await pageForExport(editor, pageId);
+    if (format === "md") return await saveMarkdown(editor, await pageForExport(editor, pageId), title);
+    const page = await documentForExport(editor, pageId);
     if (format === "pdf") await printToPdf(editor, page, title);
-    else if (format === "md") await saveMarkdown(editor, page, title);
     else await saveWord(page, title);
   } catch (error) {
     toast(`Could not export: ${String(error)}`);

@@ -52,3 +52,23 @@ describe("a database in an export", () => {
     expect(JSON.stringify(databaseTable({ node: rows[0].node, fields: [], views: [], rows: [makeRow(1, "<b>x</b>")] }, "2026-12-24"))).toContain('"text":"<b>x</b>"');
   });
 });
+
+describe("a database on paper", () => {
+  const paperRows = [makeRow(10, "Rent", { status: "done", date: "2026-12-05", values: { 2: "12.5" } }), makeRow(11, "Trip", { status: "todo" })];
+  const snapshot: DatabaseSnapshot = { node: makeRow(1, "Trips").node, fields: FIELDS, views: [view(1, "table", { hidden: ["edited"] })], rows: paperRows };
+  const cells = (table: ReturnType<typeof databaseTable>) => table.content!.map((row) => row.content!.map((item) => item.content?.[0].content?.[0]?.text ?? ""));
+
+  test("leaves out columns nobody filled in and writes days in words", () => {
+    expect(cells(databaseTable(snapshot, "2026-12-24", { forPaper: true }))).toEqual([
+      ["Name", "Status", "Date", "Cost"],
+      ["Rent", "Done", "5\u00a0Dec\u00a02026", "12.5"],
+      ["Trip", "To do", "", ""],
+    ]);
+  });
+
+  test("other exports keep every column and the plain date", () => {
+    const [head, first] = cells(databaseTable(snapshot, "2026-12-24"));
+    expect(head).toContain("Link");
+    expect(first).toContain("2026-12-05");
+  });
+});

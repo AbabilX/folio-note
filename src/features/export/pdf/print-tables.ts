@@ -13,3 +13,15 @@ export function liftHeaderRows(root: HTMLElement) {
     table.insertBefore(head, body);
   });
 }
+
+export function tableSize(columnCount: number): "" | "print-wide" | "print-widest" {
+  if (columnCount <= 5) return "";
+  return columnCount <= 9 ? "print-wide" : "print-widest";
+}
+
+export function shrinkWideTables(root: HTMLElement) {
+  root.querySelectorAll("table").forEach((table) => {
+    const size = tableSize(table.rows[0]?.cells.length ?? 0);
+    if (size) table.classList.add(size);
+  });
+}

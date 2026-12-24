@@ -99,6 +99,7 @@
   #folio-print-root .callout {
     display: flex;
     gap: 8pt;
+    margin: 6pt 0;
     padding: 8pt 12pt;
     border-radius: 4px;
     background: color-mix(in srgb, var(--picked) 12%, #fff);
@@ -132,6 +133,7 @@
 
   #folio-print-root thead {
     display: table-header-group;
+    break-inside: avoid;
   }
 
   #folio-print-root tr {
@@ -144,7 +146,7 @@
     padding: 4pt 6pt;
     text-align: left;
     vertical-align: top;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
