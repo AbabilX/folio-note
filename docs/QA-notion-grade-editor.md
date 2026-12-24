@@ -28,7 +28,7 @@ The Mac was locked during the night, so no real mouse or keyboard could be used.
 | Audio and video | passed | passed: a wav shows a player, a broken mp4 shows the file card; playing not heard | paper seen | passed | passed | passed | passed | passed: broken file |
 | Command palette | passed | passed: changed the theme, opened history | nord seen | not run | not run | not run | not relevant | unit only |
 | Changes in version history | passed | passed: opens with the switch and summary | paper seen | not run | passed | passed | passed | unit only: 2000 blocks |
-| Page preview card | passed | see below | not run | not run | not run | not run | not relevant | unit only |
+| Page preview card | passed | passed: opens on hover, Escape closes | not run | not run | not run | not run | not relevant | unit only |
 | Close and open again | not relevant | passed: databases, chips, callouts and cover still there | passed | passed | passed | passed | passed | passed |
 
 Theme sweep: seven screens in each of the six themes, checked by script for text contrast under 3:1 and for anything outside or cut off. Left as they were before this branch: finished to-dos, "Edited …" and "Add property" are quiet on purpose, and inline code (2.5:1) and page links (2.8:1) in nord are a little faint.
@@ -42,3 +42,19 @@ Theme sweep: seven screens in each of the six themes, checked by script for text
 - A new database inside a page could not be named without opening it.
 - A file dropped beside the text could have been opened by the window itself.
 - Found by the engineers' own tests: making a page from a template inside that template crashed the app (on `main` too), and clearing one column of 3000 rows froze the view for 35 seconds.
+- A page holding a database opened in the middle instead of at the top.
+- A new option could get the id of a deleted one, so an old filter could point at the wrong option.
+
+## Independent review (security and data safety)
+A separate reviewer tried to break the branch and proved seven bugs with failing tests. All are fixed: an agent's new option lost when the user edited the same field, undo writing over an agent's newer value, a refused undo spoiling the step before it, an agent removing options without a record, quick add clashing with unsaved typing, a damaged task crashing the store, and callout text glued together in the version history. No way was found to get script, SQL, a file path or a web address in through titles, options, links, covers or callouts. 195,308 random block edits lost no words.
+
+## Final test runs
+- Type check: clean. Frontend and release scripts: 2523 passed, 0 failed, then 272 passed, 0 failed in the database folder after the last fix. Rust workspace: 1071 passed, 0 failed, 9 ignored (speed tests and tests that need a real agent). Claude helper: 61 passed, 0 failed.
+- A test with 1000 simulated users was not run: this is an offline app for one person. The 2000-row database is the matching load test.
+
+## Known limits
+- Undo in database views covers cell values, not added, moved or trashed rows.
+- Reordering rows can land one place off when a database page also holds folders or files.
+- Pasting hundreds of new rows into a very big database is slow, because it reloads after every row.
+- The agent panel cannot undo an agent's changes to row values and fields. They are recorded.
+- Not built: relation, rollup and formula fields, a timeline view, synced blocks, links to a heading or block, reminders as system notifications. Web embeds and comments are left out on purpose.

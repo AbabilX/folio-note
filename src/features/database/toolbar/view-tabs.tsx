@@ -2,6 +2,7 @@ import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { DatabaseViewInfo } from "../../../lib/types";
+import { scrollLeftToShow } from "./model/tab-scroll";
 import { useDragReorder } from "../drag-reorder/use-drag-reorder";
 import { VIEW_KINDS } from "../model/view-kinds";
 import { DatabasePopup } from "../popup";
@@ -28,7 +29,11 @@ export function ViewTabs({ context, active, locked }: ViewTabsProps) {
   });
 
   useEffect(() => {
-    listRef.current?.querySelector("[aria-selected='true']")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const strip = listRef.current;
+    const tab = strip?.querySelector<HTMLElement>("[aria-selected='true']");
+    if (!strip || !tab) return;
+    const left = tab.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
+    strip.scrollLeft = scrollLeftToShow({ left, width: tab.offsetWidth }, { scrollLeft: strip.scrollLeft, width: strip.clientWidth });
   }, [active.id]);
 
   function press(view: DatabaseViewInfo) {
