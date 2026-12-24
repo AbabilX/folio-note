@@ -8,7 +8,7 @@ import {
   InsertRowDownIcon,
   InsertRowUpIcon,
   RowDeleteIcon,
-  Table01Icon,
+  LayoutTable01Icon,
   Table02Icon,
   TableCellsMergeIcon,
   TableCellsSplitIcon,
@@ -55,7 +55,7 @@ export const TABLE_ACTIONS: TableAction[] = [
   { id: "splitCell", title: "Split cell", icon: TableCellsSplitIcon, group: 2, run: (chain) => chain.splitCell(), onlyWhenPossible: true },
   { id: "deleteRow", title: "Delete row", icon: RowDeleteIcon, group: 3, run: (chain) => chain.deleteRow() },
   { id: "deleteColumn", title: "Delete column", icon: ColumnDeleteIcon, group: 3, run: (chain) => chain.deleteColumn() },
-  { id: "headerRow", title: "Header row", icon: Table01Icon, group: 4, run: (chain) => chain.toggleHeaderRow() },
+  { id: "headerRow", title: "Header row", icon: LayoutTable01Icon, group: 4, run: (chain) => chain.toggleHeaderRow() },
   { id: "headerColumn", title: "Header column", icon: Table02Icon, group: 4, run: (chain) => chain.toggleHeaderColumn() },
   { id: "deleteTable", title: "Delete table", icon: Delete02Icon, group: 5, run: (chain) => chain.deleteTable(), shortcut: "select all cells, then ⌫" },
 ];

@@ -11,7 +11,7 @@
 }
 
 .db-title-blank {
-  color: var(--text-3);
+  color: var(--text-2);
   font-weight: 400;
 }
 
@@ -37,7 +37,7 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .db-row-emoji {

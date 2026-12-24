@@ -1,4 +1,4 @@
-import { Add01Icon, FolderAddIcon, SmileIcon, Table01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, FolderAddIcon, SmileIcon, LayoutTable01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import type { TreeNode } from "../../../lib/types";
 import { useTreeStore } from "../../../stores/tree-store";
 import { useIsDatabase } from "../../database/store/use-is-database";
@@ -34,7 +34,7 @@ function NewInside({ node, onClose }: { node: TreeNode; onClose: () => void }) {
   return (
     <>
       <MenuRow icon={Add01Icon} label={isDatabase ? "New row" : "New page inside"} onPick={() => run(() => tree.create(node.id, "page", "Untitled"))} />
-      {!isDatabase && <MenuRow icon={Table01Icon} label="New database inside" onPick={() => run(() => createDatabase(node.id))} />}
+      {!isDatabase && <MenuRow icon={LayoutTable01Icon} label="New database inside" onPick={() => run(() => createDatabase(node.id))} />}
       <MenuRow icon={FolderAddIcon} label="New folder inside" onPick={() => run(() => tree.create(node.id, "folder", "New folder"))} />
       <MenuRow icon={Upload04Icon} label="Upload files…" onPick={upload} />
       <MenuLine />

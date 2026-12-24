@@ -27,7 +27,7 @@
 .db-cal-weekday {
   padding: 4px 8px;
   overflow: hidden;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 12px;
   text-align: right;
   text-overflow: ellipsis;
@@ -55,7 +55,7 @@
 }
 
 .db-cal-outside .db-cal-number {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .db-cal-day:focus-visible,
@@ -147,7 +147,7 @@
 .db-cal-more {
   align-self: flex-start;
   padding: 0 6px;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 12px;
 }
 

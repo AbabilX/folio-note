@@ -7,7 +7,7 @@
   padding: 0 6px;
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 55%, var(--text));
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -20,12 +20,12 @@
 
 .page-body .ProseMirror .date-chip-overdue {
   background: color-mix(in srgb, var(--danger) 14%, transparent);
-  color: var(--danger);
+  color: color-mix(in srgb, var(--danger) 65%, var(--text));
 }
 
 .page-body .ProseMirror li[data-checked="true"] > div .date-chip {
   background: var(--surface-2);
-  color: var(--text-3);
+  color: var(--text-2);
   text-decoration: line-through;
 }
 

@@ -1,5 +1,5 @@
 import { isRealDate } from "../../../components/month-picker/model/calendar-date";
-import type { TaskEntry } from "../../../lib/types";
+import type { TaskEntry, TreeNode } from "../../../lib/types";
 import { DATE_IN_TEXT } from "../../editor/date-chip/date-ranges";
 
 export function taskKey(entry: TaskEntry): string {
@@ -10,6 +10,12 @@ export function taskLabel(entry: TaskEntry): string {
   const text = entry.text.replace(DATE_IN_TEXT, (found, date: string) => (isRealDate(date) ? "" : found)).replace(/\s+/g, " ").trim();
   if (text) return text;
   return entry.index === null ? "Untitled" : "Untitled task";
+}
+
+export function placeLabel(entry: TaskEntry, nodes: TreeNode[]): string {
+  if (entry.index !== null) return entry.page.title || "Untitled";
+  const parent = nodes.find((node) => node.id === entry.page.parent_id);
+  return parent ? parent.title || "Untitled" : "Page";
 }
 
 function fold(text: string): string {

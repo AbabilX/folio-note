@@ -20,7 +20,7 @@ import {
   QuoteDownIcon,
   SourceCodeIcon,
   SquareRootSquareIcon,
-  Table01Icon,
+  LayoutTable01Icon,
   TableOfContentsIcon,
   TextIcon,
 } from "@hugeicons/core-free-icons";
@@ -83,7 +83,7 @@ const BLOCK_ITEMS: SlashItem[] = [
   { id: "quote", title: "Quote", hint: "Capture a quote", icon: QuoteDownIcon, keywords: ["blockquote"] },
   { id: "code", title: "Code block", hint: "Code snippet", icon: SourceCodeIcon, keywords: ["snippet", "pre"] },
   { id: "divider", title: "Divider", hint: "Separate sections", icon: MinusSignIcon, keywords: ["hr", "line", "rule"] },
-  { id: "table", title: "Table", hint: "Rows and columns", icon: Table01Icon, keywords: ["grid"] },
+  { id: "table", title: "Table", hint: "Rows and columns", icon: LayoutTable01Icon, keywords: ["grid"] },
   { id: "callout", title: "Callout", hint: "Make text stand out", icon: BulbIcon, keywords: ["note", "info", "tip"] },
   { id: "calloutInfo", title: "Info callout", hint: "Something to know", icon: InformationCircleIcon, keywords: ["note"] },
   { id: "calloutWarning", title: "Warning callout", hint: "Something to watch out for", icon: Alert02Icon, keywords: ["alert", "caution"] },

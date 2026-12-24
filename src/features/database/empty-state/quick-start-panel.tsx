@@ -1,4 +1,4 @@
-import { BookOpen01Icon, CheckListIcon, Rocket01Icon, Table01Icon } from "@hugeicons/core-free-icons";
+import { BookOpen01Icon, CheckListIcon, Rocket01Icon, LayoutTable01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { useState } from "react";
 import { LiquidFill } from "../../../components/liquid-fill";
@@ -11,7 +11,7 @@ const ICONS: Record<QuickStart["id"], IconSvgElement> = {
   tasks: CheckListIcon,
   reading: BookOpen01Icon,
   project: Rocket01Icon,
-  empty: Table01Icon,
+  empty: LayoutTable01Icon,
 };
 
 interface QuickStartPanelProps {

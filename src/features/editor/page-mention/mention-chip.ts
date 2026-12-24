@@ -1,4 +1,4 @@
-import { Note01Icon, Table01Icon } from "@hugeicons/core-free-icons";
+import { Note01Icon, LayoutTable01Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { fileUrl } from "../../../lib/api-notes";
 import { loadAttachment } from "../../../lib/attachment-cache";
@@ -48,7 +48,7 @@ function imageChipIcon(imageId: string, fallback: IconSvgElement): Element {
 }
 
 function chipIcon(label: MentionLabel, isDatabase: boolean): Element {
-  const shape = iconFromValue(label.icon, isDatabase ? Table01Icon : Note01Icon);
+  const shape = iconFromValue(label.icon, isDatabase ? LayoutTable01Icon : Note01Icon);
   if ("imageId" in shape) return imageChipIcon(shape.imageId, shape.fallback);
   if ("icon" in shape) return iconSvg(shape.icon, shape.color);
   const emoji = document.createElement("span");

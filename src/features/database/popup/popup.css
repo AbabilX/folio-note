@@ -27,7 +27,7 @@
 .db-popup-note {
   margin: 0;
   padding: 4px 10px 8px;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -105,5 +105,5 @@
 }
 
 .db-property-hidden {
-  color: var(--text-3);
+  color: var(--text-2);
 }

@@ -20,7 +20,7 @@
   flex: none;
   place-items: center;
   border-radius: var(--radius-sm);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .db-chosen-remove:hover {

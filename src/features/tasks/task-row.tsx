@@ -1,8 +1,8 @@
-import { Note01Icon } from "@hugeicons/core-free-icons";
 import type { TaskEntry } from "../../lib/types";
-import { iconFromValue, NodeIcon } from "../node-icon";
+import { useTreeStore } from "../../stores/tree-store";
+import { TreeNodeIcon } from "../sidebar/tree-row/tree-node-icon";
 import { openTaskPage } from "./open-task-page";
-import { taskKey, taskLabel } from "./model/task-label";
+import { placeLabel, taskKey, taskLabel } from "./model/task-label";
 import { useTasksDataStore } from "./model/tasks-data-store";
 import { TaskCheck } from "./task-check";
 import { TaskDate } from "./task-date";
@@ -22,6 +22,7 @@ export function TaskRow({ entry, today, spaceName }: TaskRowProps) {
   const date = pending?.date !== undefined ? pending.date : entry.date;
   const label = taskLabel(entry);
   const pageTitle = entry.page.title || "Untitled";
+  const place = useTreeStore((state) => placeLabel(entry, state.nodes));
 
   return (
     <li className={`tk-row${done ? " tk-row-done" : ""}`} data-task-row={key} tabIndex={0} aria-label={label}>
@@ -30,8 +31,8 @@ export function TaskRow({ entry, today, spaceName }: TaskRowProps) {
         <span className="tk-text">{label}</span>
         <div className="tk-meta">
           <button type="button" className="tk-page" data-task-action="open" title={`Open ${pageTitle}`} onClick={() => void openTaskPage(entry.page)}>
-            <NodeIcon icon={iconFromValue(entry.page.icon, Note01Icon)} size={13} emojiClassName="tk-emoji" />
-            <span className="tk-page-name">{pageTitle}</span>
+            <TreeNodeIcon node={entry.page} size={13} emojiClassName="tk-emoji" />
+            <span className="tk-page-name">{place}</span>
           </button>
           {spaceName && <span className="tk-space">{spaceName}</span>}
         </div>

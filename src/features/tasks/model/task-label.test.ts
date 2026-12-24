@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { matchesSearch, taskKey, taskLabel } from "./task-label";
+import { matchesSearch, placeLabel, taskKey, taskLabel } from "./task-label";
 import { entry, page } from "./test-entries";
 
 describe("taskLabel", () => {
@@ -25,5 +25,24 @@ describe("taskLabel", () => {
     expect(matchesSearch(item, "বাড়ি")).toBe(true);
     expect(matchesSearch(item, "  ")).toBe(true);
     expect(matchesSearch(item, "milk")).toBe(false);
+  });
+});
+
+describe("placeLabel", () => {
+  const database = page(90, "Project tracker");
+  const inside = (parentId: number | null) => entry({ index: null, page: { ...page(4), parent_id: parentId } });
+
+  test("a to-do shows the page it is written on", () => {
+    expect(placeLabel(entry({ page: page(4, "Home work") }), [database])).toBe("Home work");
+    expect(placeLabel(entry({ page: page(4, "") }), [])).toBe("Untitled");
+  });
+
+  test("a page with a status shows where it lives, not its own name again", () => {
+    expect(placeLabel(inside(90), [database])).toBe("Project tracker");
+  });
+
+  test("a page at the top level, or with an unknown parent, just says Page", () => {
+    expect(placeLabel(inside(null), [database])).toBe("Page");
+    expect(placeLabel(inside(12345), [database])).toBe("Page");
   });
 });

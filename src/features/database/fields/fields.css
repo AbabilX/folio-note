@@ -39,11 +39,11 @@
 .db-drag-handle {
   display: inline-flex;
   flex: none;
-  color: var(--text-3);
+  color: var(--text-2);
   cursor: grab;
 }
 
 .db-column-icon {
   flex: none;
-  color: var(--text-3);
+  color: var(--text-2);
 }
