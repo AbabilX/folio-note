@@ -5,6 +5,8 @@ import type { FieldRef } from "../model/field-ref";
 import type { SnapshotPatch } from "./snapshot-patches";
 import type { StoreDeps } from "./store-deps";
 
+const MOST_TITLE_CHARACTERS = 200;
+
 const fieldIdOf = (ref: FieldRef) => (ref.startsWith("f:") ? Number(ref.slice(2)) : null);
 const tagList = (value: string | null): string[] => (value ? JSON.parse(value) : []);
 
@@ -27,6 +29,14 @@ export function rawCell(row: DatabaseRow, ref: FieldRef): string | null {
   if (ref === "status") return row.status || null;
   if (ref === "date") return row.date;
   return ref === "url" ? row.url : null;
+}
+
+const storedTitle = (typed: string) => [...typed.trim()].slice(0, MOST_TITLE_CHARACTERS).join("") || "Untitled";
+
+export function stillHolds(row: DatabaseRow, ref: FieldRef, expected: string | null): boolean {
+  if (ref === "tags") return true;
+  const current = rawCell(row, ref);
+  return current === expected || (ref === "title" && current === storedTitle(expected ?? ""));
 }
 
 function withCell(row: DatabaseRow, ref: FieldRef, value: string | null): DatabaseRow {

@@ -44,7 +44,9 @@ describe("choosing a value", () => {
   test("a new option is saved on the field first, then on the row", () => {
     const { log, picker } = open("f:3", {});
     picker.onCreate(" Urgent ");
-    expect(log).toEqual(["options 1:High 2:Low 3:Urgent", "save 3"]);
+    const id = log[1].replace("save ", "");
+    expect(log).toEqual([`options 1:High 2:Low ${id}:Urgent`, `save ${id}`]);
+    expect(Number(id)).toBeGreaterThan(2);
   });
 
   test("a full list offers no new option", () => {

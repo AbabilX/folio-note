@@ -16,7 +16,7 @@ export interface VersionDiff {
   marks: ChangeMark[];
 }
 
-const MERGEABLE = new Set(["bulletList", "orderedList", "taskList", "listItem", "taskItem", "blockquote", "callout"]);
+const MERGEABLE = new Set(["bulletList", "orderedList", "taskList", "listItem", "taskItem", "blockquote"]);
 
 interface Merged {
   nodes: JSONContent[];

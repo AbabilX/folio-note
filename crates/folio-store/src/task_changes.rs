@@ -24,6 +24,9 @@ impl Store {
 
     pub fn set_page_task(&self, page_id: i64, index: usize, text: &str, done: bool) -> Result<()> {
         self.change_task(page_id, index, text, |item| {
+            if !item["attrs"].is_object() {
+                item["attrs"] = json!({});
+            }
             item["attrs"]["checked"] = json!(done);
             Ok(())
         })

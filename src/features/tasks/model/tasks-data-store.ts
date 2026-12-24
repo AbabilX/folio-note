@@ -88,6 +88,7 @@ export const useTasksDataStore = create<TasksDataState>((set, get) => {
 
     add: async (spaceId, text, date) => {
       try {
+        await flushPendingSaves();
         await tasks.add(spaceId, text, date);
       } catch (error) {
         useToastStore.getState().show(String(error));

@@ -16,10 +16,12 @@ function nextColor(options: FieldOption[]): OptionColor {
   return unused ?? OPTION_COLORS[options.length % OPTION_COLORS.length];
 }
 
-export function addOption(options: FieldOption[], typed: string): { options: FieldOption[]; added: FieldOption } | null {
+const nowInSeconds = () => Math.floor(Date.now() / 1000);
+
+export function addOption(options: FieldOption[], typed: string, now = nowInSeconds()): { options: FieldOption[]; added: FieldOption } | null {
   const name = cleanName(typed, OPTION_NAME_LIMIT);
   if (!name || options.length >= MOST_OPTIONS || findOption(options, name)) return null;
-  const id = Math.max(0, ...options.map((option) => option.id)) + 1;
+  const id = Math.max(now, ...options.map((option) => option.id + 1));
   const added = { id, name, color: nextColor(options) };
   return { options: [...options, added], added };
 }

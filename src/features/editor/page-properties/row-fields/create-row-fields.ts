@@ -1,6 +1,7 @@
 import type { databases } from "../../../../lib/api-databases";
 import type { FieldOption, RowFields } from "../../../../lib/types";
 import { createOptimisticSession } from "../../../database/store/optimistic-session";
+import { optionsOf, withUnseenOptions } from "../../../database/store/unseen-options";
 
 interface RowFieldsInput {
   pageId: number;
@@ -46,8 +47,12 @@ export function createRowFields({ pageId, calls, onChange, onError, onSaved }: R
     load: session.load,
     setValue: (fieldId: number, value: string | null) => void save(withValue(fieldId, value), () => calls.setValue(pageId, fieldId, value)),
     setOptions: (fieldId: number, options: FieldOption[]) => {
-      const name = session.shown()?.row?.fields.find((field) => field.id === fieldId)?.name;
-      if (name !== undefined) void save(withOptions(fieldId, options), () => calls.updateField(fieldId, name, options));
+      const field = session.shown()?.row?.fields.find((found) => found.id === fieldId);
+      if (!field) return;
+      void save(withOptions(fieldId, options), async () => {
+        const stored = optionsOf((await calls.rowFields(pageId))?.fields, fieldId);
+        return calls.updateField(fieldId, field.name, withUnseenOptions(options, field.options, stored));
+      });
     },
   };
 }

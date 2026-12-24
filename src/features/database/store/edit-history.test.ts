@@ -31,4 +31,23 @@ describe("createEditHistory", () => {
     history.discard(bad);
     expect(history.canUndo()).toBe(false);
   });
+
+  test("a refused undo of a toggle leaves the step before it alone", () => {
+    const history = createEditHistory();
+    history.push([{ rowId: 1, ref: "f:1", before: null, after: "1" }]);
+    history.push([{ rowId: 1, ref: "f:1", before: "1", after: null }]);
+    history.discard(history.undo()![0]);
+    expect(history.undo()).toEqual([{ rowId: 1, ref: "f:1", before: null, after: "1" }]);
+  });
+});
+
+test("undoing a step does not turn round the order it is redone in", () => {
+  const history = createEditHistory();
+  const step = [
+    { rowId: 1, ref: "title" as const, before: "a", after: "b" },
+    { rowId: 2, ref: "title" as const, before: "c", after: "d" },
+  ];
+  history.push(step);
+  history.undo()?.reverse();
+  expect(history.redo()?.map((edit) => edit.rowId)).toEqual([1, 2]);
 });

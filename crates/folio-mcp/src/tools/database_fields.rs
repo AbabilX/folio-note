@@ -3,7 +3,7 @@ use super::database_names::{existing, named_error};
 use super::database_options::{highest_id, position_of, push_option};
 use super::database_snapshots::change_schema;
 use super::{Context, args};
-use folio_store::FieldOption;
+use folio_store::{DatabaseField, DatabaseSnapshot, FieldOption};
 use serde_json::{Map, Value, json};
 
 fn names_in(arguments: &Value, key: &str) -> Result<Vec<String>, String> {
@@ -56,6 +56,15 @@ pub fn insert_field(context: &Context, database_id: i64, field: &Value) -> Resul
     add().map_err(|error| named_error(name, error))
 }
 
+fn with_values(snapshot: &DatabaseSnapshot, field: &DatabaseField) -> Value {
+    let values: Map<String, Value> = snapshot
+        .rows
+        .iter()
+        .filter_map(|row| row.values.get(&field.id).map(|value| (row.node.id.to_string(), json!(value))))
+        .collect();
+    json!({ "field": field, "values": values })
+}
+
 fn answer(context: &Context, database_id: i64, done: &str) -> Result<String, String> {
     let now = context.store.get_database(database_id)?;
     Ok(format!("{done} in database {database_id}.\n{}", structure(&now)))
@@ -82,6 +91,9 @@ pub fn update_database_field(context: &Context, arguments: &Value) -> Result<Str
         edited_options(&field.options, arguments)
             .and_then(|options| context.store.update_database_field(field.id, new_name.unwrap_or(&field.name), &options))
             .map_err(|error| named_error(&field.name, error))?;
+        if !names_in(arguments, "remove_options")?.is_empty() {
+            context.store.record_agent_change(database_id, "update_database_field", &with_values(snapshot, field).to_string(), "")?;
+        }
         answer(context, database_id, "Updated the field")
     })
 }
@@ -92,14 +104,10 @@ pub fn delete_database_field(context: &Context, arguments: &Value) -> Result<Str
     context.store.in_one_write(|| {
         let snapshot = context.store.get_database(database_id)?;
         let field = existing(&snapshot.fields, name)?;
-        let values: Map<String, Value> = snapshot
-            .rows
-            .iter()
-            .filter_map(|row| row.values.get(&field.id).map(|value| (row.node.id.to_string(), json!(value))))
-            .collect();
+        let before = with_values(&snapshot, field);
+        let count = before["values"].as_object().map_or(0, Map::len);
         context.store.delete_database_field(field.id)?;
-        let before = json!({ "field": field, "values": values }).to_string();
-        context.store.record_agent_change(database_id, "delete_database_field", &before, "")?;
-        answer(context, database_id, &format!("Deleted the field \"{}\" and its {} values", field.name, values.len()))
+        context.store.record_agent_change(database_id, "delete_database_field", &before.to_string(), "")?;
+        answer(context, database_id, &format!("Deleted the field \"{}\" and its {count} values", field.name))
     })
 }

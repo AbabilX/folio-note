@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 
-const TEXT_BLOCKS = new Set(["paragraph", "heading", "codeBlock", "toggleSummary"]);
+const TEXT_BLOCKS = new Set(["paragraph", "heading", "codeBlock", "callout", "toggleSummary"]);
 export const LEAF_CHARACTER = "\n";
 
 export function isTextBlock(node: JSONContent): boolean {

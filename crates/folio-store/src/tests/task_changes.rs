@@ -115,3 +115,11 @@ fn a_date_added_after_code_ending_in_a_space_is_still_a_date() {
     store.set_page_task_date(id, 0, "run ", Some("2026-12-30")).unwrap();
     assert_eq!(store.list_page_tasks(None).unwrap()[0].date.as_deref(), Some("2026-12-30"));
 }
+
+#[test]
+fn a_task_with_damaged_attributes_can_still_be_ticked() {
+    let damaged = json!({ "type": "taskItem", "attrs": "x", "content": [paragraph(vec![text("a")])] });
+    let (store, id) = store_with(vec![list(vec![damaged])]);
+    store.set_page_task(id, 0, "a", true).unwrap();
+    assert_eq!(saved(&store, id)["content"][0]["content"][0]["attrs"], json!({ "checked": true }));
+}

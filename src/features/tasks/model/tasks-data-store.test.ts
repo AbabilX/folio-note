@@ -3,6 +3,7 @@ import { notes } from "../../../lib/api-notes";
 import { tasks } from "../../../lib/api-tasks";
 import type { TaskEntry } from "../../../lib/types";
 import { useToastStore } from "../../../stores/toast-store";
+import { registerPendingSave } from "../../editor/hooks/pending-saves";
 import { useLiveSyncStore } from "../../live-sync/live-sync-store";
 import { useTasksDataStore } from "./tasks-data-store";
 import { entry, page } from "./test-entries";
@@ -92,6 +93,13 @@ describe("tasks data", () => {
     stub(tasks, "add", async () => Promise.reject("No room"));
     expect(await state().add(1, "Milk", null)).toBe(false);
     expect(useToastStore.getState().message).toBe("No room");
+  });
+
+  test("typing that waits in an open page is saved before a task is added", async () => {
+    const forget = registerPendingSave(async () => void calls.push(["saved typing"]));
+    await state().add(1, "Milk", null);
+    forget();
+    expect(calls).toEqual([["saved typing"], ["add", 1, "Milk", null]]);
   });
 
   test("a slow answer for another space is dropped", async () => {

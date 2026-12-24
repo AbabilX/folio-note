@@ -22,7 +22,7 @@ export function createEditHistory() {
     const step = done.pop();
     if (!step) return null;
     undone.push(step);
-    return step;
+    return [...step];
   }
 
   function redo(): CellEdit[] | null {
@@ -33,7 +33,8 @@ export function createEditHistory() {
   }
 
   function discard(edit: CellEdit) {
-    const later = done.slice(done.findIndex((step) => step.includes(edit)) + 1).flat();
+    const place = done.findIndex((step) => step.includes(edit));
+    const later = place < 0 ? [] : done.slice(place + 1).flat();
     const next = later.find((other) => other.rowId === edit.rowId && other.ref === edit.ref);
     if (next && next.before === edit.after) next.before = edit.before;
     const without = (steps: CellEdit[][]) => steps.map((step) => step.filter((other) => other !== edit)).filter((step) => step.length > 0);

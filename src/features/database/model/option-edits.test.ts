@@ -6,7 +6,7 @@ const options = [makeOption(1, "High"), makeOption(7, "Low")];
 
 describe("option edits", () => {
   test("a new option gets the next id and a colour that is not used yet", () => {
-    const { options: next, added } = addOption(options, "  Middle  ")!;
+    const { options: next, added } = addOption(options, "  Middle  ", 0)!;
     expect(added).toMatchObject({ id: 8, name: "Middle" });
     expect(added.color).not.toBe("blue");
     expect(next).toEqual([...options, added]);
@@ -33,4 +33,13 @@ describe("option edits", () => {
   test("removes one option", () => {
     expect(removeOption(options, 1)).toEqual([options[1]]);
   });
+});
+
+test("a new option never takes the id of one that was deleted", () => {
+  const first = addOption([], "High", 1000)!;
+  const second = addOption(first.options, "Low", 1000)!;
+  const without = removeOption(second.options, second.added.id);
+  const third = addOption(without, "Medium", 1005)!;
+  expect(second.added.id).toBeGreaterThan(first.added.id);
+  expect(third.added.id).toBeGreaterThan(second.added.id);
 });

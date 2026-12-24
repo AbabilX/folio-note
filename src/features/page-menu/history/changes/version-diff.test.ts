@@ -28,6 +28,14 @@ describe("versionDiff", () => {
     expect(diff.marks[0].words).toContainEqual({ kind: "added", text: "slow" });
   });
 
+  test("an edited callout shows its words, not both texts glued together", () => {
+    const callout = (value: string) => ({ type: "callout", attrs: { icon: "💡" }, content: [text(value)] });
+    const diff = versionDiff(doc(callout("buy milk")), doc(callout("buy eggs")));
+    expect(kinds(diff)).toEqual(["changed@0"]);
+    expect(diff.doc.content).toEqual([callout("buy eggs")]);
+    expect(diff.marks[0].words).toContainEqual({ kind: "removed", text: "milk" });
+  });
+
   test("an unlike paragraph is removed and added, not changed", () => {
     const diff = versionDiff(doc(paragraph("apples and pears")), doc(paragraph("call the bank")));
     expect(kinds(diff)).toEqual(["removed@0", "added@1"]);

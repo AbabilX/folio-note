@@ -98,6 +98,18 @@ fn fields_can_be_added_renamed_and_deleted_and_options_edited() {
 }
 
 #[test]
+fn removing_an_option_records_the_values_it_takes_away() {
+    let mut folio = Folio::started();
+    let database = tracker(&mut folio);
+    let page = row(&mut folio, database, "One", json!({"Priority": "High"}));
+    let high = folio.store().get_database(database).unwrap().rows[0].values.values().next().unwrap().clone();
+    folio.ok("update_database_field", json!({"database_id": database, "field": "Priority", "remove_options": ["High"]}));
+    let changes = folio.store().list_agent_changes(database).unwrap();
+    let lost = format!("\"values\":{{\"{page}\":\"{high}\"}}");
+    assert!(changes.iter().any(|change| change.tool == "update_database_field" && change.before.contains(&lost)), "{changes:?}");
+}
+
+#[test]
 fn row_changes_are_recorded() {
     let mut folio = Folio::started();
     let database = tracker(&mut folio);

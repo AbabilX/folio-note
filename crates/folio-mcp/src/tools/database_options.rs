@@ -1,5 +1,5 @@
 use super::database_names::shaped;
-use folio_store::FieldOption;
+use folio_store::{FieldOption, now_millis};
 
 const COLORS: [&str; 8] = ["gray", "brown", "orange", "yellow", "green", "blue", "purple", "red"];
 
@@ -13,7 +13,7 @@ pub fn highest_id(options: &[FieldOption]) -> i64 {
 }
 
 pub fn push_option(options: &mut Vec<FieldOption>, name: &str, taken: i64) -> i64 {
-    let id = highest_id(options).max(taken) + 1;
+    let id = (highest_id(options).max(taken) + 1).max(now_millis() / 1000);
     let unused = COLORS.iter().find(|color| !options.iter().any(|option| option.color == **color));
     let color = unused.copied().unwrap_or(COLORS[options.len() % COLORS.len()]);
     options.push(FieldOption { id, name: name.to_string(), color: color.to_string() });
