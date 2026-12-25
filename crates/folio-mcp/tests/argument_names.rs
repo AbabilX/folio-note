@@ -79,14 +79,11 @@ fn a_name_a_tool_already_uses_is_left_alone() {
 }
 
 #[test]
-fn two_other_names_or_a_given_real_name_map_nothing() {
+fn two_other_names_map_nothing_and_get_a_note() {
     let mut folio = Folio::started();
     let space = folio.home_space();
-    let said = folio.ok("create_page", json!({"space_id": space, "title": "A", "content": "x", "body": "y"}));
-    assert!(said.ends_with("\n\nNote: create_page does not know \"body\", \"content\", so they were ignored. It takes: space_id (required), title (required), markdown, parent_id."), "{said}");
-    let said = folio.ok("create_page", json!({"space_id": space, "title": "B", "markdown": "real", "content": "other"}));
-    assert!(said.contains("does not know \"content\", so it was ignored"), "{said}");
-    assert!(body(&mut folio, first_number(&said)).contains("real"));
+    let said = folio.ok("create_folder", json!({"space_id": space, "name": "x", "new_title": "y", "title": "A"}));
+    assert!(said.ends_with("\n\nNote: create_folder does not know \"name\", \"new_title\", so they were ignored. It takes: space_id (required), title (required), parent_id."), "{said}");
 }
 
 #[test]

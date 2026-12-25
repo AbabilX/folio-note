@@ -1,3 +1,4 @@
+mod argument_body;
 mod argument_help;
 mod argument_names;
 mod args;
@@ -109,9 +110,7 @@ pub fn is_known(name: &str) -> bool {
 }
 
 pub fn call(context: &Context, name: &str, arguments: &Value) -> Result<String, String> {
-    let Some(checked) = argument_help::check(name, arguments) else {
-        return Err(format!("unknown tool: {name}"));
-    };
+    let checked = argument_help::check(name, arguments)?;
     let outcome = dispatch::run(context, name, &checked.arguments);
     let answer = outcome.map_err(|message| checked.explain(context, message))?;
     Ok(match checked.note() {
@@ -128,7 +127,7 @@ pub fn call_content(context: &Context, name: &str, arguments: &Value) -> Result<
 }
 
 fn read_attachment_content(context: &Context, arguments: &Value) -> Result<Vec<Value>, String> {
-    let checked = argument_help::check("read_attachment", arguments).ok_or("unknown tool: read_attachment")?;
+    let checked = argument_help::check("read_attachment", arguments)?;
     let outcome = read_attachment::read_content(context, &checked.arguments);
     let mut content = outcome.map_err(|message| checked.explain(context, message))?;
     content.extend(checked.note().map(|note| json!({ "type": "text", "text": note })));

@@ -1,13 +1,18 @@
 use serde_json::{Map, Value};
 use std::borrow::Cow;
 
-struct OtherNames {
+pub struct OtherNames {
     real: &'static [&'static str],
-    others: &'static [&'static str],
+    pub others: &'static [&'static str],
 }
 
+pub const BODY_NAMES: OtherNames = OtherNames {
+    real: &["markdown", "new_markdown", "content"],
+    others: &["content", "body", "text", "new_text", "new_content", "markdown", "new_markdown"],
+};
+
 const OTHER_NAMES: [OtherNames; 7] = [
-    OtherNames { real: &["markdown", "new_markdown", "content"], others: &["content", "body", "text", "new_text", "new_content", "markdown", "new_markdown"] },
+    BODY_NAMES,
     OtherNames { real: &["title", "name"], others: &["new_title", "name", "new_name", "title"] },
     OtherNames { real: &["page_id", "node_id", "database_id", "template_id"], others: &["id", "page_id", "node_id", "file_id"] },
     OtherNames { real: &["parent_id"], others: &["parent", "folder_id"] },
@@ -24,7 +29,7 @@ pub fn is_given(arguments: &Map<String, Value>, key: &str, property: &Value) -> 
     arguments.get(key).is_some_and(|value| !value.is_null() || accepts_null(property))
 }
 
-fn only_real_name<'a>(names: &OtherNames, properties: &'a Map<String, Value>) -> Option<(&'a str, &'a Value)> {
+pub fn only_real_name<'a>(names: &OtherNames, properties: &'a Map<String, Value>) -> Option<(&'a str, &'a Value)> {
     let mut taken = names.real.iter().filter_map(|name| properties.get_key_value(*name));
     let first = taken.next()?;
     taken.next().is_none().then_some((first.0.as_str(), first.1))
@@ -40,8 +45,20 @@ fn rename_for(names: &OtherNames, arguments: &Map<String, Value>, properties: &M
     sent.next().is_none().then(|| (other, real.to_string()))
 }
 
+fn node_rename(arguments: &Map<String, Value>, properties: &Map<String, Value>) -> Option<(&'static str, String)> {
+    let takes_either = properties.contains_key("page_id") && !properties.contains_key("attachment_id");
+    let node = properties.get("node_id").filter(|_| takes_either)?;
+    if ["page_id", "node_id"].iter().any(|real| is_given(arguments, real, node)) {
+        return None;
+    }
+    let mut sent = ["id", "file_id"].into_iter().filter(|other| is_given(arguments, other, node));
+    let other = sent.next()?;
+    sent.next().is_none().then(|| (other, "node_id".to_string()))
+}
+
 fn renames(arguments: &Map<String, Value>, properties: &Map<String, Value>) -> Vec<(&'static str, String)> {
-    OTHER_NAMES.iter().filter_map(|names| rename_for(names, arguments, properties)).collect()
+    let listed = OTHER_NAMES.iter().filter_map(|names| rename_for(names, arguments, properties));
+    listed.chain(node_rename(arguments, properties)).collect()
 }
 
 fn rename(arguments: &mut Map<String, Value>, properties: &Map<String, Value>) {

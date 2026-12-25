@@ -1,3 +1,4 @@
+use super::argument_body::with_one_body;
 use super::argument_names::{is_given, with_real_names};
 use super::{Context, definitions};
 use serde_json::{Map, Value};
@@ -13,11 +14,16 @@ pub struct Checked<'a> {
     pub arguments: Cow<'a, Value>,
 }
 
-pub fn check<'a>(tool: &'a str, arguments: &'a Value) -> Option<Checked<'a>> {
-    let schema = &definitions().iter().find(|known| known["name"] == tool)?["inputSchema"];
-    let properties = schema["properties"].as_object()?;
-    let required = schema["required"].as_array()?.iter().filter_map(Value::as_str).collect();
-    Some(Checked { tool, properties, required, arguments: with_real_names(arguments, properties) })
+pub fn check<'a>(tool: &'a str, arguments: &'a Value) -> Result<Checked<'a>, String> {
+    let unknown = || format!("unknown tool: {tool}");
+    let schema = &definitions().iter().find(|known| known["name"] == tool).ok_or_else(unknown)?["inputSchema"];
+    let properties = schema["properties"].as_object().ok_or_else(unknown)?;
+    let required = schema["required"].as_array().ok_or_else(unknown)?.iter().filter_map(Value::as_str).collect();
+    let arguments = match with_one_body(tool, arguments, properties)? {
+        Cow::Borrowed(sent) => with_real_names(sent, properties),
+        Cow::Owned(settled) => Cow::Owned(with_real_names(&settled, properties).into_owned()),
+    };
+    Ok(Checked { tool, properties, required, arguments })
 }
 
 fn is_hidden_character(character: char) -> bool {

@@ -43,7 +43,7 @@ fn from_file_node(context: &Context, node_id: i64) -> Result<Attachment, String>
 
 fn from_page(context: &Context, arguments: &Value) -> Result<Attachment, String> {
     let (Some(page_id), Some(raw)) = (args::optional_integer(arguments, "page_id")?, args::optional_text(arguments, "attachment_id")?) else {
-        return Err("give page_id and attachment_id (from read_page), or node_id for a file item".to_string());
+        return Err("give page_id and attachment_id (from read_page), or node_id for a file item; one of these is required".to_string());
     };
     let id = clean_id(raw)?;
     let page = context.store.get_page(page_id)?;

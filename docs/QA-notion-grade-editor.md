@@ -135,8 +135,9 @@ Server only, temporary data folders. No app screen changes, so themes, responsiv
 
 | Check | Result |
 | --- | --- |
-| Store and MCP tests | passed: 633, failed 0, ignored 3 |
+| Store and MCP tests | passed: 639, failed 0, ignored 3 |
 | Body text sent under another name, Bangla | passed |
+| Two different body texts in one call | passed: refused, nothing saved |
 | Every tool called with only its own names | passed |
 | Atomic batch of page, tree, database, template and file writes, then a failure | passed: nothing saved |
 | Huge, odd and non-object arguments, nested batch, null values | passed |
