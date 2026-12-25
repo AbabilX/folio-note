@@ -10,7 +10,7 @@ pub fn handle(builder: &mut Builder, event: Event, source_slice: &str, after_bac
         Event::Text(text) => {
             if let Some((_, code)) = &mut builder.code_block {
                 code.push_str(&text);
-            } else {
+            } else if builder.html_block.is_none() || !text.trim().is_empty() {
                 push_source_text(builder, &text, source_slice, after_backslash);
             }
         }

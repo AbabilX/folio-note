@@ -72,7 +72,7 @@ pub fn attach_file(context: &Context, arguments: &Value) -> Result<String, Strin
         }
     });
     let added = json!({ "type": "doc", "content": [block] });
-    let page = change_body(context, arguments, page_id, "attach_file", |before| Ok(doc::append(&doc::parse(before)?, &added)))?;
+    let (page, _) = change_body(context, arguments, page_id, "attach_file", |before| Ok(doc::append(&doc::parse(before)?, &added)))?;
     Ok(format!(
         "Attached {} ({} bytes, {}) to page {page_id} \"{}\". Attachment id: {}",
         attachment.name, attachment.size, attachment.kind, page.title, attachment.id

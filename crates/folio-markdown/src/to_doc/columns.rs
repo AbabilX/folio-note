@@ -22,7 +22,7 @@ fn fence_marker(line: &str) -> Option<(char, usize, &str)> {
     (indent <= 3 && length >= 3).then(|| (marker, length, &rest[length..]))
 }
 
-fn next_fence(line: &str, open: Option<(char, usize)>) -> Option<(char, usize)> {
+pub fn next_fence(line: &str, open: Option<(char, usize)>) -> Option<(char, usize)> {
     let Some((marker, length, after)) = fence_marker(line) else { return open };
     match open {
         None => Some((marker, length)),
