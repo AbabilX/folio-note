@@ -1,12 +1,12 @@
 use super::nodes::{NODE_COLUMN_COUNT, NODE_COLUMNS, node_from_row};
 use super::{Node, Page, Result, Store, db_err, now_millis};
-use rusqlite::{Transaction, TransactionBehavior, params};
+use rusqlite::params;
 
 const CHANGED_MESSAGE: &str = "this item changed while it was being edited; read it again";
 
 impl Store {
     pub fn save_page_by_agent_checked(&self, id: i64, expected: &str, content: &str) -> Result<()> {
-        let transaction = Transaction::new_unchecked(&self.conn, TransactionBehavior::Immediate).map_err(db_err)?;
+        let transaction = self.write_transaction()?;
         if self.get_page(id)?.content != expected {
             return Err(CHANGED_MESSAGE.to_string());
         }

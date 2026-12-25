@@ -29,7 +29,8 @@ pub fn template_tools() -> Vec<Value> {
             "Get the daily note: the page titled with the date (YYYY-MM-DD) inside the \"Journal\" folder of a space. Creates the folder and the page when missing, using the user's template named \"Daily\" if there is one. Returns the page id for read_page and append_to_page.",
             json!({
                 "space_id": id_field("Space id from list_spaces."),
-                "date": text_field("Optional: the user's local date as YYYY-MM-DD. Default: today in the user's local time.")
+                "date": text_field("Optional: the user's local date as YYYY-MM-DD. Default: today in the user's local time."),
+                "time": text_field("Optional: the user's local time as HH:MM, used by the Daily template.")
             }),
             &["space_id"],
             false,

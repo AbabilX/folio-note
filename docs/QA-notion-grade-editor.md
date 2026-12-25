@@ -129,3 +129,15 @@ Checked with the built front end in a WebKit window outside the repo and with PD
 | PDF: long address in a column | fixed: ran over the text beside it and made WebKit shrink the whole page |
 
 Seen and not changed: at 900 px with both panels open, the "Locked" badge covers the page name and the last header button is cut.
+
+## MCP argument names and atomic batch, 2026-12-26
+Server only, temporary data folders. No app screen changes, so themes, responsive, font size, keyboard and motion do not apply.
+
+| Check | Result |
+| --- | --- |
+| Store and MCP tests | passed: 633, failed 0, ignored 3 |
+| Body text sent under another name, Bangla | passed |
+| Every tool called with only its own names | passed |
+| Atomic batch of page, tree, database, template and file writes, then a failure | passed: nothing saved |
+| Huge, odd and non-object arguments, nested batch, null values | passed |
+| Real app: agent output shows as written | skipped: the app was not started |

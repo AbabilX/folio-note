@@ -85,10 +85,11 @@ pub fn more_tools() -> Vec<Value> {
         ),
         tool(
             "batch",
-            "Run up to 50 tool calls in one request, in order. Stops at the first error unless continue_on_error is true. Each result is headed `### n. tool`.",
+            "Run up to 50 tool calls in one request, in order. Stops at the first error unless continue_on_error is true. Each result is headed `### n. tool`. Use atomic true when the calls only make sense together: if one fails, none is saved.",
             json!({
                 "calls": { "type": "array", "maxItems": 50, "items": { "type": "object", "properties": { "tool": { "type": "string" }, "arguments": { "type": "object" } }, "required": ["tool"] } },
-                "continue_on_error": flag("Keep going after a failed call. Default false.")
+                "continue_on_error": flag("Keep going after a failed call. Default false."),
+                "atomic": flag("All or nothing. Not with continue_on_error. Default false.")
             }),
             &["calls"],
             false,
