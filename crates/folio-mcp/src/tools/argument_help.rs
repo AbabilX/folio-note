@@ -37,7 +37,8 @@ fn readable(text: &str) -> String {
 impl Checked<'_> {
     fn takes(&self) -> String {
         let required = self.required.iter().map(|name| format!("{name} (required)"));
-        let optional = self.properties.keys().filter(|name| !self.required.contains(&name.as_str())).cloned();
+        let mut optional: Vec<String> = self.properties.keys().filter(|name| !self.required.contains(&name.as_str())).cloned().collect();
+        optional.sort();
         let names: Vec<String> = required.chain(optional).collect();
         if names.is_empty() { "nothing".to_string() } else { names.join(", ") }
     }

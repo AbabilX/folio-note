@@ -27,7 +27,7 @@ pub fn protected(markdown: &str) -> Vec<bool> {
             next_range += 1;
         }
         let in_range = ranges.get(next_range).is_some_and(|range| range.start <= content);
-        result.push(if in_range { true } else { blocks.read(line) });
+        result.push(if in_range && !blocks.is_open() { true } else { blocks.read(line) || in_range });
         line_start += line.len() + 1;
     }
     result
@@ -53,19 +53,23 @@ struct Blocks {
 }
 
 impl Blocks {
+    fn is_open(&self) -> bool {
+        self.fence.is_some() || self.in_math
+    }
+
     fn read(&mut self, line: &str) -> bool {
         let depth = quote_depth(line);
         if depth < self.fence_depth {
             (self.fence, self.in_math) = (None, false);
         }
         let body = without_list_marker(split_prefix(line).1);
-        let was_inside = self.fence.is_some() || self.in_math;
+        let was_inside = self.is_open();
         if self.fence.is_none() && body.trim_end() == "$$" {
             self.in_math = !self.in_math;
         } else if !self.in_math && !is_inline_backticks(body) {
             self.fence = next_fence(body, self.fence);
         }
-        let inside = self.fence.is_some() || self.in_math;
+        let inside = self.is_open();
         self.fence_depth = match (was_inside, inside) {
             (false, true) => depth,
             (_, false) => 0,
