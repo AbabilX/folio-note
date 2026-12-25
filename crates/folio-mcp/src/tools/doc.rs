@@ -1,4 +1,6 @@
 use super::Context;
+
+pub mod link_check;
 use folio_markdown::{AttachmentInfo, doc_to_markdown, doc_to_text, markdown_to_doc};
 use serde_json::{Value, json};
 

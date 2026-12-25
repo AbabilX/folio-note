@@ -2,7 +2,7 @@ use super::schemas::{id_field, text_field, tool};
 use super::schemas_lines::revision_field;
 use serde_json::{Value, json};
 
-const MARKDOWN_HELP: &str = "Markdown body: headings, **bold**, lists, `- [ ] to-do`, tables, ``` code ```, > quotes.";
+const MARKDOWN_HELP: &str = "Markdown body: headings, **bold**, lists, `- [ ] to-do`, tables, ``` code ```, > quotes, > 💡 callouts, <details> toggles, ::::columns, $math$, ```mermaid.";
 
 fn placement() -> Value {
     json!({

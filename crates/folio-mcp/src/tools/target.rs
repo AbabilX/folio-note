@@ -87,7 +87,8 @@ impl Target {
         }
         context.store.save_page_by_agent_checked(self.id, content, &after)?;
         context.store.record_agent_change(self.id, tool, content, &after)?;
-        Ok(summary::describe(&self.label(), tool, &self.text, &new_text, &revision::of(&new_text)))
+        let said = summary::describe(&self.label(), tool, &self.text, &new_text, &revision::of(&new_text));
+        Ok(said + &doc::link_check::note(context, content, &after))
     }
 
     pub fn write_text(&self, context: &Context, new_text: &str, tool: &str) -> Result<String, String> {
