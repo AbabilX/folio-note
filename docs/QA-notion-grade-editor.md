@@ -142,3 +142,13 @@ Server only, temporary data folders. No app screen changes, so themes, responsiv
 | Atomic batch of page, tree, database, template and file writes, then a failure | passed: nothing saved |
 | Huge, odd and non-object arguments, nested batch, null values | passed |
 | Real app: agent output shows as written | skipped: the app was not started |
+
+## Agent search and database filters (MCP), 2026-12-26
+
+| Check | Result |
+| --- | --- |
+| `cargo test -p folio-mcp -p folio-store` | passed: 636, failed: 0, ignored: 5 |
+| Release speed, 1,500 pages and 1,500 rows | passed: search 62 ms at most, `read_database` with `where` 10 ms |
+| Bangla words with endings, row values, offset, kind, path | passed (tests) |
+| Security: FTS syntax, control characters, `%` `_`, 100,000 letter query and value, huge numbers, NaN, 10,000 filters, damaged stored options | passed after fixes |
+| Real app end to end, themes, responsive, fonts, keyboard | skipped: no change to the app's screens; the app's own search is unchanged |

@@ -5,7 +5,7 @@ fn is_searchable(term: &str) -> bool {
     term.chars().any(char::is_alphanumeric)
 }
 
-fn quoted(term: &str) -> String {
+pub(super) fn quoted(term: &str) -> String {
     format!("\"{}\"", term.replace('"', "\"\""))
 }
 

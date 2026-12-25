@@ -46,11 +46,13 @@ pub fn read_tools() -> Vec<Value> {
         ),
         tool(
             "search",
-            "Find pages, folders and files by title or page text (case-insensitive). Pages are ranked best match first: whole words, and the last word as a word start; if nothing matches that way, text inside words is searched. Returns each match with its id, kind, space and a short snippet. To find exact lines (with line numbers) inside pages and text files, use grep instead.",
+            "Find pages, folders, files and database rows by title, page text and row values (case-insensitive), best match first. Looser matches on only some words come under a `Partial matches` line. Each result shows id, kind, space, parent path and a snippet or the matched field. For exact lines with line numbers use grep; to filter one database use read_database where.",
             json!({
                 "query": text_field("Word or phrase to look for."),
                 "space_id": id_field("Optional: only search this space."),
-                "limit": { "type": "integer", "description": "Most results to return (default 20, max 100).", "minimum": 1, "maximum": 100 }
+                "limit": { "type": "integer", "description": "Most results to return (default 20, max 100).", "minimum": 1, "maximum": 100 },
+                "offset": { "type": "integer", "description": "Skip this many results.", "minimum": 0 },
+                "kind": { "type": "string", "enum": ["page", "folder", "file", "row"], "description": "Optional: only this kind. row is a database row." }
             }),
             &["query"],
             true,

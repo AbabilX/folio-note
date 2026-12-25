@@ -1,8 +1,11 @@
-use super::{Context, args, doc, outline, search_pages};
+use super::{Context, args, search_pages};
+use folio_store::{AgentKind, AgentQuery};
 use serde_json::Value;
 
 const DEFAULT_LIMIT: i64 = 20;
 const MAX_LIMIT: i64 = 100;
+const KINDS: [(&str, AgentKind); 4] =
+    [("page", AgentKind::Page), ("folder", AgentKind::Folder), ("file", AgentKind::File), ("row", AgentKind::Row)];
 
 fn lowered(text: &str) -> Vec<char> {
     text.chars().map(|c| c.to_lowercase().next().unwrap_or(c)).collect()
@@ -27,21 +30,17 @@ pub fn snippet(text: &str, start: usize, width: usize) -> String {
     format!("{before}{}{after}", body.trim())
 }
 
-fn describe(node: &folio_store::Node, text: &str, query: &str) -> Option<String> {
-    let label = format!("{} (space {})", outline::node_label(node), node.space_id);
-    match find_ignoring_case(text, query) {
-        Some(start) => Some(format!("{label}\n    {}", snippet(text, start, 100))),
-        None if find_ignoring_case(&node.title, query).is_some() => {
-            let preview = snippet(text, 0, 80);
-            Some(if preview.is_empty() { label } else { format!("{label}\n    {preview}") })
-        }
-        None => None,
-    }
+fn kind_of(arguments: &Value) -> Result<Option<AgentKind>, String> {
+    let Some(wanted) = args::optional_text(arguments, "kind")? else {
+        return Ok(None);
+    };
+    let found = KINDS.iter().find(|(name, _)| *name == wanted).map(|(_, kind)| Some(*kind));
+    found.ok_or_else(|| format!("kind must be one of: {}", KINDS.map(|(name, _)| name).join(", ")))
 }
 
-pub fn search(context: &Context, arguments: &Value) -> Result<String, String> {
-    let query = args::text(arguments, "query")?.trim();
-    if query.is_empty() {
+fn query_of<'a>(context: &Context, arguments: &'a Value) -> Result<AgentQuery<'a>, String> {
+    let text = args::text(arguments, "query")?.trim();
+    if text.is_empty() {
         return Err("query is empty; give a word or phrase to look for".to_string());
     }
     let space_id = args::optional_integer(arguments, "space_id")?;
@@ -49,28 +48,14 @@ pub fn search(context: &Context, arguments: &Value) -> Result<String, String> {
         context.store.get_space(space_id)?;
     }
     let limit = args::optional_integer(arguments, "limit")?.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
-    let results = match search_pages::ranked_results(context, query, space_id, limit) {
-        Some(results) => results,
-        None => substring_results(context, query, space_id, limit)?,
-    };
-    if results.is_empty() {
-        return Ok(format!("No matches for \"{query}\"."));
-    }
-    Ok(format!("Results for \"{query}\":\n{}", results.join("\n")))
+    let offset = args::optional_integer(arguments, "offset")?.unwrap_or(0).max(0);
+    Ok(AgentQuery { text, space_id, kind: kind_of(arguments)?, limit, offset })
 }
 
-fn substring_results(context: &Context, query: &str, space_id: Option<i64>, limit: i64) -> Result<Vec<String>, String> {
-    let mut results = Vec::new();
-    for candidate in context.store.search_nodes(query, space_id)? {
-        let text = doc::to_text(&candidate.content)?;
-        if let Some(result) = describe(&candidate.node, &text, query) {
-            results.push(result);
-        }
-        if results.len() as i64 >= limit {
-            break;
-        }
-    }
-    Ok(results)
+pub fn search(context: &Context, arguments: &Value) -> Result<String, String> {
+    let query = query_of(context, arguments)?;
+    let results = context.store.search_for_agent(&query)?;
+    Ok(search_pages::render(context, &query, &results))
 }
 
 #[cfg(test)]

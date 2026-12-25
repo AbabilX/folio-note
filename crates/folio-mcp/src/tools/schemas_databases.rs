@@ -38,15 +38,34 @@ fn create_tool() -> Value {
     )
 }
 
+fn where_property() -> Value {
+    json!({
+        "type": "array",
+        "description": "Rows must match all. Fields: custom, Title, Status, Date, Tags, Link.",
+        "items": { "type": "object", "properties": {
+            "field": { "type": "string" },
+            "op": { "type": "string", "enum": ["is", "is_not", "contains", "gt", "gte", "lt", "lte", "empty", "not_empty"] },
+            "value": { "description": "Option name, number, YYYY-MM-DD, true/false or text. None for empty and not_empty." }
+        }, "required": ["field", "op"] }
+    })
+}
+
+fn sort_property() -> Value {
+    json!({ "type": "object", "properties": { "field": { "type": "string" }, "descending": { "type": "boolean" } }, "required": ["field"], "description": "Empty values sort last." })
+}
+
 fn row_tools() -> Vec<Value> {
     vec![
         tool(
             "read_database",
-            "Read a database: its fields with kind and option names, its views, and the rows as a markdown table that starts with the page id. Paged: 50 rows per call, up to 200.",
+            "Read a database: its fields with kind and option names, its views, and the rows as a markdown table that starts with the page id. To find or order rows use where and sort instead of counting by eye. Paged: 50 rows per call, up to 200.",
             json!({
                 "database_id": database_id(),
                 "limit": { "type": "integer", "minimum": 1, "maximum": 200 },
-                "offset": { "type": "integer", "minimum": 0, "description": "Skip this many rows." }
+                "offset": { "type": "integer", "minimum": 0, "description": "Skip this many rows." },
+                "where": where_property(),
+                "sort": sort_property(),
+                "columns": names("Field names to show; page and Title always show.")
             }),
             &["database_id"],
             true,
