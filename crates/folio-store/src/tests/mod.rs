@@ -1,4 +1,7 @@
 mod agent_changes;
+mod agent_search;
+mod agent_search_rows;
+mod agent_search_speed;
 mod agent_look;
 mod agent_writes;
 mod attachments;

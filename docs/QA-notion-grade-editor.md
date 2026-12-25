@@ -129,3 +129,13 @@ Checked with the built front end in a WebKit window outside the repo and with PD
 | PDF: long address in a column | fixed: ran over the text beside it and made WebKit shrink the whole page |
 
 Seen and not changed: at 900 px with both panels open, the "Locked" badge covers the page name and the last header button is cut.
+
+## Agent search and database filters (MCP), 2026-12-26
+
+| Check | Result |
+| --- | --- |
+| `cargo test -p folio-mcp -p folio-store` | passed: 636, failed: 0, ignored: 5 |
+| Release speed, 1,500 pages and 1,500 rows | passed: search 62 ms at most, `read_database` with `where` 10 ms |
+| Bangla words with endings, row values, offset, kind, path | passed (tests) |
+| Security: FTS syntax, control characters, `%` `_`, 100,000 letter query and value, huge numbers, NaN, 10,000 filters, damaged stored options | passed after fixes |
+| Real app end to end, themes, responsive, fonts, keyboard | skipped: no change to the app's screens; the app's own search is unchanged |

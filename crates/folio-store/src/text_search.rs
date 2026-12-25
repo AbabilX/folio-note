@@ -4,9 +4,9 @@ use rusqlite::params;
 use serde::Serialize;
 
 const MAX_LIMIT: i64 = 200;
-const TITLE_WEIGHT: f64 = 10.0;
-const BODY_WEIGHT: f64 = 1.0;
-const SNIPPET_WORDS: i64 = 16;
+pub(super) const TITLE_WEIGHT: f64 = 10.0;
+pub(super) const BODY_WEIGHT: f64 = 1.0;
+pub(super) const SNIPPET_WORDS: i64 = 16;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct TextMatch {

@@ -1,5 +1,11 @@
 mod agent_changes;
 mod agent_icons;
+mod agent_search;
+mod agent_search_any;
+mod agent_search_pages;
+mod agent_search_rows;
+mod agent_search_strict;
+mod agent_search_words;
 mod agent_spaces;
 mod agent_writes;
 mod attachments;
@@ -72,6 +78,7 @@ pub const DATABASE_FILE: &str = "folio.db";
 
 pub use agent_changes::AgentChange;
 pub use agent_icons::{agent_node_icon, emoji_icon};
+pub use agent_search::{AgentHit, AgentKind, AgentQuery, AgentResults};
 pub use agent_spaces::MAX_SPACES;
 pub use attachments::Attachment;
 pub use calendar::{Moment, utc_date_time};
