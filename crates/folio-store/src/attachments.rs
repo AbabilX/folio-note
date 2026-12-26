@@ -90,14 +90,20 @@ impl Store {
             return Err("this file is too big (max 200 MB)".to_string());
         }
         let id = files::sha256_hex(bytes);
-        if let Some(row) = self.find_attachment(&id, files_dir)? {
-            files::write_once(&files::stored_path(files_dir, &id, &row.ext), bytes)?;
-            return Ok(row.attachment);
-        }
-
         let name = files::clean_name(name);
         let ext = files::extension_of(&name);
-        files::write_once(&files::stored_path(files_dir, &id, &ext), bytes)?;
+        if self.find_attachment(&id, files_dir)?.is_none() {
+            files::write_once(&files::stored_path(files_dir, &id, &ext), bytes)?;
+        }
+        self.in_one_write(|| self.record_attachment(&id, &name, &ext, mime, bytes, files_dir))
+    }
+
+    fn record_attachment(&self, id: &str, name: &str, ext: &str, mime: &str, bytes: &[u8], files_dir: &Path) -> Result<Attachment> {
+        if let Some(row) = self.find_attachment(id, files_dir)? {
+            files::write_once(&files::stored_path(files_dir, id, &row.ext), bytes)?;
+            return Ok(row.attachment);
+        }
+        files::write_once(&files::stored_path(files_dir, id, ext), bytes)?;
         self.conn
             .execute(
                 "INSERT INTO attachments (id, name, mime, size, kind, ext, created_at)
@@ -107,12 +113,12 @@ impl Store {
                     name,
                     files::clean_mime(mime),
                     bytes.len() as i64,
-                    files::kind_of(&ext),
+                    files::kind_of(ext),
                     ext,
                     now_millis()
                 ],
             )
             .map_err(db_err)?;
-        self.get_attachment(&id, files_dir)
+        self.get_attachment(id, files_dir)
     }
 }

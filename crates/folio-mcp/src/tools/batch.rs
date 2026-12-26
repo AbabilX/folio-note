@@ -56,19 +56,31 @@ fn run_calls(context: &Context, calls: &[Value], keep_going: bool) -> Result<Str
     if failed { Err(joined) } else { Ok(joined) }
 }
 
+fn run_until_failure(context: &Context, calls: &[Value]) -> Result<String, String> {
+    let mut parts = Vec::new();
+    for (index, entry) in calls.iter().enumerate() {
+        let (tool, outcome) = run_one(context, entry);
+        let text = outcome.map_err(|reason| {
+            format!("Nothing was saved: call {} ({tool}) failed, so every call in this atomic batch was undone.\n\n{reason}", index + 1)
+        })?;
+        parts.push(heading(index, tool, &text));
+    }
+    Ok(parts.join("\n\n"))
+}
+
 fn run_all_or_nothing(context: &Context, calls: &[Value]) -> Result<String, String> {
     let held_back = Context { launch_app: false, ..*context };
-    let saved = context.store.in_one_write(|| {
-        let mut parts = Vec::new();
-        for (index, entry) in calls.iter().enumerate() {
-            let (tool, outcome) = run_one(&held_back, entry);
-            let text = outcome.map_err(|reason| {
-                format!("Nothing was saved: call {} ({tool}) failed, so every call in this atomic batch was undone.\n\n{reason}", index + 1)
-            })?;
-            parts.push(heading(index, tool, &text));
-        }
-        Ok(parts.join("\n\n"))
-    })?;
+    let mut added = Vec::new();
+    let outcome = context.store.in_one_write(|| {
+        let mark = context.store.newest_file_mark()?;
+        let outcome = run_until_failure(&held_back, calls);
+        added = context.store.files_added_since(mark)?;
+        outcome
+    });
+    if outcome.is_err() {
+        let _ = context.store.remove_unsaved_files(&added, context.files_dir);
+    }
+    let saved = outcome?;
     if context.launch_app && calls.iter().any(|entry| entry["tool"] == "show_preview") {
         preview_launch::bring_up_app();
     }

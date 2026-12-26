@@ -40,6 +40,13 @@ fn everything(folio: &mut Folio) -> String {
     seen
 }
 
+fn stored_files(folio: &Folio) -> Vec<String> {
+    let entries = std::fs::read_dir(folio.data_dir.join("files")).unwrap();
+    let mut names: Vec<String> = entries.map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    names.sort();
+    names
+}
+
 #[test]
 fn every_kind_of_write_nests_and_is_undone_together() {
     let mut folio = Folio::started();
@@ -82,6 +89,7 @@ fn files_of_an_undone_batch_leave_no_item_behind() {
     let source = folio.data_dir.join("source.txt");
     std::fs::write(&source, b"attached bytes").unwrap();
     let before = everything(&mut folio);
+    let files_before = stored_files(&folio);
     let writes = vec![
         call("attach_file", json!({"page_id": id, "path": source})),
         call("create_file", json!({"space_id": space, "name": "n.txt", "content": "fresh"})),
@@ -89,6 +97,7 @@ fn files_of_an_undone_batch_leave_no_item_behind() {
     ];
     atomic(&mut folio, writes.clone());
     assert_eq!(everything(&mut folio), before);
+    assert_eq!(stored_files(&folio), files_before);
     assert!(folio.ok("read_file", json!({"node_id": kept})).contains("keep me"));
     folio.ok("batch", json!({"atomic": true, "calls": writes}));
     assert!(folio.ok("read_file", json!({"node_id": kept})).contains("changed"));

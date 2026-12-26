@@ -175,3 +175,19 @@ A real agent (Claude Sonnet, only the Folio tools) did the same four jobs twice 
 | Other themes, sizes, fonts, keyboard | skipped: no screen changed |
 
 Known limits: pasting `> [!WARNING]` or a two-line `<details>` by hand in the editor still gives plain text, because paste has its own reader. `grep` does not look in database values; `search` does. Tool answers stay text on purpose: when a server also sends structured JSON, Claude Code shows the model only the JSON.
+
+## 1,200 simulated users and what came out of it, 2026-12-26
+
+| Check | Result |
+| --- | --- |
+| 1,200 scripted users with their own notebooks, 80,252 calls, 68,958 checks | passed, except 32 times an exact word was not listed first |
+| 50, 150 and 300 agents on one notebook | passed: 0 errors, no line lost; slowest call 3.5 s with 300 |
+| Server killed during an atomic batch, 320 times | passed: all or nothing every time, no damaged notebook |
+| Exact number or title word first in agent search ("Order 12" before "Order 120") | failed before, fixed with tests |
+| Files of an undone atomic batch | failed before (800 MB left), fixed: 0 MB left |
+| 24 agents adding and undoing the same files at once | passed: no record without its file, no file without a record |
+| All Rust tests in the workspace after the fixes | passed: 1158, failed: 0, ignored: 11 |
+| Speed tests in a release build | passed; the search one failed once at 100.8 ms while another build was running, and passed three times alone (49 ms at most) |
+| Real app, themes, Windows | skipped: no screen changed, no Windows PC |
+
+Known limits: a server killed in the middle of an atomic batch can still leave its files on disk. The app's own search bar keeps its old order.
