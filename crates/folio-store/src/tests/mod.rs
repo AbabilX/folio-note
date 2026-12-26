@@ -1,5 +1,6 @@
 mod agent_changes;
 mod agent_search;
+mod agent_search_exact;
 mod agent_search_rows;
 mod agent_search_speed;
 mod agent_look;
@@ -38,6 +39,7 @@ mod text_search;
 mod text_search_migration;
 mod text_search_speed;
 mod trash;
+mod unsaved_files;
 mod versions;
 mod place;
 mod previews;

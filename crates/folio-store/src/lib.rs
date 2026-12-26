@@ -2,6 +2,7 @@ mod agent_changes;
 mod agent_icons;
 mod agent_search;
 mod agent_search_any;
+mod agent_search_exact;
 mod agent_search_pages;
 mod agent_search_rows;
 mod agent_search_strict;
@@ -68,6 +69,7 @@ mod spaces;
 mod template_text;
 mod templates;
 mod trash;
+mod unsaved_files;
 mod versions;
 mod write_scope;
 
@@ -108,6 +110,7 @@ pub use text_search::TextMatch;
 pub use space_theme::SpaceTheme;
 pub use starter_templates::TEMPLATES_FOLDER;
 pub use spaces::Space;
+pub use unsaved_files::StoredFile;
 pub use versions::{PageVersion, PageVersionBody};
 
 use rusqlite::Connection;

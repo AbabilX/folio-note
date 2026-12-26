@@ -72,9 +72,18 @@ pub(super) fn starts_a_word(haystack: &str, needle: &str) -> bool {
         && haystack.match_indices(needle).any(|(start, _)| !haystack[..start].chars().next_back().is_some_and(is_word_char))
 }
 
+pub(super) fn has_whole_word(haystack: &str, needle: &str) -> bool {
+    !needle.is_empty()
+        && haystack.match_indices(needle).any(|(start, _)| {
+            let before = haystack[..start].chars().next_back();
+            let after = haystack[start + needle.len()..].chars().next();
+            !before.is_some_and(is_word_char) && !after.is_some_and(is_word_char)
+        })
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{query_words, starts_a_word, stem};
+    use super::{has_whole_word, query_words, starts_a_word, stem};
 
     #[test]
     fn bangla_endings_come_off_but_two_letters_stay() {
@@ -93,5 +102,12 @@ mod tests {
     fn a_word_start_is_not_the_middle_of_a_word() {
         assert!(starts_a_word("big oscar car", "car"));
         assert!(!starts_a_word("oscar", "car"));
+    }
+
+    #[test]
+    fn a_whole_word_ends_where_the_word_ends() {
+        assert!(has_whole_word("order 120, order 12.", "12"));
+        assert!(!has_whole_word("order 120", "12") && !has_whole_word("বাজারের", "বাজার"));
+        assert!(!has_whole_word("order", ""));
     }
 }

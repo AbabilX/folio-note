@@ -1,4 +1,4 @@
-use super::agent_search_words::{Word, starts_a_word, terms};
+use super::agent_search_words::{Word, has_whole_word, starts_a_word, terms};
 use super::{Result, Store, db_err, name_key};
 use rusqlite::params;
 use std::collections::BTreeMap;
@@ -61,6 +61,10 @@ impl RowFacts {
 
     pub fn has_word(&self, word: &Word) -> bool {
         word.forms.iter().any(|form| self.has_word_start(&name_key(form)))
+    }
+
+    pub fn has_whole_value_word(&self, key: &str) -> bool {
+        self.facts.iter().any(|fact| has_whole_word(&fact.key, key))
     }
 
     pub fn matched_fields(&self, text: &str, words: &[Word]) -> Vec<String> {

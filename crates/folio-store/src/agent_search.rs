@@ -1,3 +1,4 @@
+use super::agent_search_exact::exact_first;
 use super::agent_search_words::{clean_query, query_words};
 use super::{Node, Result, Store, db_err};
 use std::collections::{HashMap, HashSet};
@@ -90,9 +91,11 @@ impl Store {
         let rows = self.row_facts(query.space_id)?;
         let mut found = self.strict_candidates(&text, query.space_id, &rows)?;
         found.retain(|candidate| scope.allows(candidate.id));
+        let exactness = self.exactness(&words, query.space_id, &rows)?;
+        exact_first(&mut found, &exactness);
         if found.len() < limit {
             let strict: HashSet<i64> = found.iter().map(|candidate| candidate.id).collect();
-            let looser = self.any_word_candidates(&words, query.space_id, &rows)?;
+            let looser = self.any_word_candidates(&words, query.space_id, &rows, &exactness)?;
             found.extend(looser.into_iter().filter(|next| !strict.contains(&next.id) && scope.allows(next.id)));
         }
         let shown = found.iter().skip(offset).take(limit);
