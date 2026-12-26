@@ -26,6 +26,12 @@
   background: var(--sidebar-hover);
 }
 
+.sb-footer-face {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+}
+
 .sb-footer-name {
   flex: 1;
   min-width: 0;

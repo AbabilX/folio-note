@@ -1,0 +1,31 @@
+.account-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.account-face-ended {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.account-name {
+  overflow-wrap: anywhere;
+}
+
+/* Two classes: the settings styles load later and would win otherwise. */
+.st-row-description.account-problem {
+  color: var(--danger);
+}
+
+.st-button.account-main-button,
+.st-button.account-main-button:hover {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.st-button.account-main-button:hover {
+  filter: brightness(1.08);
+}

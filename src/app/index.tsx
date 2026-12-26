@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from "react";
+import { useAccountStart } from "../features/account";
 import { AgentPanel } from "../features/agent-panel";
 import { useLoadDatabaseIds } from "../features/database/store/use-load-database-ids";
 import { PageEditor } from "../features/editor";
@@ -62,6 +63,7 @@ export function App() {
   useFileDropGuard();
   useLoadDatabaseIds();
   useAutoUpdateCheck();
+  useAccountStart();
   usePreviewBridge();
 
   useEffect(() => {

@@ -1221,6 +1221,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
+name = "folio-account"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "ureq",
+ "url",
+]
+
+[[package]]
 name = "folio-agent"
 version = "0.1.0"
 dependencies = [
@@ -1321,6 +1334,7 @@ name = "folio-note"
 version = "0.0.8-beta"
 dependencies = [
  "block2",
+ "folio-account",
  "folio-agent",
  "folio-agent-openrouter",
  "folio-agent-protocol",

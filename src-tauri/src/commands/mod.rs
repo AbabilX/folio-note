@@ -1,3 +1,4 @@
+pub mod account;
 pub mod app_info;
 pub mod attachment_copy;
 pub mod attachments;

@@ -32,6 +32,22 @@ fn refuses_key_and_secret_files() {
 }
 
 #[test]
+fn never_gives_the_saved_sign_in_to_an_agent() {
+    let mut folio = Folio::started();
+    let page = page(&mut folio);
+    let saved = folio.data_dir.join("account.key");
+    let half_saved = folio.data_dir.join("partial-account.key");
+    let link = folio.data_dir.join("harmless.txt");
+    std::fs::write(&saved, b"secret-token").unwrap();
+    std::fs::write(&half_saved, b"secret-token").unwrap();
+    std::os::unix::fs::symlink(&saved, &link).unwrap();
+    for path in [saved, half_saved, link, folio.data_dir.join("files/../account.key")] {
+        let reply = folio.refused("attach_file", json!({"page_id": page, "path": path}));
+        assert!(reply.contains("private") && !reply.contains("secret-token"), "{reply}");
+    }
+}
+
+#[test]
 fn refuses_a_link_that_points_at_a_hidden_file() {
     let mut folio = Folio::started();
     let page = page(&mut folio);

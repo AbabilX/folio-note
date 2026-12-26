@@ -21,7 +21,7 @@ export function AboutSection() {
       </div>
       <h2 className="st-about-name">Folio Note</h2>
       {version && <div className="st-about-version">Version {version}</div>}
-      <p className="st-about-line">Open source · no account · no cloud</p>
+      <p className="st-about-line">Open source · no account needed · no cloud</p>
       {version && <UpdatePanel />}
     </div>
   );

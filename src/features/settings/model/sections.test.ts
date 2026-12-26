@@ -20,6 +20,8 @@ describe("filterSections", () => {
 
   test("finds the profile and privacy sections", () => {
     expect(filterSections(SECTIONS, "avatar").map((section) => section.id)).toContain("profile");
+    expect(filterSections(SECTIONS, "ababilx").map((section) => section.id)).toEqual(["profile"]);
+    expect(filterSections(SECTIONS, "sign in").map((section) => section.id)).toContain("profile");
     expect(filterSections(SECTIONS, "pin").map((section) => section.id)).toContain("privacy");
   });
 

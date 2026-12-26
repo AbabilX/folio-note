@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useToastStore } from "../../../../stores/toast-store";
+import { AccountGroup } from "../../../account";
 import { AvatarChooser, MAX_NAME_LENGTH, nameProblem, useAvatarPicker, useProfileStore } from "../../../profile";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
@@ -7,6 +8,15 @@ import "./profile-section.css";
 import { LiquidFill } from "../../../../components/liquid-fill";
 
 export function ProfileSection() {
+  return (
+    <>
+      <AccountGroup />
+      <YouGroup />
+    </>
+  );
+}
+
+function YouGroup() {
   const profile = useProfileStore((state) => state.profile);
   const [name, setName] = useState(profile?.name ?? "");
   const [saving, setSaving] = useState(false);

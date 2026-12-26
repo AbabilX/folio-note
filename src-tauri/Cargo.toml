@@ -19,6 +19,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = ["protocol-asset", "tray-icon", "image-png"] }
+folio-account = { path = "../crates/folio-account" }
 folio-store = { path = "../crates/folio-store" }
 folio-backup = { path = "../crates/folio-backup" }
 folio-import = { path = "../crates/folio-import" }

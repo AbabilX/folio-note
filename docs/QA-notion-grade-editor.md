@@ -246,3 +246,29 @@ The old rule that a toggle needs a blank line after its first line is gone, and 
 | All Rust tests | passed: 1174, failed: 0, ignored: 11 |
 
 How it works: an atomic batch leaves an empty mark in `files/.unsaved/` before it writes a new file. After the batch, or at the next start of the MCP server, only marked files are looked at, under the write lock, and removed when no record needs them. Files are never removed just because the database does not know them. Known limit: a server killed in the middle of one large `attach_file` outside a batch can still leave that one file.
+
+## Sign in with AbabilX (optional), 2026-12-26
+
+Local AbabilX server with its own temporary database and a made-up account, and a test copy of the app with its own data folder. In the copy the address was written to a file instead of opening the user's browser, and a small driver pressed the buttons from inside the app.
+
+| Check | Result |
+| --- | --- |
+| Tests first: sign-in crate, store and screen, MCP and backup rules | failed before, passed after |
+| Signed out: start, open Settings | passed: 0 requests to the server |
+| Sign in, Allow in Chromium and in WebKit (Safari's engine) | passed: name, username and picture show, the port is closed again |
+| Cancel in the browser, Cancel in the app, Open again, 5 minute limit | passed (Cancel in the app, Open again and the time limit by automated tests only) |
+| Close and reopen, with an old access token too | passed: still signed in, tokens swapped once |
+| Removed in the account's device list | passed: "Sign in again" with a dot on the sidebar picture, tokens deleted, notes untouched |
+| Sign out, and with a server that says nothing | took up to a minute at first; now done here at once |
+| Damaged token file | passed: "Sign in again", notes untouched |
+| What the server was asked | only `/auth/oauth/token`, `/folio/v1/me` and `/folio/v1/sign-out`; no note text or title in any request |
+| All six themes at 900 x 560, five states each | two faults seen and fixed: the Sign in button was white on white in light, paper and rose, and the error text was not red. After the fix light, black and paper were looked at again |
+| Large interface size, a 180 letter Bangla name, a 120 letter username | passed: wraps, nothing cut off |
+| Keyboard | passed: buttons take focus, Escape closes |
+| Reduced motion | not looked at on its own: the waiting row uses the shared `LiquidFill`, which already stands still |
+| Wide window, split view, agent panel open | skipped: the row lives in the Settings window, which has a fixed size |
+| Editor font size, serif, mono | skipped: Settings does not use them |
+| Agents: `attach_file` on the token file, also in capitals and through a link | refused |
+| Attacks: stolen code without the verifier, forged and repeated state, used code, 60 idle connections, other redirect addresses, a Folio token on `/api`, `/wallet/v1` and `/mcp` | all refused, and the waiting sign-in went on |
+| Windows | see the "Test the sign-in on Windows" step of the Windows build; the app itself was not opened on Windows |
+| The real `www.ababilx.com` and a real Google account | not run: the server and site changes are not live yet |

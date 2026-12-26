@@ -1,0 +1,10 @@
+.account-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f0a020;
+  box-shadow: 0 0 0 2px var(--sidebar-to);
+}

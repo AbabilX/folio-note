@@ -11,7 +11,7 @@ mod quick_capture;
 mod updates;
 mod window_buttons;
 
-use commands::{Db, FilesDir, app_info, attachment_copy, attachments, backlinks, databases, essentials, export, file_map, nodes, notes_version, pages, profile, properties, search, spaces, tasks, templates, trash, versions, web_link};
+use commands::{Db, FilesDir, account, app_info, attachment_copy, attachments, backlinks, databases, essentials, export, file_map, nodes, notes_version, pages, profile, properties, search, spaces, tasks, templates, trash, versions, web_link};
 use folio_store::DATABASE_FILE;
 use std::sync::Mutex;
 use tauri::Manager;
@@ -36,6 +36,7 @@ pub fn run() {
             app.manage(Db(Mutex::new(store)));
             app.manage(notes_version::open_probe(&dir.join(DATABASE_FILE))?);
             app.manage(FilesDir(files_dir));
+            app.manage(account::open(app.handle(), &dir));
             app.manage(data_import::PendingImport::default());
             app.manage(agents::sessions::AgentSessions::default());
             app.manage(app_lock::OwnerCheck::default());
@@ -140,6 +141,8 @@ pub fn run() {
             app_info::data_dir,
             profile::get_profile,
             profile::save_profile,
+            account::account_status, account::account_sign_in, account::account_open_again, account::account_cancel,
+            account::account_refresh, account::account_sign_out, account::account_forget,
             app_lock::commands::lock_status,
             app_lock::commands::verify_pin,
             app_lock::commands::set_pin,

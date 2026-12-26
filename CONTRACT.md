@@ -3,8 +3,8 @@
 Shared by every part of the app. Change it only together with both sides.
 
 ## Rules
-- Offline only. No network call, no CDN, no remote font. Everything bundled. The one exception is OpenRouter, which the user turns on with their own key (see "Agents"); without a saved key Folio Note never contacts it.
-- Open source: never commit a credential, key, token, `.env` or user database. There is no Folio Note cloud.
+- Offline only. No network call, no CDN, no remote font. Everything bundled. Two exceptions, both off until the user turns them on: OpenRouter with their own key (see "Agents"; without a saved key Folio Note never contacts it), and the optional AbabilX sign-in (see "Account"; signed out Folio Note never contacts it).
+- Open source: never commit a credential, key, token, `.env` or user database. There is no Folio Note cloud: signing in only shows who the user is.
 - Every source file under 200 lines. Small focused files.
 - Bangla must render well: font "Noto Sans Bengali" (bundled via @fontsource), never letter-spacing on user text.
 
@@ -121,6 +121,25 @@ Shared by every part of the app. Change it only together with both sides.
 | agent commands | see "Agents" below | list_agents, save_agent_secret, clear_agent_secret, start_session, send_prompt, cancel, set_option, set_access_mode, respond_permission, authenticate, close_session |
 
 Errors are plain strings.
+
+## Account (optional AbabilX sign-in)
+Code: `crates/folio-account` (everything), `src-tauri/src/commands/account.rs`, `src/features/account`. It learns who the user is and nothing else; no note, title, setting or file is ever sent.
+
+| command | args | returns |
+| --- | --- | --- |
+| account_status | - | AccountStatus (from this computer only) |
+| account_sign_in | - | AccountStatus after the browser is back; fails with `unavailable`, `cancelled`, `too_late` (5 minutes), `no_browser`, `refused`, `unreachable` or `not_saved` |
+| account_open_again | - | boolean (the waiting sign-in's page, once more) |
+| account_cancel | - | void |
+| account_refresh | - | AccountStatus (asks the server; does nothing when signed out) |
+| account_sign_out | - | `{ reached_server }` (signed out here at once, then the server is told) |
+| account_forget | - | void (removes what is left of an ended sign-in) |
+
+- AccountStatus: `{ available, state: "signed_out"|"signed_in"|"ended", name, username, picture: data URL|null }`. `available` is false in a build without the three `FOLIO_ACCOUNT_*` values (`.env.example`); the screen then shows no sign-in.
+- The way: authorization code with PKCE (S256) and state, in the user's own browser. It comes back to `http://127.0.0.1:<port the system picks>/oauth`, open for that one sign-in. A visit without the right state changes nothing.
+- The server is asked only when signing in or out, at app start while signed in, and when Settings → Profile opens while signed in. No internet, 429 and 5xx never sign anyone out; only `invalid_grant` does, and then the tokens are deleted and the state is `ended`.
+- Tokens live in `<app data>/account.key`, readable by the owner only. They never reach the webview, the MCP server (`attach_file` refuses `.key` files), backups, exports, logs or error texts. A new field with a token must not derive `Debug`.
+- The picture is fetched over https without a token, at most 2 MB, png, jpeg, gif or webp by its first bytes, and kept as `<app data>/account-picture`.
 
 ## Background, quick capture, Dock
 - Quick capture window: label `capture` (520x180, centered, always on top, no title bar, hidden from the taskbar), address `index.html?capture=1`. Opened by the global shortcut or the tray item "Quick capture" (the tray item works even when the shortcut is off). Built on first use, then hidden and shown again; it hides when it loses focus. It is not wrapped in the PIN gate because it shows no notes: only a text box, cleared at every open. Enter or Cmd/Ctrl+Enter saves, Shift+Enter is a new line, Esc closes. After a save it shows "Saved" for under a second, then hides.

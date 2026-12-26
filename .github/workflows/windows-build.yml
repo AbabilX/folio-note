@@ -33,13 +33,22 @@ jobs:
         shell: bash
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
+      # The browser comes back to Folio Note through a port of this computer.
+      - name: Test the sign-in on Windows
+        run: cargo test -p folio-account
+
       - name: Build MCP server
         run: bun scripts/release/build-mcp.mjs x86_64-pc-windows-msvc
 
       - name: Build Claude helper and runtime
         run: bun scripts/release/build-claude-bundle.mjs x86_64-pc-windows-msvc
 
+      # Repository variables, not secrets. Without them the build has no sign-in.
       - name: Build installer
+        env:
+          FOLIO_ACCOUNT_SITE_URL: ${{ vars.FOLIO_ACCOUNT_SITE_URL }}
+          FOLIO_ACCOUNT_API_URL: ${{ vars.FOLIO_ACCOUNT_API_URL }}
+          FOLIO_ACCOUNT_CLIENT_ID: ${{ vars.FOLIO_ACCOUNT_CLIENT_ID }}
         run: bun tauri build --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.bundle.conf.json
 
       - name: Upload installer

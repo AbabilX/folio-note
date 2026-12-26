@@ -57,3 +57,7 @@ Real end-to-end checks (they use the real CLIs and a temporary notes folder, nev
 cargo test -p folio-note e2e -- --ignored --test-threads=1
 FOLIO_ACP_COMMAND="cursor-agent acp" cargo test -p folio-agent-acp real -- --ignored --nocapture
 ```
+
+## Sign in with AbabilX (optional)
+
+Folio Note works without an account. Signing in only shows who you are: name, username and picture. No note, title, setting or file is sent. To build with the sign-in, copy `.env.example` to `.env` and fill in the three addresses; without them the build has no sign-in.

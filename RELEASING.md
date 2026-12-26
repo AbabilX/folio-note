@@ -54,6 +54,10 @@ A version may carry a pre-release suffix such as `0.0.1-beta` or `0.0.2-beta.1`.
 
 Known limit: the AbabilX Control Zone server only accepts `x.y.z`, so a pre-release does not appear in its Folio Note tab until the server is deployed with the same rule.
 
+## Sign in with AbabilX
+
+The addresses of the sign-in are not in the code. Before a release put `FOLIO_ACCOUNT_SITE_URL`, `FOLIO_ACCOUNT_API_URL` and `FOLIO_ACCOUNT_CLIENT_ID` in a git-ignored `.env` at the repo root (see `.env.example`) for the Mac build, and set the same three as repository variables on GitHub for the Windows build. A build without them works but has no sign-in, so look for "AbabilX account" in Settings → Profile before you publish. They are addresses, not secrets.
+
 ## Credentials
 
 Only `release:publish` and `release:clean` need them. Set them in the shell, or in a git-ignored `.env.release` file at the repo root (`FOLIO_RELEASE_ENV_FILE` points somewhere else):
