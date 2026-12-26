@@ -105,6 +105,14 @@ describe("pasted toggles", () => {
     expect(pasted("> <details>\n> <summary>a</summary>\n> x\n> </details>")[0].content![0].type).toBe("details");
   });
 
+  test("a toggle inside a list keeps its text in a paragraph", () => {
+    for (const markdown of ["- x\n\n  <details>\n  <summary>s</summary>\n  b\n  </details>", "- x\n\n  <details><summary>s</summary>\n\n  b\n\n  </details>"]) {
+      const [list] = pasted(markdown);
+      const toggle = list.content![0].content![1];
+      expect([list.type, toggle?.type, toggle?.content?.map((node) => [node.type, textOf(node)])]).toEqual(["bulletList", "details", [["detailsSummary", "s"], ["paragraph", "b"]]]);
+    }
+  });
+
   test("callouts work inside a toggle and after a math block", () => {
     const [math, toggle] = pasted("$$\na^2\n$$\n\n<details>\n<summary>a</summary>\n\n> [!TIP]\n> x\n\n</details>");
     expect([math.type, toggle.content![1].type]).toEqual(["mathBlock", "callout"]);

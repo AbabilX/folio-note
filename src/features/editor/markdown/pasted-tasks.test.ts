@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { looksLikeMarkdown } from "./looks-like-markdown";
 import { blockTypes, headlessEditor, paragraph } from "../table/headless-editor";
 import { looksLikeMarkdown } from "./looks-like-markdown";
 import { pastedMarkdown } from "./pasted-tasks";
@@ -40,4 +41,12 @@ describe("pasting to-do lines", () => {
   test("leaves other text alone", () => {
     expect(pastedMarkdown("see [link](https://a.b)\n- one")).toBe("see [link](https://a.b)\n- one");
   });
+});
+
+test("a very long run of blank lines is handled at once", () => {
+  const blanks = `x${" \n".repeat(50_000)}`;
+  const started = performance.now();
+  expect(pastedMarkdown(blanks)).toBe(blanks);
+  expect(looksLikeMarkdown(blanks)).toBe(false);
+  expect(performance.now() - started).toBeLessThan(300);
 });

@@ -20,6 +20,7 @@ import "./columns/columns.css";
 import { FindInPage } from "./find-replace/find-extension";
 import { LinkCard } from "./link-card/link-card-extension";
 import { FileDrop } from "./upload/file-drop-extension";
+import { FootnoteText } from "./markdown/footnote-text";
 import { MarkdownPaste } from "./markdown/markdown-paste-extension";
 import { WikiLink } from "./page-mention/wiki-link-extension";
 import { PageLinkClick } from "./page-link/page-link-click";
@@ -49,6 +50,7 @@ export function buildExtensions(pickFile: (accept: string) => void, pageId: numb
     ColorHighlight,
     TextColorMark,
     Markdown,
+    FootnoteText,
     WikiLink,
     AttachmentNode,
     CalloutNode,

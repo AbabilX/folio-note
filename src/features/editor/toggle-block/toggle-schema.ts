@@ -1,8 +1,12 @@
-import { Node, type JSONContent } from "@tiptap/core";
+import { Node, type JSONContent, type MarkdownToken } from "@tiptap/core";
 import { findToggle, toggleMarkdown } from "./toggle-markdown";
 
 function summaryText(summary: JSONContent | undefined): string {
   return (summary?.content ?? []).map((part) => part.text ?? "").join("");
+}
+
+function asBlock(token: MarkdownToken): MarkdownToken {
+  return token.type === "text" ? { ...token, type: "paragraph" } : token;
 }
 
 export const ToggleSummaryNode = Node.create({
@@ -49,7 +53,7 @@ export const ToggleNode = Node.create({
   parseMarkdown(token, helpers) {
     const title = String(token.summary ?? "");
     const summary = helpers.createNode("detailsSummary", undefined, title ? [helpers.createTextNode(title)] : []);
-    const blocks = helpers.parseChildren(token.tokens ?? []);
+    const blocks = helpers.parseChildren((token.tokens ?? []).map(asBlock));
     return helpers.createNode("details", undefined, [summary, ...(blocks.length ? blocks : [{ type: "paragraph" }])]);
   },
 

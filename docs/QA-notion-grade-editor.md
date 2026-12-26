@@ -219,4 +219,17 @@ Known limits: a server killed in the middle of an atomic batch can still leave i
 | All Rust tests, all TypeScript tests, type check | passed: 1163 and 2564, failed: 0, ignored: 11 |
 | The browser itself coming up | skipped: the test copy only recorded the link, so no tabs opened on the user's screen. That last call did not change |
 
-The old rule that a toggle needs a blank line after its first line is gone, and its test was rewritten for the new rule. Known limits: `mailto:` links do not open; a pasted footnote definition still turns into a link.
+The old rule that a toggle needs a blank line after its first line is gone, and its test was rewritten for the new rule.
+
+## Mail links and pasted footnotes, 2026-12-26
+
+| Check | Result |
+| --- | --- |
+| A click on a `mailto:` link | did nothing before; now opens the mail app |
+| Mail links: one address only, only subject and text are kept | passed: `bcc`, `cc`, `to`, attachments and line breaks in a subject are dropped |
+| Pasted footnotes, in lists and quotes, several, over two lines, Bangla | failed before (3 tests), fixed: the note stays readable text |
+| 18 texts read by paste and by the agents' reader | all the same |
+| A toggle inside a list | failed before: the paste broke. Fixed |
+| 50,000 blank lines pasted | took 14.8 s before, now under 0.3 s |
+| Real app: footnotes, toggle in a list, two mail links | passed (seen on screen, dark theme; the links were recorded, the mail app was not opened) |
+| All Rust tests, all TypeScript tests, type check | passed: 1166 and 2573, failed: 0, ignored: 11 |
