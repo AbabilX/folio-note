@@ -289,3 +289,13 @@ Found on pages written by an agent. A link alone on its line shows as a card, an
 | Unit tests | 3 new, failed before, pass now |
 | The browser itself coming up | skipped: the test copy only recorded the link |
 | Other themes, sizes and fonts | skipped: no look changed |
+
+## Agents cannot attach saved AI keys, 2026-12-27
+
+| Check | Result |
+| --- | --- |
+| `attach_file` on `openrouter.json` and on `agent-secrets/env.*` | attached before (test failed), refused now |
+| The same through a link to the file, a link to the folder, `files/../`, capitals, and the half-written `.partial` files | refused |
+| Normal files | still attached |
+| Rust and TypeScript tests | passed: 1198 and 2625, 11 Rust tests ignored |
+| Real app | skipped: no screen changed, the tests run the real MCP server |

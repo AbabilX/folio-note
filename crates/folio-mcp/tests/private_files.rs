@@ -48,6 +48,32 @@ fn never_gives_the_saved_sign_in_to_an_agent() {
 }
 
 #[test]
+fn never_gives_a_saved_ai_key_to_an_agent() {
+    let mut folio = Folio::started();
+    let page = page(&mut folio);
+    let secrets = folio.data_dir.join("agent-secrets");
+    std::fs::create_dir_all(&secrets).unwrap();
+    let mut paths = Vec::new();
+    for name in ["openrouter.json", "openrouter.json.partial", "agent-secrets/env.GEMINI_API_KEY", "agent-secrets/env.partial"] {
+        let path = folio.data_dir.join(name);
+        std::fs::write(&path, b"sk-secret").unwrap();
+        paths.push(path);
+    }
+    let link = folio.data_dir.join("harmless.txt");
+    std::os::unix::fs::symlink(&paths[0], &link).unwrap();
+    let folder_link = folio.data_dir.join("notes");
+    std::os::unix::fs::symlink(&secrets, &folder_link).unwrap();
+    paths.extend([link, folder_link.join("env.GEMINI_API_KEY"), folio.data_dir.join("files/../openrouter.json")]);
+    if folio.data_dir.join("OpenRouter.JSON").exists() {
+        paths.extend([folio.data_dir.join("OpenRouter.JSON"), folio.data_dir.join("Agent-Secrets/env.GEMINI_API_KEY")]);
+    }
+    for path in paths {
+        let reply = folio.refused("attach_file", json!({"page_id": page, "path": path}));
+        assert!(reply.contains("private") && !reply.contains("sk-secret"), "{reply}");
+    }
+}
+
+#[test]
 fn refuses_a_link_that_points_at_a_hidden_file() {
     let mut folio = Folio::started();
     let page = page(&mut folio);
