@@ -80,6 +80,7 @@ pub const DATABASE_FILE: &str = "folio.db";
 
 pub use agent_changes::AgentChange;
 pub use agent_icons::{agent_node_icon, emoji_icon};
+pub use agent_search_rows::RowValue;
 pub use agent_search::{AgentHit, AgentKind, AgentQuery, AgentResults};
 pub use agent_spaces::MAX_SPACES;
 pub use attachments::Attachment;

@@ -65,7 +65,7 @@ pub fn line_tools() -> Vec<Value> {
         ),
         tool(
             "grep",
-            "Search the lines of every page (as markdown) and every text file, like ripgrep. Each hit is `id · kind · title · line N: text`, with a total count. Literal and case-insensitive by default. Trashed items are skipped.",
+            "Search the lines of every page (as markdown), every text file and the values of database rows, like ripgrep. Each hit is `id · kind · title · line N: text`, or `id · row · title · Field: value`, with a total count. Literal and case-insensitive by default. Trashed items are skipped.",
             json!({
                 "query": text_field("Text to find (or a regex when regex is true)."),
                 "space_id": id_field("Optional: only this space."),

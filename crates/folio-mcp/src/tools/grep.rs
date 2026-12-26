@@ -48,15 +48,22 @@ pub fn grep(context: &Context, arguments: &Value) -> Result<String, String> {
     }
     let limit = args::optional_integer(arguments, "limit")?.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT) as usize;
     let found = matcher(arguments, query)?;
+    let values = context.store.row_values(space_id)?;
     let (mut total, mut items, mut shown) = (0, 0, Vec::new());
     context.store.each_text_source(space_id, &mut |node, content| {
-        let Some(body) = body_of(context, node, content) else { return true };
         let before = total;
-        for (index, line) in body.lines().enumerate().filter(|(_, line)| found.is_match(line)) {
+        let mut add = |hit: String| {
             total += 1;
             if shown.len() < limit {
-                shown.push(format!("{} · {} · {} · line {}: {}", node.id, node.kind, node.title, index + 1, short(line)));
+                shown.push(hit);
             }
+        };
+        let body = body_of(context, node, content).unwrap_or_default();
+        for (index, line) in body.lines().enumerate().filter(|(_, line)| found.is_match(line)) {
+            add(format!("{} · {} · {} · line {}: {}", node.id, node.kind, node.title, index + 1, short(line)));
+        }
+        for held in values.get(&node.id).into_iter().flatten().filter(|held| found.is_match(&held.value)) {
+            add(format!("{} · row · {} · {}: {}", node.id, node.title, held.field, short(&held.value)));
         }
         items += usize::from(total > before);
         true

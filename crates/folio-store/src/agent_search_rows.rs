@@ -1,7 +1,7 @@
 use super::agent_search_words::{Word, has_whole_word, starts_a_word, terms};
 use super::{Result, Store, db_err, name_key};
 use rusqlite::params;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 const MAX_SHOWN_FIELDS: usize = 3;
 const MAX_SHOWN_CHARS: usize = 200;
@@ -42,6 +42,12 @@ pub(super) struct RowFacts {
 }
 
 pub(super) type Rows = BTreeMap<i64, RowFacts>;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RowValue {
+    pub field: String,
+    pub value: String,
+}
 
 impl RowFacts {
     fn has_word_start(&self, term: &str) -> bool {
@@ -106,6 +112,12 @@ impl Store {
             entry.facts.push(Fact { label: row.get(2).map_err(db_err)?, key: name_key(&shown), shown });
         }
         Ok(())
+    }
+
+    pub fn row_values(&self, space_id: Option<i64>) -> Result<HashMap<i64, Vec<RowValue>>> {
+        let value_of = |fact: Fact| RowValue { field: fact.label, value: fact.shown };
+        let rows = self.row_facts(space_id)?.into_iter();
+        Ok(rows.map(|(id, row)| (id, row.facts.into_iter().map(value_of).collect())).collect())
     }
 
     pub(super) fn row_facts(&self, space_id: Option<i64>) -> Result<Rows> {
