@@ -272,4 +272,5 @@ Local AbabilX server with its own temporary database and a made-up account, and 
 | Attacks: stolen code without the verifier, forged and repeated state, used code, 60 idle connections, other redirect addresses, a Folio token on `/api`, `/wallet/v1` and `/mcp` | all refused, and the waiting sign-in went on |
 | Windows | the sign-in crate's tests passed on GitHub's Windows computer (run 51964076945), the way back through a local port included; the app itself was not opened on Windows |
 | All Rust tests, all TypeScript tests, type check | passed: 1197 and 2589, failed: 0, ignored: 11 |
-| The real `www.ababilx.com` and a real Google account | not run: the server and site changes are not live yet |
+| The live server and `www.ababilx.com` (2026-12-27), without an account: the sign-in page names Folio Note; another address, `localhost`, a low port, the Wallet scope, plain PKCE and a made-up code or token are refused | passed |
+| A whole sign-in on the live site with a real Google account | not run: only the owner of an account can do it |
