@@ -36,6 +36,7 @@ mod spaces;
 mod template_text;
 mod templates;
 mod text_search;
+mod text_search_exact;
 mod text_search_migration;
 mod text_search_speed;
 mod trash;

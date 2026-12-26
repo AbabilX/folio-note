@@ -1,7 +1,7 @@
 use super::agent_search::Candidate;
 use super::agent_search_rows::Rows;
 use super::agent_search_words::{Word, has_whole_word};
-use super::match_query::quoted;
+use super::match_query::{has_number, quoted};
 use super::{Result, Store, name_key};
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
@@ -13,10 +13,6 @@ pub(super) struct Exact {
 }
 
 pub(super) type Exactness = HashMap<i64, Exact>;
-
-fn has_number(term: &str) -> bool {
-    term.chars().any(char::is_numeric)
-}
 
 pub(super) fn exact_first(found: &mut [Candidate], exactness: &Exactness) {
     found.sort_by_key(|candidate| Reverse(exactness.get(&candidate.id).copied().unwrap_or_default()));

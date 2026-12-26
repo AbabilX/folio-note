@@ -190,4 +190,17 @@ Known limits: pasting `> [!WARNING]` or a two-line `<details>` by hand in the ed
 | Speed tests in a release build | passed; the search one failed once at 100.8 ms while another build was running, and passed three times alone (49 ms at most) |
 | Real app, themes, Windows | skipped: no screen changed, no Windows PC |
 
-Known limits: a server killed in the middle of an atomic batch can still leave its files on disk. The app's own search bar keeps its old order.
+Known limits: a server killed in the middle of an atomic batch can still leave its files on disk.
+
+## Exact matches first in the app's own search, 2026-12-26
+
+| Check | Result |
+| --- | --- |
+| Titles and page text: "order 12" lists "Order 12" before "Order 120", Bangla too | failed before (5 new tests), fixed |
+| All Rust tests in the workspace | passed: 1162, failed: 0, ignored: 11 |
+| All TypeScript tests, type check | passed: 2545, failed: 0 |
+| Speed: text search over 5,000 pages, old and new order | 10.0 ms and 10.3 ms at most |
+| Speed: titles of 5,000 pages, and one title of 20,000 letters | 2.4 ms, 1 ms |
+| Real app, own data folder, 40 similar pages, dark theme | passed: both lists show the exact page first (seen on screen) |
+| Page links typed with @ | use the same title order, covered by the unit tests only |
+| Other themes, sizes, fonts | skipped: only the order of the list changed |
