@@ -174,7 +174,7 @@ A real agent (Claude Sonnet, only the Folio tools) did the same four jobs twice 
 | Toggles, callouts and footnotes after a `$$` block | failed at first, fixed with tests |
 | Other themes, sizes, fonts, keyboard | skipped: no screen changed |
 
-Known limits: `grep` does not look in database values; `search` does. Tool answers stay text on purpose: when a server also sends structured JSON, Claude Code shows the model only the JSON.
+Tool answers stay text on purpose: when a server also sends structured JSON, Claude Code shows the model only the JSON.
 
 ## 1,200 simulated users and what came out of it, 2026-12-26
 
@@ -190,7 +190,6 @@ Known limits: `grep` does not look in database values; `search` does. Tool answe
 | Speed tests in a release build | passed; the search one failed once at 100.8 ms while another build was running, and passed three times alone (49 ms at most) |
 | Real app, themes, Windows | skipped: no screen changed, no Windows PC |
 
-Known limits: a server killed in the middle of an atomic batch can still leave its files on disk.
 
 ## Exact matches first in the app's own search, 2026-12-26
 
@@ -233,3 +232,17 @@ The old rule that a toggle needs a blank line after its first line is gone, and 
 | 50,000 blank lines pasted | took 14.8 s before, now under 0.3 s |
 | Real app: footnotes, toggle in a list, two mail links | passed (seen on screen, dark theme; the links were recorded, the mail app was not opened) |
 | All Rust tests, all TypeScript tests, type check | passed: 1166 and 2573, failed: 0, ignored: 11 |
+
+## grep in database values, and files of a killed batch, 2026-12-26
+
+| Check | Result |
+| --- | --- |
+| `grep` finds field values, option names, tags, date and link of rows, with the field name | failed before (3 tests), fixed; every `grep` option works on values too |
+| `grep` on 1,500 pages and 1,500 rows | 25 ms before, 31 ms now; hostile patterns 41 ms at most |
+| Server killed in the middle of an atomic batch, 150 times, old server | files left on disk in 81 of the 81 half-done batches |
+| The same with the new server | 0 of 36 after the next start; no saved file lost, no damaged notebook |
+| 16 agents adding, undoing, saving and being killed on the same 6 files, 480 steps | passed: 0 errors, no record without its file, no file without a record |
+| A file Folio did not mark itself, such as one from an older notebook or a backup | passed: never removed |
+| All Rust tests | passed: 1174, failed: 0, ignored: 11 |
+
+How it works: an atomic batch leaves an empty mark in `files/.unsaved/` before it writes a new file. After the batch, or at the next start of the MCP server, only marked files are looked at, under the write lock, and removed when no record needs them. Files are never removed just because the database does not know them. Known limit: a server killed in the middle of one large `attach_file` outside a batch can still leave that one file.

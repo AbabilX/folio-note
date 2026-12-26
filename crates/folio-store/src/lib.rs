@@ -111,7 +111,6 @@ pub use text_search::TextMatch;
 pub use space_theme::SpaceTheme;
 pub use starter_templates::TEMPLATES_FOLDER;
 pub use spaces::Space;
-pub use unsaved_files::StoredFile;
 pub use versions::{PageVersion, PageVersionBody};
 
 use rusqlite::Connection;

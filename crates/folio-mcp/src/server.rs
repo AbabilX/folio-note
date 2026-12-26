@@ -27,7 +27,9 @@ pub struct Server {
 impl Server {
     pub fn open(dir: &Path) -> Result<Self, String> {
         let store = Store::open_waiting(&dir.join(folio_store::DATABASE_FILE), DATABASE_WAIT)?;
-        Ok(Self { store, files_dir: dir.join("files"), launch_app: crate::data_dir::is_app_dir(dir) })
+        let files_dir = dir.join("files");
+        store.settle_unsaved_files_if_free(&files_dir);
+        Ok(Self { store, files_dir, launch_app: crate::data_dir::is_app_dir(dir) })
     }
 
     pub fn run(&self, input: &mut impl BufRead, output: &mut impl Write) -> Result<(), String> {

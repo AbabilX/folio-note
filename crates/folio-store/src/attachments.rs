@@ -93,6 +93,9 @@ impl Store {
         let name = files::clean_name(name);
         let ext = files::extension_of(&name);
         if self.find_attachment(&id, files_dir)?.is_none() {
+            if self.is_inside_a_write() {
+                self.mark_unsaved(files_dir, &id, &ext)?;
+            }
             files::write_once(&files::stored_path(files_dir, &id, &ext), bytes)?;
         }
         self.in_one_write(|| self.record_attachment(&id, &name, &ext, mime, bytes, files_dir))

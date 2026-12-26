@@ -70,15 +70,10 @@ fn run_until_failure(context: &Context, calls: &[Value]) -> Result<String, Strin
 
 fn run_all_or_nothing(context: &Context, calls: &[Value]) -> Result<String, String> {
     let held_back = Context { launch_app: false, ..*context };
-    let mut added = Vec::new();
-    let outcome = context.store.in_one_write(|| {
-        let mark = context.store.newest_file_mark()?;
-        let outcome = run_until_failure(&held_back, calls);
-        added = context.store.files_added_since(mark)?;
-        outcome
-    });
-    if outcome.is_err() {
-        let _ = context.store.remove_unsaved_files(&added, context.files_dir);
+    let outcome = context.store.in_one_write(|| run_until_failure(&held_back, calls));
+    match outcome {
+        Ok(_) => context.store.settle_unsaved_files_if_free(context.files_dir),
+        Err(_) => drop(context.store.settle_unsaved_files(context.files_dir)),
     }
     let saved = outcome?;
     if context.launch_app && calls.iter().any(|entry| entry["tool"] == "show_preview") {

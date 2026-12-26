@@ -62,6 +62,11 @@ pub fn stored_path(files_dir: &Path, id: &str, ext: &str) -> PathBuf {
     files_dir.join(format!("{id}.{ext}"))
 }
 
+pub fn partial_path(path: &Path) -> PathBuf {
+    let ext = path.extension().and_then(|ext| ext.to_str()).unwrap_or("bin");
+    path.with_extension(format!("{ext}.partial"))
+}
+
 pub fn write_once(path: &Path, bytes: &[u8]) -> Result<()> {
     if path.exists() {
         return Ok(());
@@ -70,10 +75,7 @@ pub fn write_once(path: &Path, bytes: &[u8]) -> Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(io_err)?;
     }
-    let partial = path.with_extension(format!(
-        "{}.partial",
-        path.extension().and_then(|e| e.to_str()).unwrap_or("bin")
-    ));
+    let partial = partial_path(path);
     std::fs::write(&partial, bytes).map_err(io_err)?;
     std::fs::rename(&partial, path).map_err(io_err)
 }
