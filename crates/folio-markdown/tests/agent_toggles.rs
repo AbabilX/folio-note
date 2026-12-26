@@ -71,6 +71,13 @@ fn code_and_math_are_never_changed() {
 }
 
 #[test]
+fn plain_style_tags_in_a_summary_are_left_out() {
+    for summary in ["<b>Question?</b>", "<strong>Question?</strong>", "<h3>Question?</h3>", "<b><i>Ques</i>tion?</b>", "<CODE>Question?</CODE>"] {
+        assert_toggle(&format!("<details>\n<summary>{summary}</summary>\n\nanswer\n\n</details>"), "Question?", "answer");
+    }
+}
+
+#[test]
 fn a_summary_with_html_stays_text() {
     let markdown = "<details>\n<summary><script>alert(1)</script></summary>\n\nx\n\n</details>";
     assert_eq!(first(markdown)["type"], "paragraph");

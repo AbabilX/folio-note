@@ -1,7 +1,6 @@
-import { isBlankLine, linesOutsideFences } from "../markdown/fence-lines";
+import { findClosing, readOpening } from "./toggle-lines";
 
-const OPENING_LINE = /^ {0,3}<details><summary>([^<\n]*)<\/summary>[ \t]*$/;
-const CLOSING_LINE = /^ {0,3}<\/details>[ \t]*$/;
+const STARTS_A_TOGGLE = /^ {0,3}<details/i;
 
 export interface ToggleSource {
   raw: string;
@@ -18,35 +17,21 @@ export function decodeSummary(text: string): string {
   return text.replace(/&(?:lt|gt|quot|#39|amp);/g, (entity) => entities[entity]);
 }
 
-function opensToggle(lines: string[], index: number): boolean {
-  return OPENING_LINE.test(lines[index]) && isBlankLine(lines[index + 1]);
-}
-
-function closesToggle(lines: string[], index: number): boolean {
-  return CLOSING_LINE.test(lines[index]) && isBlankLine(lines[index + 1]);
-}
-
-function closingIndex(lines: string[]): number {
-  let depth = 0;
-  for (const index of linesOutsideFences(lines, 1)) {
-    if (opensToggle(lines, index)) depth += 1;
-    else if (closesToggle(lines, index)) {
-      if (depth === 0) return index;
-      depth -= 1;
-    }
-  }
-  return lines.length;
-}
-
 export function findToggle(src: string): ToggleSource | undefined {
+  if (!STARTS_A_TOGGLE.test(src)) return undefined;
   const lines = src.split("\n");
-  if (!opensToggle(lines, 0)) return undefined;
-  const summary = decodeSummary(OPENING_LINE.exec(lines[0])![1]);
-  const close = closingIndex(lines);
-  const inner = lines.slice(1, close).join("\n");
+  const opening = readOpening(lines, 0);
+  if (!opening) return undefined;
+  const { tail, lastLine } = opening;
+  const indent = new RegExp(`^ {0,${lines[0].search(/\S/)}}`);
+  const below = lines.slice(lastLine + 1).map((line) => line.replace(indent, ""));
+  const body = tail ? [tail, ...below] : below;
+  const closing = findClosing(body, 0);
+  const inner = [...body.slice(0, closing.line), ...(closing.textBefore.trim() ? [closing.textBefore] : [])].join("\n");
+  const close = closing.line + lastLine + (tail ? 0 : 1);
   const used = lines.slice(0, close + 1).join("\n");
   const raw = close < lines.length - 1 ? `${used}\n` : used;
-  return { raw, summary, inner };
+  return { raw, summary: decodeSummary(opening.summary), inner };
 }
 
 export function toggleMarkdown(summary: string, body: string): string {

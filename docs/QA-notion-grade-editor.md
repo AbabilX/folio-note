@@ -174,7 +174,7 @@ A real agent (Claude Sonnet, only the Folio tools) did the same four jobs twice 
 | Toggles, callouts and footnotes after a `$$` block | failed at first, fixed with tests |
 | Other themes, sizes, fonts, keyboard | skipped: no screen changed |
 
-Known limits: pasting `> [!WARNING]` or a two-line `<details>` by hand in the editor still gives plain text, because paste has its own reader. `grep` does not look in database values; `search` does. Tool answers stay text on purpose: when a server also sends structured JSON, Claude Code shows the model only the JSON.
+Known limits: `grep` does not look in database values; `search` does. Tool answers stay text on purpose: when a server also sends structured JSON, Claude Code shows the model only the JSON.
 
 ## 1,200 simulated users and what came out of it, 2026-12-26
 
@@ -204,3 +204,19 @@ Known limits: a server killed in the middle of an atomic batch can still leave i
 | Real app, own data folder, 40 similar pages, dark theme | passed: both lists show the exact page first (seen on screen) |
 | Page links typed with @ | use the same title order, covered by the unit tests only |
 | Other themes, sizes, fonts | skipped: only the order of the list changed |
+
+## Pasted callouts and toggles, and links that open on a click, 2026-12-26
+
+| Check | Result |
+| --- | --- |
+| GitHub and Obsidian callouts, ten ways to write a toggle, nested, in quotes, Bangla | failed before (7 new tests), fixed |
+| 110 texts read by paste and by the agents' reader | 103 the same; the other 7 have tags glued onto one line, and no text is lost |
+| Quotes inside quotes | 22 levels took 2.1 s and doubled with each level; now 200 levels take 21 ms |
+| Hostile texts: 500 unclosed toggles, 300 nested, very long lines | passed, 65 ms at most |
+| Real app, before: a click on a link in text, and any click on a `www.` link | did nothing |
+| Real app, after: click, Cmd+click, `www.`, link card, double click, click with text selected | passed: opens once, and not when text is selected |
+| Real app: a README pasted into a page | passed (seen on screen, dark theme, and read back from the database) |
+| All Rust tests, all TypeScript tests, type check | passed: 1163 and 2564, failed: 0, ignored: 11 |
+| The browser itself coming up | skipped: the test copy only recorded the link, so no tabs opened on the user's screen. That last call did not change |
+
+The old rule that a toggle needs a blank line after its first line is gone, and its test was rewritten for the new rule. Known limits: `mailto:` links do not open; a pasted footnote definition still turns into a link.

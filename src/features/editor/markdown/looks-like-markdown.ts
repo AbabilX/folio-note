@@ -5,6 +5,7 @@ const BLOCK_PATTERNS = [
   /^\s*>\s/m,
   /^\s*\[[ xX]\]\s+\S/m,
   /^```/m,
+  /^\s*<details/im,
   /^\s*\|.*\|\s*$/m,
   /^(-{3,}|\*{3,}|_{3,})\s*$/m,
 ];

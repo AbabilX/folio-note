@@ -17,8 +17,8 @@ describe("toggle markdown", () => {
     expect(findToggle(source)?.inner).toBe("\n```\n</details>\n```\n");
   });
 
-  test("an opening line needs a blank line after it", () => {
-    expect(findToggle("<details><summary>A</summary>\ntext")).toBeUndefined();
+  test("text may follow the opening line directly, but a summary is needed", () => {
+    expect(findToggle("<details><summary>A</summary>\ntext\n</details>")).toEqual({ raw: "<details><summary>A</summary>\ntext\n</details>", summary: "A", inner: "text" });
     expect(findToggle("<details>\n\n</details>")).toBeUndefined();
   });
 

@@ -2,6 +2,7 @@ use super::lines::{is_blank, protected, split_prefix};
 
 const OPENINGS: [&str; 2] = ["<details>", "<details open>"];
 const CLOSING: &str = "</details>";
+const PLAIN_STYLE_TAGS: [&str; 13] = ["b", "strong", "i", "em", "u", "code", "kbd", "h1", "h2", "h3", "h4", "h5", "h6"];
 
 #[derive(Default)]
 struct Toggles {
@@ -34,11 +35,24 @@ fn strip_start<'a>(text: &'a str, tag: &str) -> Option<&'a str> {
     text.get(..tag.len()).filter(|start| start.eq_ignore_ascii_case(tag)).map(|_| &text[tag.len()..])
 }
 
-fn split_summary(text: &str) -> Option<(&str, &str)> {
-    let inside = strip_start(text, "<summary>")?;
-    let end = inside.find('<')?;
-    let tail = strip_start(&inside[end..], "</summary>")?;
-    Some((&inside[..end], tail.trim()))
+fn split_summary(text: &str) -> Option<(String, &str)> {
+    let mut rest = strip_start(text, "<summary>")?;
+    let mut summary = String::new();
+    loop {
+        let start = rest.find('<')?;
+        summary.push_str(&rest[..start]);
+        rest = &rest[start..];
+        if let Some(tail) = strip_start(rest, "</summary>") {
+            return Some((summary, tail.trim()));
+        }
+        rest = after_style_tag(rest)?;
+    }
+}
+
+fn after_style_tag(text: &str) -> Option<&str> {
+    let (tag, rest) = text.strip_prefix('<')?.split_once('>')?;
+    let name = tag.strip_prefix('/').unwrap_or(tag);
+    PLAIN_STYLE_TAGS.iter().any(|known| name.eq_ignore_ascii_case(known)).then_some(rest)
 }
 
 impl Toggles {
