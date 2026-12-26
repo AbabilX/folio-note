@@ -152,3 +152,26 @@ Server only, temporary data folders. No app screen changes, so themes, responsiv
 | Bangla words with endings, row values, offset, kind, path | passed (tests) |
 | Security: FTS syntax, control characters, `%` `_`, 100,000 letter query and value, huge numbers, NaN, 10,000 filters, damaged stored options | passed after fixes |
 | Real app end to end, themes, responsive, fonts, keyboard | skipped: no change to the app's screens; the app's own search is unchanged |
+
+## Agent output quality through MCP, 2026-12-26
+A real agent (Claude Sonnet, only the Folio tools) did the same four jobs twice on the old and on the new server. Its saved notes were scored from the database, and the pages by a judge that did not know which was which, in both orders.
+
+| Check | Before | After |
+| --- | --- | --- |
+| Rich page: hidden FAQ answers and side by side columns as asked | 0 of 2 | 4 of 4 |
+| Rich page, blind score out of 10 | 6 | 9 |
+| New space with folders, pages, database and links, blind score | 7.1 | 7.5 (no real difference) |
+| Four questions over 1,400 pages and rows | all right | all right |
+| Small edit in a long page, rest untouched | passed | passed |
+| Count and top three in 1,500 rows | 3 of 3 | 3 of 3, with fewer calls |
+
+| Check | Result |
+| --- | --- |
+| Rust tests of the MCP, store, markdown, import, backup and agent crates | passed: 1066, failed: 0, ignored: 8 (before the math fix; markdown, MCP and import ran again after it: 390 passed, 0 failed, 3 ignored) |
+| Speed tests in a release build | passed |
+| 40 agents writing at once, 13,520 calls | passed: 0 errors |
+| Real app, own data folder, dark theme: callouts, toggles, columns, math, footnote, Bangla, diagram | passed (seen on screen) |
+| Toggles, callouts and footnotes after a `$$` block | failed at first, fixed with tests |
+| Other themes, sizes, fonts, keyboard | skipped: no screen changed |
+
+Known limits: pasting `> [!WARNING]` or a two-line `<details>` by hand in the editor still gives plain text, because paste has its own reader. `grep` does not look in database values; `search` does. Tool answers stay text on purpose: when a server also sends structured JSON, Claude Code shows the model only the JSON.
