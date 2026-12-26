@@ -273,4 +273,5 @@ Local AbabilX server with its own temporary database and a made-up account, and 
 | Windows | the sign-in crate's tests passed on GitHub's Windows computer (run 51964076945), the way back through a local port included; the app itself was not opened on Windows |
 | All Rust tests, all TypeScript tests, type check | passed: 1197 and 2589, failed: 0, ignored: 11 |
 | The live server and `www.ababilx.com` (2026-12-27), without an account: the sign-in page names Folio Note; another address, `localhost`, a low port, the Wallet scope, plain PKCE and a made-up code or token are refused | passed |
-| A whole sign-in on the live site with a real Google account | not run: only the owner of an account can do it |
+| A whole sign-in on the live site with a real Google account (2026-12-27, macOS test copy; the link was opened in another browser than the default one): name, username and picture shown, still signed in after a restart, the token refused on `/api`, `/wallet/v1` and `/mcp`, dead after sign out, the page kept | passed |
+| Removing the session from the device list on the live server | not run: checked on the local server only |
