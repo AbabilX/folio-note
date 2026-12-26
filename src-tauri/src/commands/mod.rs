@@ -7,6 +7,7 @@ pub mod essentials;
 pub mod export;
 mod export_name;
 pub mod file_map;
+mod mail_link_rule;
 pub mod web_link;
 mod web_link_rule;
 mod headers;
