@@ -4,7 +4,7 @@ import { databaseLinkOf } from "../database-block/database-href";
 import { openDatabase } from "../database-block/open-database";
 import { isFolioHref, pageIdFromMentionHref } from "../page-mention/mention-href";
 import { openMentionedPage } from "../page-mention/open-mentioned-page";
-import { openExternalLink } from "../link-card/open-external-link";
+import { openClickedWebLink } from "../link-card/web-link-click";
 
 function mentionChipAt(target: EventTarget | null): HTMLElement | null {
   return (target as HTMLElement | null)?.closest?.<HTMLElement>("[data-mention-page-id]") ?? null;
@@ -36,15 +36,6 @@ function openFromLink(event: MouseEvent): boolean {
   return true;
 }
 
-function openWebLinkWithModifier(event: MouseEvent): boolean {
-  if (!(event.metaKey || event.ctrlKey)) return false;
-  const link = (event.target as HTMLElement | null)?.closest?.("a[href]");
-  const href = link?.getAttribute("href") ?? "";
-  if (!openExternalLink(href)) return false;
-  event.preventDefault();
-  return true;
-}
-
 export const PageLinkClick = Extension.create({
   name: "pageLinkClick",
   addProseMirrorPlugins() {
@@ -53,7 +44,7 @@ export const PageLinkClick = Extension.create({
         props: {
           handleDOMEvents: {
             mousedown: (_view, event) => openFromChip(event),
-            click: (_view, event) => openFromLink(event) || openWebLinkWithModifier(event) || mentionChipAt(event.target) !== null,
+            click: (_view, event) => openFromLink(event) || openClickedWebLink(event) || mentionChipAt(event.target) !== null,
           },
         },
       }),
