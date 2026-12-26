@@ -275,3 +275,17 @@ Local AbabilX server with its own temporary database and a made-up account, and 
 | The live server and `www.ababilx.com` (2026-12-27), without an account: the sign-in page names Folio Note; another address, `localhost`, a low port, the Wallet scope, plain PKCE and a made-up code or token are refused | passed |
 | A whole sign-in on the live site with a real Google account (2026-12-27, macOS test copy; the link was opened in another browser than the default one): name, username and picture shown, still signed in after a restart, the token refused on `/api`, `/wallet/v1` and `/mcp`, dead after sign out, the page kept | passed |
 | Removing the session from the device list on the live server | not run: checked on the local server only |
+
+## Links that stopped opening after a press, 2026-12-27
+
+Found on pages written by an agent. A link alone on its line shows as a card, and as plain text while the caret is in it. Pressing another link below turned the text back into a card at once, everything moved down 30 px, and the click missed the link. Cards now keep their look until the mouse button is let go.
+
+| Check | Result |
+| --- | --- |
+| Real app, before: caret in a card's line, then a press on a link below | did nothing |
+| Real app, after: the same press | passed: opens once, the card comes back afterwards |
+| Real app: links in a table, sentence, list, to-do, in bold, as a card and as the card's text, pressed twice each (a bare link's card once) | passed: opens every time |
+| Selecting across cards, locked page | passed (sent from inside the test copy, not with a real mouse) |
+| Unit tests | 3 new, failed before, pass now |
+| The browser itself coming up | skipped: the test copy only recorded the link |
+| Other themes, sizes and fonts | skipped: no look changed |
