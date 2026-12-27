@@ -1,3 +1,4 @@
+use crate::answer::{Answer, Returned};
 use crate::answer_page::Page;
 use crate::status::Problem;
 use std::io::{Read, Write};
@@ -7,7 +8,6 @@ use std::sync::mpsc::{Sender, channel};
 use std::time::{Duration, Instant};
 use url::Url;
 
-const PATH: &str = "/oauth";
 const LOOK_AGAIN: Duration = Duration::from_millis(50);
 const REQUEST_WAIT: Duration = Duration::from_secs(5);
 const MAX_REQUEST_BYTES: usize = 16 * 1024;
@@ -19,6 +19,7 @@ const MAX_OPEN: usize = 32;
 pub struct WayBack {
     listener: TcpListener,
     port: u16,
+    path: &'static str,
 }
 
 /// The browser that brought the answer. It waits for its page.
@@ -33,27 +34,26 @@ impl Browser {
 
 #[derive(Debug, PartialEq, Eq)]
 enum Visit {
-    Code(String),
-    Declined,
+    Answer(Answer),
     NotThisSignIn,
     SomethingElse,
 }
 
 impl WayBack {
-    pub fn open() -> std::io::Result<Self> {
+    pub fn open(path: &'static str) -> std::io::Result<Self> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
         listener.set_nonblocking(true)?;
         let port = listener.local_addr()?.port();
-        Ok(Self { listener, port })
+        Ok(Self { listener, port, path })
     }
 
     pub fn redirect_uri(&self) -> String {
-        format!("http://127.0.0.1:{}{PATH}", self.port)
+        format!("http://127.0.0.1:{}{}", self.port, self.path)
     }
 
     /// Waits for the answer that carries this sign-in's state. Any other visit
     /// is turned away and changes nothing.
-    pub fn wait(&self, state: &str, until: Instant, cancelled: &AtomicBool) -> Result<(String, Browser), Problem> {
+    pub fn wait(&self, state: &str, until: Instant, cancelled: &AtomicBool) -> Result<(Answer, Browser), Problem> {
         let (sender, visits) = channel();
         let mut open = 0;
         loop {
@@ -67,18 +67,13 @@ impl WayBack {
             // that never say anything.
             if open < MAX_OPEN && let Ok((stream, _)) = self.listener.accept() {
                 open += 1;
-                let (state, sender) = (state.to_string(), sender.clone());
-                std::thread::spawn(move || receive(stream, &state, &sender));
+                let (path, state, sender) = (self.path, state.to_string(), sender.clone());
+                std::thread::spawn(move || receive(stream, path, &state, &sender));
             }
             while let Ok(answer) = visits.try_recv() {
                 open -= 1;
-                match answer {
-                    Some((Visit::Code(code), browser)) => return Ok((code, browser)),
-                    Some((Visit::Declined, browser)) => {
-                        browser.show(Page::Cancelled);
-                        return Err(Problem::Cancelled);
-                    }
-                    _ => {}
+                if let Some(answer) = answer {
+                    return Ok(answer);
                 }
             }
             std::thread::sleep(LOOK_AGAIN);
@@ -88,8 +83,8 @@ impl WayBack {
 
 /// Reads one visitor and reports the ones that matter; the others get their
 /// page here.
-fn receive(mut stream: TcpStream, state: &str, sender: &Sender<Option<(Visit, Browser)>>) {
-    let visit = read_request(&mut stream).map(|request| understand(&request, state));
+fn receive(mut stream: TcpStream, path: &str, state: &str, sender: &Sender<Option<(Answer, Browser)>>) {
+    let visit = read_request(&mut stream).map(|request| understand(&request, path, state));
     let report = match visit {
         Some(Visit::NotThisSignIn) => {
             Browser(stream).show(Page::NotThisSignIn);
@@ -99,7 +94,7 @@ fn receive(mut stream: TcpStream, state: &str, sender: &Sender<Option<(Visit, Br
             Browser(stream).show(Page::NotFound);
             None
         }
-        Some(visit) => Some((visit, Browser(stream))),
+        Some(Visit::Answer(answer)) => Some((answer, Browser(stream))),
         None => None,
     };
     let _ = sender.send(report);
@@ -122,11 +117,11 @@ fn read_request(stream: &mut TcpStream) -> Option<String> {
     String::from_utf8(request).ok()
 }
 
-fn understand(request: &str, state: &str) -> Visit {
+fn understand(request: &str, path: &str, state: &str) -> Visit {
     let Some(target) = request.lines().next().and_then(|line| line.strip_prefix("GET ")).and_then(|line| line.split(' ').next()) else {
         return Visit::SomethingElse;
     };
-    if target.split('?').next() != Some(PATH) {
+    if target.split('?').next() != Some(path) {
         return Visit::SomethingElse;
     }
     let Ok(url) = Url::parse(&format!("http://127.0.0.1{target}")) else {
@@ -141,28 +136,45 @@ fn understand(request: &str, state: &str) -> Visit {
     if only("state").as_deref() != Some(state) {
         return Visit::NotThisSignIn;
     }
-    if only("error").is_some() {
-        return Visit::Declined;
+    if let Some(error) = only("error") {
+        return Visit::Answer(Answer::Declined(error));
     }
     match only("code") {
-        Some(code) if !code.is_empty() && code.len() <= MAX_CODE_CHARS => Visit::Code(code),
+        Some(code) if !code.is_empty() && code.len() <= MAX_CODE_CHARS => {
+            let fields = url.query_pairs().map(|(name, value)| (name.into_owned(), value.into_owned())).collect();
+            Visit::Answer(Answer::Code(Returned { code, fields }))
+        }
         _ => Visit::NotThisSignIn,
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::WayBack;
+    use super::{Visit, WayBack, understand};
+    use crate::answer::{Answer, Repeated};
     use crate::status::Problem;
     use std::sync::atomic::AtomicBool;
     use std::time::{Duration, Instant};
 
     #[test]
     fn listens_on_this_computer_only_and_gives_up_in_time() {
-        let way_back = WayBack::open().unwrap();
+        let way_back = WayBack::open("/oauth").unwrap();
         assert!(way_back.listener.local_addr().unwrap().ip().is_loopback());
         assert!(way_back.port >= 1024);
         let until = Instant::now() + Duration::from_millis(120);
         assert_eq!(way_back.wait("s", until, &AtomicBool::new(false)).err(), Some(Problem::TooLate));
+    }
+
+    #[test]
+    fn hands_over_the_other_fields_and_notices_repeated_ones() {
+        let visit = understand("GET /back?code=c&state=s&client_id=a&iss=x&iss=y HTTP/1.1\r\n\r\n", "/back", "s");
+        let Visit::Answer(Answer::Code(returned)) = visit else { panic!("{visit:?}") };
+        assert_eq!(returned.code, "c");
+        assert_eq!(returned.field("client_id"), Ok(Some("a")));
+        assert_eq!(returned.field("scope"), Ok(None));
+        assert_eq!(returned.field("iss"), Err(Repeated));
+        assert_eq!(understand("GET /oauth?code=c&state=s HTTP/1.1\r\n\r\n", "/back", "s"), Visit::SomethingElse);
+        let refused = understand("GET /back?error=access_denied&state=s HTTP/1.1\r\n\r\n", "/back", "s");
+        assert_eq!(refused, Visit::Answer(Answer::Declined("access_denied".into())));
     }
 }

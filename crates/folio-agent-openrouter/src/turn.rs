@@ -1,11 +1,11 @@
 use crate::completion::complete;
-use crate::errors::ApiError;
-use crate::request::{assistant_message, chat_body, tool_message};
+use crate::provider::TurnError;
+use crate::request::{assistant_message, tool_message_with_pictures};
 use crate::state::Shared;
 use crate::stream::{ApiUsage, Completion};
+use crate::thinking::picked_level;
 use crate::tool_run::run_tool;
-use crate::tools::function_tools;
-use folio_agent_protocol::{AgentEvent, SetupIssue, TurnStatus, Usage};
+use folio_agent_protocol::{AgentEvent, TurnStatus, Usage};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -15,7 +15,7 @@ const HISTORY_LIMIT_CHARS: usize = 400_000;
 fn request_body(shared: &Shared) -> serde_json::Value {
     let state = shared.state();
     let messages = state.history.request_messages(HISTORY_LIMIT_CHARS);
-    chat_body(&state.model, &shared.system_prompt, &messages, &function_tools(shared.mcp.tools()))
+    shared.provider.request_body(&state.model, picked_level(&state.session), &shared.system_prompt, &messages, shared.mcp.tools())
 }
 
 fn add_usage(shared: &Shared, stop: &AtomicBool, usage: &ApiUsage) {
@@ -42,11 +42,11 @@ fn add_steps(shared: &Shared, count: usize) {
     }
 }
 
-fn fail(shared: &Shared, stop: &AtomicBool, error: &ApiError) {
-    if let Some(kind) = error.setup_kind() {
-        shared.emit_live(stop, AgentEvent::SetupNeeded { issue: SetupIssue::new(kind, error.friendly()) });
+fn fail(shared: &Shared, stop: &AtomicBool, error: TurnError) {
+    if let Some(issue) = error.setup {
+        shared.emit_live(stop, AgentEvent::SetupNeeded { issue });
     }
-    shared.end_turn(stop, TurnStatus::Failed, Some(error.friendly()));
+    shared.end_turn(stop, TurnStatus::Failed, Some(error.text));
 }
 
 fn status_of(completion: &Completion) -> TurnStatus {
@@ -61,7 +61,7 @@ pub fn run_turn(shared: Arc<Shared>, stop: Arc<AtomicBool>) {
     for _ in 0..MAX_STEPS {
         let completion = match complete(&shared, &stop, &request_body(&shared)) {
             Ok(completion) => completion,
-            Err(error) => return fail(&shared, &stop, &error),
+            Err(error) => return fail(&shared, &stop, error),
         };
         if stop.load(Ordering::SeqCst) {
             return;
@@ -71,7 +71,7 @@ pub fn run_turn(shared: Arc<Shared>, stop: Arc<AtomicBool>) {
         }
         if let Some(message) = &completion.error {
             if completion.tool_calls.is_empty() {
-                return fail(&shared, &stop, &ApiError::Status { code: 502, message: message.clone() });
+                return fail(&shared, &stop, shared.provider.reply_error(message));
             }
         }
         if !completion.text.is_empty() || !completion.tool_calls.is_empty() {
@@ -82,7 +82,7 @@ pub fn run_turn(shared: Arc<Shared>, stop: Arc<AtomicBool>) {
         }
         for call in &completion.tool_calls {
             let result = run_tool(&shared, &stop, call);
-            if !shared.commit(&stop, tool_message(&call.id, &result)) {
+            if !shared.commit(&stop, tool_message_with_pictures(&call.id, &result.text, &result.pictures)) {
                 return;
             }
         }

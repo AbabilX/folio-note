@@ -76,6 +76,7 @@ describe("agentName", () => {
     expect(agentName([], "claude")).toBe("Claude Code");
     expect(agentName([], "gemini")).toBe("Antigravity");
     expect(agentName([], "openrouter")).toBe("OpenRouter");
+    expect(agentName([], "chatgpt")).toBe("ChatGPT");
     expect(agentName([], "other")).toBe("Other");
     expect(agentName([], "")).toBe("Agent");
   });
@@ -117,4 +118,9 @@ describe("OpenRouter in setup", () => {
     const list = [agentStatus({ signed_in: false }), { ...openrouter, ready: true, signed_in: true }];
     expect(pickAgent(list, "claude")).toBe("openrouter");
   });
+});
+
+test("ChatGPT is not a program to install", () => {
+  const chatgpt = agentStatus({ id: "chatgpt", name: "ChatGPT", transport: "chatgpt", install: [] });
+  expect(installableAgents([agentStatus({}), chatgpt]).map((agent) => agent.id)).toEqual(["claude"]);
 });

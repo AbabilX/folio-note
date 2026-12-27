@@ -10,7 +10,7 @@ pub fn open(app: &AppHandle, data_dir: &Path) -> Account {
     Account::new(Config::from_build(), data_dir, &app.package_info().version.to_string())
 }
 
-fn open_browser(url: &str) -> Result<(), String> {
+pub fn open_browser(url: &str) -> Result<(), String> {
     tauri_plugin_opener::open_url(url, None::<&str>).map_err(|error| error.to_string())
 }
 

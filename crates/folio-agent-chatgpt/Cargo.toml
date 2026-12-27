@@ -1,0 +1,23 @@
+[package]
+name = "folio-agent-chatgpt"
+version = "0.1.0"
+edition = "2024"
+description = "Folio Note's ChatGPT agent: signs in with the person's own ChatGPT plan and runs the shared turn loop over OpenAI's Responses API"
+
+[dependencies]
+folio-account = { path = "../folio-account" }
+folio-agent-openrouter = { path = "../folio-agent-openrouter" }
+folio-agent-protocol = { path = "../folio-agent-protocol" }
+base64 = "0.22"
+getrandom = "0.3"
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+url = "2"
+
+[[bin]]
+name = "folio-fake-mcp-for-chatgpt"
+path = "../folio-agent-openrouter/tests/fake/fake_mcp.rs"
+test = false
+doc = false

@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useSettingsStore } from "../../../../stores/settings-store";
 import { AgentLinksCard } from "../../../agent-links";
+import { ChatGptCard } from "../../../agent-panel/setup/chatgpt";
 import { OpenRouterCard } from "../../../agent-panel/setup/openrouter";
 import { CopyBlock } from "../../rows/copy-block";
 import { Group } from "../../rows/group";
@@ -22,7 +23,7 @@ export function AgentsSection() {
 
   return (
     <>
-      <Group title="Your agent" note="Folio Note gives your agent tools to read and write your notes. Nothing leaves this computer.">
+      <Group title="Your agent" note="Folio Note gives your agent tools to read and write your notes. The tools run on this computer. What the agent reads goes to the AI service that agent uses.">
         <div className="st-agents" role="radiogroup" aria-label="Agent">
           {AGENTS.map((item) => (
             <button
@@ -45,6 +46,9 @@ export function AgentsSection() {
         </div>
       </Group>
       <AgentLinksCard />
+      <Group title="ChatGPT" note="Use your ChatGPT plan as the agent in the panel and for ⌘J edits. Folio Note keeps the sign-in in chatgpt.json in its data folder (owner-only), never in the notes database or backups.">
+        <ChatGptCard />
+      </Group>
       <Group title="OpenRouter" note="Use OpenRouter as the agent in the panel and for ⌘J edits. Folio Note keeps the key in openrouter.json in its data folder (owner-only), never in the notes database or backups.">
         <OpenRouterCard />
       </Group>

@@ -51,8 +51,8 @@ mod tests {
     }
 
     #[test]
-    fn never_takes_the_openrouter_key_file_the_sign_in_or_agent_secrets() {
-        for name in ["account.key", "partial-account.key", "account-picture", "files/account.key", "openrouter.json", "files/openrouter.json", "agent-secrets/env.KEY", "agent-threads/work/x/openrouter-history.json"] {
+    fn never_takes_saved_keys_sign_ins_or_agent_secrets() {
+        for name in ["account.key", "partial-account.key", "account-picture", "files/account.key", "openrouter.json", "files/openrouter.json", "chatgpt.json", "partial-chatgpt.json", "files/chatgpt.json", "agent-secrets/env.KEY", "agent-threads/work/x/openrouter-history.json"] {
             assert_eq!(classify(name), None, "{name}");
         }
     }

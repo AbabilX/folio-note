@@ -15,6 +15,8 @@ pub enum Transport {
     Acp,
     #[serde(rename = "openrouter")]
     OpenRouter,
+    #[serde(rename = "chatgpt")]
+    ChatGpt,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -144,7 +146,28 @@ const OPENROUTER: AgentSpec = AgentSpec {
     env_secrets: &[],
 };
 
-pub const CATALOG: [AgentSpec; 3] = [CLAUDE, GEMINI, OPENROUTER];
+const CHATGPT_SETUP: &str = "Continue with ChatGPT, then pick a model. Folio Note sends your messages and the notes the agent reads to OpenAI.";
+
+const CHATGPT: AgentSpec = AgentSpec {
+    id: "chatgpt",
+    name: "ChatGPT",
+    description: "Your own ChatGPT plan, with your ChatGPT sign-in",
+    program: "",
+    transport: Transport::ChatGpt,
+    acp_args: &[],
+    version_args: &[],
+    install: &[],
+    install_unix: &[],
+    install_windows: &[],
+    login_command: "",
+    setup: CHATGPT_SETUP,
+    setup_unix: CHATGPT_SETUP,
+    setup_windows: CHATGPT_SETUP,
+    docs_url: "https://chatgpt.com/settings/usage",
+    env_secrets: &[],
+};
+
+pub const CATALOG: [AgentSpec; 4] = [CLAUDE, GEMINI, OPENROUTER, CHATGPT];
 
 pub fn find_spec(id: &str) -> Option<&'static AgentSpec> {
     CATALOG.iter().find(|spec| spec.id == id)

@@ -1,6 +1,7 @@
 use crate::history::History;
-use crate::http::Api;
 use crate::mcp::McpTools;
+use crate::provider::Provider;
+use crate::thinking::ThinkingLevels;
 use folio_agent_protocol::{AgentEvent, EventSink, SessionInfo, SharedAccess, TurnEnd, TurnStatus, Usage};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -9,6 +10,8 @@ use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::time::Instant;
 
 const KEEP_CHARS: usize = 2_000_000;
+/// About as much as may be attached to one message.
+const KEEP_PICTURE_CHARS: usize = 32 * 1024 * 1024;
 
 pub struct Turn {
     pub stop: Arc<AtomicBool>,
@@ -23,6 +26,7 @@ pub struct State {
     pub session: SessionInfo,
     pub model: String,
     pub contexts: HashMap<String, u64>,
+    pub thinking: ThinkingLevels,
     pub turn: Option<Turn>,
     pub permissions: HashMap<String, mpsc::Sender<String>>,
     pub always_allowed: HashSet<String>,
@@ -38,9 +42,9 @@ impl State {
 }
 
 pub struct Shared {
-    pub api: Api,
+    pub provider: Arc<dyn Provider>,
     pub system_prompt: String,
-    pub work_dir: PathBuf,
+    pub history_file: PathBuf,
     pub sink: EventSink,
     pub access: SharedAccess,
     pub mcp: McpTools,
@@ -67,8 +71,9 @@ impl Shared {
             return false;
         }
         state.history.messages.push(message);
+        state.history.drop_old_tool_pictures(KEEP_PICTURE_CHARS);
         state.history.trim_to(KEEP_CHARS);
-        let _ = state.history.save(&self.work_dir);
+        let _ = state.history.save_to(&self.history_file);
         true
     }
 
@@ -79,7 +84,7 @@ impl Shared {
         }
         state.permissions.clear();
         let Some(turn) = state.turn.take() else { return };
-        let _ = state.history.save(&self.work_dir);
+        let _ = state.history.save_to(&self.history_file);
         (self.sink)(AgentEvent::Checkpoint { id: turn.checkpoint.clone() });
         let end = TurnEnd { status, message, seconds: turn.started.elapsed().as_secs(), steps: turn.steps };
         (self.sink)(AgentEvent::TurnEnded { end });

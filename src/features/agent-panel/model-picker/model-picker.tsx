@@ -4,10 +4,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { RefreshIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { usePopupPosition } from "../../../lib/popup-position/use-popup-position";
 import type { PopupAnchor } from "../../../lib/popup-position/place-popup";
+import { AgentRows } from "./agent-rows";
 import { PickerList } from "./picker-list";
+import { pickerSections } from "./picker-sections";
 import { SidePopover } from "./side-popover";
 import { usePickerState } from "./use-picker-state";
 import "./model-picker.css";
+import "./picker-rows.css";
 import { LiquidFill } from "../../../components/liquid-fill";
 
 interface ModelPickerProps {
@@ -17,6 +20,7 @@ interface ModelPickerProps {
 
 export function ModelPicker({ anchor, close }: ModelPickerProps) {
   const state = usePickerState(close);
+  const { models, agents } = pickerSections(state.rows);
   const { popupRef, hiddenStyle } = usePopupPosition<HTMLDivElement>(anchor, { preferred: "above", maxHeightLimit: 440 });
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -34,7 +38,7 @@ export function ModelPicker({ anchor, close }: ModelPickerProps) {
 
   return createPortal(
     <div ref={containerRef} tabIndex={-1} className="mp-root" onKeyDown={state.onKeyDown}>
-      <div className="mp-popover mp-main" data-model-picker ref={popupRef} style={hiddenStyle}>
+      <div className="mp-popover mp-main" role="menu" aria-label="Model and agent" data-model-picker ref={popupRef} style={hiddenStyle}>
         <div className="mp-topbar">
           <span className="mp-topbar-title">Model</span>
           <button
@@ -49,15 +53,15 @@ export function ModelPicker({ anchor, close }: ModelPickerProps) {
           </button>
         </div>
         <PickerList
-          rows={state.rows}
+          models={models}
           active={state.active}
           submenuRowIndex={state.submenuRowIndex}
           listRef={state.listRef}
           rowRefs={state.rowRefs}
           hover={state.hoverRow}
           chooseValue={state.chooseValue}
-          chooseAgent={state.chooseAgent}
         />
+        <AgentRows agents={agents} active={state.active} rowRefs={state.rowRefs} hover={state.hoverRow} chooseAgent={state.chooseAgent} />
         <div className="mp-foot">
           <button type="button" className="mp-row mp-foot-btn" onClick={state.openSetup}>
             <span className="mp-brand-slot" style={{ width: 15, height: 15 }} aria-hidden="true">

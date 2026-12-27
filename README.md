@@ -2,7 +2,7 @@
 
 Offline notes and boards for people and their own agents. Built with Tauri 2, React and TypeScript.
 
-- Everything is kept in one SQLite file on this computer (`folio.db` in the app data folder). Folio Note's only network call is the update check, which reads a version list from our download server, sends nothing, and can be turned off in Settings → General.
+- Everything is kept in one SQLite file on this computer (`folio.db` in the app data folder). On its own Folio Note makes one network call: the update check, which reads a version list from our download server, sends nothing, and can be turned off in Settings → General. OpenRouter, ChatGPT and the AbabilX sign-in are used only after you set them up.
 - Folio Note was called Cairn. On first start it copies notes from the old `com.lazyhumans.cairn` data folder (`cairn.db`, files, agent threads) into its own folder, writes a `migrated-from-cairn` marker, and leaves the old folder untouched as a backup. Old `cairn://page/<id>` links and a `cairn` MCP registration still work.
 - Agents: Folio Note ships a local MCP server over the same file, so an agent you already run (Claude Code, Gemini CLI or any MCP client) can read and change your notes. No agent or model is bundled.
 
@@ -36,6 +36,16 @@ If you do not use Claude Code or Antigravity, you can use OpenRouter with your o
 What leaves your Mac: your messages, the pages you attach and whatever the agent reads with Folio Note's tools go to OpenRouter and the model's provider. Nothing else does. The key is kept in `openrouter.json` in Folio Note's data folder (owner-only, mode 0600). It is never in the notes database, never in backups or exports, never shown back in full (only its last 4 characters), and never passed to another program. Remove it with **Remove** in the same card.
 
 Folio Note talks to OpenRouter itself (`crates/folio-agent-openrouter`: OpenRouter's OpenAI-compatible chat API with tool calling, streaming, Stop, bounded retries) and runs `folio-mcp` for the tools, so no Claude Code or other CLI is needed.
+
+### ChatGPT (your own Plus or Pro plan, nothing to install)
+
+1. Open the Agents dialog (or Settings → Agents → ChatGPT) and press **Continue with ChatGPT**.
+2. Sign in in your browser and allow Folio Note to use your ChatGPT plan, then come back.
+3. Pick a model from the list of your account and press **Use ChatGPT**.
+
+What leaves your computer: your messages, the pages you attach and whatever the agent reads with Folio Note's tools go to OpenAI. Usage counts towards your ChatGPT plan; **Manage usage** opens the page where you can see it, limit it or disconnect Folio Note. The sign-in is kept in `chatgpt.json` in Folio Note's data folder (owner-only), never in the notes database, backups or exports, and never passed to another program.
+
+This is OpenAI's official "Sign in with ChatGPT" for open-source apps (`crates/folio-agent-chatgpt`). Folio Note does not use the Codex CLI or its files.
 
 In development Folio Note uses `target/release/folio-mcp` (or `target/debug`) and the helper from the repo, so build them first:
 

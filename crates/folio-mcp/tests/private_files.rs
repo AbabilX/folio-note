@@ -54,7 +54,7 @@ fn never_gives_a_saved_ai_key_to_an_agent() {
     let secrets = folio.data_dir.join("agent-secrets");
     std::fs::create_dir_all(&secrets).unwrap();
     let mut paths = Vec::new();
-    for name in ["openrouter.json", "openrouter.json.partial", "agent-secrets/env.GEMINI_API_KEY", "agent-secrets/env.partial"] {
+    for name in ["openrouter.json", "openrouter.json.partial", "chatgpt.json", "partial-chatgpt.json", "agent-secrets/env.GEMINI_API_KEY", "agent-secrets/env.partial"] {
         let path = folio.data_dir.join(name);
         std::fs::write(&path, b"sk-secret").unwrap();
         paths.push(path);
@@ -65,7 +65,7 @@ fn never_gives_a_saved_ai_key_to_an_agent() {
     std::os::unix::fs::symlink(&secrets, &folder_link).unwrap();
     paths.extend([link, folder_link.join("env.GEMINI_API_KEY"), folio.data_dir.join("files/../openrouter.json")]);
     if folio.data_dir.join("OpenRouter.JSON").exists() {
-        paths.extend([folio.data_dir.join("OpenRouter.JSON"), folio.data_dir.join("Agent-Secrets/env.GEMINI_API_KEY")]);
+        paths.extend([folio.data_dir.join("OpenRouter.JSON"), folio.data_dir.join("ChatGPT.JSON"), folio.data_dir.join("Agent-Secrets/env.GEMINI_API_KEY")]);
     }
     for path in paths {
         let reply = folio.refused("attach_file", json!({"page_id": page, "path": path}));

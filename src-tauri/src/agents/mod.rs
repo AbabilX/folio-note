@@ -1,3 +1,4 @@
+pub mod commands_chatgpt;
 pub mod commands_links;
 pub mod commands_openrouter;
 pub mod commands_session;

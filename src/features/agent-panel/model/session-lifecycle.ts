@@ -3,7 +3,7 @@ import { useAgentStore } from "../../../stores/agent-store";
 import { useLiveSyncStore } from "../../live-sync";
 import { agentApi } from "./agent-api";
 import type { AgentEvent, Rewind, SessionInfo } from "./agent-types";
-import { choicesToApply, firstOption } from "./options";
+import { firstOption, nextChoice } from "./options";
 import { startingAccessMode } from "./bypass-confirm";
 import { applyEvent, markCheckpoint } from "./reducer";
 import { rememberThreadMode } from "./thread-mode";
@@ -112,7 +112,9 @@ export function handleSessionEvent(threadId: string, generation: number, event: 
 async function applySavedChoices(threadId: string, agentId: string, generation: number, session: SessionInfo) {
   const saved = useAgentPrefsStore.getState().options[agentId] ?? {};
   let current = session;
-  for (const choice of choicesToApply(current, saved)) {
+  const tried = new Set<string>();
+  for (let choice = nextChoice(current, saved, tried); choice; choice = nextChoice(current, saved, tried)) {
+    tried.add(choice.optionId);
     if (generation !== startCounter || useAgentStore.getState().thread.id !== threadId) return;
     try {
       current = await agentApi.setOption(threadId, choice.optionId, choice.value);
@@ -157,6 +159,8 @@ export function startThreadSession(agentId: string, threadId: string, rewind?: R
       if (generation === startCounter && useAgentStore.getState().thread.id === threadId) {
         clearSessionState();
         useAgentStore.getState().setExited(String(error));
+        // The start may have found out that the sign-in has ended. The chosen agent stays chosen.
+        if (agentId === "chatgpt") agentApi.listAgents().then((agents) => useAgentStore.setState({ agents })).catch(() => undefined);
       }
       return null;
     })

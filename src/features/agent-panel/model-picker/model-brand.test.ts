@@ -19,6 +19,15 @@ describe("detectModelBrand", () => {
   });
 });
 
+describe("agents without a program", () => {
+  test("OpenRouter and ChatGPT have a mark of their own", () => {
+    expect(detectModelBrand("OpenRouter", "openrouter")).toBe("openrouter");
+    expect(detectModelBrand("ChatGPT", "chatgpt")).toBe("openai");
+    expect(detectModelBrand("Sol", "chatgpt")).toBe("openai");
+    expect(detectModelBrand("DeepSeek V4", "openrouter")).toBe("generic");
+  });
+});
+
 describe("splitParentheticalVariant", () => {
   test("splits trailing parenthetical variants and ignores plain names", () => {
     expect(splitParentheticalVariant("Gemini Neon (High)")).toEqual({ base: "Gemini Neon", variant: "High" });

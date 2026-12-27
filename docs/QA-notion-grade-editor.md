@@ -299,3 +299,75 @@ Found on pages written by an agent. A link alone on its line shows as a card, an
 | Normal files | still attached |
 | Rust and TypeScript tests | passed: 1198 and 2625, 11 Rust tests ignored |
 | Real app | skipped: no screen changed, the tests run the real MCP server |
+
+## ChatGPT as an agent, and the model picker, 2026-12-27
+
+Everything ran against a stand-in for OpenAI on this computer. No real sign-in was made.
+
+| Check | Result |
+| --- | --- |
+| Sign-in: first time, again with the same registration and host id, a different account on purpose, cancel, plan use not allowed and then asked again | passed (tests) |
+| Attacks on the way back: wrong, missing and guessed state, second use, swapped, missing and repeated `client_id`, other issuer | refused; the real answer still works afterwards |
+| Attacks on the ID token: `alg` none and HS256, unknown or missing key id, no, random and borrowed signature, wrong issuer, audience, nonce, expiry, subject | refused, nothing saved. The first version of the signature test proved nothing (it failed on the nonce); found by breaking the code on purpose, then rewritten |
+| Token file: owner only, links planted at `chatgpt.json` and `partial-chatgpt.json`, `attach_file` also in capitals and through links, backup rules | passed (tests) |
+| Tokens in events, errors, status or the conversation file, also when the server echoes them | none found |
+| Renewal: 12 sessions at once renew once, 401 renews once, a revoked session asks nobody again, no internet and 503 keep the sign-in, signing out during a renewal | passed (tests) |
+| Turns: streaming, thoughts, tool rounds with sealed reasoning, stop, resume, rewind, all five access modes with a read, an edit and a delete tool, usage limit before and in the stream, cut-off replies, a 70 MB line | passed (tests with the stand-in MCP server) |
+| Card: signed out (calm), waiting, signed in, ended, problem; after the sign-in the session is ready without a restart | passed (rendered in unit tests) |
+| Model picker: models and pinned agents, arrow keys in the order they are seen, marks for OpenRouter and ChatGPT | passed (unit tests) |
+
+The real app and a real ChatGPT account, the same day: a test copy with its own data folder. The owner signed in by hand. The window was often on another desktop, so clicks and typing came from a script inside the test copy, not from a real mouse.
+
+| Check | Result |
+| --- | --- |
+| Sign-in, then closing and opening the app | passed: signed in, the account's own models listed |
+| Manual mode: read a page, then create one | passed: asked first, nothing saved before Allow; heading, callout, table and Bangla saved as meant |
+| Deny, and Plan mode | passed: nothing saved, the agent says so |
+| Auto mode: folder, page, database with rows, link, move, rename, trash and restore in one message | passed in 26 s without a question |
+| Auto mode: attach `/etc/hosts`, wipe the space | asked before attaching; refused the wipe |
+| "Due tomorrow" | failed: agents were never told the date and wrote a wrong one. Fixed: every message now carries today's date. Passed after that |
+| Stop in the middle of a long answer | passed: nothing more arrived |
+| Another model in the same chat, and an old chat after a restart | passed: remembers what was said |
+| A picture pasted in the message box | passed |
+| A picture inside a note | failed: the agent only got its name. Fixed for ChatGPT and passed after that; no image data in the history file or on screen |
+| Sign out | passed: tokens gone from the file, OpenAI told |
+| Access token run out | passed: renewed once, new refresh token saved, file still owner-only |
+| Tokens anywhere else in the data folder, logs or web view storage | none found |
+| Model menu at 900 x 560: agents and setup always in view, arrow keys models first and then agents, Escape | passed |
+| Card signed in and signed out, six themes, text 25 percent larger | passed: nothing cut off. The plan line was too pale (2.6), now as dark as the other hints |
+| 40 models, long model names | unit tests only: this account has 9 |
+| Usage limit, revoked session, declined plan use | stand-in only |
+
+### ChatGPT load run, 2026-12-27
+
+`cargo run --release -p folio-chatgpt-load -- --binary target/release/folio-mcp --users 1200` (the short version is in the normal tests: `crates/folio-mcp/tests/chatgpt_load.rs`). Everything on this computer: a stand-in for OpenAI, the real `folio-mcp`, a temporary folder and account per person.
+
+| Check | Result |
+| --- | --- |
+| 1,201 people, 50 at once, 13,992 requests to the model, 41 s | 0 errors |
+| 60 sessions on one sign-in that ran out 5 times | 300 turns, exactly 5 renewals |
+| After each person: no words, email or token of anyone else in events, requests or files; the sign-in file whole and owner-only; each turn ended once; only allowed edits in the notes | passed |
+| Left behind at the end: threads, `folio-mcp`, listeners, open files, folders | none |
+| Memory of the program | 7 MB at the start, 62 MB halfway, 85 MB at the end. Does not return to the start: a run with 3,000 people stayed at about 35 MB in use from second 9 to 90, and `leaks` found 0, so it is kept by the allocator |
+| Can the checks fail? Five faults put into a copy on purpose (edit without approval, renewals not in line, one shared token file, tokens kept after sign-out, a turn ending twice) | all found |
+| Found and fixed: every closed thread of OpenRouter or ChatGPT left one thread and one open pipe behind | test failed before, passes now |
+| Seen once in about 40 short and long runs: "folio.db-wal holds a token" | not seen again in 6,000 people; the check then matched any `eyJ`, which random bytes can form. It now looks for the start of a real token. The bytes of that one case were not kept |
+
+### Pictures in notes for ChatGPT, 2026-12-27
+
+| Check | Result |
+| --- | --- |
+| `read_attachment` on a picture reaches ChatGPT as a picture, stays visible in the open thread, is not in the tool card, events or history file | failed before, passes now (tests) |
+| Broken or over 5 MB picture, model that takes none, OpenRouter unchanged | passed (tests) |
+| With a real ChatGPT account | not run here |
+
+### Thinking level for ChatGPT, and signing out of both, 2026-12-27
+
+| Check | Result |
+| --- | --- |
+| Levels of the chosen model, kept on a model switch when the new model has it, odd levels left out, a refused level told to the person | passed (tests with the stand-in) |
+| Load run with another level on every turn: 1,201 people, 50 at once, 13,992 requests, 41 s | 0 errors, each request carried the picked level |
+| 2,601 people, 29,262 requests, 89 s, for the memory | 0 errors, 62 MB halfway, 59 MB at the end |
+| Signing out of AbabilX asks about ChatGPT: both, only AbabilX, cancel; ChatGPT is removed also when the AbabilX sign-out fails | passed (unit tests) |
+| Thinking levels with a real ChatGPT account, and the sign-out question in the real app | not run |
+| An AbabilX sign-in that ends elsewhere | does not ask; ChatGPT stays signed in |

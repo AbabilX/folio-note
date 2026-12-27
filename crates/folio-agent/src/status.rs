@@ -1,5 +1,6 @@
 use crate::auth_cli::check_signed_in;
 use crate::catalog::{AgentSpec, CATALOG, InstallHint, Transport};
+use crate::chatgpt::chatgpt_status;
 use crate::claude::helper_path;
 use crate::openrouter::openrouter_status;
 use crate::detect::{child_path_env, find_program};
@@ -49,15 +50,17 @@ pub fn list_agents(secrets_dir: &Path) -> Vec<AgentStatus> {
 }
 
 pub fn status_of(spec: &AgentSpec, secrets_dir: &Path, path_env: &str) -> AgentStatus {
-    if spec.transport == Transport::OpenRouter {
-        return openrouter_status(spec, secrets_dir);
+    match spec.transport {
+        Transport::OpenRouter => return openrouter_status(spec, secrets_dir),
+        Transport::ChatGpt => return chatgpt_status(spec, secrets_dir),
+        Transport::ClaudeSdk | Transport::Acp => {}
     }
     let program = find_program(spec.program);
     let version = program.as_deref().and_then(|path| program_version(path, spec.version_args, path_env));
     let problem = match (&program, spec.transport) {
         (None, _) => Some(format!("{} is not installed.", spec.name)),
         (Some(_), Transport::ClaudeSdk) => helper_path::helper_launch().err(),
-        (Some(_), Transport::Acp | Transport::OpenRouter) => None,
+        (Some(_), _) => None,
     };
     let signed_in = match (&program, &problem) {
         (Some(path), None) => check_signed_in(spec, path, path_env),

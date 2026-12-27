@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { useAccountStart } from "../features/account";
 import { AgentPanel } from "../features/agent-panel";
+import { ChatGptWelcome } from "../features/agent-panel/setup/chatgpt";
 import { useLoadDatabaseIds } from "../features/database/store/use-load-database-ids";
 import { PageEditor } from "../features/editor";
 import { FileMapView } from "../features/file-map";
@@ -104,6 +105,7 @@ export function App() {
       <TemplatePicker />
       <ThemePickerPopover />
       <Onboarding />
+      <ChatGptWelcome />
       <Toast />
       <OpeningGlance />
     </div>

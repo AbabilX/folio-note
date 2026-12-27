@@ -38,11 +38,24 @@ pub fn assistant_message(completion: &Completion) -> Value {
             .collect();
         message["tool_calls"] = Value::Array(calls);
     }
+    if !completion.output_items.is_empty() {
+        message["output_items"] = Value::Array(completion.output_items.clone());
+    }
     message
 }
 
 pub fn tool_message(call_id: &str, text: &str) -> Value {
     json!({ "role": "tool", "tool_call_id": call_id, "content": text })
+}
+
+/// Pictures are kept like attached ones, so the same rules hold for them.
+pub fn tool_message_with_pictures(call_id: &str, text: &str, pictures: &[String]) -> Value {
+    if pictures.is_empty() {
+        return tool_message(call_id, text);
+    }
+    let mut parts = vec![json!({ "type": "text", "text": text })];
+    parts.extend(pictures.iter().map(|url| json!({ "type": "image_url", "image_url": { "url": url } })));
+    json!({ "role": "tool", "tool_call_id": call_id, "content": parts })
 }
 
 pub fn chat_body(model: &str, system_prompt: &str, messages: &[Value], tools: &[Value]) -> Value {

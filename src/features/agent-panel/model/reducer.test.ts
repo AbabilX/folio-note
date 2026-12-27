@@ -120,3 +120,11 @@ describe("markCheckpoint", () => {
     expect(run([{ type: "checkpoint", id: "c1" }]).parts).toEqual([]);
   });
 });
+
+test("a problem with its own card is not told twice", () => {
+  const issue = { kind: "account" as const, message: "You reached a usage limit.", action: "manage_usage" };
+  const end = { status: "failed" as const, message: issue.message, seconds: 1, steps: 0 };
+  const reply = [{ type: "setup_needed" as const, issue }, { type: "turn_ended" as const, end }].reduce(applyEvent, emptyReply("r"));
+  expect(reply.parts.map((part) => part.type)).toEqual(["setup"]);
+  expect(applyEvent(emptyReply("r"), { type: "turn_ended", end }).parts.map((part) => part.type)).toEqual(["error"]);
+});

@@ -37,7 +37,7 @@ export function pickAgent(agents: AgentStatus[], saved: string): string {
 }
 
 export function installableAgents(agents: AgentStatus[]): AgentStatus[] {
-  return agents.filter((agent) => agent.transport !== "openrouter");
+  return agents.filter((agent) => agent.transport === "claude_sdk" || agent.transport === "acp");
 }
 
 export function orderedSetupAgents(agents: AgentStatus[]): AgentStatus[] {
@@ -48,7 +48,7 @@ export function orderedSetupAgents(agents: AgentStatus[]): AgentStatus[] {
   });
 }
 
-const KNOWN_NAMES: Record<string, string> = { gemini: "Antigravity", claude: "Claude Code", openrouter: "OpenRouter" };
+const KNOWN_NAMES: Record<string, string> = { gemini: "Antigravity", claude: "Claude Code", openrouter: "OpenRouter", chatgpt: "ChatGPT" };
 
 export function agentName(agents: AgentStatus[], id: string): string {
   const found = agents.find((agent) => agent.id === id);

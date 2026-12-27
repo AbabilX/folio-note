@@ -13,6 +13,7 @@ import { waitingToolIds } from "../model/waiting-tools";
 import { groupReplyParts, type GroupedReplyItem } from "../model/work-groups";
 import { liveThoughtIndex } from "../model/live-thought";
 import { AgentSetupCard } from "../setup/agent-setup-card";
+import { ChatGptCard, UsageLimitCard, useChatGptSignedIn } from "../setup/chatgpt";
 import { ToolStep } from "../tool-step/tool-step";
 import { BlockedRow } from "./blocked-row";
 import { CopyButton } from "./copy-button";
@@ -41,6 +42,7 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
   const setSetupOpen = useAgentStore((state) => state.setSetupOpen);
   const activeAgentId = useAgentPrefsStore((state) => state.agent);
   const nodes = useTreeStore((state) => state.nodes);
+  const chatGptSignedIn = useChatGptSignedIn();
   const [traceOpen, setTraceOpen] = useState(true);
 
   const activeAgent = agents.find((agent) => agent.id === activeAgentId);
@@ -70,7 +72,12 @@ export function AgentReply({ reply }: { reply: AgentReplyData }) {
     if (part.type === "notice") return <div key={`notice-${index}`} className="ap-notice">{part.text}</div>;
     if (part.type === "compacted") return <div key={`compacted-${index}`} className="ap-compacted" role="separator"><span>{part.text}</span></div>;
     if (part.type === "setup") {
-      if (part.issue.kind === "sign_in" && activeAgent) {
+      if (part.issue.action === "manage_usage") return <UsageLimitCard key={`setup-${index}`} message={part.issue.message} />;
+      if (part.issue.action === "sign_in") {
+        if (chatGptSignedIn) return <div key={`setup-${index}`} className="ap-notice">You are signed in to ChatGPT. Send your message again.</div>;
+        return <ChatGptCard key={`setup-${index}`} active />;
+      }
+      if (part.issue.kind === "sign_in" && !part.issue.action && activeAgent) {
         return <AgentSetupCard key={`setup-${index}`} agent={activeAgent} session={session} active issue={part.issue} />;
       }
       return (

@@ -1,3 +1,4 @@
+import { localDate } from "../../daily-note/model/local-clock";
 import type { ContextItem } from "./types";
 
 export interface WorkspaceContext {
@@ -5,6 +6,7 @@ export interface WorkspaceContext {
   spaceName: string;
   openNode?: { id: number; kind: string; title: string } | null;
   userName?: string;
+  now?: Date;
 }
 
 export function buildPrompt(text: string, context: ContextItem[], workspace?: WorkspaceContext | null): string {
@@ -13,6 +15,7 @@ export function buildPrompt(text: string, context: ContextItem[], workspace?: Wo
   const lines: string[] = [];
   if (workspace) {
     lines.push("Current Folio Note view:");
+    if (workspace.now) lines.push(`- Today is ${workspace.now.toLocaleDateString("en-US", { weekday: "long" })}, ${localDate(workspace.now)}.`);
     lines.push(`- Active space: [space ${workspace.spaceId}] ${workspace.spaceName || "Space"}`);
     if (workspace.openNode) {
       const node = workspace.openNode;

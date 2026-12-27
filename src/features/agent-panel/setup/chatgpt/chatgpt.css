@@ -1,0 +1,90 @@
+/* OpenAI allows this button in black or white: the text colour of the theme
+   turned around gives the one that fits. */
+.gpt-continue {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  background: var(--text);
+  color: var(--surface);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.gpt-continue:hover {
+  opacity: 0.88;
+}
+
+.gpt-continue:focus-visible,
+.gpt-plan-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gpt-email {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gpt-ended {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.gpt-title {
+  align-items: center;
+  color: var(--text);
+}
+
+.gpt-limit {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.gpt-plan-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 6px 0;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.gpt-plan-action {
+  margin-left: auto;
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+.gpt-plan-action:hover {
+  text-decoration: underline;
+}
+
+.gpt-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 24px 24px;
+  color: var(--text);
+  text-align: center;
+}
+
+.gpt-welcome h3,
+.gpt-welcome p {
+  margin: 0;
+}
+
+.gpt-welcome h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gpt-welcome p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}

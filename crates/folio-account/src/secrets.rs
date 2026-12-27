@@ -22,7 +22,7 @@ impl Secrets {
 }
 
 /// 32 random bytes as 43 letters.
-fn random_text() -> Option<String> {
+pub fn random_text() -> Option<String> {
     let mut bytes = [0u8; 32];
     getrandom::fill(&mut bytes).ok()?;
     Some(URL_SAFE_NO_PAD.encode(bytes))

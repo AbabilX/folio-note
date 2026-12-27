@@ -67,7 +67,7 @@ export function EmptyThread() {
             Already installed? Check again
           </button>
           <button type="button" className="ap-setup-link" onClick={() => setSetupOpen(true)}>
-            Or use an OpenRouter API key
+            Or use your ChatGPT plan or an OpenRouter API key
           </button>
         </div>
         <details className="ap-manual-details ap-manual-hero" open={hasFailed}>

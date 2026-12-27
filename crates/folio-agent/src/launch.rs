@@ -1,4 +1,5 @@
 use crate::catalog::{AgentSpec, Transport, find_spec};
+use crate::chatgpt::start_chatgpt_session;
 use crate::claude::ClaudeAgent;
 use crate::detect::{child_path_env, find_program};
 use crate::mcp::folio_mcp_server;
@@ -23,8 +24,10 @@ pub struct SessionRequest {
 
 pub fn start_session(request: &SessionRequest, sink: EventSink) -> Result<Box<dyn Agent>, String> {
     let spec = find_spec(&request.agent_id).ok_or_else(|| format!("Folio Note does not know the agent {}", request.agent_id))?;
-    if spec.transport == Transport::OpenRouter {
-        return Ok(Box::new(start_openrouter(request, sink)?));
+    match spec.transport {
+        Transport::OpenRouter => return Ok(Box::new(start_openrouter(request, sink)?)),
+        Transport::ChatGpt => return Ok(Box::new(start_chatgpt_session(request, sink)?)),
+        Transport::ClaudeSdk | Transport::Acp => {}
     }
     if spec.transport == Transport::Acp && request.rewind_at.is_some() {
         return Err(format!("{} cannot rewind a conversation", spec.name));
@@ -32,11 +35,10 @@ pub fn start_session(request: &SessionRequest, sink: EventSink) -> Result<Box<dy
     let program = find_program(spec.program).ok_or_else(|| format!("{} is not installed. {}", spec.name, spec.setup))?;
     let mut env = vec![("PATH".to_string(), child_path_env())];
     env.extend(secret_env(&request.secrets_dir, spec.env_secrets));
-    match spec.transport {
-        Transport::ClaudeSdk => Ok(Box::new(ClaudeAgent::start(request, &program, env, sink)?)),
-        Transport::Acp => Ok(Box::new(AcpClient::start(acp_config(spec, request, program, env), sink)?)),
-        Transport::OpenRouter => Ok(Box::new(start_openrouter(request, sink)?)),
+    if spec.transport == Transport::ClaudeSdk {
+        return Ok(Box::new(ClaudeAgent::start(request, &program, env, sink)?));
     }
+    Ok(Box::new(AcpClient::start(acp_config(spec, request, program, env), sink)?))
 }
 
 pub fn acp_config(spec: &AgentSpec, request: &SessionRequest, program: PathBuf, env: Vec<(String, String)>) -> AcpConfig {

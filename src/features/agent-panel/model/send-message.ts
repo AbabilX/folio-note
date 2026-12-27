@@ -17,6 +17,7 @@ import { attachTurnChannel, ensureSession, updateReply } from "./session-lifecyc
 import { type CommandChoice, SUMMARY_REQUEST, commandOf, commandsFor, compactSummary, seededPrompt } from "./slash-commands";
 import { replayPrompt } from "./rewind";
 import type { ContextItem, UserMessage } from "./types";
+import { chatGptSignInIssue } from "../setup/chatgpt/model/sign-in-issue";
 
 function currentWorkspace(): WorkspaceContext | null {
   const { activeSpaceId, spaces } = useSpacesStore.getState();
@@ -29,6 +30,7 @@ function currentWorkspace(): WorkspaceContext | null {
     spaceName: space?.name ?? "",
     openNode: open ? { id: open.id, kind: open.kind, title: open.title } : null,
     userName: useProfileStore.getState().profile?.name,
+    now: new Date(),
   };
 }
 
@@ -124,7 +126,9 @@ export async function runTurn(input: TurnInput): Promise<void> {
   const onEvent = command?.folio ? continueAfterSummary(reply.id, channel) : channel;
 
   if (!session) {
-    const reason = useAgentStore.getState().exited ?? "Could not start the agent.";
+    const issue = await chatGptSignInIssue(prefs.agent);
+    if (issue) onEvent({ type: "setup_needed", issue });
+    const reason = issue?.message ?? useAgentStore.getState().exited ?? "Could not start the agent.";
     onEvent({ type: "turn_ended", end: { status: "failed", message: reason, seconds: 0, steps: 0 } });
     return;
   }

@@ -1,5 +1,6 @@
 mod auth_cli;
 mod catalog;
+mod chatgpt;
 mod claude;
 mod detect;
 mod install;
@@ -15,6 +16,7 @@ mod version;
 
 pub use auth_cli::{parse_agy_login_status, parse_claude_auth_status, sign_in_agent, sign_in_args};
 pub use catalog::{AgentSpec, CATALOG, CURRENT_PLATFORM, InstallHint, Platform, Transport, find_spec};
+pub use chatgpt::chatgpt_account;
 pub use claude::{ClaudeAgent, helper_path};
 pub use detect::{child_path_env, current_search_dirs, find_in, find_program, search_dirs, search_dirs_for};
 pub use install::{InstallPlan, friendly_install_error, install_agent, install_plan_for};

@@ -1,4 +1,4 @@
-export type AgentId = "claude" | "gemini" | "openrouter";
+export type AgentId = "claude" | "gemini" | "openrouter" | "chatgpt";
 
 export interface InstallOption {
   label: string;
@@ -10,7 +10,7 @@ export interface AgentStatus {
   id: string;
   name: string;
   description: string;
-  transport: "claude_sdk" | "acp" | "openrouter";
+  transport: "claude_sdk" | "acp" | "openrouter" | "chatgpt";
   found: boolean;
   path: string;
   version: string | null;

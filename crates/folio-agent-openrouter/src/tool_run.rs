@@ -1,5 +1,6 @@
 use crate::state::Shared;
 use crate::stream::ToolCall;
+use crate::tool_pictures::ToolOutput;
 use crate::tools::{kind_of, shorten, tool_card};
 use folio_agent_protocol::{AgentEvent, PermissionKind, PermissionOption, PermissionRequest, ToolCard, ToolDecision, ToolStatus, decide_tool};
 use serde_json::Value;
@@ -33,16 +34,16 @@ fn finished(shared: &Shared, stop: &AtomicBool, mut card: ToolCard, status: Tool
     shared.emit_live(stop, AgentEvent::Tool { tool: card });
 }
 
-pub fn run_tool(shared: &Shared, stop: &AtomicBool, call: &ToolCall) -> String {
+pub fn run_tool(shared: &Shared, stop: &AtomicBool, call: &ToolCall) -> ToolOutput {
     let Some(tool) = shared.mcp.find(&call.name).cloned() else {
-        return format!("There is no tool named {}. Use one of the tools you were given.", call.name);
+        return format!("There is no tool named {}. Use one of the tools you were given.", call.name).into();
     };
     let kind = kind_of(&tool);
     let input = match parse_input(call) {
         Ok(input) => input,
         Err(problem) => {
             finished(shared, stop, tool_card(call, kind, None, ToolStatus::Failed), ToolStatus::Failed, &problem);
-            return problem;
+            return problem.into();
         }
     };
     let card = tool_card(call, kind, Some(input.clone()), ToolStatus::Pending);
@@ -55,23 +56,23 @@ pub fn run_tool(shared: &Shared, stop: &AtomicBool, call: &ToolCall) -> String {
             let mut tool = card;
             tool.status = ToolStatus::Declined;
             shared.emit_live(stop, AgentEvent::PermissionAutoDenied { tool, reason: reason.to_string() });
-            return reason.to_string();
+            return reason.to_string().into();
         }
         ToolDecision::Ask if !ask_user(shared, stop, &card) => {
             finished(shared, stop, card, ToolStatus::Declined, "");
-            return DECLINED.to_string();
+            return DECLINED.to_string().into();
         }
         _ => {}
     }
     shared.emit_live(stop, AgentEvent::Tool { tool: ToolCard { status: ToolStatus::Running, ..card.clone() } });
-    match shared.mcp.call(&call.name, input) {
-        Ok(text) => {
-            finished(shared, stop, card, ToolStatus::Completed, &text);
-            shorten(&text)
+    match shared.mcp.call(&call.name, input, shared.provider.takes_tool_pictures()) {
+        Ok(output) => {
+            finished(shared, stop, card, ToolStatus::Completed, &output.text);
+            ToolOutput { text: shorten(&output.text), ..output }
         }
         Err(text) => {
             finished(shared, stop, card, ToolStatus::Failed, &text);
-            shorten(&format!("The tool failed: {text}"))
+            shorten(&format!("The tool failed: {text}")).into()
         }
     }
 }

@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ChatGptIcon } from "@hugeicons/core-free-icons";
 import type { ModelBrand } from "./model-brand";
 
 interface ModelBrandIconProps {
@@ -43,11 +45,10 @@ function ClaudeMark({ size }: { size: number }) {
   );
 }
 
-function OpenAiMark({ size }: { size: number }) {
+function OpenRouterMark({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M12 3.8L16.5 11.5L12 19.8L7.5 11.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M16.778 1.844v1.919q-.569-.026-1.138-.032-.708-.008-1.415.037c-1.93.126-4.023.728-6.149 2.237-2.911 2.066-2.731 1.95-4.14 2.75-.396.223-1.342.574-2.185.798-.841.225-1.753.333-1.751.333v4.229s.768.108 1.61.333c.842.224 1.789.575 2.185.799 1.41.798 1.228.683 4.14 2.75 2.126 1.509 4.22 2.11 6.148 2.236.88.058 1.716.041 2.555.005v1.918l7.222-4.168-7.222-4.17v2.176c-.86.038-1.611.065-2.278.021-1.364-.09-2.417-.357-3.979-1.465-2.244-1.593-2.866-2.027-3.68-2.508.889-.518 1.449-.906 3.822-2.59 1.56-1.109 2.614-1.377 3.978-1.466.667-.044 1.418-.017 2.278.02v2.176L24 6.014Z" />
     </svg>
   );
 }
@@ -64,7 +65,8 @@ export function ModelBrandIcon({ brand, size = 15 }: ModelBrandIconProps) {
     <span className="mp-brand-slot" style={{ width: size, height: size }} aria-hidden="true">
       {brand === "gemini" && <GeminiMark size={size} />}
       {brand === "claude" && <ClaudeMark size={size} />}
-      {brand === "openai" && <OpenAiMark size={size} />}
+      {brand === "openai" && <HugeiconsIcon icon={ChatGptIcon} size={size} strokeWidth={1.6} />}
+      {brand === "openrouter" && <OpenRouterMark size={size} />}
     </span>
   );
 }

@@ -10,6 +10,7 @@ import { ContextChips } from "../context-chips/context-chips";
 import { ACCEPTED_FILES, isLargePaste } from "../model/attachments";
 import { ModelChip } from "../model-picker/model-chip";
 import { cancelTurn, sendMessage } from "../model/send-message";
+import { PlanLine } from "../setup/chatgpt";
 import { AccessModeChip } from "./access-mode-chip";
 import { CommandPicker } from "./command-picker";
 import { ContextRing } from "./context-ring";
@@ -125,6 +126,7 @@ export function Composer() {
           </div>
         </div>
       </div>
+      <PlanLine />
     </div>
   );
 }

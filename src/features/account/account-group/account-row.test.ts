@@ -20,10 +20,13 @@ function shown(props: Partial<AccountRowProps>) {
       status: status("signed_out", { name: "", username: "" }),
       step: "idle",
       problem: null,
+      isAsking: false,
       onSignIn: nothing,
       onOpenAgain: nothing,
       onCancel: nothing,
       onSignOut: nothing,
+      onLeave: nothing,
+      onStay: nothing,
       onForget: nothing,
       ...props,
     }),
@@ -52,6 +55,13 @@ test("signed in: name, username, picture and sign out", () => {
   expect(html).toContain("@nila");
   expect(html).toContain('src="data:image/png;base64,AA=="');
   expect(buttons(html)).toEqual(["Sign out"]);
+});
+
+test("asking about ChatGPT: both, only AbabilX, or stay", () => {
+  const html = shown({ status: status("signed_in"), isAsking: true });
+  expect(html).toContain("Sign out of ChatGPT too?");
+  expect(buttons(html)).toEqual(["Sign out of both", "Only AbabilX", "Cancel"]);
+  expect(buttons(shown({ status: status("ended"), isAsking: true }))).toEqual(["Sign in", "Remove"]);
 });
 
 test("signed in without a name, username or picture", () => {

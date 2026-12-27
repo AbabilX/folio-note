@@ -52,6 +52,11 @@ export function choicesToApply(session: SessionInfo, saved: Record<string, strin
     .map((option) => ({ optionId: option.id, value: saved[option.id] }));
 }
 
+/** The next saved choice to apply. A newly set model can offer other settings, so ask again after each one. */
+export function nextChoice(session: SessionInfo, saved: Record<string, string>, tried: Set<string>): OptionChoice | undefined {
+  return choicesToApply(session, saved).find((choice) => !tried.has(choice.optionId));
+}
+
 export function resetChoices(session: SessionInfo | null): OptionChoice[] {
   if (!session) return [];
   return session.options

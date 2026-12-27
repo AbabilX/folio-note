@@ -36,7 +36,8 @@ function settlePart(part: ReplyPart, cancelled: boolean): ReplyPart {
 
 function endReply(reply: AgentReply, end: TurnEnd): AgentReply {
   const parts = reply.parts.map((part) => settlePart(part, end.status === "cancelled"));
-  const failed = end.status === "failed" && end.message;
+  const hasCard = parts.some((part) => part.type === "setup" && part.issue.action && part.issue.message === end.message);
+  const failed = end.status === "failed" && end.message && !hasCard;
   const finalParts: ReplyPart[] = failed ? [...parts, { type: "error", message: end.message ?? "" }] : parts;
   return { ...reply, parts: finalParts, running: false, end, endedAt: Date.now() };
 }

@@ -25,6 +25,7 @@ folio-backup = { path = "../crates/folio-backup" }
 folio-import = { path = "../crates/folio-import" }
 folio-agent = { path = "../crates/folio-agent" }
 folio-agent-protocol = { path = "../crates/folio-agent-protocol" }
+folio-agent-chatgpt = { path = "../crates/folio-agent-chatgpt" }
 folio-agent-openrouter = { path = "../crates/folio-agent-openrouter" }
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

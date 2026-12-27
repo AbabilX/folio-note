@@ -31,6 +31,12 @@ describe("buildPrompt", () => {
     expect(buildPrompt("Hi", [], { spaceId: 1, spaceName: "Home" })).not.toContain("user's name");
   });
 
+  test("tells the agent what day it is, so tomorrow means tomorrow", () => {
+    const prompt = buildPrompt("Remind me tomorrow", [], { spaceId: 1, spaceName: "Home", now: new Date(2026, 11, 27, 0, 5) });
+    expect(prompt).toContain("- Today is Sunday, 2026-12-27.");
+    expect(buildPrompt("Hi", [], { spaceId: 1, spaceName: "Home" })).not.toContain("Today is");
+  });
+
   test("includes active space and open page when provided", () => {
     const prompt = buildPrompt("Create a folder called Work", [], {
       spaceId: 2,

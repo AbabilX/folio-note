@@ -37,6 +37,7 @@ pub fn run() {
             app.manage(notes_version::open_probe(&dir.join(DATABASE_FILE))?);
             app.manage(FilesDir(files_dir));
             app.manage(account::open(app.handle(), &dir));
+            app.manage(folio_agent::chatgpt_account(&dir));
             app.manage(data_import::PendingImport::default());
             app.manage(agents::sessions::AgentSessions::default());
             app.manage(app_lock::OwnerCheck::default());
@@ -166,6 +167,9 @@ pub fn run() {
             agents::commands_openrouter::set_openrouter_model,
             agents::commands_openrouter::test_openrouter_key,
             agents::commands_openrouter::list_openrouter_models,
+            agents::commands_chatgpt::chatgpt_status, agents::commands_chatgpt::chatgpt_sign_in, agents::commands_chatgpt::chatgpt_open_again,
+            agents::commands_chatgpt::chatgpt_cancel, agents::commands_chatgpt::chatgpt_sign_out, agents::commands_chatgpt::chatgpt_welcome_seen,
+            agents::commands_chatgpt::list_chatgpt_models, agents::commands_chatgpt::set_chatgpt_model,
             agents::commands_session::start_session,
             agents::commands_session::send_prompt,
             agents::commands_session::cancel,

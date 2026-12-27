@@ -2,11 +2,13 @@ use folio_agent::*;
 use std::path::{Path, PathBuf};
 
 #[test]
-fn claude_gemini_and_openrouter_are_listed() {
+fn every_agent_is_listed() {
     let ids: Vec<&str> = CATALOG.iter().map(|spec| spec.id).collect();
-    assert_eq!(ids, ["claude", "gemini", "openrouter"]);
+    assert_eq!(ids, ["claude", "gemini", "openrouter", "chatgpt"]);
     assert_eq!(find_spec("openrouter").unwrap().transport, Transport::OpenRouter);
     assert_eq!(find_spec("openrouter").unwrap().name, "OpenRouter");
+    assert_eq!((find_spec("chatgpt").unwrap().name, find_spec("chatgpt").unwrap().transport), ("ChatGPT", Transport::ChatGpt));
+    assert!(find_spec("chatgpt").unwrap().install.is_empty());
     assert_eq!(find_spec("gemini").unwrap().program, "agy");
     assert_eq!(find_spec("gemini").unwrap().name, "Antigravity");
     assert_eq!(find_spec("claude").unwrap().name, "Claude Code");
@@ -14,7 +16,7 @@ fn claude_gemini_and_openrouter_are_listed() {
     assert!(find_spec("gemini").unwrap().env_secrets.is_empty());
     assert_eq!(find_spec("claude").unwrap().transport, Transport::ClaudeSdk);
     assert!(find_spec("cursor").is_none());
-    for spec in CATALOG.iter().filter(|spec| spec.transport != Transport::OpenRouter) {
+    for spec in CATALOG.iter().filter(|spec| !spec.program.is_empty()) {
         assert!(spec.install.iter().filter(|hint| hint.recommended).count() == 1, "{}", spec.id);
         assert!(spec.env_secrets.iter().all(|name| is_secret_name(name)));
     }

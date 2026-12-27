@@ -7,6 +7,7 @@ description = "Folio Note's agent catalog: detection, setup hints, secrets and l
 [dependencies]
 folio-agent-protocol = { path = "../folio-agent-protocol" }
 folio-agent-acp = { path = "../folio-agent-acp" }
+folio-agent-chatgpt = { path = "../folio-agent-chatgpt" }
 folio-agent-openrouter = { path = "../folio-agent-openrouter" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }

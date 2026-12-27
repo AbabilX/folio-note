@@ -30,6 +30,9 @@ pub struct Completion {
     pub finish_reason: Option<String>,
     pub usage: Option<ApiUsage>,
     pub error: Option<String>,
+    /// The reply as the service wrote it, for a service that wants it back in
+    /// the next request (encrypted reasoning). Empty for the others.
+    pub output_items: Vec<Value>,
 }
 
 #[derive(Default)]

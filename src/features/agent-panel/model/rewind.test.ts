@@ -48,6 +48,10 @@ describe("rewindPlan", () => {
     expect(rewindPlan(thread, "u2", { transport: "openrouter", sameAgent: true })?.rewind).toEqual({ type: "to", session_id: "s1", checkpoint: "c1" });
   });
 
+  test("ChatGPT rewinds to its checkpoint too", () => {
+    expect(rewindPlan(thread, "u2", { transport: "chatgpt", sameAgent: true })?.rewind).toEqual({ type: "to", session_id: "s1", checkpoint: "c1" });
+  });
+
   test("Antigravity starts fresh and replays the kept turns", () => {
     expect(rewindPlan(thread, "u2", { transport: "acp", sameAgent: true })).toMatchObject({ rewind: { type: "fresh" }, replay: true });
   });

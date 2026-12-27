@@ -24,11 +24,11 @@ pub fn model_option(models: &[ModelInfo], current: &str) -> AgentOption {
     }
 }
 
-pub fn session_info(session_id: &str, models: &[ModelInfo], model: &str, mode: AccessMode) -> SessionInfo {
+pub fn session_info(agent_id: &str, session_id: &str, model_option: AgentOption, mode: AccessMode) -> SessionInfo {
     SessionInfo {
-        agent: AGENT_ID.into(),
+        agent: agent_id.into(),
         session_id: Some(session_id.to_string()),
-        options: vec![model_option(models, model)],
+        options: vec![model_option],
         prompt_support: PromptSupport { images: true, pdfs: true },
         access_mode: mode,
         access_modes: ACCESS_MODES.to_vec(),

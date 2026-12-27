@@ -1,10 +1,13 @@
+use crate::session::AGENT_ID;
+use crate::tool_pictures::{PICTURE_GONE, size_of};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
 use std::path::{Path, PathBuf};
 
-const HISTORY_FILE: &str = "openrouter-history.json";
+/// OpenRouter's own: every service has its file and its ids.
+pub const SESSION_PREFIX: &str = "or";
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct History {
@@ -12,8 +15,8 @@ pub struct History {
     pub messages: Vec<Value>,
 }
 
-fn file_in(work_dir: &Path) -> PathBuf {
-    work_dir.join(HISTORY_FILE)
+pub fn history_file(work_dir: &Path, agent_id: &str) -> PathBuf {
+    work_dir.join(format!("{agent_id}-history.json"))
 }
 
 const TURN_FIELD: &str = "folio_turn";
@@ -24,8 +27,8 @@ fn random_hex() -> String {
     format!("{:016x}", hasher.finish())
 }
 
-pub fn new_session_id() -> String {
-    format!("or-{}", random_hex())
+pub fn new_session_id(prefix: &str) -> String {
+    format!("{prefix}-{}", random_hex())
 }
 
 pub fn new_turn_id() -> String {
@@ -51,7 +54,7 @@ fn without_binary(message: &Value) -> Value {
     let kept: Vec<Value> = parts
         .iter()
         .map(|part| match part["type"].as_str() {
-            Some("image_url") => json!({ "type": "text", "text": "[The image is no longer available]" }),
+            Some("image_url") => json!({ "type": "text", "text": PICTURE_GONE }),
             Some("file") => json!({ "type": "text", "text": format!("[A file was attached here: {}]", part["file"]["filename"].as_str().unwrap_or("file")) }),
             _ => part.clone(),
         })
@@ -61,26 +64,30 @@ fn without_binary(message: &Value) -> Value {
     copy
 }
 
-fn size_of(message: &Value) -> usize {
-    message.to_string().len()
-}
-
 impl History {
     pub fn load_or_new(work_dir: &Path, resume: Option<&str>) -> Self {
-        let text = std::fs::read_to_string(file_in(work_dir)).unwrap_or_default();
+        Self::load(&history_file(work_dir, AGENT_ID), SESSION_PREFIX, resume)
+    }
+
+    pub fn load(file: &Path, prefix: &str, resume: Option<&str>) -> Self {
+        let text = std::fs::read_to_string(file).unwrap_or_default();
         let saved: Option<History> = serde_json::from_str(&text).ok();
         match (saved, resume) {
             (Some(saved), Some(wanted)) if saved.session_id == wanted => saved,
-            _ => History { session_id: new_session_id(), messages: Vec::new() },
+            _ => History { session_id: new_session_id(prefix), messages: Vec::new() },
         }
     }
 
     pub fn save(&self, work_dir: &Path) -> Result<(), String> {
+        self.save_to(&history_file(work_dir, AGENT_ID))
+    }
+
+    pub fn save_to(&self, file: &Path) -> Result<(), String> {
         let stored = History { session_id: self.session_id.clone(), messages: self.messages.iter().map(without_binary).collect() };
         let text = serde_json::to_string(&stored).map_err(|error| error.to_string())?;
-        let partial = file_in(work_dir).with_extension("json.partial");
+        let partial = file.with_extension("json.partial");
         std::fs::write(&partial, text).map_err(|error| error.to_string())?;
-        std::fs::rename(&partial, file_in(work_dir)).map_err(|error| error.to_string())
+        std::fs::rename(&partial, file).map_err(|error| error.to_string())
     }
 
     pub fn close_open_tool_calls(&mut self) {

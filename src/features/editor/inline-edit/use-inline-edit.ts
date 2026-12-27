@@ -18,7 +18,7 @@ export interface OpenEdit {
 }
 
 const MAX_SELECTION_CHARS = 30_000;
-const SETUP_MESSAGE = "Connect an agent first. Folio Note runs your own Claude Code or Antigravity.";
+const SETUP_MESSAGE = "Connect an agent first. Folio Note runs your own Claude Code, Antigravity, ChatGPT plan or OpenRouter key.";
 
 export function openAgentSetup(): void {
   const layout = useLayoutStore.getState();

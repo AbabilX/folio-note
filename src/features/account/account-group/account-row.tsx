@@ -8,14 +8,20 @@ export interface AccountRowProps {
   status: AccountStatus;
   step: "idle" | "waiting";
   problem: string | null;
+  /** The person pressed Sign out while ChatGPT is signed in too. */
+  isAsking: boolean;
   onSignIn: () => void;
   onOpenAgain: () => void;
   onCancel: () => void;
   onSignOut: () => void;
+  onLeave: (alsoChatGpt: boolean) => void;
+  onStay: () => void;
   onForget: () => void;
 }
 
-export function AccountRow({ status, step, problem, onSignIn, onOpenAgain, onCancel, onSignOut, onForget }: AccountRowProps) {
+export function AccountRow(props: AccountRowProps) {
+  const { status, step, problem, isAsking, onSignIn, onOpenAgain, onCancel, onSignOut, onLeave, onStay, onForget } = props;
+
   if (step === "waiting") {
     return (
       <Line lead={<LiquidFill label="Waiting for your browser" />} label="Finish in your browser" text="Sign in on ababilx.com, then come back here.">
@@ -23,6 +29,22 @@ export function AccountRow({ status, step, problem, onSignIn, onOpenAgain, onCan
           Open again
         </button>
         <button type="button" className="st-button" onClick={onCancel}>
+          Cancel
+        </button>
+      </Line>
+    );
+  }
+
+  if (status.state === "signed_in" && isAsking) {
+    return (
+      <Line lead={<AccountFace status={status} />} label="Sign out of ChatGPT too?" text="If you keep it, anyone using this computer can use your ChatGPT plan in Folio Note.">
+        <button type="button" className="st-button" onClick={() => onLeave(true)}>
+          Sign out of both
+        </button>
+        <button type="button" className="st-button" onClick={() => onLeave(false)}>
+          Only AbabilX
+        </button>
+        <button type="button" className="st-button" autoFocus onClick={onStay}>
           Cancel
         </button>
       </Line>

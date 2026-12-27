@@ -16,5 +16,6 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 quick-xml = "0.42.0"
 
 [dev-dependencies]
+folio-chatgpt-load = { path = "../folio-chatgpt-load" }
 folio-agent-protocol = { path = "../folio-agent-protocol" }
 pulldown-cmark = { version = "0.13", default-features = false }

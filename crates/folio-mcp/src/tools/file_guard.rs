@@ -2,7 +2,7 @@ use std::path::Path;
 
 /// Where Folio Note keeps the keys of AI services, one file each.
 const SECRET_FOLDER: &str = "agent-secrets";
-const SECRET_NAMES: [&str; 9] = ["openrouter.json", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "known_hosts", "authorized_keys", "keychain"];
+const SECRET_NAMES: [&str; 11] = ["openrouter.json", "chatgpt.json", "partial-chatgpt.json", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials", "known_hosts", "authorized_keys", "keychain"];
 const SECRET_ENDINGS: [&str; 9] = [".pem", ".key", ".p12", ".pfx", ".kdbx", ".keychain-db", ".gpg", ".asc", ".ppk"];
 
 fn is_private_folder(part: &str) -> bool {

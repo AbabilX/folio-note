@@ -1,3 +1,4 @@
+use crate::tool_pictures::{ToolOutput, read_output};
 use crate::tools::McpTool;
 use folio_agent_acp::{Incoming, LaunchSpec, RpcProcess};
 use folio_agent_protocol::McpServer;
@@ -27,28 +28,17 @@ fn tool_of(entry: &Value) -> Option<McpTool> {
     })
 }
 
-fn result_text(result: &Value) -> String {
-    let blocks = result["content"].as_array().cloned().unwrap_or_default();
-    let texts: Vec<String> = blocks
-        .iter()
-        .map(|block| match block["type"].as_str() {
-            Some("text") => block["text"].as_str().unwrap_or("").to_string(),
-            Some(other) => format!("[{other} content left out]"),
-            None => String::new(),
-        })
-        .filter(|text| !text.is_empty())
-        .collect();
-    texts.join("\n")
-}
-
 impl McpTools {
     pub fn start(server: &McpServer, cwd: &Path) -> Result<Self, String> {
         let (rpc, incoming) = RpcProcess::spawn(&mcp_launch(server, cwd)).map_err(|_| "Folio Note could not start its notes tools".to_string())?;
         let answerer = rpc.clone();
         std::thread::spawn(move || {
             for message in incoming {
-                if let Incoming::Request { id, .. } = message {
-                    let _ = answerer.respond_error(&id, "Folio Note does not support this request");
+                match message {
+                    Incoming::Request { id, .. } => drop(answerer.respond_error(&id, "Folio Note does not support this request")),
+                    // Without this the thread keeps itself alive after the notes tools have stopped.
+                    Incoming::Closed(_) => return,
+                    _ => {}
                 }
             }
         });
@@ -76,10 +66,10 @@ impl McpTools {
         self.tools.iter().find(|tool| tool.name == name)
     }
 
-    pub fn call(&self, name: &str, arguments: Value) -> Result<String, String> {
+    pub fn call(&self, name: &str, arguments: Value, takes_pictures: bool) -> Result<ToolOutput, String> {
         let result = self.rpc.call("tools/call", json!({ "name": name, "arguments": arguments }), Some(CALL_WAIT)).map_err(|error| error.message)?;
-        let text = result_text(&result);
-        if result["isError"].as_bool().unwrap_or(false) { Err(text) } else { Ok(text) }
+        let output = read_output(&result, takes_pictures);
+        if result["isError"].as_bool().unwrap_or(false) { Err(output.text) } else { Ok(output) }
     }
 
     pub fn stop(&self) {

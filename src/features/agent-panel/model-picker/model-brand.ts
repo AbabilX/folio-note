@@ -1,6 +1,6 @@
 import type { OptionValue } from "../model/agent-types";
 
-export type ModelBrand = "gemini" | "claude" | "openai" | "generic";
+export type ModelBrand = "gemini" | "claude" | "openai" | "openrouter" | "generic";
 
 export interface ModelVariantItem {
   id: string;
@@ -32,12 +32,13 @@ export function detectModelBrand(name: string, agentId?: string): ModelBrand {
   if (lower.startsWith("orchestrator")) return "generic";
   if (/\bgemini\b/.test(lower)) return "gemini";
   if (/\b(claude|opus|sonnet|haiku)\b/.test(lower)) return "claude";
-  if (/\b(gpt|codex|openai|o[134](?:\b|-))/.test(lower)) return "openai";
+  if (/\b(chatgpt|gpt|codex|openai|o[134](?:\b|-))/.test(lower)) return "openai";
+  if (/\bopenrouter\b/.test(lower)) return "openrouter";
 
   const normalizedAgent = (agentId ?? "").trim().toLowerCase();
   if (normalizedAgent.includes("claude")) return "claude";
   if (normalizedAgent.includes("gemini")) return "gemini";
-  if (normalizedAgent.includes("codex") || normalizedAgent.includes("openai")) return "openai";
+  if (normalizedAgent.includes("codex") || normalizedAgent.includes("chatgpt") || normalizedAgent.includes("openai")) return "openai";
   return "generic";
 }
 

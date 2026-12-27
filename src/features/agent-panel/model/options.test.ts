@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { sessionInfo } from "./fixtures";
-import { chipParts, choicesToApply, currentName, firstOption, resetChoices } from "./options";
+import { chipParts, choicesToApply, currentName, firstOption, nextChoice, resetChoices } from "./options";
 
 describe("firstOption and currentName", () => {
   test("finds an option by category and names its current value", () => {
@@ -67,6 +67,19 @@ describe("choicesToApply", () => {
 
   test("skips values the agent no longer offers and ones already set", () => {
     expect(choicesToApply(sessionInfo(), { model: "gone", effort: "high", other: "x" })).toEqual([]);
+  });
+});
+
+describe("nextChoice", () => {
+  test("a level only the saved model offers is applied after that model", () => {
+    const saved = { model: "sonnet", effort: "max" };
+    const start = sessionInfo();
+    expect(nextChoice(start, saved, new Set())).toEqual({ optionId: "model", value: "sonnet" });
+    const switched = sessionInfo();
+    switched.options[0].current = "sonnet";
+    switched.options[1].values.push({ id: "max", name: "Max" });
+    expect(nextChoice(switched, saved, new Set(["model"]))).toEqual({ optionId: "effort", value: "max" });
+    expect(nextChoice(switched, saved, new Set(["model", "effort"]))).toBeUndefined();
   });
 });
 

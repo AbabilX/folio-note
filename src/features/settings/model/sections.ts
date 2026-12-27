@@ -23,7 +23,7 @@ export const SECTIONS: SectionInfo[] = [
   { id: "appearance", name: "Appearance", words: "theme dark light black paper nord rose accent color sidebar motion size" },
   { id: "editor", name: "Editor", words: "font serif mono text size line spacing page width spell check saved paste markdown" },
   { id: "sidebar", name: "Sidebar & spaces", words: "swipe sensitivity space dots folders" },
-  { id: "agents", name: "Agents", words: "mcp claude code gemini codex cursor ai model openrouter deepseek" },
+  { id: "agents", name: "Agents", words: "mcp claude code gemini codex cursor ai model openrouter chatgpt openai deepseek" },
   { id: "data", name: "Data", words: "storage folder path files database offline export markdown zip backup restore automatic weekly" },
   { id: "shortcuts", name: "Keyboard shortcuts", words: "keys shortcut command" },
   { id: "about", name: "About", words: "version open source folio note folio" },

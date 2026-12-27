@@ -35,7 +35,7 @@ export function SetupDialog() {
       width={500}
       footer={
         <div className="ap-setup-dialog-foot">
-          <span className="ap-setup-foot-note">Folio Note runs your installed agents with your own sign-in, or OpenRouter with your own key.</span>
+          <span className="ap-setup-foot-note">Folio Note runs your installed agents with your own sign-in, your ChatGPT plan, or OpenRouter with your own key.</span>
           <button type="button" className="cd-button" disabled={refreshing} onClick={() => void refresh()}>
             {refreshing && <LiquidFill size="xs" label="Checking agents" />}
             {refreshing ? "Checking…" : "Check again"}

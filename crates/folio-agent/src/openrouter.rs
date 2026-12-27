@@ -17,6 +17,11 @@ pub fn data_dir_of(secrets_dir: &Path) -> PathBuf {
 
 pub fn openrouter_status(spec: &AgentSpec, secrets_dir: &Path) -> AgentStatus {
     let key_set = openrouter_key_file(&data_dir_of(secrets_dir)).status().set;
+    built_in_status(spec, (!key_set).then(|| "Add your OpenRouter API key to use it.".to_string()))
+}
+
+/// The status of an agent that needs no program: it is ready without a problem.
+pub fn built_in_status(spec: &AgentSpec, problem: Option<String>) -> AgentStatus {
     AgentStatus {
         id: spec.id.into(),
         name: spec.name.into(),
@@ -25,9 +30,9 @@ pub fn openrouter_status(spec: &AgentSpec, secrets_dir: &Path) -> AgentStatus {
         found: true,
         path: String::new(),
         version: None,
-        ready: key_set,
-        signed_in: Some(key_set),
-        problem: (!key_set).then(|| "Add your OpenRouter API key to use it.".to_string()),
+        ready: problem.is_none(),
+        signed_in: Some(problem.is_none()),
+        problem,
         install: Vec::new(),
         login_command: String::new(),
         setup: spec.setup.into(),

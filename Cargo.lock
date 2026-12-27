@@ -1238,6 +1238,7 @@ name = "folio-agent"
 version = "0.1.0"
 dependencies = [
  "folio-agent-acp",
+ "folio-agent-chatgpt",
  "folio-agent-openrouter",
  "folio-agent-protocol",
  "serde",
@@ -1250,6 +1251,22 @@ version = "0.1.0"
 dependencies = [
  "folio-agent-protocol",
  "serde_json",
+]
+
+[[package]]
+name = "folio-agent-chatgpt"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "folio-account",
+ "folio-agent-openrouter",
+ "folio-agent-protocol",
+ "getrandom 0.3.4",
+ "ring",
+ "serde",
+ "serde_json",
+ "ureq",
+ "url",
 ]
 
 [[package]]
@@ -1285,6 +1302,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "folio-chatgpt-load"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "folio-agent-chatgpt",
+ "folio-agent-openrouter",
+ "folio-agent-protocol",
+ "ring",
+ "serde_json",
+ "url",
+]
+
+[[package]]
 name = "folio-import"
 version = "0.1.0"
 dependencies = [
@@ -1311,6 +1341,7 @@ dependencies = [
  "base64 0.23.1",
  "chrono",
  "folio-agent-protocol",
+ "folio-chatgpt-load",
  "folio-markdown",
  "folio-store",
  "lopdf",
@@ -1336,6 +1367,7 @@ dependencies = [
  "block2",
  "folio-account",
  "folio-agent",
+ "folio-agent-chatgpt",
  "folio-agent-openrouter",
  "folio-agent-protocol",
  "folio-backup",

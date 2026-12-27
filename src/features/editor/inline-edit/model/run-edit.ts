@@ -1,7 +1,7 @@
 import { useAgentPrefsStore } from "../../../../stores/agent-prefs-store";
 import { agentApi } from "../../../agent-panel/model/agent-api";
 import type { AccessMode, AgentEvent, PermissionRequest, SessionInfo } from "../../../agent-panel/model/agent-types";
-import { choicesToApply } from "../../../agent-panel/model/options";
+import { nextChoice } from "../../../agent-panel/model/options";
 
 export const INLINE_EDIT_THREAD = "folio-inline-edit";
 
@@ -14,8 +14,11 @@ function readOnlyMode(session: SessionInfo): AccessMode {
 
 async function applySavedModel(agentId: string, session: SessionInfo): Promise<void> {
   const saved = useAgentPrefsStore.getState().options[agentId] ?? {};
-  for (const choice of choicesToApply(session, saved)) {
-    await agentApi.setOption(INLINE_EDIT_THREAD, choice.optionId, choice.value).catch(() => undefined);
+  const tried = new Set<string>();
+  let current = session;
+  for (let choice = nextChoice(current, saved, tried); choice; choice = nextChoice(current, saved, tried)) {
+    tried.add(choice.optionId);
+    current = await agentApi.setOption(INLINE_EDIT_THREAD, choice.optionId, choice.value).catch(() => current);
   }
 }
 
