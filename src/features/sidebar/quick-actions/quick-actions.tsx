@@ -55,7 +55,7 @@ export function QuickActions() {
           type="button"
           className={`sb-quick-row${rightOpen ? " sb-quick-row-active" : ""}`}
           aria-pressed={rightOpen}
-          title={withHint(rightOpen ? "Hide agent" : "Ask agent", agentKeys)}
+          title={rightOpen ? "Hide agent" : withHint("Ask agent", agentKeys)}
           onClick={() => toggleLayout("right")}
         >
           <span className="sb-quick-icon" aria-hidden="true">

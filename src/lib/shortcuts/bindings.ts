@@ -10,7 +10,9 @@ export type ShortcutBindings = Record<ShortcutActionId, string | null>;
 export function effectiveCombo(overrides: ShortcutOverrides, id: ShortcutActionId): string | null {
   const override = overrides[id];
   if (override === DISABLED) return null;
-  return override ?? findAction(id)?.defaultCombo ?? null;
+  if (override) return override;
+  const fallback = findAction(id)?.defaultCombo;
+  return fallback && !Object.values(overrides).includes(fallback) ? fallback : null;
 }
 
 export function effectiveBindings(overrides: ShortcutOverrides): ShortcutBindings {
@@ -33,7 +35,7 @@ export function cleanOverrides(stored: unknown): ShortcutOverrides {
     if (!action || typeof value !== "string") continue;
     const combo = value === DISABLED ? DISABLED : normalizeCombo(value);
     if (!combo || combo === action.defaultCombo) continue;
-    if (combo === DISABLED || reservedReason(combo) === null) clean[action.id] = combo;
+    if (combo === DISABLED || reservedReason(combo, action.id) === null) clean[action.id] = combo;
   }
   return clean;
 }

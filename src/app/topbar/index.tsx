@@ -29,7 +29,7 @@ export function PanelToggles() {
       <SplitToggleButton className="topbar-button" />
       <button
         className={`topbar-button ${rightOpen ? "topbar-button-on" : ""}`}
-        title={withHint(rightOpen ? "Hide agent" : "Show agent", agentKeys)}
+        title={rightOpen ? "Hide agent" : withHint("Show agent", agentKeys)}
         onClick={() => toggle("right")}
       >
         <HugeiconsIcon icon={SidebarRightIcon} size={16} strokeWidth={1.6} />

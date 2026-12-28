@@ -25,6 +25,7 @@ export function useShortcut(actionId: ShortcutActionId, handler: ShortcutHandler
       if (recording || event.isComposing) return;
       const combo = effectiveCombo(overrides, actionId);
       if (!combo || !matchesCombo(event, combo, IS_MAC)) return;
+      if (document.querySelector('dialog[open][aria-modal="true"]')) return;
       if (skipWhenTypingRef.current && isTypingTarget(event.target)) return;
       if (handlerRef.current(event) === false) return;
       event.preventDefault();

@@ -2,6 +2,7 @@ import { ArrowDown01Icon, ArrowRight01Icon, ArrowUp01Icon, Cancel01Icon } from "
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Editor } from "@tiptap/react";
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useShortcutLabel } from "../../../lib/shortcuts/use-shortcut-label";
 import { formatMatchCount } from "./find-matches";
 import { ReplaceRow } from "./replace-row";
 import type { FindBarControls } from "./use-find-bar";
@@ -14,6 +15,8 @@ interface FindBarPanelProps {
 export function FindBarPanel({ editor, controls }: FindBarPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { counts, showReplace } = controls;
+  const previousKeys = useShortcutLabel("find-previous");
+  const nextKeys = useShortcutLabel("find-next");
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -29,6 +32,7 @@ export function FindBarPanel({ editor, controls }: FindBarPanelProps) {
   function onBarKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
     event.preventDefault();
+    event.stopPropagation();
     controls.close();
   }
 
@@ -65,10 +69,10 @@ export function FindBarPanel({ editor, controls }: FindBarPanelProps) {
         >
           Aa
         </button>
-        <button type="button" className="find-icon-button" title="Previous match (⇧⌘G)" onClick={() => controls.step(-1)}>
+        <button type="button" className="find-icon-button" title={previousKeys ? `Previous match (${previousKeys})` : "Previous match"} onClick={() => controls.step(-1)}>
           <HugeiconsIcon icon={ArrowUp01Icon} size={15} />
         </button>
-        <button type="button" className="find-icon-button" title="Next match (⌘G)" onClick={() => controls.step(1)}>
+        <button type="button" className="find-icon-button" title={nextKeys ? `Next match (${nextKeys})` : "Next match"} onClick={() => controls.step(1)}>
           <HugeiconsIcon icon={ArrowDown01Icon} size={15} />
         </button>
         <button type="button" className="find-icon-button" title="Close (Esc)" onClick={controls.close}>

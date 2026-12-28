@@ -23,9 +23,10 @@ export interface CenterDialogProps {
 
 function DialogPanel({ onClose, title, badge, width = 560, searchPlaceholder, searchValue, onSearch, onSearchKeyDown, largeSearch, footer, children }: Omit<CenterDialogProps, "open">) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const handleKeyDown = useDialogKeys(dialogRef, onClose);
-  useRestoreFocus();
+  useRestoreFocus(searchRef);
 
   function changeQuery(value: string) {
     setQuery(value);
@@ -55,7 +56,7 @@ function DialogPanel({ onClose, title, badge, width = 560, searchPlaceholder, se
         {onSearch && (
           <label className={`cd-search${largeSearch ? " cd-search-large" : ""}`}>
             <HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={1.7} />
-            <input autoFocus placeholder={searchPlaceholder ?? "Search"} value={searchValue ?? query} onChange={(event) => changeQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
+            <input ref={searchRef} aria-label={searchPlaceholder ?? "Search"} placeholder={searchPlaceholder ?? "Search"} value={searchValue ?? query} onChange={(event) => changeQuery(event.target.value)} onKeyDown={onSearchKeyDown} />
           </label>
         )}
         <div className="cd-body">{children}</div>

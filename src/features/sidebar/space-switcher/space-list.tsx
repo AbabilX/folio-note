@@ -1,5 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { neighbourIndex } from "../../../lib/space-order/space-order";
+import { runShortcutAction } from "../../../lib/shortcuts/runners";
+import { useShortcutLabel } from "../../../lib/shortcuts/use-shortcut-label";
 import type { Space } from "../../../lib/types";
 import { useSpacesStore } from "../../../stores/spaces-store";
 import { MenuItem } from "../row-menu/popup-menu";
@@ -12,6 +14,7 @@ interface SpaceListProps {
   reorder: SpaceReorder;
   onPick: (id: number) => void;
   onNew: () => void;
+  onClose: () => void;
 }
 
 // Alt + arrow up/down moves the focused space one step, for people who cannot drag.
@@ -22,9 +25,14 @@ function moveWithKeyboard(event: KeyboardEvent, spaces: Space[], id: number) {
   if (index !== null) void useSpacesStore.getState().move(id, index);
 }
 
-export function SpaceList({ spaces, activeSpaceId, reorder, onPick, onNew }: SpaceListProps) {
+export function SpaceList({ spaces, activeSpaceId, reorder, onPick, onNew, onClose }: SpaceListProps) {
+  const keys = useShortcutLabel("switch-space");
   return (
     <>
+      <MenuItem label={keys ? `Switch space… (${keys})` : "Switch space…"} onPick={() => {
+        onClose();
+        runShortcutAction("switch-space");
+      }} />
       {spaces.map((space) => (
         <div
           key={space.id}

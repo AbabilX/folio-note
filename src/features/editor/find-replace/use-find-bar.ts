@@ -1,6 +1,7 @@
 import { useEditorState, type Editor } from "@tiptap/react";
-import { useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { useShortcut } from "../../../lib/shortcuts/use-shortcut";
+import { isModalOpen } from "../../new-item/create-new-item";
 import { clearFind, goToMatch, readFindState, searchFor } from "./find-commands";
 import { editorRootHandlesShortcut } from "./shortcut-target";
 
@@ -17,6 +18,7 @@ export function useFindBar(editor: Editor, rootRef: RefObject<HTMLElement | null
   const [query, setQuery] = useState("");
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [focusRequest, setFocusRequest] = useState(0);
+  const focusBeforeFind = useRef<HTMLElement | null>(null);
   const counts = useEditorState({
     editor,
     selector: ({ editor: current }) => {
@@ -25,9 +27,10 @@ export function useFindBar(editor: Editor, rootRef: RefObject<HTMLElement | null
     },
   });
 
-  const handlesShortcut = () => editorRootHandlesShortcut(rootRef.current);
+  const handlesShortcut = () => !isModalOpen() && editorRootHandlesShortcut(rootRef.current);
 
   function openBar(withReplace: boolean) {
+    if (!open && document.activeElement instanceof HTMLElement) focusBeforeFind.current = document.activeElement;
     const picked = selectedWords(editor);
     const nextQuery = picked || query;
     setOpen(true);
@@ -51,6 +54,8 @@ export function useFindBar(editor: Editor, rootRef: RefObject<HTMLElement | null
     setOpen(false);
     setShowReplace(false);
     clearFind(editor);
+    focusBeforeFind.current?.focus({ preventScroll: true });
+    focusBeforeFind.current = null;
   }
 
   function step(direction: 1 | -1) {

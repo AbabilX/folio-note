@@ -111,6 +111,7 @@ export function SpaceSwitcher() {
                 switchTo(id);
               }}
               onNew={() => setCreating(true)}
+              onClose={closeList}
             />
           )}
         </PopupMenu>

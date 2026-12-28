@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useAccountStart } from "../features/account";
 import { AgentPanel } from "../features/agent-panel";
 import { ChatGptWelcome } from "../features/agent-panel/setup/chatgpt";
@@ -46,6 +46,7 @@ import "./panel-motion/panel-motion.css";
 
 export function App() {
   const loadSpaces = useSpacesStore((state) => state.load);
+  const [firstNoteId, setFirstNoteId] = useState<number | null>(null);
   const selectedId = useTreeStore((state) => state.selectedId);
   const nodes = useTreeStore((state) => state.nodes);
   const leftOpen = useLayoutStore((state) => state.leftOpen);
@@ -53,6 +54,7 @@ export function App() {
   const fileMapOpen = useFileMapStore((state) => state.open);
   const tasksOpen = useTasksPageStore((state) => state.open);
   const selected = nodes.find((node) => node.id === selectedId && node.kind === "page");
+  const firstNoteSpace = useSpacesStore((state) => state.spaces.find((space) => space.id === selected?.space_id)?.name);
   const chromeStyle = useChromeStyle();
   const panels = usePanelWidths();
   const sizeStyle = { "--sidebar-width": `${panels.widths.left}px`, "--agent-width": `${panels.widths.right}px` } as CSSProperties;
@@ -72,6 +74,10 @@ export function App() {
     loadSpaces().catch((error) => useToastStore.getState().show(String(error)));
   }, [loadSpaces]);
 
+  useEffect(() => {
+    if (firstNoteId !== null && firstNoteId !== selectedId) setFirstNoteId(null);
+  }, [firstNoteId, selectedId]);
+
   return (
     <div className={`app ${leftOpen ? "" : "app-left-closed"}${panels.resizing ? " app-resizing" : ""}`} style={{ ...chromeStyle, ...sizeStyle }}>
       {!leftOpen && <div className="app-peek-edge" {...peek.edgeProps} />}
@@ -82,7 +88,7 @@ export function App() {
       <main className="app-main">
         <div className="app-center">
           <SplitView
-            main={tasksOpen ? <TasksView /> : fileMapOpen ? <FileMapView /> : selected ? <MainPage pageId={selected.id} /> : <EmptyMain />}
+            main={tasksOpen ? <TasksView /> : fileMapOpen ? <FileMapView /> : selected ? <MainPage pageId={selected.id} firstNoteSpace={selected.id === firstNoteId ? firstNoteSpace : undefined} /> : <EmptyMain />}
             leading={<SidebarToggleWhenHidden />}
             trailing={<PanelToggles />}
           />
@@ -106,7 +112,7 @@ export function App() {
       <QuickSwitcher />
       <TemplatePicker />
       <ThemePickerPopover />
-      <Onboarding />
+      <Onboarding onFirstNote={setFirstNoteId} />
       <ChatGptWelcome />
       <Toast />
       <OpeningGlance />
@@ -139,8 +145,8 @@ function rightSideClass(open: boolean, reserved: boolean) {
   return reserved ? "app-side-reserved" : "";
 }
 
-function MainPage({ pageId }: { pageId: number }) {
-  return <PageEditor key={pageId} pageId={pageId} leading={<SidebarToggleWhenHidden />} trailing={<PanelToggles />} />;
+function MainPage({ pageId, firstNoteSpace }: { pageId: number; firstNoteSpace?: string }) {
+  return <PageEditor key={pageId} pageId={pageId} firstNoteSpace={firstNoteSpace} leading={<SidebarToggleWhenHidden />} trailing={<PanelToggles />} />;
 }
 
 function EmptyMain() {

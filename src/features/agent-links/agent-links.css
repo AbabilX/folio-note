@@ -1,16 +1,3 @@
-.onboarding.al-onboarding {
-  z-index: 190;
-}
-
-.al-not-now {
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-.al-not-now:hover {
-  color: var(--text);
-}
-
 .al-primary,
 .al-primary:hover:not(:disabled) {
   background: var(--accent);

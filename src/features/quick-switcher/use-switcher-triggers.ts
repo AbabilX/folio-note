@@ -21,7 +21,7 @@ export function useOpenSwitcherEvent(open: (request: SwitcherRequest) => void) {
   }, [open]);
 }
 
-export function useSwitcherTriggers(toggle: () => void, open: (request: SwitcherRequest) => void) {
+export function useSwitcherTriggers(toggle: (event: KeyboardEvent) => boolean | void, open: (request: SwitcherRequest) => void) {
   useShortcut("quick-switcher", toggle);
   useOpenSwitcherEvent(open);
 }

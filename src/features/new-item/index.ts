@@ -26,17 +26,17 @@ function useTrayNewPage() {
 
 export function useNewItemShortcuts() {
   useTrayNewPage();
-  useShortcut("new-page", () => {
+  useShortcut("new-page", (event) => {
     if (!canCreate()) return false;
-    createNewItem("page");
+    if (!event.repeat) void createNewItem("page");
   });
   useShortcut("new-from-template", () => {
     if (!canCreate()) return false;
     openTemplatePicker();
   });
-  useShortcut("new-folder", () => {
+  useShortcut("new-folder", (event) => {
     if (!canCreate()) return false;
-    createNewItem("folder");
+    if (!event.repeat) void createNewItem("folder");
   });
 }
 

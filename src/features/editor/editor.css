@@ -107,3 +107,14 @@
 .page-body .ProseMirror-gapcursor:after {
   border-top-color: var(--text);
 }
+
+.page-first-note-status {
+  margin: 14px 0;
+  color: var(--text-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.page-first-note-status:empty {
+  margin: 0;
+}

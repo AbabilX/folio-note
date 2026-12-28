@@ -31,9 +31,7 @@ export function Composer() {
   const commands = useCommandPicker(text, setText);
 
   useEffect(() => {
-    if (focusTick === 0) return;
-    const frame = requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(frame);
+    if (focusTick > 0) field.current?.focus({ preventScroll: true });
   }, [focusTick]);
 
   useLayoutEffect(() => {

@@ -1,4 +1,5 @@
 import { normalizeCombo } from "./combo";
+import type { ShortcutActionId } from "./actions";
 
 const RESERVED: Record<string, string> = {
   "Mod+Q": "It quits the app.",
@@ -33,7 +34,8 @@ const RESERVED: Record<string, string> = {
   "Mod+Enter": "It adds a line break in the editor.",
 };
 
-export function reservedReason(combo: string): string | null {
+export function reservedReason(combo: string, actionId?: ShortcutActionId): string | null {
   const normalized = normalizeCombo(combo);
+  if (actionId === "toggle-sidebar" && normalized === "Mod+B") return null;
   return normalized ? (RESERVED[normalized] ?? null) : null;
 }

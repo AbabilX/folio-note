@@ -3,15 +3,16 @@ export const SHORTCUT_GROUPS = ["General", "Layout", "Page", "Editor"] as const;
 export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number];
 
 export const SHORTCUT_ACTIONS = [
-  { id: "quick-switcher", label: "Quick switcher: jump to any page, folder or file", group: "General", defaultCombo: "Mod+K" },
+  { id: "quick-switcher", label: "Search the current space", group: "General", defaultCombo: "Mod+K" },
+  { id: "switch-space", label: "Switch space", group: "General", defaultCombo: "Mod+Shift+K" },
   { id: "open-settings", label: "Open settings", group: "General", defaultCombo: "Mod+," },
   { id: "new-page", label: "New page", group: "General", defaultCombo: "Mod+N" },
   { id: "new-folder", label: "New folder", group: "General", defaultCombo: "Mod+Shift+N" },
   { id: "new-from-template", label: "New page from a template…", group: "General", defaultCombo: "Mod+Alt+N" },
   { id: "open-daily-note", label: "Open today's daily note", group: "General", defaultCombo: "Mod+Shift+D" },
   { id: "lock-now", label: "Lock Folio Note now (when the PIN lock is on)", group: "General", defaultCombo: "Mod+Shift+L" },
-  { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+Shift+\\" },
-  { id: "toggle-agent-panel", label: "Show or hide the agent panel", group: "Layout", defaultCombo: "Mod+L" },
+  { id: "toggle-sidebar", label: "Show or hide the sidebar", group: "Layout", defaultCombo: "Mod+B" },
+  { id: "toggle-agent-panel", label: "Open and focus the agent panel", group: "Layout", defaultCombo: "Mod+L" },
   { id: "toggle-file-map", label: "Show or hide the file map", group: "Layout", defaultCombo: "Mod+Shift+M" },
   { id: "toggle-tasks", label: "Show or hide the Tasks page", group: "Layout", defaultCombo: "Mod+Shift+T" },
   { id: "toggle-side-pane", label: "Show or hide the side pane", group: "Layout", defaultCombo: "Mod+\\" },

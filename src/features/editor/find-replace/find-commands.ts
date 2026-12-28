@@ -39,7 +39,7 @@ export function clearFind(editor: Editor) {
   const { matches, current } = readFindState(editor);
   const match = matches[current];
   applyChange(editor, { query: "" });
-  if (match) editor.chain().focus().setTextSelection(match).run();
+  if (match) editor.commands.setTextSelection(match);
 }
 
 export function replaceCurrentMatch(editor: Editor, replacement: string) {

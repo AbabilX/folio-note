@@ -1,11 +1,12 @@
 import { EditorContent } from "@tiptap/react";
-import { useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { LiquidFill } from "../../components/liquid-fill";
 import { usePageReloadStore } from "../../stores/page-reload-store";
 import { useTreeStore } from "../../stores/tree-store";
 import { DatabaseView } from "../database";
 import { useIsDatabase } from "../database/store/use-is-database";
 import { AgentChangeBanner, ChangedPill, useLivePageSync } from "../live-sync";
+import { firstNoteMessage } from "../profile/onboarding/onboarding-steps";
 import { layoutVariables, parseLayout } from "../page-menu/model/page-layout";
 import { TextBubbleMenu } from "./bubble-menu/text-bubble-menu";
 import { typeInPageMargin } from "./click-to-type/click-to-type";
@@ -43,11 +44,12 @@ function usePageLook(pageId: number) {
 
 interface PageEditorProps {
   pageId: number;
+  firstNoteSpace?: string;
   leading?: ReactNode;
   trailing?: ReactNode;
 }
 
-function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
+function PageEditorBody({ pageId, firstNoteSpace, leading, trailing }: PageEditorProps) {
   const pickFileRef = useRef<(accept: string) => void>(() => {});
   const rootRef = useRef<HTMLDivElement>(null);
   const { style, locked } = usePageLook(pageId);
@@ -56,6 +58,10 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
   const { pickFile, inputProps } = useFilePicker((files) => insertFiles(editor, files));
   pickFileRef.current = pickFile;
   const live = useLivePageSync({ editor, pageId, status, loaded, syncedContent, saveMine, takeStored });
+
+  useEffect(() => {
+    if (firstNoteSpace && loaded && !locked && !editor.isFocused) editor.view.focus();
+  }, [firstNoteSpace, loaded, locked, editor]);
 
   return (
     <div ref={rootRef} className={`page-editor${locked ? " page-editor-locked" : ""}`} style={style} onMouseDown={(event) => !isDatabase && typeInPageMargin(editor, event)}>
@@ -76,6 +82,9 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
         {!isDatabase && <PagePropertiesRow pageId={pageId} locked={locked} />}
         {!isDatabase && <RowFields pageId={pageId} locked={locked} />}
         <EditorContent editor={editor} className="page-body" />
+        {firstNoteSpace && (
+          <p className="page-first-note-status" role="status">{loaded ? firstNoteMessage(status, firstNoteSpace) : ""}</p>
+        )}
         {isDatabase && <DatabaseView databaseId={pageId} locked={locked} />}
         <BacklinksSection pageId={pageId} />
       </div>
@@ -96,7 +105,7 @@ function PageEditorBody({ pageId, leading, trailing }: PageEditorProps) {
   );
 }
 
-export function PageEditor({ pageId, leading, trailing }: PageEditorProps) {
-  const revision = usePageReloadStore((state) => state.revisions[pageId] ?? 0);
-  return <PageEditorBody key={`${pageId}:${revision}`} pageId={pageId} leading={leading} trailing={trailing} />;
+export function PageEditor(props: PageEditorProps) {
+  const revision = usePageReloadStore((state) => state.revisions[props.pageId] ?? 0);
+  return <PageEditorBody key={`${props.pageId}:${revision}`} {...props} />;
 }

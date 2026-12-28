@@ -1,4 +1,4 @@
-import { useEffect, type KeyboardEvent, type RefObject } from "react";
+import { useLayoutEffect, type KeyboardEvent, type RefObject } from "react";
 import { stepIndex } from "./model/step-index";
 import { wrapTab } from "./model/wrap-tab";
 
@@ -26,18 +26,23 @@ function keepFocusInside(event: KeyboardEvent, dialog: HTMLElement) {
   controls[target].focus();
 }
 
-export function useRestoreFocus() {
-  useEffect(() => {
+export function useRestoreFocus(initialFocus?: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    return () => before?.focus();
-  }, []);
+    initialFocus?.current?.focus();
+    return () => before?.focus({ preventScroll: true });
+  }, [initialFocus]);
 }
 
 export function useDialogKeys(dialogRef: RefObject<HTMLElement | null>, onClose: () => void) {
   return (event: KeyboardEvent) => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (event.key === "Escape") onClose();
+    if (!dialog || event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    }
     if (event.key === "ArrowDown") moveThroughRows(event, dialog, 1);
     if (event.key === "ArrowUp") moveThroughRows(event, dialog, -1);
     if (event.key === "Tab") keepFocusInside(event, dialog);

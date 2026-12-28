@@ -31,7 +31,7 @@ export function useShortcutEditor() {
   }
 
   function chooseCombo(id: ShortcutActionId, combo: string) {
-    const reason = reservedReason(combo);
+    const reason = reservedReason(combo, id);
     if (reason) return setNotice({ id, kind: "refused", message: `That shortcut is reserved. ${reason}` });
     const bindings = effectiveBindings(useShortcutsStore.getState().overrides);
     const otherId = findConflict(combo, id, bindings);

@@ -190,6 +190,7 @@ Tool answers stay text on purpose: when a server also sends structured JSON, Cla
 | Speed tests in a release build | passed; the search one failed once at 100.8 ms while another build was running, and passed three times alone (49 ms at most) |
 | Real app, themes, Windows | skipped: no screen changed, no Windows PC |
 
+
 ## Exact matches first in the app's own search, 2026-12-26
 
 | Check | Result |
@@ -371,6 +372,36 @@ The real app and a real ChatGPT account, the same day: a test copy with its own 
 | Thinking levels with a real ChatGPT account, and the sign-out question in the real app | not run |
 | An AbabilX sign-in that ends elsewhere | does not ask; ChatGPT stays signed in |
 
+### Desktop shortcuts, 2026-12-28
+
+| Check | Result |
+| --- | --- |
+| Tests first | The shortcut defaults and space matching tests failed before implementation. The final frontend suite passed 2,634 tests. The production build passed with a bundle-size warning. |
+| Rust integration | 1,259 passed, 0 failed, 12 ignored by the suite. The sandbox initially denied the account test's loopback listener. The run with loopback access passed. |
+| Native macOS | The isolated Tauri app accepted all seven shortcuts using scripted key events. Folder creation revealed collapsed ancestors and focused rename. New Page opened in the selected folder. Find, search, and the space picker returned focus after Escape. Agent opened and focused its composer. The saved note and picker worked after reloading the WebView. App close and reopen and undo were not tested in this run. |
+| Windows | The tests matched Ctrl bindings for all seven actions. A Windows desktop run was unavailable. |
+| Themes and layout | Picker bounds passed in light, dark, black, nord, paper, and rose at 1280 × 820 with the sidebar closed and agent panel open. The native spacing check measured 0 px before the fix and 4 CSS px afterward. Small and wide windows, split view, contrast across all themes, and the editor font and size matrix were not tested in this run. |
+| Bangla and keyboard | Mixed Bangla and English filtering passed. Enter and Shift+Enter stepped through Find results. Escape respected IME composition in the space picker. Command+B kept Bold in the editor, including after Escape, and toggled the sidebar outside text fields. Focus was visible in the picker. Reduced motion was not separately exercised. |
+| Large and odd data | Missing recent-space IDs and empty matches were checked in unit tests. Large notebooks, trashed pages, and two writers were not tested for this feature. An agent was not prompted to write notes during this run. |
+| Security | A markup-like space name rendered as text. Search stayed in the active space. The app lock and modal blocked background shortcut actions. Holding New Page did not create duplicate pages. No security bugs were found in these checks. |
+
+### First-run onboarding, 2026-12-28
+
+| Check | Result |
+| --- | --- |
+| Tests first | New four-page ordering and resume tests failed before implementation. The final frontend suite passed 2,637 tests. The production build passed with its bundle-size warning. |
+| Rust integration | 1,259 passed, 0 failed, 12 ignored by the suite. |
+| Native macOS | The four distinct pages opened in order with their own mascot art. Name validation, local profile save, the AbabilX skip route, and both agent options passed. The account screen uses the existing browser sign-in. Live AbabilX and ChatGPT sign-ins, uploading a real avatar, and registering an installed agent were skipped. |
+| Real first note | Repeated clicks created a single note in Home. The sidebar showed it selected and the editor received focus. The save confirmation followed the body write. Opening the workspace directly completed onboarding without adding a note. Undo, redo, WebView reload, and full app relaunch preserved the expected state. |
+| Themes and layout | Every onboarding page fit at 900 × 560 in light, dark, black, nord, paper, and rose. A fixture with 50 installed agents scrolled inside its own panel and kept the actions visible. A Windows run and the editor font and split-view matrix were unavailable in this run. |
+| Keyboard, motion, and Bangla | The profile field received focus, Escape worked, and background shortcuts stayed blocked. The artwork remained visible with reduced motion. Mixed Bangla and English persisted in the profile and note body. The operating-system reduced-motion toggle was skipped. |
+| Large and odd data | Empty and single-note startup were exercised. Large notebooks, locked and trashed notes, two writers, live agent edits, and 1,000+ simulated users were skipped. |
+| Security | A background keyboard shortcut initially acted behind the welcome. The modal guard fixed it. Repeated creation clicks were blocked and markup-like profile and note text stayed literal. An early QA launch made a legacy migration copy. Only that temporary copy was moved to Trash before testing against an empty database. |
+
+### Required profile and optional connections, 2026-12-28
+
+The resume regression failed before the fix. Frontend tests passed 2,638 with zero failures. The build passed with the chunk warning. In an isolated macOS WebView, the 6 px name focus ring had 8 px of right clearance at 900 × 560 and 159 px at 1280 × 820. Welcome resisted Escape, blank profile submission was disabled, and only AbabilX and Agents had the 12 px skip link. Both skips worked after saving the profile. This supersedes direct workspace access from Welcome. No additional security issues surfaced. Windows and the wider QA matrix were skipped for this focused rerun.
+
 ### Windows title bar and window size, 2026-12-28
 
 Run on macOS with an isolated home folder and a build that reported itself as Windows. No real Windows PC was available, so nothing below was seen on Windows itself.
@@ -385,3 +416,16 @@ Run on macOS with an isolated home folder and a build that reported itself as Wi
 | macOS | The bar was absent and the layout started at the same 8 px as before. |
 | Security | The three window permissions apply only to the main window on Windows. Page, preview and capture windows did not get them. No security bugs were found. |
 | Skipped | Real Windows: dragging, edge resizing, snap layouts, taskbar behaviour and display scaling. Also split view, the agent panel, the lock screen, editor font sizes and Bangla, which this change does not touch. |
+
+### Share by link and Open in Folio Note, 2026-12-28
+
+Run on macOS in a separate test build with its own home folder, made-up notes and a stand-in server on this computer. Buttons were pressed by a script inside that build. Nothing reached the real server.
+
+| Check | Result |
+| --- | --- |
+| Automated tests | Frontend 2,811 passed, 0 failed. Rust workspace 1,306 passed, 0 failed, 12 ignored by the suite. |
+| Sharing | First share, cancel in the middle, 15 days, update and turn off passed. The sent photo had no place or camera and stayed the right way up. |
+| Opening | `folionote://share/<code>` passed with the app open, and with the app closed and locked: it waited for the PIN. The page and its files were saved in the chosen space. A pasted link of another site was refused. |
+| Themes | Text contrast was measured for the first-share view in light, dark, black, nord, paper and rose. Light, dark and paper were also looked at. |
+| Layout, Bangla, keyboard | A long Bangla title wraps. A lower dialog scrolls. Escape closes. The rule that keeps the focus in the dialog between steps was added after this run and was not seen in the app. |
+| Skipped | The real server and the real browser sign-in, Windows (link registration, single instance), a real 900 × 560 window, split view, page windows, reduced motion, the largest font size and 1,000+ simulated users. |
