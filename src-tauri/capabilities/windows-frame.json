@@ -1,0 +1,11 @@
+{
+  "identifier": "windows-frame",
+  "description": "Title bar buttons in the Windows main window",
+  "platforms": ["windows"],
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close"
+  ]
+}

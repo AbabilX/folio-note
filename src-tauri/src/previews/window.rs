@@ -11,6 +11,7 @@ pub fn open_preview_window(app: &AppHandle, key: u64, title: &str) {
         .always_on_top(true)
         .focused(true)
         .center()
+        .prevent_overflow()
         .disable_drag_drop_handler()
         .build();
     if let Ok(window) = built {

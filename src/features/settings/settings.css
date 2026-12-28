@@ -1,6 +1,7 @@
 .st-overlay {
   position: fixed;
   inset: 0;
+  padding-top: var(--frame-height, 0px);
   z-index: 200;
   display: grid;
   place-items: center;

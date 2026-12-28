@@ -1,0 +1,69 @@
+/* Layers that start at the top edge read --frame-height; it is only set when the frame is drawn. */
+:root:has(.windows-frame) {
+  --frame-height: 34px;
+}
+
+/* No background: the space theme behind it shows through, like the macOS overlay title bar. */
+.windows-frame {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: var(--frame-height);
+  padding-left: 12px;
+  color: var(--text);
+  font-size: 12px;
+  user-select: none;
+}
+
+#root:has(.app):not(:has(.lock-screen)) > .windows-frame {
+  color: var(--sidebar-text);
+}
+
+.windows-frame img {
+  width: 17px;
+  margin-right: 8px;
+  pointer-events: none;
+}
+
+.windows-frame span {
+  margin-left: 16px;
+  color: var(--danger);
+}
+
+.windows-frame button {
+  height: 100%;
+  width: 46px;
+  display: grid;
+  place-items: center;
+}
+
+.windows-frame button:first-of-type {
+  margin-left: auto;
+}
+
+.windows-frame button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.windows-frame button:last-child:hover {
+  background: #c42b1c;
+  color: white;
+}
+
+.windows-frame button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* The cards already have an 8px gap on top, so the frame overlaps most of it. */
+#root:has(> .windows-frame) .app {
+  padding-top: calc(var(--frame-height) - 6px);
+}
+
+#root:has(> .windows-frame) .app-side-left.app-side-floating {
+  top: calc(var(--frame-height) + 2px);
+}

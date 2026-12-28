@@ -1,0 +1,18 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "Folio Note",
+        "visible": false,
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 560,
+        "decorations": false,
+        "center": true,
+        "preventOverflow": true,
+        "dragDropEnabled": false
+      }
+    ]
+  }
+}

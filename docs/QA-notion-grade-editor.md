@@ -190,7 +190,6 @@ Tool answers stay text on purpose: when a server also sends structured JSON, Cla
 | Speed tests in a release build | passed; the search one failed once at 100.8 ms while another build was running, and passed three times alone (49 ms at most) |
 | Real app, themes, Windows | skipped: no screen changed, no Windows PC |
 
-
 ## Exact matches first in the app's own search, 2026-12-26
 
 | Check | Result |
@@ -371,3 +370,18 @@ The real app and a real ChatGPT account, the same day: a test copy with its own 
 | Signing out of AbabilX asks about ChatGPT: both, only AbabilX, cancel; ChatGPT is removed also when the AbabilX sign-out fails | passed (unit tests) |
 | Thinking levels with a real ChatGPT account, and the sign-out question in the real app | not run |
 | An AbabilX sign-in that ends elsewhere | does not ask; ChatGPT stays signed in |
+
+### Windows title bar and window size, 2026-12-28
+
+Run on macOS with an isolated home folder and a build that reported itself as Windows. No real Windows PC was available, so nothing below was seen on Windows itself.
+
+| Check | Result |
+| --- | --- |
+| Tests first | The tests for covered layers, window fit, page window options and drawn icons failed before the code. |
+| Buttons | Minimize, maximize, restore and close were reachable in every state. Minimize, maximize and restore were pressed and worked. Close was not pressed. |
+| Covered layers | The first version of the bar hid the top of the file viewer and the toast. Both now start below it. Settings fit at 900 × 560. The lightbox and centre dialogs got the same rule but were not opened. |
+| Window size | A window asked to be 1400 px high opened at 882 px, the full usable height of the screen. Page and preview windows use the same Tauri option but were not opened. |
+| Themes | Light, dark, black, nord, paper and rose passed with the gradient sidebar. The plain sidebar was skipped. |
+| macOS | The bar was absent and the layout started at the same 8 px as before. |
+| Security | The three window permissions apply only to the main window on Windows. Page, preview and capture windows did not get them. No security bugs were found. |
+| Skipped | Real Windows: dragging, edge resizing, snap layouts, taskbar behaviour and display scaling. Also split view, the agent panel, the lock screen, editor font sizes and Bangla, which this change does not touch. |

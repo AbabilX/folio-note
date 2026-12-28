@@ -1,6 +1,6 @@
 .toast {
   position: fixed;
-  top: 14px;
+  top: calc(14px + var(--frame-height, 0px));
   left: 50%;
   transform: translateX(-50%);
   max-width: min(460px, calc(100vw - 32px));

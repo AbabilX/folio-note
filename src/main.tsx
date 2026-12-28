@@ -1,6 +1,7 @@
 import "./lib/old-storage-keys";
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { WindowsFrame } from "./app/windows-frame";
 import { App } from "./app";
 import { PageWindow } from "./app/page-window";
 import { pageWindowParams } from "./app/page-window/page-window-params";
@@ -19,4 +20,9 @@ const content = isCaptureWindowRequested(window.location.search) ? (
   <AppGate>{isPreviewWindow(window.location.search) ? <PreviewWindow /> : pageWindow ? <PageWindow {...pageWindow} /> : <App />}</AppGate>
 );
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(<React.StrictMode>{content}</React.StrictMode>);
+ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+  <React.StrictMode>
+    <WindowsFrame />
+    {content}
+  </React.StrictMode>,
+);
