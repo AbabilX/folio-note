@@ -31,7 +31,7 @@ impl Config {
 }
 
 /// An https address, or http on this computer for tests. No path and no user.
-fn safe_address(text: &str) -> Option<String> {
+pub(crate) fn safe_address(text: &str) -> Option<String> {
     let url = Url::parse(text).ok()?;
     let here = matches!(url.host(), Some(Host::Ipv4(ip)) if ip.is_loopback());
     let safe = url.scheme() == "https" || (url.scheme() == "http" && here);

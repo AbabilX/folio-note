@@ -1,0 +1,18 @@
+[package]
+name = "folio-share"
+version = "0.1.0"
+edition = "2024"
+description = "Sharing one page by link, and saving a shared page into this notebook"
+
+[dependencies]
+flate2 = "1"
+folio-account = { path = "../folio-account" }
+folio-store = { path = "../folio-store" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["unbounded_depth"] }
+sha2 = "0.10"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+url = "2"
+
+[dev-dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }

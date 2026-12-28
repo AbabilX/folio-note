@@ -1,0 +1,143 @@
+/* Only what a web page needs and the app does not. The look itself is Folio's own CSS. */
+
+body {
+  overflow: auto;
+  background: var(--surface);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* The app sets this from the settings (settings/apply/apply-settings.ts). */
+html[data-theme="dark"] {
+  --accent-soft: rgba(59, 110, 245, 0.22);
+}
+
+.fv-page {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.fv-message {
+  display: grid;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 24px;
+  place-items: center;
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* A reader changes nothing, so nothing looks as if it could be changed. */
+.fv-page .page-icon:hover,
+.fv-page .math-node:hover {
+  background: none;
+}
+
+.fv-page .math-node {
+  cursor: inherit;
+}
+
+.fv-page .math-empty {
+  visibility: hidden;
+}
+
+.fv-page .image-caption input,
+.fv-page .page-title-input {
+  cursor: text;
+}
+
+.fv-page .image-block .attachment-image {
+  cursor: zoom-in;
+}
+
+.fv-page .date-chip,
+.fv-page .callout-icon,
+.fv-page .ProseMirror input[type="checkbox"] {
+  pointer-events: none;
+}
+
+/* The app copies the date and the link behind a chip or a card. Here the browser copies what is seen. */
+.fv-page .page-body .ProseMirror :is(.date-chip, .link-card) {
+  user-select: text;
+}
+
+.fv-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+  opacity: 0;
+}
+
+.code-block:hover .fv-copy,
+.fv-copy:focus-visible {
+  opacity: 1;
+}
+
+.fv-copy:hover {
+  color: var(--text);
+}
+
+/* Longer than needed: the code block's own CSS is loaded later than this file. */
+.fv-page .page-body .code-block-language {
+  right: 74px;
+  appearance: none;
+  pointer-events: none;
+}
+
+.fv-copy-field {
+  position: fixed;
+  top: 0;
+  opacity: 0;
+}
+
+.fv-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fv-dialog::backdrop {
+  background: none;
+}
+
+.fv-dialog .lb-header-button {
+  text-decoration: none;
+}
+
+/* No mouse to hover with: the copy button is always there, above the code. */
+@media (hover: none) {
+  .fv-copy {
+    opacity: 1;
+  }
+
+  .fv-page .code-block:not([data-diagram]) pre {
+    padding-top: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .fv-page .page-column {
+    padding: 24px 16px 96px;
+  }
+
+  .fv-page .page-title-field {
+    font-size: 30px;
+  }
+
+  .fv-page .ProseMirror :is(ul, ol):not([data-type="taskList"]) {
+    padding-left: 22px;
+  }
+}

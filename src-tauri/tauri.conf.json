@@ -37,6 +37,13 @@
       }
     }
   },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["folionote"]
+      }
+    }
+  },
   "bundle": {
     "active": true,
     "targets": "all",

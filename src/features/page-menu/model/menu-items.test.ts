@@ -30,6 +30,12 @@ describe("menuItems", () => {
     }
   });
 
+  test("a page can be shared by link, in a build that can share", () => {
+    const offers = (node: MenuNode, variant?: "row" | "header") => actions(menuItems(node, variant)).includes("share");
+    expect(offers({ ...page, canShare: true }) && offers({ ...page, canShare: true }, "header")).toBe(true);
+    expect(offers(page) || offers(page, "header") || offers({ ...page, kind: "folder", canShare: true }) || offers({ ...page, kind: "file", canShare: true })).toBe(false);
+  });
+
   test("a favorite page offers to remove it", () => {
     const first = menuItems({ ...page, favorite_at: 5 })[0];
     expect(first !== "line" && first.label).toBe("Remove from Favorites");

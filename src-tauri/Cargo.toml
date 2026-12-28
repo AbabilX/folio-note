@@ -20,6 +20,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["protocol-asset", "tray-icon", "image-png"] }
 folio-account = { path = "../crates/folio-account" }
+folio-share = { path = "../crates/folio-share" }
 folio-store = { path = "../crates/folio-store" }
 folio-backup = { path = "../crates/folio-backup" }
 folio-import = { path = "../crates/folio-import" }
@@ -32,6 +33,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 tauri-plugin-autostart = "2"
+tauri-plugin-deep-link = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 
@@ -39,7 +41,7 @@ tauri-plugin-opener = "2"
 tauri-plugin-global-shortcut = "2"
 
 [target.'cfg(not(any(target_os = "macos", target_os = "android", target_os = "ios")))'.dependencies]
-tauri-plugin-single-instance = "2"
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 
 
 [target.'cfg(target_os = "macos")'.dependencies]

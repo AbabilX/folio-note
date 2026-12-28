@@ -33,7 +33,7 @@ pub enum ServerError {
     Unreachable,
 }
 
-/// The AbabilX server. These five requests are all that Folio Note makes.
+/// The AbabilX server. These five requests are all that the sign-in makes.
 pub struct Server {
     config: Config,
     agent: ureq::Agent,

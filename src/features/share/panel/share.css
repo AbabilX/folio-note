@@ -1,0 +1,125 @@
+.share-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 20px 20px;
+  overflow-y: auto;
+}
+
+.share-body > * {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.share-page-title {
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.share-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.share-text-quiet {
+  font-size: 12px;
+}
+
+.share-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.share-list li + li {
+  margin-top: 4px;
+}
+
+.share-problem {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.share-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+
+.share-line-label {
+  flex: 1;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.share-days {
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.share-day {
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: var(--text-2);
+}
+
+.share-day-on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow);
+}
+
+.share-link {
+  display: flex;
+  gap: 8px;
+}
+
+.share-address {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.share-turn-off {
+  color: var(--danger);
+}
+
+.share-main,
+.share-main:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+}
+
+.share-waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.share-body :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

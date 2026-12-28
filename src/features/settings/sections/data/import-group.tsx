@@ -1,3 +1,4 @@
+import { SharedLinkRow } from "../../../open-shared";
 import { Group } from "../../rows/group";
 import { Row } from "../../rows/row";
 import { SegmentedRow } from "../../rows/segmented-row";
@@ -43,6 +44,7 @@ export function ImportGroup() {
           </div>
         </Row>
       )}
+      <SharedLinkRow />
     </Group>
   );
 }

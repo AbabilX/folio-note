@@ -1,9 +1,14 @@
 import { NodeViewContent, NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MermaidPreview } from "../mermaid/mermaid-preview";
 import { languageChoices } from "./code-languages";
 
-export function CodeBlockView({ node, updateAttributes, editor }: ReactNodeViewProps) {
+interface CodeBlockViewProps extends ReactNodeViewProps {
+  /** Shown in a page that is only read (the web viewer), in place of "Edit source". */
+  readerTool?: ReactNode;
+}
+
+export function CodeBlockView({ node, updateAttributes, editor, readerTool }: CodeBlockViewProps) {
   const language = (node.attrs.language as string | null) || "";
   const isDiagram = language === "mermaid";
   const source = node.textContent;
@@ -11,7 +16,8 @@ export function CodeBlockView({ node, updateAttributes, editor }: ReactNodeViewP
   const showDiagram = isDiagram && !editingSource && source.trim() !== "";
   return (
     <NodeViewWrapper className="code-block" data-diagram={showDiagram ? "shown" : undefined}>
-      {isDiagram && (
+      {readerTool}
+      {isDiagram && !readerTool && (
         <button
           type="button"
           className="mermaid-toggle"
@@ -37,7 +43,7 @@ export function CodeBlockView({ node, updateAttributes, editor }: ReactNodeViewP
           </option>
         ))}
       </select>
-      {isDiagram && source.trim() !== "" && <MermaidPreview source={source} onEdit={() => setEditingSource(true)} />}
+      {isDiagram && source.trim() !== "" && <MermaidPreview source={source} onEdit={() => !readerTool && setEditingSource(true)} />}
       <pre>
         <NodeViewContent<"code"> as="code" className={language ? `language-${language}` : undefined} />
       </pre>

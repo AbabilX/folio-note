@@ -56,7 +56,7 @@ Known limit: the AbabilX Control Zone server only accepts `x.y.z`, so a pre-rele
 
 ## Sign in with AbabilX
 
-The addresses of the sign-in are not in the code. Before a release put `FOLIO_ACCOUNT_SITE_URL`, `FOLIO_ACCOUNT_API_URL` and `FOLIO_ACCOUNT_CLIENT_ID` in a git-ignored `.env` at the repo root (see `.env.example`) for the Mac build, and set the same three as repository variables on GitHub for the Windows build. A build without them works but has no sign-in, so look for "AbabilX account" in Settings → Profile before you publish. They are addresses, not secrets.
+The addresses of the sign-in are not in the code. Before a release put `FOLIO_ACCOUNT_SITE_URL`, `FOLIO_ACCOUNT_API_URL`, `FOLIO_ACCOUNT_CLIENT_ID` and `FOLIO_SHARE_CDN_URL` (the server of the files in shared pages) in a git-ignored `.env` at the repo root (see `.env.example`) for the Mac build, and set the same four as repository variables on GitHub for the Windows build. A build without them works but has no sign-in and no "Share by link", so look for "AbabilX account" in Settings → Profile and for "Share by link" in a page menu before you publish. Sharing needs the server and the Docs site first: server, then Docs site, then Folio Note. They are addresses, not secrets.
 
 ## Credentials
 

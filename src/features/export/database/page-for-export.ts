@@ -12,7 +12,7 @@ export function withDatabaseTable(page: JSONContent, table: JSONContent): JSONCo
   return { ...page, content: description.every(isBlank) ? [table] : [...description, table] };
 }
 
-async function readDatabase(id: number): Promise<[number, ReadableDatabase][]> {
+export async function readDatabase(id: number): Promise<[number, ReadableDatabase][]> {
   try {
     const snapshot = useDatabaseStore.getState().databases[id]?.snapshot ?? (await databases.get(id));
     if (snapshot.node.trashed_at !== null) return [];

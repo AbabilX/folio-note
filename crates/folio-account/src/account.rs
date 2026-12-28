@@ -117,6 +117,22 @@ impl Account {
         self.status()
     }
 
+    /// Makes one request with a token that works, for sharing a page. The token
+    /// must only go to the API of this account.
+    pub fn with_token<T>(&self, request: impl Fn(&str) -> Result<T, ServerError>) -> Result<T, ServerError> {
+        let server = self.server.as_ref().ok_or(ServerError::Ended)?;
+        let _asking = hold(&self.asking);
+        let mut saved = self.file.load(&server.config().api).filter(|saved| !saved.ended).ok_or(ServerError::Ended)?;
+        let keep = |before: &str, saved: &SavedAccount| self.file.update(before, saved);
+        let answer = with_live_token(server, &mut saved, keep, request);
+        if matches!(answer, Err(ServerError::Ended)) {
+            let before = saved.refresh_token.clone();
+            saved.end();
+            self.file.update(&before, &saved);
+        }
+        answer
+    }
+
     fn ask_who(&self, server: &Server, mut saved: SavedAccount) {
         let keep = |before: &str, saved: &SavedAccount| self.file.update(before, saved);
         let answer = with_live_token(server, &mut saved, keep, |token| server.me(token));

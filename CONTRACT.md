@@ -3,8 +3,8 @@
 Shared by every part of the app. Change it only together with both sides.
 
 ## Rules
-- Offline only. No network call, no CDN, no remote font. Everything bundled. Three exceptions, all off until the user turns them on: OpenRouter with their own key and ChatGPT with their own plan (see "Agents"; without a saved key or sign-in Folio Note never contacts them), and the optional AbabilX sign-in (see "Account"; signed out Folio Note never contacts it).
-- Open source: never commit a credential, key, token, `.env` or user database. There is no Folio Note cloud: signing in only shows who the user is.
+- Offline only. No network call, no CDN, no remote font. Everything bundled. Four exceptions, all off until the user turns them on: OpenRouter with their own key and ChatGPT with their own plan (see "Agents"; without a saved key or sign-in Folio Note never contacts them), and the optional AbabilX sign-in (see "Account"; signed out Folio Note never contacts it), and one page at a time when the person presses Share or opens a shared link (see "Share by link").
+- Open source: never commit a credential, key, token, `.env` or user database. There is no Folio Note cloud: signing in only shows who the user is, and lets them share a page by link.
 - Every source file under 200 lines. Small focused files.
 - Bangla must render well: font "Noto Sans Bengali" (bundled via @fontsource), never letter-spacing on user text.
 
@@ -123,7 +123,7 @@ Shared by every part of the app. Change it only together with both sides.
 Errors are plain strings.
 
 ## Account (optional AbabilX sign-in)
-Code: `crates/folio-account` (everything), `src-tauri/src/commands/account.rs`, `src/features/account`. It learns who the user is and nothing else; no note, title, setting or file is ever sent.
+Code: `crates/folio-account` (everything), `src-tauri/src/commands/account.rs`, `src/features/account`. It learns who the user is and nothing else; no note, title, setting or file is sent by it.
 
 | command | args | returns |
 | --- | --- | --- |
@@ -140,6 +140,29 @@ Code: `crates/folio-account` (everything), `src-tauri/src/commands/account.rs`, 
 - The server is asked only when signing in or out, at app start while signed in, and when Settings → Profile opens while signed in. No internet, 429 and 5xx never sign anyone out; only `invalid_grant` does, and then the tokens are deleted and the state is `ended`.
 - Tokens live in `<app data>/account.key`, readable by the owner only. They never reach the webview, the MCP server (`attach_file` refuses `.key` files), backups, exports, logs or error texts. A new field with a token must not derive `Debug`.
 - The picture is fetched over https without a token, at most 2 MB, png, jpeg, gif or webp by its first bytes, and kept as `<app data>/account-picture`.
+
+## Share by link
+The server side and the document are in `ababilx/FOLIO_SHARE.md`. Code: `crates/folio-share` (all network work, files, EXIF), `src-tauri/src/shares`, `src/features/share`, `src/features/open-shared`. Errors are the words of `folio_share::Problem`.
+
+| command | args | returns |
+| --- | --- | --- |
+| share_ready | - | `{ share, open }`: `share` needs the `FOLIO_ACCOUNT_*` values and `FOLIO_SHARE_CDN_URL`, `open` only the API address and `FOLIO_SHARE_CDN_URL` |
+| share_link | pageId | LiveLink or null (from this computer only) |
+| share_preview | page | `{ files, bytes, too_large: [{ name, size }], too_many, too_much }`, asks nobody |
+| share_send | pageId, title, page, days: 7, 15 or null | LiveLink. With days it makes the link, with null it updates the one there is |
+| share_set_days / share_turn_off | pageId, days / pageId | LiveLink / void |
+| share_cancel | - | void (stops what is sent or fetched) |
+| take_shared_link | - | the code Folio Note was opened with, once, or null |
+| look_at_shared | link (code or pasted link) | `{ title, owner, files, bytes, page }`, saves nothing |
+| save_shared | spaceId, page | Node. One new page with all its files, or nothing |
+| close_shared | - | void |
+
+- LiveLink: `{ url, days, updated_at, expires_at }` in milliseconds. `page` is JSON text `{ icon, layout, doc }`. Events: `share-progress` `{ page_id: number|null, done, total }` in bytes, `folio://shared-link` when a link arrived.
+- The link of a page is in the table `page_shares`. It is forgotten when its end date passed or the server says `not_found`, never for `unavailable` or no internet. A copy of a page has no link. Exports never hold it.
+- The token goes only to the API. Uploads, downloads and `/docs/v1/public` carry none, and no redirect is followed. Files come only from `<cdn>/docs/<name>`.
+- File ids in a shared page are the hashes of the files as sent, not the local ids.
+- A shared page is a stranger's data: `cleanPage` keeps only what the editor schema knows, links to notes and databases become plain text, sizes and sha256 are checked before anything is stored.
+- A locked app, and a page in the Trash, share nothing. A link that arrives while the app is locked or the welcome is open waits in Rust.
 
 ## Background, quick capture, Dock
 - Quick capture window: label `capture` (520x180, centered, always on top, no title bar, hidden from the taskbar), address `index.html?capture=1`. Opened by the global shortcut or the tray item "Quick capture" (the tray item works even when the shortcut is off). Built on first use, then hidden and shown again; it hides when it loses focus. It is not wrapped in the PIN gate because it shows no notes: only a text box, cleared at every open. Enter or Cmd/Ctrl+Enter saves, Shift+Enter is a new line, Esc closes. After a save it shows "Saved" for under a second, then hides.

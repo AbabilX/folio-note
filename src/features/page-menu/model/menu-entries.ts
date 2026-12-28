@@ -1,6 +1,7 @@
 export type MenuAction =
   | "favorite"
   | "unfavorite"
+  | "share"
   | "copy-link"
   | "copy-contents"
   | "duplicate"
@@ -41,6 +42,7 @@ export interface MenuEntry {
 
 export type MenuLine = MenuEntry | "line";
 
+export const SHARE: MenuEntry = { action: "share", label: "Share by link" };
 export const COPY_LINK: MenuEntry = { action: "copy-link", label: "Copy link" };
 export const COPY_CONTENTS: MenuEntry = { action: "copy-contents", label: "Copy page contents" };
 export const DUPLICATE: MenuEntry = { action: "duplicate", label: "Duplicate" };

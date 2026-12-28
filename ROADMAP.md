@@ -9,7 +9,7 @@ Folio Note is an offline, Notion-like note app with Arc-style spaces. People wri
 - A Notion-style page editor: markdown shortcuts, a slash menu, tables, to-do lists, code blocks and callouts.
 - Files inside pages and inside folders: images, PDF, Excel and any other file.
 - Viewers built into the app: a PDF reader, a spreadsheet viewer and an image viewer.
-- Everything is stored on this computer in one SQLite file plus a `files/` folder. The only network call is the update check (see the rules below).
+- Everything is stored on this computer in one SQLite file plus a `files/` folder. The only network call that Folio Note makes by itself is the update check (see the rules below).
 
 ## Phase 2: MCP server for agents
 
@@ -81,11 +81,12 @@ The goal is for writing with AI to feel like coding in Cursor: fast and inline, 
 
 ## Rules that do not change
 
-- Offline first. A network call happens only for a provider the user added, and only to that provider.
+- Offline first. A network call happens only for a provider the user added, and only to that provider, or for a page the person shares or opens by link.
 - The one built-in network call is the update check: a plain GET of `folio-note/latest.json` from our R2 download server (and, when the user presses Update, the download itself). It sends no data, no ID and no notes. It runs in Rust, so the CSP stays closed, and Settings → General → "Check for updates automatically" turns it off.
+- A page is sent only when the person presses Share, and then only that page and its files (`crates/folio-share`). The app says before the first share who can read it and that it is not encrypted. The link ends by itself after 7 or 15 days. Opening a link of somebody else asks before it saves. Nothing is ever shared, updated or looked up in the background.
 - The user's agent does the agent work. Folio Note gives it good tools and gets out of the way.
 - Every AI or agent change can be seen and undone.
 - Code style: simple, beginner-readable, every file under 200 lines, folders by feature, state in Zustand.
-- Open source, no Folio Note cloud. The repo holds no credential of any kind: no API key, token, signing key, or default provider. Every user brings their own provider and key.
+- Open source, no Folio Note cloud: nothing is synced or backed up to a server, and a shared page is a copy that goes away. The repo holds no credential of any kind: no API key, token, signing key, or default provider. Every user brings their own provider and key.
 - A user's keys live only in the OS keychain. They are never written to the database, logs, crash output, exports, or the MCP server, and the webview never sees them.
 - `.gitignore` blocks `.env*`, key files, databases and `files/`. Before every release, run a secret scan (gitleaks) over the whole history.

@@ -12,7 +12,7 @@ const KEPT_MARKS = ["code", "link"];
 
 const textOf = (block: JSONContent): string => block.text ?? (block.content ?? []).map(textOf).join("");
 
-function databaseIdOf(block: JSONContent): number | null {
+export function databaseIdOf(block: JSONContent): number | null {
   const [only, ...others] = block.content ?? [];
   if (block.type !== "paragraph" || !only || others.length > 0) return null;
   const href = only.marks?.find((mark) => mark.type === "link")?.attrs?.href;

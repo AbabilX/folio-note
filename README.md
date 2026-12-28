@@ -2,7 +2,7 @@
 
 Offline notes and boards for people and their own agents. Built with Tauri 2, React and TypeScript.
 
-- Everything is kept in one SQLite file on this computer (`folio.db` in the app data folder). On its own Folio Note makes one network call: the update check, which reads a version list from our download server, sends nothing, and can be turned off in Settings → General. OpenRouter, ChatGPT and the AbabilX sign-in are used only after you set them up.
+- Everything is kept in one SQLite file on this computer (`folio.db` in the app data folder). On its own Folio Note makes one network call: the update check, which reads a version list from our download server, sends nothing, and can be turned off in Settings → General. OpenRouter, ChatGPT and the AbabilX sign-in are used only after you set them up. A page leaves this computer only when you press Share, and then only that page and its files.
 - Folio Note was called Cairn. On first start it copies notes from the old `com.lazyhumans.cairn` data folder (`cairn.db`, files, agent threads) into its own folder, writes a `migrated-from-cairn` marker, and leaves the old folder untouched as a backup. Old `cairn://page/<id>` links and a `cairn` MCP registration still work.
 - Agents: Folio Note ships a local MCP server over the same file, so an agent you already run (Claude Code, Gemini CLI or any MCP client) can read and change your notes. No agent or model is bundled.
 
@@ -70,4 +70,15 @@ FOLIO_ACP_COMMAND="cursor-agent acp" cargo test -p folio-agent-acp real -- --ign
 
 ## Sign in with AbabilX (optional)
 
-Folio Note works without an account. Signing in only shows who you are: name, username and picture. No note, title, setting or file is sent. To build with the sign-in, copy `.env.example` to `.env` and fill in the three addresses; without them the build has no sign-in.
+Folio Note works without an account. Signing in only shows who you are: name, username and picture. No note, title, setting or file is sent. To build with the sign-in, copy `.env.example` to `.env` and fill in the addresses; without them the build has no sign-in.
+
+## Share by link (optional)
+
+"Share by link" in a page menu sends a copy of that one page and its files to AbabilX and gives you a link at `docs.ababilx.com`. Nothing is sent before you press Share.
+
+- Anyone with the link can read the page and sees your name. It is not encrypted, so AbabilX could read it.
+- It is deleted by itself after 7 or 15 days, and you can turn it off sooner. What you write later stays here until you press **Update link**.
+- Links to your other notes become plain text and databases become plain tables. Tags, properties, page history and the space's name are never sent.
+- The place and camera are taken out of JPEG, PNG and WebP pictures. Other files are sent as they are.
+
+"Open in Folio Note" on a shared page (`folionote://share/<code>`), or Settings → Data → Import → **Open a shared link**, saves a copy of somebody's page here. That needs no account. The code is in `crates/folio-share`.

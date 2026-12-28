@@ -1,4 +1,5 @@
 import { HistoryModal } from "./history/history-modal";
+import { ShareLayer } from "../share";
 import { MovePicker } from "./move-picker/move-picker";
 import { useMenuShortcuts } from "./shortcuts/use-menu-shortcuts";
 import "./page-menu.css";
@@ -16,6 +17,7 @@ export function PageMenuLayer() {
     <>
       <MovePicker />
       <HistoryModal />
+      <ShareLayer />
     </>
   );
 }

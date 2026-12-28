@@ -6,6 +6,7 @@ import type { MenuAction } from "../model/menu-items";
 import { useMoveStore } from "../move-picker/move-store";
 import { exportPage } from "../../export";
 import { turnIntoDatabase } from "../../new-item/create-database";
+import { useShareStore } from "../../share";
 import { useTemplatesStore } from "../../templates";
 import { copyContents, copyForAi, copyLink } from "./copy-actions";
 import { focusOpenPageTitle } from "./focus-title";
@@ -31,6 +32,7 @@ export function runAction(action: MenuAction, node: TreeNode, context: ActionCon
   const tree = useTreeStore.getState();
   if (LAYOUT_ACTIONS.includes(action)) return changeLayout(node, action);
   if (action === "favorite" || action === "unfavorite") return tree.setFavorite(node.id, action === "favorite");
+  if (action === "share") return useShareStore.getState().open(node);
   if (action === "copy-link") return copyLink(node);
   if (action === "copy-contents") return copyContents(node, context.editor);
   if (action === "copy-for-ai") return copyForAi(node, context.editor);

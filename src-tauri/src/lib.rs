@@ -8,6 +8,7 @@ mod data_import;
 mod old_data;
 mod previews;
 mod quick_capture;
+mod shares;
 mod updates;
 mod window_buttons;
 
@@ -26,6 +27,7 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![background::HIDDEN_ARG])))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_deep_link::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             old_data::bring_over_old_notes(&dir)?;
@@ -49,6 +51,7 @@ pub fn run() {
             quick_capture::setup(app.handle(), &dir);
             previews::start_watcher(app.handle().clone(), dir.join(DATABASE_FILE));
             background::start_hidden_if_asked(app.handle());
+            shares::setup(app.handle());
             #[cfg(target_os = "macos")]
             app.set_menu(app_menu::build(app.handle())?)?;
             Ok(())
@@ -144,6 +147,8 @@ pub fn run() {
             profile::save_profile,
             account::account_status, account::account_sign_in, account::account_open_again, account::account_cancel,
             account::account_refresh, account::account_sign_out, account::account_forget,
+            shares::share_commands::share_ready, shares::share_commands::share_link, shares::share_commands::share_preview, shares::share_commands::share_send, shares::share_commands::share_set_days,
+            shares::share_commands::share_turn_off, shares::share_commands::share_cancel, shares::open_commands::take_shared_link, shares::open_commands::look_at_shared, shares::open_commands::save_shared, shares::open_commands::close_shared,
             app_lock::commands::lock_status,
             app_lock::commands::verify_pin,
             app_lock::commands::set_pin,

@@ -111,6 +111,16 @@ CREATE TABLE IF NOT EXISTS preview_requests (
     markdown TEXT NOT NULL,
     created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS page_shares (
+    page_id INTEGER PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE,
+    code TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    days INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    owner TEXT NOT NULL DEFAULT ''
+);
 ";
 
 const ADDED_NODE_COLUMNS: [(&str, &str); 4] = [

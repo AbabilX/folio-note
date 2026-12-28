@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { TreeNode } from "../../../lib/types";
 import { useIsDatabase } from "../../database/store/use-is-database";
+import { useShareStore } from "../../share";
 import { isTemplate, useTemplatesStore } from "../../templates";
 import { runAction } from "../actions/run-action";
 import { MenuFooter } from "../footer/menu-footer";
@@ -32,9 +33,10 @@ export function PageMenu({ node, at, onClose, onRename, editor, variant = "row",
   const [active, setActive] = useState(-1);
   const template = useTemplatesStore((state) => isTemplate(state.templates, node.id));
   const database = useIsDatabase(node.id);
+  const canShare = useShareStore((state) => state.available);
   const lines = useMemo(
-    () => submenu?.children ?? filterMenu(menuItems({ ...node, template, database }, variant), query),
-    [submenu, node, template, database, variant, query],
+    () => submenu?.children ?? filterMenu(menuItems({ ...node, template, database, canShare }, variant), query),
+    [submenu, node, template, database, canShare, variant, query],
   );
   useEffect(() => {
     void useTemplatesStore.getState().load();

@@ -23,6 +23,7 @@ mod node_icons;
 mod nodes;
 mod old_data;
 mod open;
+mod page_shares;
 mod pages;
 mod pin_hash;
 mod pin_lock;
