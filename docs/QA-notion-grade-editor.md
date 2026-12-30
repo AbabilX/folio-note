@@ -444,4 +444,16 @@ Run on macOS in a separate test build with its own data folder, made-up notes an
 | Web page | The list is open at the left, and on top at 390 px. Item links worked by click, middle click, Cmd-click and Enter. Pictures, a PDF card and a text file card were shown. Light and dark were looked at. |
 | Themes, Bangla | The share dialog was looked at in light, black, nord, paper, rose and the dark start theme. Long Bangla and English titles wrap in the dialog and end in dots in the list. |
 | Security | Script in titles stayed text. `javascript:`, `data:`, local and out-of-range links became plain text or did nothing. Files of another server were not asked for. 6 items, no items, an unknown kind and an unknown block were refused. Found and fixed before this run: an attachment with the key "missing" could stand in for a lost file, and a page added while the dialog was open could be sent unseen. |
-| Skipped | The frame without an origin: the test browser gave such a frame no local files, also with the viewer that is live. It was tried with storage and cookies blocked instead. Also skipped: the real server, Windows, a real 900 × 560 window, split view, audio and video items in the web page, the largest font size, the system's reduced motion and 1,000+ simulated users. |
+| Frame without an origin | Passed on docs.ababilx.com after the viewer went live, with a sample folder that was only in the test browser. |
+| Skipped | Skipped: the real server, Windows, a real 900 × 560 window, split view, audio and video items in the web page, the largest font size, the system's reduced motion and 1,000+ simulated users. |
+
+## Shared link pasted in a search box (2026-12-30)
+
+A link to a shared note typed or pasted in Cmd+K or in the sidebar filter shows "Open shared note". Page windows do not offer it: they have no shared note dialog.
+
+- Tests first, unit tests (`bun test`, 2912 pass, 0 fail) and `bunx tsc --noEmit`: passed.
+- Security (evil links, link inside other text, locked app, build without addresses, note already open or saving), unit tests only: passed.
+- In a separate test build on macOS, driven by a script inside it: the row in Cmd+K, Enter, the dialog with the save button focused, the saved folder with its 4 items, and the row in the sidebar in all six themes: passed. A file whose content did not match the promised one was refused and nothing was saved.
+- The hand over a link in a page (the text cursor was shown before): the computed cursor is `pointer` in the real app. Not looked at with a mouse.
+- Window sizes, font sizes, Windows, reduced motion: skipped.
+- Agent output: not affected.

@@ -6,6 +6,7 @@ import { formatComboText } from "../../lib/shortcuts/format";
 import { IS_MAC } from "../../lib/shortcuts/platform";
 import type { TagCount, TreeNode } from "../../lib/types";
 import { useTreeStore } from "../../stores/tree-store";
+import { SharedLinkOffer, openSharedLink, useSharedLink } from "../open-shared";
 import { usePageTextSearch } from "../page-search";
 import { bodyItems } from "./model/body-items";
 import { rankMatches } from "./model/rank-matches";
@@ -50,11 +51,14 @@ function noActionState() {
   return <DialogEmpty icon={<HugeiconsIcon icon={Search01Icon} size={28} strokeWidth={1.4} />} title="No matching action" hint="Actions that do not fit right now are left out." />;
 }
 
-function footerText(actions: boolean, hint: boolean) {
+function footerText(actions: boolean, hint: boolean, link: boolean) {
+  if (link) return "Enter to open";
   if (actions) return "↑↓ to move · Enter to run";
   const moving = `↑↓ to move · Enter to open · ${formatComboText("Mod+Enter", IS_MAC)} to open beside`;
   return hint ? `${moving} · Type > for actions` : moving;
 }
+
+type Choice = TagCount | SwitcherItem | PaletteCommand | { link: string };
 
 interface SwitcherDialogProps {
   initialQuery: string;
@@ -69,20 +73,22 @@ export function SwitcherDialog({ initialQuery, tagSpaceId, besideOnly = false, o
   const recentIds = useRecentStore((state) => (spaceId === null ? undefined : state.bySpace[spaceId])) ?? NO_RECENT;
   const [query, setQuery] = useState(initialQuery);
   const palette = usePalette(query, !besideOnly);
-  const searching = !palette.active && query.trim() !== "";
+  // A page window has no shared note dialog, so it does not offer to open one.
+  const sharedLink = useSharedLink(besideOnly ? "" : query);
+  const searching = !palette.active && !sharedLink && query.trim() !== "";
   const searchedSpaceId = tagSpaceId ?? spaceId;
   const searchedNodes = useTreeStore((state) => (searchedSpaceId === state.spaceId ? state.nodes : (state.nodesBySpace[searchedSpaceId ?? -1] ?? NO_NODES)));
   const tagSearch = useTagSearch(query, searchedSpaceId, searchedNodes);
-  const nameItems = useMemo(() => (palette.active ? NO_ITEMS : searching ? rankMatches(nodes, query) : recentItems(nodes, recentIds)), [nodes, query, recentIds, searching, palette.active]);
+  const nameItems = useMemo(() => (palette.active || sharedLink ? NO_ITEMS : searching ? rankMatches(nodes, query) : recentItems(nodes, recentIds)), [nodes, query, recentIds, searching, palette.active, sharedLink]);
   const titleItems = tagSearch.active ? tagSearch.pages : nameItems;
-  const textMatches = usePageTextSearch(tagSearch.active || palette.active ? "" : query, spaceId);
+  const textMatches = usePageTextSearch(tagSearch.active || palette.active || sharedLink ? "" : query, spaceId);
   const textItems = useMemo(
     () => (searching && !tagSearch.active ? bodyItems(textMatches, nodes, titleItems.map((item) => item.node.id)) : []),
     [searching, tagSearch.active, textMatches, nodes, titleItems],
   );
-  const items: (TagCount | SwitcherItem | PaletteCommand)[] = useMemo(
-    () => [...palette.commands, ...tagSearch.tags, ...titleItems, ...textItems],
-    [palette.commands, tagSearch.tags, titleItems, textItems],
+  const items: Choice[] = useMemo(
+    () => (sharedLink ? [{ link: sharedLink }] : [...palette.commands, ...tagSearch.tags, ...titleItems, ...textItems]),
+    [sharedLink, palette.commands, tagSearch.tags, titleItems, textItems],
   );
 
   function chooseTag(item: TagCount) {
@@ -95,7 +101,14 @@ export function SwitcherDialog({ initialQuery, tagSpaceId, besideOnly = false, o
     window.setTimeout(command.run);
   }
 
-  function choose(item: TagCount | SwitcherItem | PaletteCommand, beside: boolean) {
+  // Like an action: the switcher is gone before the shared note dialog opens.
+  function openShared(address: string) {
+    onClose();
+    window.setTimeout(() => openSharedLink(address));
+  }
+
+  function choose(item: Choice, beside: boolean) {
+    if ("link" in item) return openShared(item.link);
     if ("run" in item) return runCommand(item);
     if ("tag" in item) return chooseTag(item);
     onClose();
@@ -121,10 +134,11 @@ export function SwitcherDialog({ initialQuery, tagSpaceId, besideOnly = false, o
       searchPlaceholder="Search pages, folders and files…"
       onSearch={changeQuery}
       onSearchKeyDown={handleSearchKeys}
-      footer={<span className="cd-footer-note">{footerText(palette.active, query === "" && !besideOnly)}</span>}
+      footer={<span className="cd-footer-note">{footerText(palette.active, query === "" && !besideOnly, sharedLink !== null)}</span>}
     >
       <div className="cd-results" ref={resultsRef}>
         {items.length === 0 && !tagSearch.loading && (palette.active ? noActionState() : tagSearch.asked ? emptyTagState() : emptyState(query))}
+        {sharedLink && <SharedLinkOffer address={sharedLink} selected onOpen={() => openShared(sharedLink)} />}
         <CommandSection commands={palette.commands} activeIndex={active} onChoose={runCommand} />
         <TagSection tags={tagSearch.tags} activeIndex={active} onChoose={chooseTag} />
         <SwitcherSection

@@ -1,18 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Row } from "../settings/rows/row";
-import { shareApi } from "../share/model/share-api";
 import { useOpenSharedStore } from "./open-shared-store";
+import { useCanOpenShared } from "./use-can-open";
 import "./open-shared.css";
 
 /** Settings → Data → Import: paste a link to a shared note. */
 export function SharedLinkRow() {
-  const [canOpen, setCanOpen] = useState(false);
+  const canOpen = useCanOpenShared();
   const [link, setLink] = useState("");
   const isBusy = useOpenSharedStore((state) => state.step !== "closed");
-
-  useEffect(() => {
-    shareApi.ready().then((ready) => setCanOpen(ready.open)).catch(() => setCanOpen(false));
-  }, []);
 
   if (!canOpen) return null;
 

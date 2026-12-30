@@ -1,0 +1,23 @@
+/* The shared dialog's row, sized and coloured for the sidebar. */
+.sb-shared-link {
+  margin: 0 10px 8px;
+}
+
+.sb-shared-link .cd-list {
+  min-height: 0;
+  padding: 0;
+}
+
+.sb-shared-link .cd-row-selected {
+  background: var(--sidebar-fill-strong);
+}
+
+.sb-shared-link .cd-row-title {
+  color: var(--sidebar-text);
+  font-size: 13px;
+}
+
+.sb-shared-link .cd-row-icon,
+.sb-shared-link .cd-row-subtitle {
+  color: var(--sidebar-muted);
+}
