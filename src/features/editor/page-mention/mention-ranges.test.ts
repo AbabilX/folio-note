@@ -19,6 +19,12 @@ describe("findMentionRanges", () => {
     expect(findMentionRanges(doc)).toEqual([{ from: 5, to: 9, pageId: 5 }]);
   });
 
+  test("finds another kind of link when it is told how to read it", () => {
+    const doc = docWith([link("Plan", "folio://page/5"), link("Two", "folio://item/2")]);
+    const itemOf = (href: string) => (href === "folio://item/2" ? 2 : null);
+    expect(findMentionRanges(doc, itemOf)).toEqual([{ from: 5, to: 8, pageId: 2 }]);
+  });
+
   test("joins pieces of one link that carry different marks", () => {
     const doc = docWith([link("Pl", "folio://page/5"), link("an", "folio://page/5", [{ type: "bold" }])]);
     expect(findMentionRanges(doc)).toEqual([{ from: 1, to: 5, pageId: 5 }]);

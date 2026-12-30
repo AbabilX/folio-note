@@ -3,6 +3,7 @@ import { rememberAttachment } from "../lib/attachment-cache";
 import type { ProblemReason } from "./messages/host-messages";
 import type { FolderItem, SharedFolder } from "./note/read-folder";
 import { readNote, type SharedNote } from "./note/read-note";
+import { ItemChips, type ItemLabel } from "./page/item-chips";
 import { fitsSchema, loadViewerExtensions } from "./page/viewer-extensions";
 
 export interface OpenNote {
@@ -16,21 +17,25 @@ export interface OpenFolder {
   folder: Omit<SharedFolder, "items"> & { items: OpenItem[] };
 }
 
+const labelOf = (item: FolderItem): ItemLabel => (item.kind === "page" ? item.note : item);
+
 /** Null when the page holds something this viewer does not know. */
-async function openPage(note: SharedNote): Promise<OpenNote | null> {
-  const extensions = await loadViewerExtensions(note.doc);
+async function openPage(note: SharedNote, labels: ItemLabel[] = []): Promise<OpenNote | null> {
+  const known = await loadViewerExtensions(note.doc);
+  const extensions = labels.length > 0 ? [...known, ItemChips.configure({ labels })] : known;
   return fitsSchema(note.doc, extensions) ? { note, extensions } : null;
 }
 
 /** Every page is checked now, so that a bad one is said at the start and not at a later choice. */
 async function openItems(items: FolderItem[]): Promise<OpenItem[] | null> {
+  const labels = items.map(labelOf);
   const opened: OpenItem[] = [];
   for (const item of items) {
     if (item.kind === "file") {
       opened.push(item);
       continue;
     }
-    const page = await openPage(item.note);
+    const page = await openPage(item.note, labels);
     if (!page) return null;
     opened.push({ kind: "page", ...page });
   }

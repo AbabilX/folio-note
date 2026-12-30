@@ -62,6 +62,11 @@ html[data-theme="dark"] {
   user-select: text;
 }
 
+/* In the app this is not a link element, so its line comes only with the mouse. */
+.fv-page .page-body a.page-mention:not(:hover) {
+  text-decoration: none;
+}
+
 .fv-copy {
   position: absolute;
   top: 8px;

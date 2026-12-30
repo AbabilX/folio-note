@@ -457,3 +457,11 @@ A link to a shared note typed or pasted in Cmd+K or in the sidebar filter shows 
 - The hand over a link in a page (the text cursor was shown before): the computed cursor is `pointer` in the real app. Not looked at with a mouse.
 - Window sizes, font sizes, Windows, reduced motion: skipped.
 - Agent output: not affected.
+
+## Links between the pages of a shared folder on the web (2026-12-30)
+
+A link to another page of the same shared folder is drawn on the web as in the app: icon and the name the page has now. Before, it was a plain link with the text from when it was made.
+
+- Tests first: `bun test` 2,914 pass, 0 fail, and `bunx tsc --noEmit` clean.
+- In the viewer on this computer: click, middle click and Enter open the page, the hand is shown, at 1100 and 390 px: passed. Only the light theme was looked at.
+- A link to a page that is not in the share stays plain text, so its name and id are not told to readers.

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { loadAttachment } from "../lib/attachment-cache";
 import { openNote } from "./open-note";
-import { sampleFileItem, sampleFolder, sampleNote, samplePageItem } from "./testing/samples";
+import { sampleFileItem, sampleFolder, sampleNote, samplePageItem, textWithLink } from "./testing/samples";
 
 const folder = "crates/folio-markdown/fixtures";
 const noteWith = (doc: unknown, more = {}) => sampleNote({ page: { ...sampleNote().page, doc }, ...more });
@@ -37,6 +37,17 @@ describe("openNote, a shared folder", () => {
     expect(file.kind).toBe("file");
     expect(names(plain)).not.toContain("codeBlock");
     expect(names(coded)).toContain("codeBlock");
+  });
+
+  test("links between the pages are drawn as Folio draws them, with the name the page has now", async () => {
+    const linked = textWithLink("folio://item/1");
+    const opened = await openNote(sampleFolder([samplePageItem("a", linked), samplePageItem("New name")]));
+    if (!("folder" in opened) || opened.folder.items[0].kind !== "page") throw new Error("not a folder with a page");
+    const chips = opened.folder.items[0].extensions.find((extension) => extension.name === "itemChips");
+    expect(chips?.options.labels.map((label: { title: string }) => label.title)).toEqual(["a", "New name"]);
+    const single = await openNote(noteWith(linked));
+    if (!("note" in single)) throw new Error("not a note");
+    expect(single.extensions.some((extension) => extension.name === "itemChips")).toBe(false);
   });
 
   test("a page that does not fit makes the whole folder a problem, at the start", async () => {

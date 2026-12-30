@@ -7,16 +7,19 @@ export interface MentionRange {
   pageId: number;
 }
 
-function pageIdOfText(node: ProseMirrorNode): number | null {
+type ReadHref = (href: string) => number | null;
+
+function pageIdOfText(node: ProseMirrorNode, idOf: ReadHref): number | null {
   const link = node.marks.find((mark) => mark.type.name === "link");
-  return link ? pageIdFromMentionHref(String(link.attrs.href ?? "")) : null;
+  return link ? idOf(String(link.attrs.href ?? "")) : null;
 }
 
-export function findMentionRanges(doc: ProseMirrorNode): MentionRange[] {
+/** The web viewer reads links between the items of a shared folder with an `idOf` of its own. */
+export function findMentionRanges(doc: ProseMirrorNode, idOf: ReadHref = pageIdFromMentionHref): MentionRange[] {
   const ranges: MentionRange[] = [];
   doc.descendants((node, position) => {
     if (!node.isText) return true;
-    const pageId = pageIdOfText(node);
+    const pageId = pageIdOfText(node, idOf);
     if (pageId === null) return false;
     const last = ranges[ranges.length - 1];
     if (last && last.to === position && last.pageId === pageId) last.to = position + node.nodeSize;
