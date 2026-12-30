@@ -1,7 +1,7 @@
 use super::{ShareServer, in_background, jobs};
 use crate::commands::{Db, FilesDir};
 use folio_account::Account;
-use folio_share::{LiveLink, Preview, Problem, SharePage, Sharing, preview};
+use folio_share::{Content, LiveLink, Preview, Problem, Sharing, preview};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
@@ -33,15 +33,15 @@ pub async fn share_link(app: AppHandle, page_id: i64) -> Result<Option<LiveLink>
 
 /// What would be sent. Asks nobody.
 #[tauri::command]
-pub async fn share_preview(app: AppHandle, page: String) -> Result<Preview, Problem> {
-    in_background(app, move |app| preview(&app.state::<Db>().0, &app.state::<FilesDir>().0, &SharePage::from_text(&page)?)).await
+pub async fn share_preview(app: AppHandle, content: String) -> Result<Preview, Problem> {
+    in_background(app, move |app| preview(&app.state::<Db>().0, &app.state::<FilesDir>().0, &Content::from_text(&content)?)).await
 }
 
 #[tauri::command]
-pub async fn share_send(app: AppHandle, page_id: i64, title: String, page: String, days: Option<u8>) -> Result<LiveLink, Problem> {
+pub async fn share_send(app: AppHandle, page_id: i64, title: String, content: String, days: Option<u8>) -> Result<LiveLink, Problem> {
     in_background(app, move |app| {
-        let page = SharePage::from_text(&page)?;
-        jobs::run(app, Some(page_id), |meter| with_sharing(app, |sharing| sharing.send(page_id, &title, &page, days, meter)))
+        let content = Content::from_text(&content)?;
+        jobs::run(app, Some(page_id), |meter| with_sharing(app, |sharing| sharing.send(page_id, &title, &content, days, meter)))
     })
     .await
 }

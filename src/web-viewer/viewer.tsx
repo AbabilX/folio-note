@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { LiquidFill } from "../components/liquid-fill";
+import { FolderView } from "./folder/folder-view";
 import { readHostMessage, tellHost, type ProblemReason } from "./messages/host-messages";
 import { NOTE_FORMAT } from "./note/read-note";
-import { openNote, type OpenNote } from "./open-note";
+import { openNote, type OpenFolder, type OpenNote } from "./open-note";
 import { NotePage } from "./page/note-page";
 import { ProblemBoundary } from "./page/problem-boundary";
 
@@ -11,7 +12,7 @@ const PROBLEM_TEXT: Record<ProblemReason, string> = {
   invalid: "This note cannot be shown here.",
 };
 
-type Screen = { state: "waiting" } | { state: "problem"; reason: ProblemReason } | { state: "note"; count: number; open: OpenNote };
+type Screen = { state: "waiting" } | { state: "problem"; reason: ProblemReason } | { state: "note"; count: number; open: OpenNote | OpenFolder };
 
 export function Viewer() {
   const [screen, setScreen] = useState<Screen>({ state: "waiting" });
@@ -47,9 +48,10 @@ export function Viewer() {
 
   if (screen.state === "problem") return <p className="fv-message" role="alert">{PROBLEM_TEXT[screen.reason]}</p>;
   if (screen.state === "waiting") return <div className="fv-message"><LiquidFill size="md" label="Opening note" /></div>;
+  const sayShown = () => tellHost({ type: "shown" });
   return (
     <ProblemBoundary key={screen.count} onProblem={() => showProblem("invalid")}>
-      <NotePage {...screen.open} onShown={() => tellHost({ type: "shown" })} />
+      {"folder" in screen.open ? <FolderView folder={screen.open.folder} onShown={sayShown} /> : <NotePage {...screen.open} onShown={sayShown} />}
     </ProblemBoundary>
   );
 }

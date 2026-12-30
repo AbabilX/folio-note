@@ -19,8 +19,9 @@ beforeEach(() => {
     share_link: () => null,
     share_preview: () => ({ files: 0, bytes: 0, too_large: [], too_many: false, too_much: false }),
     share_send: () => link,
+    list_databases: () => [],
   };
-  const names = ["get_page", "share_link", "share_preview", "share_send", "share_set_days", "share_turn_off", "share_cancel"];
+  const names = ["get_page", "share_link", "share_preview", "share_send", "share_set_days", "share_turn_off", "share_cancel", "list_nodes", "list_databases"];
   restore = installAppWindow(Object.fromEntries(names.map((name) => [name, (args) => (calls.push({ name, args }), answers[name]?.())])));
   Object.assign((window as never as { __TAURI_INTERNALS__: object }).__TAURI_INTERNALS__, { transformCallback: () => 1 });
   Object.assign(window, { __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => undefined } });
@@ -113,4 +114,67 @@ test("a page in the Trash says so", async () => {
   await store().open(node);
   expect(store().problem).toContain("Trash");
   expect(store().preview).toBeNull();
+});
+
+const folder = { ...node, id: 7, kind: "folder" as const, title: "Days" };
+const child = (id: number, more: object = {}) => ({ ...node, id, parent_id: 7, position: id, title: `N${id}`, ...more });
+const inside = (count: number) => [folder, ...Array.from({ length: count }, (_, index) => child(index + 10))];
+const named = (name: string) => calls.filter((call) => call.name === name);
+
+test("a folder is shown with its items and sent as a folder", async () => {
+  answers.list_nodes = () => inside(2);
+  await store().open(folder);
+  expect(store().folder?.items.map((item) => item.title)).toEqual(["N10", "N11"]);
+  expect(Object.keys(JSON.parse(named("share_preview")[0].args.content as string))).toEqual(["folder"]);
+  await store().send();
+  expect(sent()[0]).toMatchObject({ pageId: 7, title: "Days", days: 7 });
+  expect(JSON.parse(sent()[0].content as string).folder.items).toHaveLength(2);
+});
+
+test("a folder that does not fit is told at once, and its pages are not read", async () => {
+  for (const count of [0, 6]) {
+    answers.list_nodes = () => inside(count);
+    await store().open(folder);
+    expect(store()).toMatchObject({ step: "ready", preview: null, problem: null });
+    expect(store().folder?.items).toHaveLength(count);
+  }
+  expect([...named("get_page"), ...named("share_preview")]).toEqual([]);
+});
+
+test("a folder that changed while the dialog was open is built again", async () => {
+  answers.list_nodes = () => inside(2);
+  await store().open(folder);
+  for (const [count, words] of [[6, "5 pages and files"], [0, "no pages or files"]] as const) {
+    answers.list_nodes = () => inside(count);
+    await store().send();
+    expect(sent()).toEqual([]);
+    expect(store().problem).toContain(words);
+    expect(store().folder?.items).toHaveLength(count);
+  }
+});
+
+test("an item that nobody saw in the list is not sent before it was shown", async () => {
+  answers.list_nodes = () => inside(2);
+  await store().open(folder);
+  answers.list_nodes = () => inside(3);
+  answers.share_preview = () => ({ files: 9, bytes: 9, too_large: [], too_many: false, too_much: false });
+  await store().send();
+  expect(sent()).toEqual([]);
+  expect(store()).toMatchObject({ step: "ready", preview: { files: 9 } });
+  expect(store().folder?.items).toHaveLength(3);
+  expect(store().problem).toContain("changed");
+  await store().send();
+  expect(JSON.parse(sent()[0].content as string).folder.items).toHaveLength(3);
+});
+
+test("a locked or closed panel sends no folder, also in the middle", async () => {
+  answers.list_nodes = () => inside(2);
+  await store().open(folder);
+  answers.get_page = () => (useLockStore.setState({ gate: "locked" }), { id: 1, title: "", content: "" });
+  await store().send();
+  useLockStore.setState({ gate: "open" });
+  answers.get_page = () => (store().close(), { id: 1, title: "", content: "" });
+  await store().send();
+  expect(sent()).toEqual([]);
+  expect(store().node).toBeNull();
 });

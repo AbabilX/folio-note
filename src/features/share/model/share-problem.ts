@@ -25,10 +25,27 @@ const PROBLEMS = new Map<unknown, string>([
   ["too_fast", "That was a lot at once. Wait a minute and try again."],
   ["try_later", "Shared notes are not reachable right now. Your link is still on. Try again in a moment."],
   ["server_error", "Something went wrong at AbabilX. Try again in a moment."],
+  ["folder_empty", "This folder has no pages or files to share."],
+  ["too_many_items", "A shared folder can have 5 pages and files. Move some out and try again."],
+  ["folder_changed", "This folder changed just now. Look at the list again before you send it."],
+  ["folder_too_large", "The files of this folder are too large. One link can have 25 MB of them together."],
+]);
+
+/** The words that differ when a folder is shared. */
+const FOLDER_PROBLEMS = new Map<unknown, string>([
+  ["page_gone", "This folder, or something in it, is in the Trash or gone, so it cannot be shared."],
+  ["page_too_large", "A page in this folder has too much text for a link. Split it into smaller pages."],
+  ["page_too_deep", "A page in this folder has too many lists or quotes inside each other. Move some of them out and try again."],
+  ["not_showable", "A page in this folder is too big for a web page to show. Split it into smaller pages."],
+  ["files_too_large", "The files are too large. All files of a folder can be 25 MB together."],
+  ["too_many_files", "A shared folder can have 200 files. This one has more."],
+  ["file_unreadable", "A file in this folder could not be read on this computer."],
+  ["invalid_document", "AbabilX did not accept this folder."],
+  ["too_large", "This folder is too large for a link."],
 ]);
 
 /** What to say when sharing did not work. Null when the person stopped it. */
-export function shareProblem(problem: unknown): string | null {
+export function shareProblem(problem: unknown, isFolder = false): string | null {
   if (problem === "cancelled") return null;
-  return PROBLEMS.get(problem) ?? "That did not work. Try again.";
+  return (isFolder ? FOLDER_PROBLEMS.get(problem) : undefined) ?? PROBLEMS.get(problem) ?? "That did not work. Try again.";
 }

@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 import type { Attachment } from "../../lib/types";
+import { itemOfLink } from "../links/item-link";
 import { cleanAttributes } from "./attribute-rules";
 
 export const MAX_DEPTH = 200;
@@ -23,26 +24,27 @@ const isListOrMissing = (value: unknown): value is unknown[] | undefined => valu
 const isObjectOrMissing = (value: unknown): value is Record<string, unknown> | undefined => value === undefined || isObject(value);
 
 /** Null for a wrong shape, "drop" for a link that must stay plain text. */
-function cleanMark(source: unknown): Mark | "drop" | null {
+function cleanMark(source: unknown, items: number): Mark | "drop" | null {
   if (!isObject(source) || typeof source.type !== "string" || !isObjectOrMissing(source.attrs)) return null;
+  if (source.type === "link" && itemOfLink(source.attrs?.href, items) !== null) return { type: "link", attrs: { href: source.attrs?.href } };
   const attrs = source.attrs && cleanAttributes(source.attrs);
   if (source.type === "link") return attrs?.href ? { type: "link", attrs: { ...attrs, ...NEW_TAB } } : "drop";
   return attrs ? { type: source.type, attrs } : { type: source.type };
 }
 
-function cleanMarks(source: unknown[]): Mark[] | null {
-  const marks = source.map(cleanMark);
+function cleanMarks(source: unknown[], items: number): Mark[] | null {
+  const marks = source.map((mark) => cleanMark(mark, items));
   return marks.includes(null) ? null : (marks.filter((mark) => mark !== "drop") as Mark[]);
 }
 
-function cleanNode(source: unknown, files: Map<string, Attachment>): JSONContent | null {
+function cleanNode(source: unknown, files: Map<string, Attachment>, items: number): JSONContent | null {
   if (!isObject(source) || typeof source.type !== "string" || !isObjectOrMissing(source.attrs)) return null;
   if (!isListOrMissing(source.content) || !isListOrMissing(source.marks)) return null;
   if (source.type === "text" && typeof source.text !== "string") return null;
   const node: JSONContent = { type: source.type };
   if (source.attrs) node.attrs = cleanAttributes(source.attrs);
   if (source.type === "text") node.text = source.text as string;
-  const marks = cleanMarks(source.marks ?? []);
+  const marks = cleanMarks(source.marks ?? [], items);
   if (!marks) return null;
   if (marks.length > 0) node.marks = marks;
   if (source.type === "attachment" && files.get(String(node.attrs?.id))?.kind === "other") node.attrs!.kind = "other";
@@ -63,9 +65,10 @@ function charactersInLongWords(text = ""): number {
 /**
  * A copy of the stored document with only what the page may draw, or null when
  * it is not a document. It walks with a list, not with recursion, so a very
- * deep document cannot overflow the stack.
+ * deep document cannot overflow the stack. `items` is how many items the shared
+ * folder has: links between them stay.
  */
-export function cleanDocument(source: unknown, files: Map<string, Attachment>): JSONContent | null {
+export function cleanDocument(source: unknown, files: Map<string, Attachment>, items = 0): JSONContent | null {
   const top: JSONContent[] = [];
   const steps: Step[] = [{ source, depth: 1, siblings: top, index: 0 }];
   let parts = 0;
@@ -73,7 +76,7 @@ export function cleanDocument(source: unknown, files: Map<string, Attachment>): 
   let longWordCharacters = 0;
 
   for (let step = steps.pop(); step; step = steps.pop()) {
-    const node = cleanNode(step.source, files);
+    const node = cleanNode(step.source, files, items);
     if (!node) return null;
     step.siblings[step.index] = node;
     const children = (step.source as JSONContent).content;

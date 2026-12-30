@@ -1,5 +1,5 @@
-use crate::limits::{MAX_ALL_FILES, MAX_FILE, MAX_FILES};
-use crate::page::SharePage;
+use crate::content::Content;
+use crate::limits::{MAX_FILE, MAX_FILES};
 use crate::problem::Problem;
 use crate::shared_file::local_files;
 use folio_store::Store;
@@ -25,9 +25,10 @@ pub struct Preview {
     pub too_much: bool,
 }
 
-pub fn preview(store: &Mutex<Store>, files_dir: &Path, page: &SharePage) -> Result<Preview, Problem> {
-    let files = local_files(store, files_dir, &page.file_ids())?;
+pub fn preview(store: &Mutex<Store>, files_dir: &Path, content: &Content) -> Result<Preview, Problem> {
+    content.check_items()?;
+    let files = local_files(store, files_dir, &content.file_ids())?;
     let bytes = files.iter().map(|file| file.size as u64).sum();
     let too_large: Vec<TooLarge> = files.iter().filter(|file| file.size as u64 > MAX_FILE).map(|file| TooLarge { name: file.name.clone(), size: file.size as u64 }).collect();
-    Ok(Preview { files: files.len(), bytes, too_much: too_large.is_empty() && bytes > MAX_ALL_FILES, too_large, too_many: files.len() > MAX_FILES })
+    Ok(Preview { files: files.len(), bytes, too_much: too_large.is_empty() && bytes > content.files_limit(), too_large, too_many: files.len() > MAX_FILES })
 }

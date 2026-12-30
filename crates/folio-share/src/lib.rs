@@ -1,5 +1,5 @@
-//! Sharing one page by link (`ababilx/FOLIO_SHARE.md`), and saving a page that
-//! somebody else shared.
+//! Sharing one page or folder by link (`ababilx/FOLIO_SHARE.md`), and saving
+//! what somebody else shared.
 //!
 //! Nothing here runs by itself: every request follows a press of a button. The
 //! sign-in token only ever goes to the API, never to an upload address or to
@@ -8,10 +8,12 @@ mod answer;
 mod api;
 mod clean;
 mod code;
+mod content;
 mod depth;
 mod document;
 mod file_type;
 mod limits;
+mod links;
 mod meter;
 mod open;
 mod page;
@@ -24,6 +26,7 @@ mod upload;
 
 pub use api::Api;
 pub use code::{LINK_SITE, code_from_deep_link, code_from_text, is_code};
+pub use content::{Content, Folder, Item};
 pub use meter::Meter;
 pub use open::{Opened, Target, look, save_opened};
 pub use page::SharePage;

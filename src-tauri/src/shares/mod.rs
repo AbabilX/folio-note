@@ -1,4 +1,4 @@
-//! Sharing a page by link, and opening a page that somebody else shared.
+//! Sharing a page or folder by link, and opening what somebody else shared.
 //! Everything that goes over the network is in `folio-share`; the web page only
 //! hands over the text and shows what comes back.
 mod jobs;

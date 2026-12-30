@@ -1,21 +1,22 @@
 import { create } from "zustand";
 import { fractionOf } from "../../components/liquid-fill";
+import type { TreeNode } from "../../lib/types";
 import { useSpacesStore } from "../../stores/spaces-store";
 import { useToastStore } from "../../stores/toast-store";
 import { useTreeStore } from "../../stores/tree-store";
 import { useSettingsWindow } from "../settings/settings-window/window-store";
 import { shareApi } from "../share/model/share-api";
 import { useShareStore } from "../share/share-store";
-import { cleanPage } from "./model/clean-page";
-import { type PageToSave, type SharedPage, openApi } from "./model/open-api";
+import { cleanContent } from "./model/clean-content";
+import { type ContentToSave, type SharedNote, openApi } from "./model/open-api";
 import { openProblem } from "./model/open-problem";
 
 export type OpenStep = "closed" | "looking" | "asking" | "saving";
 
 interface OpenSharedState {
   step: OpenStep;
-  shared: SharedPage | null;
-  page: PageToSave | null;
+  shared: SharedNote | null;
+  content: ContentToSave | null;
   spaceId: number | null;
   progress: number | undefined;
   problem: string | null;
@@ -25,14 +26,18 @@ interface OpenSharedState {
   close: () => void;
 }
 
-const CLOSED = { step: "closed", shared: null, page: null, spaceId: null, progress: undefined, problem: null } as const;
+const CLOSED = { step: "closed", shared: null, content: null, spaceId: null, progress: undefined, problem: null } as const;
 
-async function showSavedPage(spaceId: number, pageId: number) {
+/** A page is opened. A folder is unfolded in the sidebar, so its items show. */
+async function showSaved(spaceId: number, saved: TreeNode) {
   useSettingsWindow.getState().close();
   useShareStore.getState().close();
   useSpacesStore.getState().switchTo(spaceId);
   await useTreeStore.getState().load(spaceId);
-  useTreeStore.getState().select(pageId);
+  const tree = useTreeStore.getState();
+  if (saved.kind !== "folder") return tree.select(saved.id);
+  if (!tree.openFolders.includes(saved.id)) tree.toggleFolder(saved.id);
+  tree.setTarget(saved.id);
 }
 
 export const useOpenSharedStore = create<OpenSharedState>((set, get) => {
@@ -49,9 +54,9 @@ export const useOpenSharedStore = create<OpenSharedState>((set, get) => {
       try {
         const shared = await openApi.look(link.trim());
         if (asked !== visit) return;
-        const page = cleanPage(shared.page);
-        if (!page) throw "damaged";
-        set({ shared, page });
+        const content = cleanContent(shared.content);
+        if (!content) throw "damaged";
+        set({ shared, content });
       } catch (problem) {
         if (asked === visit) set({ problem: openProblem(problem) });
       } finally {
@@ -62,17 +67,17 @@ export const useOpenSharedStore = create<OpenSharedState>((set, get) => {
     chooseSpace: (spaceId) => set({ spaceId }),
 
     save: async () => {
-      const { step, page, spaceId } = get();
-      if (step !== "asking" || !page || spaceId === null) return;
+      const { step, content, spaceId } = get();
+      if (step !== "asking" || !content || spaceId === null) return;
       const asked = visit;
       set({ step: "saving", problem: null, progress: undefined });
       const stop = await shareApi.onProgress(({ page_id, done, total }) => {
         if (page_id === null) set({ progress: fractionOf(done, total) });
       });
       try {
-        const node = await openApi.save(spaceId, page);
+        const node = await openApi.save(spaceId, content);
         if (asked === visit) set(CLOSED);
-        await showSavedPage(spaceId, node.id);
+        await showSaved(spaceId, node);
         const space = useSpacesStore.getState().spaces.find((item) => item.id === spaceId);
         useToastStore.getState().show(`Saved in ${space?.name ?? "Folio Note"}`);
       } catch (problem) {

@@ -15,6 +15,7 @@ export function ShareDialog() {
   const share = useShareStore();
   const account = useAccountStore((state) => state.status);
   const title = share.node?.title || "Untitled";
+  const isFolder = share.node?.kind === "folder";
   const bodyRef = useKeepFocus(`${share.step} ${account?.state} ${share.link?.url}`);
   useEscapeWithLostFocus(share.close);
 
@@ -23,11 +24,11 @@ export function ShareDialog() {
   }, []);
 
   function body() {
-    if (share.step === "loading" || !account) return <Waiting label="Looking at the page" />;
-    if (share.step === "sending") return <Sending progress={share.progress} onCancel={() => void share.cancel()} />;
+    if (share.step === "loading" || !account) return <Waiting label={isFolder ? "Looking at the folder" : "Looking at the page"} />;
+    if (share.step === "sending") return <Sending progress={share.progress} isFolder={isFolder} onCancel={() => void share.cancel()} />;
     if (account.state !== "signed_in") return <SignInFirst />;
-    if (share.link) return <LiveLinkView link={share.link} preview={share.preview} days={share.days} isBusy={share.step === "changing"} onDays={share.chooseDays} onUpdate={share.send} onTurnOff={share.turnOff} />;
-    return <FirstShare name={account.name} preview={share.preview} days={share.days} onDays={share.chooseDays} onShare={share.send} />;
+    if (share.link) return <LiveLinkView link={share.link} preview={share.preview} isFolder={isFolder} folder={share.folder} days={share.days} isBusy={share.step === "changing"} onDays={share.chooseDays} onUpdate={share.send} onTurnOff={share.turnOff} />;
+    return <FirstShare name={account.name} preview={share.preview} isFolder={isFolder} folder={share.folder} days={share.days} onDays={share.chooseDays} onShare={share.send} />;
   }
 
   return (

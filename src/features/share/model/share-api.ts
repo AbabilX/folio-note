@@ -1,8 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import type { ShareFolder } from "../document/share-folder";
 import type { SharePage } from "../document/share-page";
 
 export type ShareDays = 7 | 15;
+
+/** What one link holds: a page or a folder. */
+export type ShareContent = { page: SharePage } | { folder: ShareFolder };
 
 export interface LiveLink {
   url: string;
@@ -30,10 +34,10 @@ export interface ShareProgress {
 export const shareApi = {
   ready: () => invoke<{ share: boolean; open: boolean }>("share_ready"),
   link: (pageId: number) => invoke<LiveLink | null>("share_link", { pageId }),
-  preview: (page: SharePage) => invoke<SharePreview>("share_preview", { page: JSON.stringify(page) }),
+  preview: (content: ShareContent) => invoke<SharePreview>("share_preview", { content: JSON.stringify(content) }),
   /** With days it makes a link, without it sends the newest text to the one there is. */
-  send: (pageId: number, title: string, page: SharePage, days: ShareDays | null) =>
-    invoke<LiveLink>("share_send", { pageId, title, page: JSON.stringify(page), days }),
+  send: (pageId: number, title: string, content: ShareContent, days: ShareDays | null) =>
+    invoke<LiveLink>("share_send", { pageId, title, content: JSON.stringify(content), days }),
   setDays: (pageId: number, days: ShareDays) => invoke<LiveLink>("share_set_days", { pageId, days }),
   turnOff: (pageId: number) => invoke<void>("share_turn_off", { pageId }),
   cancel: () => invoke<void>("share_cancel"),

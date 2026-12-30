@@ -123,3 +123,40 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.share-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+.share-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.share-item > :first-child {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.share-item-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.share-item-more {
+  color: var(--text-2);
+}
+
+.share-left-out {
+  overflow-wrap: anywhere;
+}

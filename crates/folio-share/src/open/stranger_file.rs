@@ -1,5 +1,5 @@
 use crate::api::Api;
-use crate::limits::{MAX_ALL_FILES, MAX_FILE, MAX_FILES};
+use crate::limits::{MAX_FILE, MAX_FILES};
 use crate::problem::Problem;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -24,11 +24,11 @@ fn is_hash(text: &str) -> bool {
 }
 
 /// Refuses the whole page when one file points elsewhere or is too large.
-pub fn check(api: &Api, files: &StrangerFiles) -> Result<(), Problem> {
+pub fn check(api: &Api, files: &StrangerFiles, limit: u64) -> Result<(), Problem> {
     let sound = files.values().all(|file| api.is_file_address(&file.url) && is_hash(&file.sha256) && file.size <= MAX_FILE);
     if !sound {
         return Err(Problem::Damaged);
     }
     let total: u64 = files.values().map(|file| file.size).sum();
-    if files.len() > MAX_FILES || total > MAX_ALL_FILES { Err(Problem::Damaged) } else { Ok(()) }
+    if files.len() > MAX_FILES || total > limit { Err(Problem::Damaged) } else { Ok(()) }
 }

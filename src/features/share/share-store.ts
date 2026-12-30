@@ -3,8 +3,10 @@ import { fractionOf } from "../../components/liquid-fill";
 import type { TreeNode } from "../../lib/types";
 import { useTreeStore } from "../../stores/tree-store";
 import { isAppHidden } from "../app-lock/lock-store";
+import { folderProblem, hasSameItems, type FolderContents } from "./document/folder-items";
+import { buildFolder, readFolder } from "./document/share-folder";
 import { sharePage } from "./document/share-page";
-import { type LiveLink, type ShareDays, type SharePreview, shareApi } from "./model/share-api";
+import { type LiveLink, type ShareContent, type ShareDays, type SharePreview, shareApi } from "./model/share-api";
 import { shareProblem } from "./model/share-problem";
 
 export type ShareStep = "loading" | "ready" | "sending" | "changing";
@@ -15,6 +17,8 @@ interface ShareState {
   node: TreeNode | null;
   step: ShareStep;
   link: LiveLink | null;
+  /** What a shared folder holds. Null for a page, and until the folder is read. */
+  folder: FolderContents | null;
   preview: SharePreview | null;
   days: ShareDays;
   progress: number | undefined;
@@ -28,7 +32,7 @@ interface ShareState {
   cancel: () => Promise<void>;
 }
 
-const CLOSED = { node: null, step: "loading", link: null, preview: null, days: 7, progress: undefined, problem: null } as const;
+const CLOSED = { node: null, step: "loading", link: null, folder: null, preview: null, days: 7, progress: undefined, problem: null } as const;
 
 /** The page as it is in the tree now: it may have a new title or icon. */
 const newest = (node: TreeNode) => useTreeStore.getState().nodes.find((item) => item.id === node.id) ?? node;
@@ -48,26 +52,71 @@ export const useShareStore = create<ShareState>((set, get) => {
       if (asked === visit) set({ link, days: link?.days === 15 ? 15 : 7 });
     } catch (problem) {
       if (asked !== visit) return;
-      set({ problem: shareProblem(problem) });
+      set({ problem: shareProblem(problem, node.kind === "folder") });
       if (problem === "not_found") set({ link: null });
     } finally {
       if (asked === visit) set({ step: "ready", progress: undefined });
     }
   }
 
-  async function sendPage(node: TreeNode): Promise<LiveLink> {
+  /** Closed or locked while something was put together: nothing may go out. */
+  function stopIfLeft(asked: number) {
+    if (asked !== visit || isAppHidden()) throw "cancelled";
+  }
+
+  /** Reads the folder again and shows what it holds now. */
+  async function lookIntoFolder(node: TreeNode, asked: number) {
+    const contents = await readFolder(node);
+    if (asked === visit) set({ folder: contents });
+    return contents;
+  }
+
+  /** What goes out, from the newest stored text. */
+  async function gather(node: TreeNode): Promise<{ title: string; content: ShareContent }> {
+    const asked = visit;
+    if (node.kind !== "folder") {
+      const page = await sharePage(newest(node));
+      stopIfLeft(asked);
+      return { title: newest(node).title, content: { page } };
+    }
+    const listed = get().folder;
+    const contents = await lookIntoFolder(node, asked);
+    stopIfLeft(asked);
+    const folder = await buildFolder(contents);
+    stopIfLeft(asked);
+    // An agent or another window can add a page while the dialog is open. Nobody agreed to send that one yet.
+    if (!hasSameItems(listed, contents)) {
+      const found = await shareApi.preview({ folder });
+      if (asked === visit) set({ preview: found });
+      throw "folder_changed";
+    }
+    return { title: contents.folder.title, content: { folder } };
+  }
+
+  async function sendNode(node: TreeNode): Promise<LiveLink> {
     const stop = await shareApi.onProgress(({ page_id, done, total }) => {
       if (page_id === node.id && get().step === "sending") set({ progress: fractionOf(done, total) });
     });
     try {
-      const asked = visit;
-      const page = await sharePage(newest(node));
-      // Closed or locked while the page was put together: nothing may go out.
-      if (asked !== visit || isAppHidden()) throw "cancelled";
-      return await shareApi.send(node.id, newest(node).title, page, get().link ? null : get().days);
+      const { title, content } = await gather(node);
+      return await shareApi.send(node.id, title, content, get().link ? null : get().days);
     } finally {
       stop();
     }
+  }
+
+  /** What the dialog shows before anything is sent. A folder that does not fit is not read further. */
+  async function preview(node: TreeNode, asked: number) {
+    let content: ShareContent;
+    if (node.kind === "folder") {
+      const contents = await lookIntoFolder(node, asked);
+      if (asked !== visit || folderProblem(contents.items.length)) return;
+      content = { folder: await buildFolder(contents) };
+    } else {
+      content = { page: await sharePage(newest(node)) };
+    }
+    const found = await shareApi.preview(content);
+    if (asked === visit) set({ preview: found });
   }
 
   return {
@@ -82,10 +131,9 @@ export const useShareStore = create<ShareState>((set, get) => {
       try {
         const link = await shareApi.link(node.id);
         if (asked === visit) set({ link, days: link?.days === 15 ? 15 : 7 });
-        const preview = await shareApi.preview(await sharePage(newest(node)));
-        if (asked === visit) set({ preview });
+        await preview(node, asked);
       } catch (problem) {
-        if (asked === visit) set({ problem: shareProblem(problem) });
+        if (asked === visit) set({ problem: shareProblem(problem, node.kind === "folder") });
       } finally {
         if (asked === visit) set({ step: "ready" });
       }
@@ -103,7 +151,7 @@ export const useShareStore = create<ShareState>((set, get) => {
       await change("changing", (node) => shareApi.setDays(node.id, days));
     },
 
-    send: () => change("sending", sendPage),
+    send: () => change("sending", sendNode),
 
     turnOff: () =>
       change("changing", async (node) => {

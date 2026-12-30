@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { loadAttachment } from "../lib/attachment-cache";
 import { openNote } from "./open-note";
-import { sampleNote } from "./testing/samples";
+import { sampleFileItem, sampleFolder, sampleNote, samplePageItem } from "./testing/samples";
 
 const folder = "crates/folio-markdown/fixtures";
 const noteWith = (doc: unknown, more = {}) => sampleNote({ page: { ...sampleNote().page, doc }, ...more });
@@ -22,5 +22,30 @@ describe("openNote", () => {
     const url = "https://assetsbox.ababilx.com/docs/a.png";
     await openNote(sampleNote({ attachments: { "open-note-file": { url, name: "a.png", mime: "image/png", size: 1, kind: "image" } } }));
     expect((await loadAttachment("open-note-file")).path).toBe(url);
+  });
+});
+
+describe("openNote, a shared folder", () => {
+  const code = { type: "doc", content: [{ type: "codeBlock", content: [{ type: "text", text: "a" }] }] };
+  const unknown = { type: "doc", content: [{ type: "hologram" }] };
+
+  test("every page is ready, each with the blocks it needs", async () => {
+    const opened = await openNote(sampleFolder([samplePageItem("a"), sampleFileItem(), samplePageItem("b", code)]));
+    if (!("folder" in opened)) throw new Error("not a folder");
+    const [plain, file, coded] = opened.folder.items;
+    const names = (item: typeof plain) => (item.kind === "page" ? item.extensions.map((extension) => extension.name) : []);
+    expect(file.kind).toBe("file");
+    expect(names(plain)).not.toContain("codeBlock");
+    expect(names(coded)).toContain("codeBlock");
+  });
+
+  test("a page that does not fit makes the whole folder a problem, at the start", async () => {
+    expect(await openNote(sampleFolder([samplePageItem(), samplePageItem("b", unknown)]))).toEqual({ reason: "invalid" });
+  });
+
+  test("the files of the folder are ready for Folio's components", async () => {
+    const url = "https://assetsbox.ababilx.com/docs/b.png";
+    await openNote(sampleFolder([sampleFileItem("open-folder-file")], { attachments: { "open-folder-file": { url, name: "b.png", mime: "image/png", size: 1, kind: "image" } } }));
+    expect((await loadAttachment("open-folder-file")).path).toBe(url);
   });
 });

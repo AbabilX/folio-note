@@ -33,18 +33,18 @@ async function withOwnTable(page: JSONContent, pageId: number): Promise<JSONCont
   return withDatabaseTable(page, table);
 }
 
-async function shareDocument(content: string, pageId: number): Promise<JSONContent> {
+async function shareDocument(content: string, pageId: number, items: Map<number, number>): Promise<JSONContent> {
   const page = await withOwnTable(parsePageContent(content) ?? EMPTY_PAGE, pageId);
   const found = await Promise.all(databaseIdsIn(page).map(readDatabase));
-  return withPlainLinks(withDatabaseTables(page, new Map(found.flat())));
+  return withPlainLinks(withDatabaseTables(page, new Map(found.flat())), items);
 }
 
-/** The newest stored text of a page, ready for people who have no Folio Note. */
-export async function sharePage(node: TreeNode): Promise<SharePage> {
+/** The newest stored text of a page, ready for people who have no Folio Note. `items` is given for a page of a shared folder. */
+export async function sharePage(node: TreeNode, items: Map<number, number> = new Map()): Promise<SharePage> {
   await flushPendingSaves();
   const stored = await notes.getPage(node.id);
-  const doc = await shareDocument(stored.content, node.id);
-  if (!cleanDocument(doc, new Map())) throw NOT_SHOWABLE;
+  const doc = await shareDocument(stored.content, node.id, items);
+  if (!cleanDocument(doc, new Map(), items.size)) throw NOT_SHOWABLE;
   const { font, small, full, cover } = parseLayout(node.layout);
   return { icon: node.icon, layout: { font, small, full, cover: cover ?? null }, doc };
 }

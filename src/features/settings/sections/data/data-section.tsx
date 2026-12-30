@@ -19,7 +19,7 @@ export function DataSection() {
 
   return (
     <>
-      <Group title="Storage" note="Your notes, pages and files stay on this computer. A page is sent only when you press Share, and then only that page and its files.">
+      <Group title="Storage" note="Your notes, pages and files stay on this computer. A page or folder is sent only when you press Share, and then only what the Share window lists.">
         <Row label="Notes folder" description={path ?? "Only shown in the Folio Note app."}>
           {path && <CopyButton text={path} />}
         </Row>

@@ -429,3 +429,19 @@ Run on macOS in a separate test build with its own home folder, made-up notes an
 | Themes | Text contrast was measured for the first-share view in light, dark, black, nord, paper and rose. Light, dark and paper were also looked at. |
 | Layout, Bangla, keyboard | A long Bangla title wraps. A lower dialog scrolls. Escape closes. The rule that keeps the focus in the dialog between steps was added after this run and was not seen in the app. |
 | Skipped | The real server and the real browser sign-in, Windows (link registration, single instance), a real 900 × 560 window, split view, page windows, reduced motion, the largest font size and 1,000+ simulated users. |
+
+### Share a folder by link, 2026-12-30
+
+Run on macOS in a separate test build with its own data folder, made-up notes and a stand-in server on this computer. The web side ran in a copy of the Docs site with the new viewer. Nothing reached the real server.
+
+| Check | Result |
+| --- | --- |
+| Automated tests | Frontend 2,899 passed, 0 failed. Rust workspace 1,326 passed, 0 failed, 12 ignored by the suite. Docs site 541 passed, 0 failed. Type checks clean. |
+| Sharing | A folder with 2 pages and 3 files was sent with one link. Update, 15 days, turn off, and a link that the server no longer had passed. The sent document had no local id, no path, no sub-page and no folder inside the folder. |
+| Limits | 8 items, no items and 28 MB were refused in the dialog before anything was sent. |
+| Folder changed while the dialog was open | Nothing is sent. The new list is shown first, and the next press sends it. |
+| Opening | A pasted link was saved as one new folder with its items in order. A link between two pages pointed at the new page. |
+| Web page | The list is open at the left, and on top at 390 px. Item links worked by click, middle click, Cmd-click and Enter. Pictures, a PDF card and a text file card were shown. Light and dark were looked at. |
+| Themes, Bangla | The share dialog was looked at in light, black, nord, paper, rose and the dark start theme. Long Bangla and English titles wrap in the dialog and end in dots in the list. |
+| Security | Script in titles stayed text. `javascript:`, `data:`, local and out-of-range links became plain text or did nothing. Files of another server were not asked for. 6 items, no items, an unknown kind and an unknown block were refused. Found and fixed before this run: an attachment with the key "missing" could stand in for a lost file, and a page added while the dialog was open could be sent unseen. |
+| Skipped | The frame without an origin: the test browser gave such a frame no local files, also with the viewer that is live. It was tried with storage and cookies blocked instead. Also skipped: the real server, Windows, a real 900 × 560 window, split view, audio and video items in the web page, the largest font size, the system's reduced motion and 1,000+ simulated users. |

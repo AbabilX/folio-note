@@ -1,0 +1,99 @@
+/* A shared folder: Folio's own sidebar rows beside the chosen item. */
+
+.fv-folder {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.fv-folder-nav {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 12px 8px;
+  background: linear-gradient(180deg, var(--sidebar-from), var(--sidebar-to));
+  color: var(--sidebar-text);
+}
+
+.fv-folder-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fv-folder-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.fv-folder-nav .sb-row {
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.fv-folder-nav .sb-row:focus-visible {
+  outline: 2px solid var(--sidebar-drop);
+  outline-offset: -2px;
+}
+
+.fv-folder-item:focus {
+  outline: none;
+}
+
+.fv-file-figure {
+  margin: 0;
+}
+
+.fv-file-picture {
+  display: block;
+  max-width: 100%;
+  cursor: zoom-in;
+}
+
+.fv-file-picture img {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--radius);
+}
+
+.fv-page a.attachment-card {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.fv-file-open {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.fv-file-lost {
+  color: var(--text-2);
+}
+
+@media (max-width: 640px) {
+  .fv-folder {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .fv-folder-nav {
+    position: static;
+    height: auto;
+  }
+
+  .fv-folder .fv-page {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fv-folder-nav .sb-row {
+    transition: none;
+  }
+}

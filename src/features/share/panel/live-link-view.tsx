@@ -3,8 +3,9 @@ import { LiquidFill } from "../../../components/liquid-fill";
 import { useToastStore } from "../../../stores/toast-store";
 import { openExternalLink } from "../../editor/link-card/open-external-link";
 import { lastEditedLabel } from "../../page-menu/model/relative-time";
+import type { FolderContents } from "../document/folder-items";
 import type { LiveLink, ShareDays, SharePreview } from "../model/share-api";
-import { blockers, endText } from "../model/share-text";
+import { allBlockers, endText } from "../model/share-text";
 import { DaysChoice } from "./days-choice";
 import { TurnOff } from "./turn-off";
 import { WhatIsSent } from "./what-is-sent";
@@ -12,6 +13,8 @@ import { WhatIsSent } from "./what-is-sent";
 export interface LiveLinkViewProps {
   link: LiveLink;
   preview: SharePreview | null;
+  isFolder?: boolean;
+  folder?: FolderContents | null;
   days: ShareDays;
   isBusy: boolean;
   onDays: (days: ShareDays) => void;
@@ -19,9 +22,10 @@ export interface LiveLinkViewProps {
   onTurnOff: () => void;
 }
 
-export function LiveLinkView({ link, preview, days, isBusy, onDays, onUpdate, onTurnOff }: LiveLinkViewProps) {
+export function LiveLinkView({ link, preview, isFolder, folder, days, isBusy, onDays, onUpdate, onTurnOff }: LiveLinkViewProps) {
   const [copied, setCopied] = useState(false);
-  const canUpdate = !isBusy && preview !== null && blockers(preview).length === 0;
+  const canUpdate = !isBusy && preview !== null && allBlockers(preview, folder?.items.length).length === 0;
+  const kind = isFolder ? "folder" : "page";
 
   async function copy() {
     try {
@@ -43,10 +47,10 @@ export function LiveLinkView({ link, preview, days, isBusy, onDays, onUpdate, on
           Open
         </button>
       </div>
-      <p className="share-text">Anyone with the link can read this page until {endText(link.expires_at, Date.now())}. Then it is deleted.</p>
+      <p className="share-text">Anyone with the link can read this {kind} until {endText(link.expires_at, Date.now())}. Then it is deleted.</p>
       <DaysChoice days={days} disabled={isBusy} onChoose={onDays} />
-      <WhatIsSent preview={preview} />
-      <p className="share-text share-text-quiet">Readers see the page as you sent it {lastEditedLabel(link.updated_at, Date.now())}. What you write now stays here until you update the link.</p>
+      <WhatIsSent preview={preview} folder={folder} />
+      <p className="share-text share-text-quiet">Readers see the {kind} as you sent it {lastEditedLabel(link.updated_at, Date.now())}. What you write now stays here until you update the link.</p>
       <div className="share-actions">
         {isBusy && <LiquidFill size="sm" label="Changing the link" />}
         <TurnOff disabled={isBusy} onTurnOff={onTurnOff} />

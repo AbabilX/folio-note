@@ -1,12 +1,10 @@
-use crate::depth::read_json;
-use crate::problem::Problem;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 
-const PICTURE_ICON: &str = "img:";
+pub(crate) const PICTURE_ICON: &str = "img:";
 /// Stands for a file that did not come along. The editor shows it as missing.
-const MISSING: &str = "missing";
+pub(crate) const MISSING: &str = "missing";
 
 /// The page as the editor made it: ready to send, or cleaned and ready to save.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -43,7 +41,7 @@ fn walk(block: &Value, visit: &mut impl FnMut(&Value)) {
     block["content"].as_array().into_iter().flatten().for_each(|child| walk(child, visit));
 }
 
-fn walk_mut(block: &mut Value, visit: &mut impl FnMut(&mut Value)) {
+pub(crate) fn walk_mut(block: &mut Value, visit: &mut impl FnMut(&mut Value)) {
     visit(block);
     if let Some(children) = block.get_mut("content").and_then(Value::as_array_mut) {
         children.iter_mut().for_each(|child| walk_mut(child, visit));
@@ -51,10 +49,8 @@ fn walk_mut(block: &mut Value, visit: &mut impl FnMut(&mut Value)) {
 }
 
 impl SharePage {
-    pub fn from_text(text: &str) -> Result<Self, Problem> {
-        let value = read_json(text.as_bytes()).map_err(|_| Problem::PageTooDeep)?.ok_or(Problem::InvalidDocument)?;
-        let page: Self = serde_json::from_value(value).map_err(|_| Problem::InvalidDocument)?;
-        if page.doc["type"] == "doc" { Ok(page) } else { Err(Problem::InvalidDocument) }
+    pub(crate) fn is_document(&self) -> bool {
+        self.doc["type"] == "doc"
     }
 
     fn cover_id(&self) -> Option<&str> {
@@ -90,10 +86,14 @@ impl SharePage {
                 None => self.layout["cover"] = Value::Null,
             }
         }
-        if let Some(id) = self.icon.strip_prefix(PICTURE_ICON) {
-            self.icon = find(id).filter(FileFacts::is_picture).map(|file| format!("{PICTURE_ICON}{}", file.id)).unwrap_or_default();
-        }
+        self.icon = swapped_icon(&self.icon, &find);
     }
+}
+
+/// A picture icon gets the new id of its picture, or goes. Others stay.
+pub(crate) fn swapped_icon(icon: &str, find: &impl Fn(&str) -> Option<FileFacts>) -> String {
+    let Some(id) = icon.strip_prefix(PICTURE_ICON) else { return icon.to_string() };
+    find(id).filter(FileFacts::is_picture).map(|file| format!("{PICTURE_ICON}{}", file.id)).unwrap_or_default()
 }
 
 #[cfg(test)]

@@ -47,6 +47,14 @@ describe("cleanDocument", () => {
     ]);
   });
 
+  test("a link to another item stays only in a folder that has the item", () => {
+    const marksOf = (href: string, items?: number) => cleanDocument(textWithLink(href, { target: "_top", title: "x" }), noFiles, items)?.content?.[0].content?.[0].marks;
+    expect(marksOf("folio://item/1", 2)).toEqual([{ type: "link", attrs: { href: "folio://item/1" } }]);
+    expect(marksOf("folio://item/2", 2)).toBeUndefined();
+    expect(marksOf("folio://item/0")).toBeUndefined();
+    expect(marksOf("folio://page/1", 2)).toBeUndefined();
+  });
+
   test("a bad link turns into plain text", () => {
     for (const href of ["javascript:alert(1)", "folio://page/3", "attachment:x", { evil: 1 }]) {
       expect(clean(textWithLink(href))?.content?.[0].content?.[0]).toEqual({ type: "text", text: "link" });

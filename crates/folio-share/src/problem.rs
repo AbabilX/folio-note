@@ -22,6 +22,10 @@ pub enum Problem {
     TooManyFiles,
     FileUnreadable,
     NotSaved,
+    FolderEmpty,
+    TooManyItems,
+    /// The files of a folder are too large together.
+    FolderTooLarge,
 
     // The server's words.
     InvalidFile,

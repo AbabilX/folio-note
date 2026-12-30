@@ -6,7 +6,7 @@ import { buildExtensions } from "../../editor/editor-extensions";
 import { parseLayout, serializeLayout } from "../../page-menu/model/page-layout";
 import type { PageToSave, SharedPage } from "./open-api";
 
-const LONGEST_ICON = 100;
+export const LONGEST_ICON = 100;
 
 function fitsEditor(doc: JSONContent): boolean {
   try {
@@ -20,10 +20,11 @@ function fitsEditor(doc: JSONContent): boolean {
 /**
  * A stranger's page with only what the editor knows, or null when it is not a
  * sound page. Links to notes and databases become plain text: here those ids
- * would name the reader's own pages.
+ * would name the reader's own pages. In a folder of `items` items, links
+ * between them stay.
  */
-export function cleanPage(page: SharedPage["page"]): PageToSave | null {
-  const doc = cleanDocument(page.doc, new Map());
+export function cleanPage(page: SharedPage, items = 0): PageToSave | null {
+  const doc = cleanDocument(page.doc, new Map(), items);
   if (!doc || !fitsEditor(doc)) return null;
   const icon = page.icon.length <= LONGEST_ICON ? page.icon : "";
   const layout = JSON.parse(serializeLayout(parseLayout(JSON.stringify(page.layout) ?? "")));

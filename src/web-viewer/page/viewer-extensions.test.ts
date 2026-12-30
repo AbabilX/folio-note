@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
+import { isAllowedUri as isLink0 } from "@tiptap/extension-link";
 import { readdirSync, readFileSync } from "node:fs";
-import { getSchema } from "@tiptap/core";
+import { getSchema, type AnyExtension } from "@tiptap/core";
 import type { Schema } from "@tiptap/pm/model";
 import { buildExtensions } from "../../features/editor/editor-extensions";
 import { ViewerCodeBlock } from "../code/viewer-code-block";
 import { editorSchema } from "../testing/samples";
 import { buildViewerExtensions, EDITING_ONLY, fitsSchema, usesCode } from "./viewer-extensions";
 
+const isLink = (url: string) => Boolean(isLink0(url));
 const folder = "crates/folio-markdown/fixtures";
 const fixtures = readdirSync(folder).filter((name) => name.endsWith(".json"));
 const viewerSchema = getSchema(buildViewerExtensions(ViewerCodeBlock));
@@ -44,5 +46,25 @@ describe("the viewer reads what the editor writes", () => {
       docOf({ type: "paragraph", content: [{ type: "text", text: "a", marks: [{ type: "blink" }] }] }), { type: "doc" },
     ];
     for (const doc of bad) expect(fitsSchema(doc, buildViewerExtensions(null))).toBe(false);
+  });
+});
+
+describe("link addresses the viewer draws", () => {
+  const starter = buildViewerExtensions(null).find((extension) => extension.name === "starterKit") as AnyExtension;
+  const { isAllowedUri } = (starter.options as { link: { isAllowedUri: (url: string, context: { defaultValidate: (url: string) => boolean }) => boolean } }).link;
+  const allowed = (url: string) => isAllowedUri(url, { defaultValidate: (link) => isLink(link) });
+
+  test("an item address is drawn, folio: in general is not", () => {
+    expect(allowed("folio://item/0")).toBe(true);
+    expect(allowed("folio://item/4")).toBe(true);
+    for (const url of ["folio://item/5", "folio://item/01", "folio://page/1", "folio://x", "cairn://item/1", "javascript:alert(1)"]) expect(allowed(url)).toBe(false);
+    expect(allowed("https://example.com")).toBe(true);
+  });
+
+  test("the link the page draws keeps the item address", () => {
+    const mark = getSchema(buildViewerExtensions(null)).marks.link;
+    const drawnHref = (href: string) => (mark.spec.toDOM!(mark.create({ href }), true) as unknown as [string, { href: string }])[1].href;
+    expect(drawnHref("folio://item/1")).toBe("folio://item/1");
+    expect(drawnHref("folio://page/1")).toBe("");
   });
 });

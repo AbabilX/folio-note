@@ -1,8 +1,8 @@
 use crate::api::{Api, LinkAnswer};
 use crate::code::is_code;
+use crate::content::Content;
 use crate::document::{Places, packed};
 use crate::meter::Meter;
-use crate::page::SharePage;
 use crate::problem::Problem;
 use crate::shared_file::{SharedFile, local_files, lock, prepare};
 use crate::time::millis_of;
@@ -16,7 +16,7 @@ use std::sync::Mutex;
 
 pub const DAYS: [u8; 2] = [7, 15];
 
-/// The link of a page, as the app shows it. Times are milliseconds since 1970.
+/// The link of a page or folder, as the app shows it. Times are milliseconds since 1970.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct LiveLink {
     pub url: String,
@@ -44,30 +44,31 @@ impl Sharing<'_> {
         Ok(self.saved(page_id)?.as_ref().map(LiveLink::from))
     }
 
-    /// Sends the page. With days it makes a link; without, it gives the link of
-    /// the page its newest text and leaves the end date alone.
-    pub fn send(&self, page_id: i64, title: &str, page: &SharePage, days: Option<u8>, meter: &Meter) -> Result<LiveLink, Problem> {
+    /// Sends a page or folder. With days it makes a link; without, it gives the
+    /// link its newest text and leaves the end date alone. `page_id` is the node.
+    pub fn send(&self, page_id: i64, title: &str, content: &Content, days: Option<u8>, meter: &Meter) -> Result<LiveLink, Problem> {
         check_days(days)?;
+        content.check_items()?;
         self.check_signed_in()?;
-        self.check_page(page_id)?;
+        self.check_page(page_id, content)?;
         let old = self.saved(page_id)?;
         if old.is_none() && days.is_none() {
             return Err(Problem::NotFound);
         }
         let code = old.as_ref().map(|share| share.code.as_str());
-        let files = prepare(local_files(self.store, self.files_dir, &page.file_ids())?, meter)?;
+        let files = prepare(local_files(self.store, self.files_dir, &content.file_ids())?, content, meter)?;
         // A page too large for a link is found out before any file is sent.
-        let about = packed(title, page, &files, &Places::new())?.len() as u64;
+        let about = packed(title, content, &files, &Places::new())?.len() as u64;
         // Two originals can be the same file once their hidden data is gone.
         let different: BTreeMap<&str, &SharedFile> = files.iter().map(|file| (file.sha256.as_str(), file)).collect();
         let different: Vec<&SharedFile> = different.into_values().collect();
         meter.expect(different.iter().map(|file| file.size).sum::<u64>() + about);
         let places = upload_all(self.api, self.account, code, &different, meter).map_err(|problem| self.after(page_id, old.as_ref(), problem))?;
-        let document = packed(title, page, &files, &places)?;
+        let document = packed(title, content, &files, &places)?;
         if meter.is_cancelled() {
             return Err(Problem::Cancelled);
         }
-        self.check_page(page_id)?;
+        self.check_page(page_id, content)?;
         let uploaded = meter.done();
         meter.expect(uploaded + document.len() as u64);
         let answer = self.api.send_document(self.account, code, days, &document, meter).map_err(|problem| self.after(page_id, old.as_ref(), problem))?;
@@ -106,8 +107,10 @@ impl Sharing<'_> {
         }
     }
 
-    fn check_page(&self, page_id: i64) -> Result<(), Problem> {
-        lock(self.store)?.get_page(page_id).map(|_| ()).map_err(|_| Problem::PageGone)
+    /// The node must still be there, and be of the kind that is sent.
+    fn check_page(&self, page_id: i64, content: &Content) -> Result<(), Problem> {
+        let node = lock(self.store)?.get_node(page_id).map_err(|_| Problem::PageGone)?;
+        if node.kind == content.node_kind() { Ok(()) } else { Err(Problem::PageGone) }
     }
 
     /// Only `not_found` ends a link here. When another account is signed in

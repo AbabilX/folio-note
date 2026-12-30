@@ -33,7 +33,7 @@ describe("menuItems", () => {
   test("a page can be shared by link, in a build that can share", () => {
     const offers = (node: MenuNode, variant?: "row" | "header") => actions(menuItems(node, variant)).includes("share");
     expect(offers({ ...page, canShare: true }) && offers({ ...page, canShare: true }, "header")).toBe(true);
-    expect(offers(page) || offers(page, "header") || offers({ ...page, kind: "folder", canShare: true }) || offers({ ...page, kind: "file", canShare: true })).toBe(false);
+    expect(offers(page) || offers(page, "header") || offers({ ...page, kind: "file", canShare: true })).toBe(false);
   });
 
   test("a favorite page offers to remove it", () => {
@@ -83,5 +83,18 @@ describe("filterMenu", () => {
 
   test("search drops separators", () => {
     expect(actions(filterMenu(menuItems(page, "header"), "copy"))).toEqual(["copy-link", "copy-contents", "copy-for-ai"]);
+  });
+});
+
+describe("sharing by link", () => {
+  const shares = (kind: "page" | "folder" | "file", canShare: boolean) =>
+    actions(menuItems({ kind, favorite_at: null, locked: false, layout: "", canShare }, "row")).includes("share");
+
+  test("pages and folders can be shared, files cannot", () => {
+    expect([shares("page", true), shares("folder", true), shares("file", true)]).toEqual([true, true, false]);
+  });
+
+  test("a build that cannot share offers it nowhere", () => {
+    expect([shares("page", false), shares("folder", false)]).toEqual([false, false]);
   });
 });

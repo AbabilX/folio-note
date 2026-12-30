@@ -5,7 +5,7 @@ import { useAccountStore } from "../account-store";
 import { chatGptIsHere, leaveAccount } from "../model/leave";
 import { AccountRow } from "./account-row";
 
-const NOTE = "Signing in sends nothing of your notes. The account shows who you are and lets you share a page by link. A page is sent only when you press Share.";
+const NOTE = "Signing in sends nothing of your notes. The account shows who you are and lets you share a page or folder by link. Nothing is sent until you press Share.";
 
 /** Settings → Profile. Shows nothing in a build that has no sign-in. */
 export function AccountGroup() {

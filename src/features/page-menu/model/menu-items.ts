@@ -54,7 +54,7 @@ function headerItems(node: MenuNode): MenuLine[] {
 export function menuItems(node: MenuNode, variant: MenuVariant = "row"): MenuLine[] {
   if (variant === "header" && node.kind === "page") return headerItems(node);
   const star = favoriteEntry(node.favorite_at !== null);
-  if (node.kind === "folder") return [star, "line", DUPLICATE, RENAME, MOVE, TRASH];
+  if (node.kind === "folder") return [star, "line", ...shareEntries(node), DUPLICATE, RENAME, MOVE, TRASH];
   if (node.kind === "file") return [star, "line", RENAME, MOVE, TRASH, "line", OPEN_FILE, OPEN_FULL];
   return [star, "line", ...shareEntries(node), COPY_LINK, DUPLICATE, RENAME, MOVE, templateEntry(node.template), ...databaseEntries(node), TRASH, "line", OPEN_TAB, OPEN_WINDOW, OPEN_PEEK];
 }

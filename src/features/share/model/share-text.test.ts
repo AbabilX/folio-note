@@ -51,3 +51,15 @@ test("a server that is away does not sound like a link that is off", () => {
   expect(shareProblem("try_later")).toContain("still on");
   expect(openProblem("try_later")).not.toContain("turned off");
 });
+
+test("a folder has its own limit and words", () => {
+  const preview = { files: 201, bytes: 30 * 1024 * 1024, too_large: [], too_many: true, too_much: true };
+  const told = blockers(preview, true);
+  expect(told[0]).toContain("30 MB together. A shared folder can have 25 MB.");
+  expect(told[1]).toContain("This folder has 201 files");
+  for (const word of ["page_gone", "files_too_large", "file_unreadable", "too_large", "not_showable", "page_too_large", "page_too_deep", "too_many_files", "invalid_document"]) {
+    expect(shareProblem(word, true), word).toContain("folder");
+  }
+  expect(shareProblem("folder_too_large", true)).toContain("25 MB");
+  expect(shareProblem("offline", true)).toBe(shareProblem("offline"));
+});

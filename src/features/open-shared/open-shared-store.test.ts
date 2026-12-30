@@ -10,7 +10,7 @@ import { useOpenSharedStore } from "./open-shared-store";
 import { canShowShared } from "./use-waiting-link";
 
 const store = () => useOpenSharedStore.getState();
-const shared = (doc: unknown) => ({ title: "Trip", owner: "Nila", files: 1, bytes: 9, page: { icon: "", layout: {}, doc } });
+const shared = (doc: unknown) => ({ title: "Trip", owner: "Nila", files: 1, bytes: 9, content: { page: { icon: "", layout: {}, doc } } });
 const good = shared({ type: "doc", content: [{ type: "paragraph" }] });
 
 let calls: { name: string; args: Record<string, unknown> }[] = [];
@@ -85,4 +85,25 @@ test("a link waits for the lock, the welcome and the window that is open now", a
   useProfileStore.setState({ loaded: true });
   await store().look("x");
   expect(canShowShared()).toBe(false);
+});
+
+const trip = { title: "Trip", owner: "", files: 0, bytes: 0, content: { folder: { icon: "", items: [{ kind: "file", title: "a.pdf", icon: "", file: "abc" }] } } };
+
+test("a shared folder is saved as a folder and opened in the sidebar", async () => {
+  const saved = { ...makeRow(5, "Trip").node, kind: "folder" as const };
+  answers.look_at_shared = () => trip;
+  answers.save_shared = () => saved;
+  answers.list_nodes = () => [saved];
+  useTreeStore.setState({ openFolders: [] });
+  await store().look("x");
+  await store().save();
+  expect(JSON.parse(calls.find((call) => call.name === "save_shared")?.args.content as string)).toEqual(trip.content);
+  expect(useTreeStore.getState()).toMatchObject({ targetId: 5, openFolders: [5] });
+});
+
+test("a hostile folder is never handed over for saving", async () => {
+  answers.look_at_shared = () => ({ ...trip, content: { folder: { icon: "", items: Array(6).fill(trip.content.folder.items[0]) } } });
+  await store().look("x");
+  expect(store()).toMatchObject({ content: null, step: "asking" });
+  expect(store().problem).toContain("Nothing was saved");
 });

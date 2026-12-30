@@ -2,7 +2,7 @@ mod support;
 
 use flate2::Compression;
 use flate2::write::GzEncoder;
-use folio_share::{Problem, SharePage, Target, look, save_opened};
+use folio_share::{Content, Problem, Target, look, save_opened};
 use serde_json::{Value, json};
 use std::io::Write;
 use support::{CODE, Desk, file_block, hash_of, quiet};
@@ -32,7 +32,7 @@ fn serve(desk: &Desk, document: &Value) {
 fn save(desk: &Desk) -> Result<folio_store::Node, Problem> {
     let opened = look(&desk.api, CODE, &quiet())?;
     let target = Target { store: &desk.store, files_dir: &desk.files_dir, space_id: desk.space_id() };
-    save_opened(&desk.api, &opened, &opened.page, &target, &quiet())
+    save_opened(&desk.api, &opened, &opened.content, &target, &quiet())
 }
 
 fn nothing_was_saved(desk: &Desk) {
@@ -139,7 +139,7 @@ fn other_kinds_of_links_say_what_they_are() {
     let changed = |key: &str, value: Value| { let mut document = document(&desk); document[key] = value; document };
     let nested = format!("{{\"kind\":\"folio\",\"format\":1,\"page\":{}1{}}}", "[".repeat(5000), "]".repeat(5000));
     let cases = [
-        (packed(&changed("format", json!(2))), Problem::NewerFormat),
+        (packed(&changed("format", json!(3))), Problem::NewerFormat),
         (packed(&changed("format", json!("x"))), Problem::Damaged),
         (packed(&changed("kind", json!("docs"))), Problem::NotFolio),
         (packed(&changed("page", json!({"doc": {"type": "table"}}))), Problem::Damaged),
@@ -166,7 +166,7 @@ fn cancelling_leaves_nothing() {
     let meter = quiet();
     meter.cancel();
     let target = Target { store: &desk.store, files_dir: &desk.files_dir, space_id: desk.space_id() };
-    let page: SharePage = opened.page.clone();
-    assert_eq!(save_opened(&desk.api, &opened, &page, &target, &meter).map(|_| ()), Err(Problem::Cancelled));
+    let content: Content = opened.content.clone();
+    assert_eq!(save_opened(&desk.api, &opened, &content, &target, &meter).map(|_| ()), Err(Problem::Cancelled));
     nothing_was_saved(&desk);
 }

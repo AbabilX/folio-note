@@ -1,6 +1,7 @@
 use crate::clean::{Piece, PieceReader, total_size};
 use crate::file_type::{PLAIN_FILE, outgoing};
-use crate::limits::{MAX_ALL_FILES, MAX_FILE, MAX_FILES};
+use crate::content::Content;
+use crate::limits::{MAX_FILE, MAX_FILES};
 use crate::meter::Meter;
 use crate::page::FileFacts;
 use crate::problem::Problem;
@@ -45,7 +46,7 @@ pub fn sha256_of(mut reader: impl Read) -> std::io::Result<String> {
 }
 
 /// Reads each file once, a piece at a time, and never keeps one in memory.
-pub fn prepare(files: Vec<Attachment>, meter: &Meter) -> Result<Vec<SharedFile>, Problem> {
+pub fn prepare(files: Vec<Attachment>, content: &Content, meter: &Meter) -> Result<Vec<SharedFile>, Problem> {
     let mut ready = Vec::new();
     for file in files {
         if meter.is_cancelled() {
@@ -54,8 +55,11 @@ pub fn prepare(files: Vec<Attachment>, meter: &Meter) -> Result<Vec<SharedFile>,
         ready.push(prepare_one(file).map_err(|_| Problem::FileUnreadable)?);
     }
     let total: u64 = ready.iter().map(|file| file.size).sum();
-    if total > MAX_ALL_FILES || ready.iter().any(|file| file.size > MAX_FILE) {
+    if ready.iter().any(|file| file.size > MAX_FILE) {
         return Err(Problem::FilesTooLarge);
+    }
+    if total > content.files_limit() {
+        return Err(content.too_large_together());
     }
     if ready.len() > MAX_FILES { Err(Problem::TooManyFiles) } else { Ok(ready) }
 }
