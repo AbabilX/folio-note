@@ -99,6 +99,7 @@ These are the same names AbabilX Talk's desktop scripts use. Never commit them.
    bun run release:publish
    ```
    Publish refuses when `package.json`, `tauri.conf.json`, `Cargo.toml`, `release/latest.json` or any built file disagree on the version, or when a file changed after collecting. It uploads the version folder first, `v<ver>/release.json` last in that folder, then the install scripts, then `release.json` and `latest.json` at the root. From that moment apps see the update. The Control Zone can publish too; it writes the same format.
+   Never ask for a file of the new version at `folio.ababilx.com` before publish said `✔ live`: Cloudflare keeps that 404 for up to 4 hours and updates fail. If it happened, give the files another name after `Folio-Note-<version>-…`, in `release/` and in `release/latest.json`, and publish again (0.0.13-beta did).
 6. **Remove old versions**:
    ```
    bun run release:clean
