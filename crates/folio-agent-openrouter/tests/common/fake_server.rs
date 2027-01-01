@@ -25,7 +25,7 @@ pub struct FakeServer {
     replies: Arc<Mutex<VecDeque<Reply>>>,
 }
 
-pub const MODELS: &str = r#"{"data":[{"id":"anthropic/claude-sonnet-4.5","name":"Claude Sonnet 4.5","context_length":200000,"supported_parameters":["tools"]},{"id":"openai/gpt-5","name":"GPT-5","context_length":400000,"supported_parameters":["tools"]}]}"#;
+pub const MODELS: &str = r#"{"data":[{"id":"anthropic/claude-sonnet-4.5","name":"Claude Sonnet 4.5","context_length":200000,"supported_parameters":["tools"]},{"id":"openai/gpt-5","name":"GPT-5","context_length":400000,"architecture":{"input_modalities":["text","image"]},"supported_parameters":["tools"]}]}"#;
 
 pub fn data(chunk: &str) -> String {
     format!("data: {chunk}")

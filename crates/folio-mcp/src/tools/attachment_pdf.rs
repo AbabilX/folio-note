@@ -1,8 +1,7 @@
 use super::pdf_text::{PdfPart, extract, plural};
 use super::read_attachment::Reply;
-use std::io::{Read, Write};
-use std::process::{Command, ExitCode, Stdio};
-use std::sync::mpsc::channel;
+use super::worker::{self, WorkerProblem};
+use std::process::ExitCode;
 use std::time::Duration;
 
 pub const MAX_PDF_BYTES: usize = 50 * 1024 * 1024;
@@ -19,45 +18,20 @@ pub fn worker_main(args: &[String]) -> ExitCode {
     let (Some(start), Some(end), Some(cap)) = (number(1), number(2), number(3)) else {
         return ExitCode::FAILURE;
     };
-    let mut bytes = Vec::new();
-    let read = std::io::stdin().lock().take(MAX_PDF_BYTES as u64 + 1).read_to_end(&mut bytes);
-    if read.is_err() || bytes.len() > MAX_PDF_BYTES {
+    let Some(bytes) = worker::read_input(MAX_PDF_BYTES) else {
         return ExitCode::FAILURE;
-    }
+    };
     let outcome = extract(&bytes, start as u32, end as u32, cap);
     let written = serde_json::to_writer(std::io::stdout().lock(), &outcome);
     if written.is_ok() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }
 
 fn run_worker(bytes: Vec<u8>, start: u32, end: u32, cap: usize) -> Result<PdfPart, String> {
-    let exe = std::env::current_exe().map_err(|_| "the PDF reader could not start".to_string())?;
-    let mut child = Command::new(exe)
-        .args([WORKER_FLAG, &start.to_string(), &end.to_string(), &cap.to_string()])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|_| "the PDF reader could not start".to_string())?;
-    let (mut stdin, stdout) = (child.stdin.take(), child.stdout.take());
-    std::thread::spawn(move || {
-        if let Some(pipe) = stdin.as_mut() {
-            let _ = pipe.write_all(&bytes);
-        }
-    });
-    let (sender, receiver) = channel();
-    std::thread::spawn(move || {
-        let mut output = Vec::new();
-        if let Some(pipe) = stdout {
-            let _ = pipe.take(WORKER_OUTPUT_BYTES).read_to_end(&mut output);
-        }
-        let _ = sender.send(output);
-    });
-    let Ok(output) = receiver.recv_timeout(WORKER_TIME) else {
-        let _ = child.kill();
-        let _ = child.wait();
-        return Err("reading this PDF took too long and was stopped".to_string());
-    };
-    let _ = child.wait();
+    let worker_args = [WORKER_FLAG.to_string(), start.to_string(), end.to_string(), cap.to_string()];
+    let output = worker::run(&worker_args, bytes, WORKER_TIME, WORKER_OUTPUT_BYTES).map_err(|problem| match problem {
+        WorkerProblem::NotStarted => "the PDF reader could not start".to_string(),
+        WorkerProblem::TookTooLong => "reading this PDF took too long and was stopped".to_string(),
+    })?;
     serde_json::from_slice::<Result<PdfPart, String>>(&output)
         .map_err(|_| "this PDF could not be read (the reader stopped unexpectedly; the file may be damaged)".to_string())?
 }

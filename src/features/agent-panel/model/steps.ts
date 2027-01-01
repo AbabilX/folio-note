@@ -42,6 +42,8 @@ const VERBS: Record<string, string> = {
   update_database_field: "Changed field",
   delete_database_field: "Deleted field",
   add_database_view: "Added view",
+  draw_picture: "Drew picture",
+  make_pdf: "Made PDF",
 };
 
 const WRITE_TOOLS = [
@@ -50,7 +52,7 @@ const WRITE_TOOLS = [
   "attach_file", "trash_node", "restore_node", "set_properties", "batch",
   "create_space", "rename_space", "set_icon", "pin_node", "unpin_node", "lock_page", "add_table_row", "delete_table_row",
   "add_table_column", "delete_table_column", "create_from_template", "open_daily_note",
-  "create_database", "add_database_row", "set_row_values", "add_database_field", "update_database_field", "delete_database_field", "add_database_view",
+  "create_database", "add_database_row", "set_row_values", "add_database_field", "update_database_field", "delete_database_field", "add_database_view", "draw_picture", "make_pdf",
 ];
 
 export function fieldsOf(input: unknown): Record<string, unknown> {

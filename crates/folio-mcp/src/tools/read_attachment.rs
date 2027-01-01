@@ -1,8 +1,11 @@
-use super::attachment_docx::{self, MAX_DOCX_BYTES};
+use super::attachment_docx;
 use super::attachment_image::{self, MAX_IMAGE_BYTES};
 use super::attachment_pdf::{self, MAX_PDF_BYTES};
+use super::attachment_pptx;
+use super::attachment_sheet::{self, MAX_SHEET_BYTES};
 use super::attachment_source::{locate, read_limited, stored_file};
 use super::attachment_text::{PART_CHARS, extension, is_text_like, window};
+use super::office_zip::{MAX_OFFICE_BYTES, OfficeZip};
 use super::text_file::MAX_TEXT_BYTES;
 use super::{Context, args};
 use base64::Engine;
@@ -68,10 +71,33 @@ fn read_text(attachment: &Attachment, size: u64, bytes: Vec<u8>, at: usize) -> R
     Ok(Reply::text(format!("# {name}\ntext · {size} bytes · {}\n\n{}{}", part.range_label(), part.body, part.footer())))
 }
 
-fn read_docx(attachment: &Attachment, size: u64, bytes: Vec<u8>, at: usize) -> Result<Reply, String> {
-    let part = window(&attachment_docx::to_markdown(&bytes)?, at)?;
-    let name = &attachment.name;
-    Ok(Reply::text(format!("# {name}\nWord document · {size} bytes · {}\n\n{}{}", part.range_label(), part.body, part.footer())))
+fn long_text(attachment: &Attachment, label: &str, text: &str, at: usize) -> Result<Reply, String> {
+    let part = window(text, at)?;
+    Ok(Reply::text(format!("# {}\n{label} · {}\n\n{}{}", attachment.name, part.range_label(), part.body, part.footer())))
+}
+
+fn inner_picture(file: &mut OfficeZip, pictures: &[String], number: u32) -> Result<Reply, String> {
+    let part = pictures.get(number as usize - 1).ok_or_else(|| format!("there is no picture {number}; this file has {}", pictures.len()))?;
+    let name = part.rsplit('/').next().unwrap_or(part);
+    attachment_image::read(name, file.bytes(part, MAX_IMAGE_BYTES)?)
+}
+
+fn read_office(attachment: &Attachment, size: u64, bytes: &[u8], picture: Option<u32>, at: usize) -> Result<Reply, String> {
+    let is_word = extension(&attachment.name) == "docx";
+    let mut file = OfficeZip::open(bytes, if is_word { "Word (.docx)" } else { "PowerPoint (.pptx)" })?;
+    let (found, mut label) = if is_word {
+        (attachment_docx::read(&mut file)?, format!("Word document · {size} bytes"))
+    } else {
+        let (found, slides) = attachment_pptx::read(&mut file)?;
+        (found, format!("PowerPoint · {size} bytes · {slides} {}", if slides == 1 { "slide" } else { "slides" }))
+    };
+    if let Some(number) = picture {
+        return inner_picture(&mut file, &found.pictures, number);
+    }
+    if !found.pictures.is_empty() {
+        label.push_str(&format!(" · {} inside: to see [picture 1], call again with picture=1", found.pictures.len()));
+    }
+    long_text(attachment, &label, &found.text, at)
 }
 
 fn unreadable(attachment: &Attachment, size: u64, ext: &str) -> Reply {
@@ -85,13 +111,21 @@ pub fn read(context: &Context, arguments: &Value) -> Result<Reply, String> {
     let ext = extension(&attachment.name);
     let (start, end) = (number(arguments, "start_page")?.unwrap_or(1), number(arguments, "end_page")?.unwrap_or(u32::MAX));
     let at = offset(arguments)?;
+    let picture = number(arguments, "picture")?;
+    if picture.is_some() && !matches!(ext.as_str(), "docx" | "pptx") {
+        return Err("picture works only for Word (.docx) and PowerPoint (.pptx) files".to_string());
+    }
     let load = |limit: usize, label: &str| {
         if size as usize > limit { Err(too_big(&attachment, label)) } else { read_limited(&path, limit) }
     };
     match ext.as_str() {
         "png" | "jpg" | "jpeg" | "gif" | "webp" => attachment_image::read(&attachment.name, load(MAX_IMAGE_BYTES, "5 MB")?),
         "pdf" => attachment_pdf::read(&attachment.name, load(MAX_PDF_BYTES, "50 MB")?, start, end, PART_CHARS),
-        "docx" => read_docx(&attachment, size, load(MAX_DOCX_BYTES, "50 MB")?, at),
+        "docx" | "pptx" => read_office(&attachment, size, &load(MAX_OFFICE_BYTES, "50 MB")?, picture, at),
+        "xlsx" | "xls" | "xlsb" | "ods" => {
+            let text = attachment_sheet::to_text(load(MAX_SHEET_BYTES, "20 MB")?)?;
+            long_text(&attachment, &format!("spreadsheet · {size} bytes"), &text, at)
+        }
         other if is_text_like(other) => read_text(&attachment, size, load(MAX_TEXT_BYTES, "5 MB")?, at),
         other => Ok(unreadable(&attachment, size, other)),
     }

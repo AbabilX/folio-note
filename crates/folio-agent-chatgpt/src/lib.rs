@@ -19,6 +19,7 @@ mod sign_in;
 mod status;
 mod stream;
 mod trouble;
+mod web_search;
 
 pub use account_file::CHATGPT_FILE;
 pub use addresses::Addresses;
@@ -29,3 +30,4 @@ pub use request::request_body;
 pub use status::{Problem, SignInState, SignedOut, Status};
 pub use stream::ReplyStream;
 pub use trouble::Trouble;
+pub use web_search::WEB_SEARCH_PROMPT;

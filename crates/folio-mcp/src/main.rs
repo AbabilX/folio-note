@@ -9,8 +9,8 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if tools::pdf_worker_requested(&args) {
-        return tools::pdf_worker_main(&args);
+    if let Some(code) = tools::run_as_worker(&args) {
+        return code;
     }
     match start(&args) {
         Ok(()) => ExitCode::SUCCESS,

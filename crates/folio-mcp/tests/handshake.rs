@@ -34,8 +34,8 @@ fn lists_every_tool_with_a_schema() {
     let expected = [
         "add_database_field", "add_database_row", "add_database_view", "add_table_column", "add_table_row", "append_to_page", "attach_file", "backlinks", "batch", "create_database", "create_file",
         "create_folder", "create_from_template", "create_page", "create_space", "delete_database_field", "delete_lines", "delete_table_column", "delete_table_row",
-        "duplicate_node", "edit_lines", "edit_page", "edit_table_cell", "find_pages", "grep", "insert_lines", "list_essentials",
-        "list_icons", "list_spaces", "list_tags", "list_tasks", "list_templates", "list_trash", "list_tree", "lock_page", "move_node", "open_daily_note", "page_outline",
+        "draw_picture", "duplicate_node", "edit_lines", "edit_page", "edit_table_cell", "find_pages", "grep", "insert_lines", "list_essentials",
+        "list_icons", "list_spaces", "list_tags", "list_tasks", "list_templates", "list_trash", "list_tree", "lock_page", "make_pdf", "move_node", "open_daily_note", "page_outline",
         "pin_node", "read_attachment", "read_database", "read_file", "read_page", "recent_pages", "rename_node", "rename_space", "replace_section",
         "restore_node", "search", "set_icon", "set_properties", "set_row_values", "set_task", "show_preview", "trash_node", "unpin_node", "update_database_field", "update_page", "write_file",
     ];

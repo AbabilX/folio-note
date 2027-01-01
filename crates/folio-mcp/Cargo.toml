@@ -12,8 +12,10 @@ regex = "1"
 lopdf = { version = "0.48.0", default-features = false }
 zip = { version = "9.10.0", default-features = false, features = ["deflate-flate2"] }
 base64 = "0.23.1"
+calamine = { version = "0.41.0", features = ["chrono"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 quick-xml = "0.42.0"
+resvg = { version = "0.51.0", default-features = false, features = ["text", "system-fonts", "memmap-fonts"] }
 
 [dev-dependencies]
 folio-chatgpt-load = { path = "../folio-chatgpt-load" }

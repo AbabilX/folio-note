@@ -4,7 +4,7 @@ use crate::mcp::folio_mcp_server;
 use crate::openrouter::{built_in_status, data_dir_of};
 use crate::status::AgentStatus;
 use crate::system_prompt::FOLIO_SYSTEM_PROMPT;
-use folio_agent_chatgpt::{Addresses, ChatGpt, ChatGptConfig, SignInState, start_chatgpt};
+use folio_agent_chatgpt::{Addresses, ChatGpt, ChatGptConfig, SignInState, WEB_SEARCH_PROMPT, start_chatgpt};
 use folio_agent_openrouter::ToolAgent;
 use folio_agent_protocol::EventSink;
 use std::path::Path;
@@ -26,7 +26,7 @@ pub fn start_chatgpt_session(request: &SessionRequest, sink: EventSink) -> Resul
     let config = ChatGptConfig {
         addresses: Addresses::openai(),
         data_dir: request.data_dir.clone(),
-        system_prompt: FOLIO_SYSTEM_PROMPT.into(),
+        system_prompt: format!("{FOLIO_SYSTEM_PROMPT}\n{WEB_SEARCH_PROMPT}"),
         work_dir: request.work_dir.clone(),
         mcp_server: folio_mcp_server(&request.mcp_path, &request.data_dir),
         resume: request.resume.clone(),

@@ -5,6 +5,8 @@ mod args;
 mod attachment_docx;
 mod attachment_image;
 mod attachment_pdf;
+mod attachment_pptx;
+mod attachment_sheet;
 mod attachment_source;
 mod attachment_text;
 mod backlinks;
@@ -25,6 +27,7 @@ mod dispatch;
 mod doc;
 mod docx_markdown;
 mod docx_parts;
+mod draw_picture;
 mod edit;
 mod essentials;
 mod file_guard;
@@ -34,12 +37,16 @@ mod grep;
 mod lines;
 mod list;
 mod look;
+mod make_pdf;
 mod numbered;
+mod office_zip;
 mod organize;
 mod outline;
 mod pdf_text;
+mod pptx_slide;
 mod revision;
 mod schemas;
+mod schemas_make;
 mod schemas_databases;
 mod schemas_lines;
 mod schemas_look;
@@ -53,8 +60,10 @@ mod schemas_write;
 mod search;
 mod search_pages;
 mod sections;
+mod sheet_text;
 mod spaces;
 mod summary;
+mod svg_picture;
 mod table;
 mod table_edit;
 mod table_shape;
@@ -73,6 +82,7 @@ mod recent;
 mod recent_time;
 mod text_file;
 mod trash;
+mod worker;
 mod write;
 
 use folio_store::Store;
@@ -94,6 +104,7 @@ pub fn definitions() -> &'static [Value] {
         all.extend(schemas_lines::line_tools());
         all.extend(schemas_write::write_tools());
         all.extend(schemas_more::more_tools());
+        all.extend(schemas_make::make_tools());
         all.extend(schemas_look::look_tools());
         all.extend(schemas_overview::overview_tools());
         all.extend(schemas_table::table_tools());
@@ -134,12 +145,15 @@ fn read_attachment_content(context: &Context, arguments: &Value) -> Result<Vec<V
     Ok(content)
 }
 
-pub fn pdf_worker_requested(args: &[String]) -> bool {
-    attachment_pdf::worker_requested(args)
-}
-
-pub fn pdf_worker_main(args: &[String]) -> std::process::ExitCode {
-    attachment_pdf::worker_main(args)
+/// Runs a worker instead of the server when this copy was started as one.
+pub fn run_as_worker(args: &[String]) -> Option<std::process::ExitCode> {
+    if attachment_pdf::worker_requested(args) {
+        return Some(attachment_pdf::worker_main(args));
+    }
+    if attachment_sheet::worker_requested(args) {
+        return Some(attachment_sheet::worker_main());
+    }
+    svg_picture::worker_requested(args).then(svg_picture::worker_main)
 }
 
 pub fn snapshot(node: &folio_store::Node) -> String {

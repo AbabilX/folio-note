@@ -5,6 +5,8 @@ import { WindowsFrame } from "./app/windows-frame";
 import { App } from "./app";
 import { PageWindow } from "./app/page-window";
 import { pageWindowParams } from "./app/page-window/page-window-params";
+import { PdfWindow } from "./app/pdf-window";
+import { isPdfWindow } from "./app/pdf-window/pdf-api";
 import { PreviewWindow } from "./app/preview-window";
 import { isPreviewWindow } from "./app/preview-window/preview-model";
 import { AppGate } from "./features/app-lock";
@@ -16,6 +18,8 @@ const pageWindow = pageWindowParams(window.location.search);
 
 const content = isCaptureWindowRequested(window.location.search) ? (
   <CaptureWindow />
+) : isPdfWindow(window.location.search) ? (
+  <PdfWindow />
 ) : (
   <AppGate>{isPreviewWindow(window.location.search) ? <PreviewWindow /> : pageWindow ? <PageWindow {...pageWindow} /> : <App />}</AppGate>
 );

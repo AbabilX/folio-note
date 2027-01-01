@@ -69,6 +69,7 @@ pub fn run_turn(shared: Arc<Shared>, stop: Arc<AtomicBool>) {
         if let Some(usage) = &completion.usage {
             add_usage(&shared, &stop, usage);
         }
+        add_steps(&shared, completion.service_steps);
         if let Some(message) = &completion.error {
             if completion.tool_calls.is_empty() {
                 return fail(&shared, &stop, shared.provider.reply_error(message));

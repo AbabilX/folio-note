@@ -6,6 +6,7 @@ mod commands;
 mod data_backup;
 mod data_import;
 mod old_data;
+mod page_pdf;
 mod previews;
 mod quick_capture;
 mod shares;
@@ -45,11 +46,13 @@ pub fn run() {
             app.manage(app_lock::OwnerCheck::default());
             app.manage(previews::OpenPreviews::default());
             app.manage(previews::ActiveSpace::default());
+            app.manage(page_pdf::CurrentPdf::default());
             data_backup::start_auto_backup(app.handle().clone());
             background::manage_state(app.handle());
             background::build_tray(app.handle())?;
             quick_capture::setup(app.handle(), &dir);
             previews::start_watcher(app.handle().clone(), dir.join(DATABASE_FILE));
+            page_pdf::start_maker(app.handle().clone(), dir.clone());
             background::start_hidden_if_asked(app.handle());
             shares::setup(app.handle());
             #[cfg(target_os = "macos")]
@@ -85,6 +88,7 @@ pub fn run() {
             previews::commands::save_preview,
             previews::commands::close_preview,
             previews::commands::set_active_space,
+            page_pdf::commands::pdf_page, page_pdf::commands::pdf_drawn,
             nodes::list_nodes,
             nodes::create_node,
             nodes::rename_node,
@@ -94,15 +98,11 @@ pub fn run() {
             nodes::delete_node,
             nodes::set_favorite,
             nodes::duplicate_node,
-            essentials::list_essentials,
-            essentials::pin_essential,
-            essentials::unpin_essential,
-            essentials::move_essential,
+            essentials::list_essentials, essentials::pin_essential, essentials::unpin_essential, essentials::move_essential,
             templates::list_templates,
             templates::set_template,
             templates::add_starter_templates,
-            templates::create_from_template,
-            templates::open_daily_note,
+            templates::create_from_template, templates::open_daily_note,
             trash::trash_node,
             trash::restore_node,
             trash::list_trash,

@@ -44,6 +44,7 @@ mod trash;
 mod unsaved_files;
 mod versions;
 mod place;
+mod pdf_requests;
 mod previews;
 
 use super::Store;

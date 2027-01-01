@@ -112,6 +112,14 @@ CREATE TABLE IF NOT EXISTS preview_requests (
     created_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS pdf_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    page_id INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+    state TEXT NOT NULL DEFAULT 'waiting',
+    answer TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS page_shares (
     page_id INTEGER PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE,
     code TEXT NOT NULL,

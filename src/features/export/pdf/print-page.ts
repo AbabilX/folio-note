@@ -16,7 +16,7 @@ function removePrintView() {
   restoreTitle = null;
 }
 
-function buildPrintView(editor: Editor, page: JSONContent, title: string): HTMLElement {
+function buildPrintView(editor: Editor, page: JSONContent, title: string, cover: Node | null): HTMLElement {
   const root = document.createElement("article");
   root.id = PRINT_ROOT_ID;
   const heading = document.createElement("h1");
@@ -29,8 +29,7 @@ function buildPrintView(editor: Editor, page: JSONContent, title: string): HTMLE
   liftHeaderRows(body);
   shrinkWideTables(body);
   root.append(heading, body);
-  const cover = editor.view.dom.closest(".page-editor")?.querySelector(".page-cover-art");
-  if (cover) root.prepend(cover.cloneNode(true));
+  if (cover) root.prepend(cover);
   return root;
 }
 
@@ -44,11 +43,17 @@ function cleanUpAfterNextInteraction() {
   window.addEventListener("keydown", cleanUp, true);
 }
 
-export async function printPage(editor: Editor, page: JSONContent, title: string, fileName: string) {
+/** Adds the page to the body the way it looks on paper, pictures and all. */
+export async function drawForPaper(editor: Editor, page: JSONContent, title: string, cover: Node | null) {
   removePrintView();
-  const root = buildPrintView(editor, page, title.trim() || "Untitled");
+  const root = buildPrintView(editor, page, title.trim() || "Untitled", cover);
   document.body.append(root);
   await Promise.all([fillAttachments(root), renderMathIn(root), drawDiagrams(root)]);
+}
+
+export async function printPage(editor: Editor, page: JSONContent, title: string, fileName: string) {
+  const shownCover = editor.view.dom.closest(".page-editor")?.querySelector(".page-cover-art");
+  await drawForPaper(editor, page, title, shownCover?.cloneNode(true) ?? null);
   restoreTitle = document.title;
   document.title = fileName;
   await window.print();

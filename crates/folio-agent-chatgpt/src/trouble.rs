@@ -53,6 +53,14 @@ impl Trouble {
         matches!(self, Trouble::Answer { status: 401, .. })
     }
 
+    /// The model or the workspace may not have web search.
+    pub fn is_about_tools(&self) -> bool {
+        match self {
+            Trouble::Answer { status: 400 | 403, code, param, .. } => param.starts_with("tools") || (param.is_empty() && code == "subscription_sharing_unsupported_capability"),
+            _ => false,
+        }
+    }
+
     /// The model may answer when no summary of its thinking is asked for.
     pub fn is_about_summaries(&self) -> bool {
         self.is_about_thinking() && !self.is_about_level()

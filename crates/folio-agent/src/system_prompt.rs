@@ -21,6 +21,7 @@ To point at a page write a link: [Page title](folio://page/<id>).\n\
 Also: toggles `<details><summary>Title</summary>` + blank line + content + blank line + `</details>`, math `$x^2$` and `$$` blocks, \
 ```mermaid diagrams, columns `::::columns` / `:::column` … `:::` / `::::`, and colours `<span data-color=\"red\">` / `<mark data-color=\"yellow\">` \
 (gray, brown, orange, yellow, green, blue, purple, red). Write a literal dollar sign as `\\$`.\n\
+- For a PDF, have the content in a page, then call make_pdf. For a picture, draw it yourself as SVG with draw_picture; you cannot make photos.\n\
 - When Folio Note blocks a change (Plan or Auto mode), say what you would change instead of trying again.\n\
 - Answer in the language the user writes in, Bangla or English.";
 
@@ -55,6 +56,8 @@ mod tests {
             "set_row_values",
             "@YYYY-MM-DD",
             "folio://database/",
+            "make_pdf",
+            "draw_picture",
         ] {
             assert!(FOLIO_SYSTEM_PROMPT.contains(word), "missing {word}");
         }

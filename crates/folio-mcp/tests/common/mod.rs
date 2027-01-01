@@ -2,6 +2,7 @@
 
 pub mod databases;
 pub mod fixtures;
+pub mod office;
 
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Write};

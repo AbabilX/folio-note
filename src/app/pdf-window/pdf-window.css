@@ -1,0 +1,12 @@
+/* On screen too, so that fonts and pictures are loaded before printing. */
+body:has(.pdf-window) {
+  overflow: visible;
+}
+
+body:has(.pdf-window) > #folio-print-root {
+  display: block;
+}
+
+@page {
+  size: A4;
+}

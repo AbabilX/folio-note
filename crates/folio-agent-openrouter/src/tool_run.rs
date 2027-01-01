@@ -65,7 +65,8 @@ pub fn run_tool(shared: &Shared, stop: &AtomicBool, call: &ToolCall) -> ToolOutp
         _ => {}
     }
     shared.emit_live(stop, AgentEvent::Tool { tool: ToolCard { status: ToolStatus::Running, ..card.clone() } });
-    match shared.mcp.call(&call.name, input, shared.provider.takes_tool_pictures()) {
+    let takes_pictures = shared.provider.takes_tool_pictures(&shared.state().model);
+    match shared.mcp.call(&call.name, input, takes_pictures) {
         Ok(output) => {
             finished(shared, stop, card, ToolStatus::Completed, &output.text);
             ToolOutput { text: shorten(&output.text), ..output }

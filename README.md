@@ -43,7 +43,7 @@ Folio Note talks to OpenRouter itself (`crates/folio-agent-openrouter`: OpenRout
 2. Sign in in your browser and allow Folio Note to use your ChatGPT plan, then come back.
 3. Pick a model from the list of your account and press **Use ChatGPT**.
 
-What leaves your computer: your messages, the pages you attach and whatever the agent reads with Folio Note's tools go to OpenAI. Usage counts towards your ChatGPT plan; **Manage usage** opens the page where you can see it, limit it or disconnect Folio Note. The sign-in is kept in `chatgpt.json` in Folio Note's data folder (owner-only), never in the notes database, backups or exports, and never passed to another program.
+What leaves your computer: your messages, the pages you attach and whatever the agent reads with Folio Note's tools go to OpenAI. ChatGPT can also search the web: the search runs at OpenAI and is shown as a step in the panel. It reads OpenAI's saved copy of the web, and opens live pages only in Bypass mode. Photos cannot be made this way: OpenAI does not offer that for plan use. Any agent can draw a picture itself (saved as PNG in a page) and make a PDF of a page while Folio Note is open. Usage counts towards your ChatGPT plan; **Manage usage** opens the page where you can see it, limit it or disconnect Folio Note. The sign-in is kept in `chatgpt.json` in Folio Note's data folder (owner-only), never in the notes database, backups or exports, and never passed to another program.
 
 This is OpenAI's official "Sign in with ChatGPT" for open-source apps (`crates/folio-agent-chatgpt`). Folio Note does not use the Codex CLI or its files.
 

@@ -1,10 +1,11 @@
 use crate::request::NAMESPACE;
+use crate::web_search;
 use folio_agent_openrouter::{ApiUsage, Completion, ReplyReader, StreamPiece, ToolCall};
 use serde_json::Value;
 
 const MAX_REPLY_BYTES: usize = 4 * 1024 * 1024;
 /// The kinds of output that Folio Note asked for and gives back later.
-const KEPT_ITEMS: [&str; 3] = ["reasoning", "message", "function_call"];
+const KEPT_ITEMS: [&str; 4] = ["reasoning", "message", "function_call", web_search::CALL];
 
 /// Reads one reply of the Responses API. It counts only when the stream says
 /// `response.completed`; until then no tool call is given out.
@@ -37,15 +38,22 @@ impl ReplyStream {
         vec![StreamPiece::Text(text.to_string())]
     }
 
-    fn add_item(&mut self, item: &Value) {
+    fn add_item(&mut self, item: &Value) -> Vec<StreamPiece> {
         let kind = item["type"].as_str().unwrap_or_default();
         if !KEPT_ITEMS.contains(&kind) {
-            return;
-        }
-        if kind == "function_call" {
-            self.reply.tool_calls.push(tool_call(item));
+            return Vec::new();
         }
         self.reply.output_items.push(item.clone());
+        match kind {
+            "function_call" => self.reply.tool_calls.push(tool_call(item)),
+            "message" => return self.add_text(&web_search::missing_sources(item)),
+            web_search::CALL => {
+                self.reply.service_steps += 1;
+                return vec![StreamPiece::Tool(web_search::finished_card(item))];
+            }
+            _ => {}
+        }
+        Vec::new()
     }
 
     fn cut_short(&mut self, reason: &str) {
@@ -85,7 +93,8 @@ impl ReplyStream {
             "response.output_item.added" if event["item"]["type"] == "message" && !self.reply.text.is_empty() => return self.add_text("\n\n"),
             "response.reasoning_summary_part.added" if event["summary_index"].as_u64() > Some(0) => return vec![StreamPiece::Reasoning("\n\n".into())],
             "response.reasoning_summary_text.delta" => return vec![StreamPiece::Reasoning(text_of(&event["delta"]))],
-            "response.output_item.done" => self.add_item(&event["item"]),
+            "response.output_item.added" if event["item"]["type"] == web_search::CALL => return vec![StreamPiece::Tool(web_search::running_card(&event["item"]))],
+            "response.output_item.done" => return self.add_item(&event["item"]),
             "response.completed" => {
                 self.read_usage(&response["usage"]);
                 self.complete = true;

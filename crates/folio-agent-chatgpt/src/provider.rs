@@ -4,10 +4,14 @@ use crate::http::{stream_agent, trouble_of};
 use crate::request::request_body;
 use crate::stream::ReplyStream;
 use crate::trouble::Trouble;
+use crate::web_search;
 use folio_agent_openrouter::{McpTool, Provider, ReplyReader, TurnError};
+use folio_agent_protocol::SharedAccess;
 use serde_json::{Value, json};
+use std::collections::HashSet;
 use std::io::{BufRead, BufReader, Read};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, MutexGuard};
 
 /// Far more than any reply. Stops a stream that never ends a line.
 const MAX_STREAM_BYTES: u64 = 64 * 1024 * 1024;
@@ -15,10 +19,13 @@ const MAX_STREAM_BYTES: u64 = 64 * 1024 * 1024;
 type Lines = Box<dyn BufRead + Send>;
 
 pub struct ChatGptProvider {
-    pub account: ChatGpt,
-    pub responses_url: String,
+    account: ChatGpt,
+    responses_url: String,
     /// Set once a model turned down the request for reasoning summaries.
-    pub without_summaries: AtomicBool,
+    without_summaries: AtomicBool,
+    access: SharedAccess,
+    /// Models that answered only once web search was left out.
+    without_search: Mutex<HashSet<String>>,
 }
 
 /// The same request without asking for a summary of the thinking. A picked
@@ -35,6 +42,18 @@ fn without_summary(body: &Value) -> Value {
 }
 
 impl ChatGptProvider {
+    pub fn new(account: ChatGpt, responses_url: String, access: SharedAccess) -> Self {
+        Self { account, responses_url, without_summaries: AtomicBool::new(false), access, without_search: Mutex::default() }
+    }
+
+    fn models_without_search(&self) -> MutexGuard<'_, HashSet<String>> {
+        self.without_search.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    fn remember_without_search(&self, model: &Value) {
+        self.models_without_search().insert(model.as_str().unwrap_or_default().to_string());
+    }
+
     fn ask(&self, body: &Value, stop: &AtomicBool) -> Result<Lines, Trouble> {
         let text = body.to_string();
         self.account.with_token(|token| {
@@ -70,25 +89,36 @@ impl Provider for ChatGptProvider {
     }
 
     fn request_body(&self, model: &str, thinking: Option<&str>, system_prompt: &str, messages: &[Value], tools: &[McpTool]) -> Value {
-        request_body(model, thinking, system_prompt, messages, tools)
+        let mut body = request_body(model, thinking, system_prompt, messages, tools);
+        if !self.models_without_search().contains(model) {
+            web_search::add_to(&mut body, self.access.mode());
+        }
+        body
     }
 
     fn open_stream(&self, body: &Value, stop: &AtomicBool) -> Result<Lines, TurnError> {
-        let plain = without_summary(body);
-        if self.without_summaries.load(Ordering::SeqCst) {
-            return self.ask(&plain, stop).map_err(|trouble| trouble.told());
-        }
-        let answer = self.ask(body, stop).or_else(|trouble| {
-            if !trouble.is_about_summaries() {
-                return Err(trouble);
+        let mut body = if self.without_summaries.load(Ordering::SeqCst) { without_summary(body) } else { body.clone() };
+        let offered_search = web_search::is_in(&body);
+        // Each refusal takes one thing out of the request, so this ends.
+        loop {
+            match self.ask(&body, stop) {
+                Ok(lines) => {
+                    if offered_search && !web_search::is_in(&body) {
+                        self.remember_without_search(&body["model"]);
+                    }
+                    return Ok(lines);
+                }
+                Err(trouble) if trouble.is_about_summaries() && body["reasoning"]["summary"].is_string() => {
+                    self.without_summaries.store(true, Ordering::SeqCst);
+                    body = without_summary(&body);
+                }
+                Err(trouble) if trouble.is_about_tools() && web_search::is_in(&body) => web_search::remove_from(&mut body),
+                Err(trouble) => return Err(trouble.told()),
             }
-            self.without_summaries.store(true, Ordering::SeqCst);
-            self.ask(&plain, stop)
-        });
-        answer.map_err(|trouble| trouble.told())
+        }
     }
 
-    fn takes_tool_pictures(&self) -> bool {
+    fn takes_tool_pictures(&self, _model: &str) -> bool {
         true
     }
 

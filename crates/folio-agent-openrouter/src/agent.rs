@@ -36,7 +36,8 @@ impl OpenRouterAgent {
         }
         let models = cached_models(&Api::new(&config.api_base, &config.api_key, MODELS_WAIT), &config.api_base);
         let model = Some(config.model).filter(|model| !model.is_empty()).or_else(|| default_model(&models)).unwrap_or(FALLBACK_MODEL.into());
-        let provider = OpenRouter { api: Api::new(&config.api_base, &config.api_key, STREAM_WAIT) };
+        let picture_models = models.iter().filter(|model| model.images).map(|model| model.id.clone()).collect();
+        let provider = OpenRouter { api: Api::new(&config.api_base, &config.api_key, STREAM_WAIT), picture_models };
         let tool_agent = ToolAgentConfig {
             model_option: model_option(&models, &model),
             contexts: models.iter().filter_map(|model| Some((model.id.clone(), model.context_length?))).collect(),

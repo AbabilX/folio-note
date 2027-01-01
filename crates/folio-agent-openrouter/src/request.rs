@@ -58,9 +58,49 @@ pub fn tool_message_with_pictures(call_id: &str, text: &str, pictures: &[String]
     json!({ "role": "tool", "tool_call_id": call_id, "content": parts })
 }
 
-pub fn chat_body(model: &str, system_prompt: &str, messages: &[Value], tools: &[Value]) -> Value {
+/// A tool answer as plain text, and its pictures taken out of it.
+fn split_tool_pictures(message: &Value) -> (Value, Vec<Value>) {
+    let parts = message["content"].as_array().filter(|_| message["role"] == "tool");
+    let Some(parts) = parts else { return (message.clone(), Vec::new()) };
+    let (pictures, texts): (Vec<Value>, Vec<Value>) = parts.iter().cloned().partition(|part| part["type"] == "image_url");
+    let mut answer = message.clone();
+    answer["content"] = texts.iter().filter_map(|part| part["text"].as_str()).collect::<Vec<_>>().join("\n").into();
+    (answer, pictures)
+}
+
+/// Chat completions takes pictures only from the user. So those of tools follow
+/// the last tool answer in a user message, when the model can see at all.
+fn with_pictures_from_user(messages: &[Value], sees_pictures: bool) -> Vec<Value> {
+    let mut all = Vec::new();
+    let mut waiting: Vec<Value> = Vec::new();
+    for message in messages {
+        if message["role"] != "tool" && !waiting.is_empty() {
+            all.push(pictures_message(&mut waiting));
+        }
+        let (mut answer, pictures) = split_tool_pictures(message);
+        if sees_pictures {
+            waiting.extend(pictures);
+        } else if !pictures.is_empty() {
+            answer["content"] = format!("{}\n[This model cannot see the picture]", answer["content"].as_str().unwrap_or_default()).into();
+        }
+        all.push(answer);
+    }
+    if !waiting.is_empty() {
+        all.push(pictures_message(&mut waiting));
+    }
+    all
+}
+
+fn pictures_message(pictures: &mut Vec<Value>) -> Value {
+    let mut parts = vec![json!({ "type": "text", "text": "The pictures from the tool answers above:" })];
+    parts.append(pictures);
+    json!({ "role": "user", "content": parts })
+}
+
+pub fn chat_body(model: &str, system_prompt: &str, messages: &[Value], tools: &[Value], sees_pictures: bool) -> Value {
+    let messages: Vec<Value> = messages.iter().map(without_turn_tag).collect();
     let mut all = vec![json!({ "role": "system", "content": system_prompt })];
-    all.extend(messages.iter().map(without_turn_tag));
+    all.extend(with_pictures_from_user(&messages, sees_pictures));
     let mut body = json!({ "model": model, "messages": all, "stream": true, "usage": { "include": true } });
     if !tools.is_empty() {
         body["tools"] = Value::Array(tools.to_vec());

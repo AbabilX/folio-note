@@ -60,7 +60,12 @@ pub fn attach_file(context: &Context, arguments: &Value) -> Result<String, Strin
     context.store.check_unlocked(page_id)?;
     context.store.get_page(page_id)?;
     let (name, bytes) = read_local_file(path)?;
-    let attachment = context.store.save_attachment(&bytes, &name, mime_for(&name), context.files_dir)?;
+    add_to_page(context, arguments, page_id, "attach_file", &name, &bytes)
+}
+
+/// Saves a file and puts it at the end of a page.
+pub fn add_to_page(context: &Context, arguments: &Value, page_id: i64, tool: &str, name: &str, bytes: &[u8]) -> Result<String, String> {
+    let attachment = context.store.save_attachment(bytes, name, mime_for(name), context.files_dir)?;
     let block = json!({
         "type": "attachment",
         "attrs": {
@@ -72,7 +77,7 @@ pub fn attach_file(context: &Context, arguments: &Value) -> Result<String, Strin
         }
     });
     let added = json!({ "type": "doc", "content": [block] });
-    let (page, _) = change_body(context, arguments, page_id, "attach_file", |before| Ok(doc::append(&doc::parse(before)?, &added)))?;
+    let (page, _) = change_body(context, arguments, page_id, tool, |before| Ok(doc::append(&doc::parse(before)?, &added)))?;
     Ok(format!(
         "Attached {} ({} bytes, {}) to page {page_id} \"{}\". Attachment id: {}",
         attachment.name, attachment.size, attachment.kind, page.title, attachment.id

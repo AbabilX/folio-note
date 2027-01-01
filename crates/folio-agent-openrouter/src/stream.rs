@@ -1,11 +1,14 @@
+use folio_agent_protocol::ToolCard;
 use serde_json::Value;
 
 const MAX_REPLY_BYTES: usize = 4 * 1024 * 1024;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum StreamPiece {
     Text(String),
     Reasoning(String),
+    /// A step the service does itself, like a web search.
+    Tool(ToolCard),
     Done,
 }
 
@@ -33,6 +36,8 @@ pub struct Completion {
     /// The reply as the service wrote it, for a service that wants it back in
     /// the next request (encrypted reasoning). Empty for the others.
     pub output_items: Vec<Value>,
+    /// How many steps the service did itself.
+    pub service_steps: usize,
 }
 
 #[derive(Default)]

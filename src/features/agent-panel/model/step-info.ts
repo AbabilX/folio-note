@@ -38,6 +38,8 @@ const FOLIO_KINDS: Record<string, StepKind> = {
   create_file: "create",
   duplicate_node: "create",
   attach_file: "create",
+  draw_picture: "create",
+  make_pdf: "create",
   create_from_template: "create",
   open_daily_note: "create",
   move_node: "move",

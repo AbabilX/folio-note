@@ -8,11 +8,14 @@ use crate::stream::{Completion, StreamPiece, StreamReader};
 use crate::tools::{McpTool, function_tools};
 use folio_agent_protocol::SetupIssue;
 use serde_json::Value;
+use std::collections::HashSet;
 use std::io::BufRead;
 use std::sync::atomic::AtomicBool;
 
 pub struct OpenRouter {
     pub api: Api,
+    /// The models that can look at pictures.
+    pub picture_models: HashSet<String>,
 }
 
 impl From<ApiError> for TurnError {
@@ -41,11 +44,15 @@ impl Provider for OpenRouter {
     }
 
     fn request_body(&self, model: &str, _thinking: Option<&str>, system_prompt: &str, messages: &[Value], tools: &[McpTool]) -> Value {
-        chat_body(model, system_prompt, messages, &function_tools(tools))
+        chat_body(model, system_prompt, messages, &function_tools(tools), self.takes_tool_pictures(model))
     }
 
     fn open_stream(&self, body: &Value, _stop: &AtomicBool) -> Result<Box<dyn BufRead + Send>, TurnError> {
         self.api.post_stream("/chat/completions", body).map_err(TurnError::from)
+    }
+
+    fn takes_tool_pictures(&self, model: &str) -> bool {
+        self.picture_models.contains(model)
     }
 
     fn reader(&self) -> Box<dyn ReplyReader> {

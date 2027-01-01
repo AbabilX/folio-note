@@ -1,6 +1,7 @@
 use quick_xml::Reader;
 use super::docx_parts::{Table, attribute, heading_level, table_markdown};
-use quick_xml::events::{BytesRef, BytesStart, Event};
+use super::office_zip::{Pictures, character_of};
+use quick_xml::events::{BytesStart, Event};
 
 #[derive(Default)]
 struct Paragraph {
@@ -18,13 +19,14 @@ struct Walker {
 }
 
 impl Walker {
-    fn start(&mut self, tag: &BytesStart) {
+    fn start(&mut self, tag: &BytesStart, pictures: &mut Pictures) {
         match tag.local_name().as_ref() {
             "p" => self.paragraph = Some(Paragraph::default()),
             "pStyle" => self.with_paragraph(|paragraph| paragraph.style = attribute(tag, "val")),
             "numPr" => self.with_paragraph(|paragraph| paragraph.list = true),
             "t" => self.in_text = true,
             "tab" | "br" | "cr" => self.add_text(" "),
+            "blip" => self.add_text(&pictures.mark(&attribute(tag, "embed")).map_or(String::new(), |mark| format!(" {mark} "))),
             "tbl" => self.open_table(),
             "tr" => self.with_outer_table(|table| table.row.clear()),
             "tc" => self.with_outer_table(|table| table.cell = Some(String::new())),
@@ -109,16 +111,6 @@ impl Walker {
         }
     }
 
-    fn reference(&mut self, reference: &BytesRef) {
-        let resolved = reference.resolve_char_ref().ok().flatten().map(String::from).or_else(|| {
-            let known = [("amp", "&"), ("lt", "<"), ("gt", ">"), ("quot", "\""), ("apos", "'")];
-            known.iter().find(|(name, _)| *name == &**reference).map(|(_, text)| text.to_string())
-        });
-        if let Some(text) = resolved {
-            self.text(&text);
-        }
-    }
-
     fn finish(self) -> String {
         let mut out = String::new();
         let mut previous_list = false;
@@ -133,19 +125,19 @@ impl Walker {
     }
 }
 
-pub fn convert(xml: &str) -> Result<String, String> {
+pub fn convert(xml: &str, pictures: &mut Pictures) -> Result<String, String> {
     let mut reader = Reader::from_str(xml);
     let mut walker = Walker::default();
     loop {
         match reader.read_event().map_err(|_| "this Word file's text is damaged and could not be read".to_string())? {
-            Event::Start(tag) => walker.start(&tag),
+            Event::Start(tag) => walker.start(&tag, pictures),
             Event::Empty(tag) => {
-                walker.start(&tag);
+                walker.start(&tag, pictures);
                 walker.end(tag.local_name().as_ref());
             }
             Event::End(tag) => walker.end(tag.local_name().as_ref()),
             Event::Text(text) => walker.text(&text.xml10_content()),
-            Event::GeneralRef(reference) => walker.reference(&reference),
+            Event::GeneralRef(reference) => walker.text(&character_of(&reference).unwrap_or_default()),
             Event::Eof => break,
             _ => {}
         }
@@ -156,6 +148,10 @@ pub fn convert(xml: &str) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn convert(xml: &str) -> Result<String, String> {
+        super::convert(xml, &mut Pictures::default())
+    }
 
     fn word(body: &str) -> String {
         format!(r#"<w:document xmlns:w="x"><w:body>{body}</w:body></w:document>"#)

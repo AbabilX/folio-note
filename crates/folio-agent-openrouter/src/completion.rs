@@ -55,6 +55,7 @@ fn read_stream(shared: &Shared, stop: &AtomicBool, reader: Box<dyn BufRead + Sen
             let event = match piece {
                 StreamPiece::Text(text) => AgentEvent::MessageDelta { item_id: text_id.clone(), text },
                 StreamPiece::Reasoning(text) => AgentEvent::ThoughtDelta { item_id: thought_id.clone(), text },
+                StreamPiece::Tool(tool) => AgentEvent::Tool { tool },
                 StreamPiece::Done => continue,
             };
             shared.emit_live(stop, event);

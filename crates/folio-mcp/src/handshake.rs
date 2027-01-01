@@ -16,7 +16,7 @@ Pages are markdown. Rich blocks (pick the one that fits; do not test syntax in t
 - page link `[Title](folio://page/<id>)`; live database: a line holding only `[Title](folio://database/<id>)`\n\
 - @YYYY-MM-DD is a date; a to-do with one shows in Tasks\n\
 After work the user should see (report, table, plan, diagram), call show_preview.\n\
-Also: batch, list_tasks, recent_pages, backlinks, set_properties, list_tags, find_pages, create_database, read_database, add_database_row, set_row_values, add_table_row, set_icon, pin_node, create_space, lock_page (agents never unlock). trash_node can be undone.";
+Also: draw_picture (SVG), make_pdf, batch, list_tasks, recent_pages, backlinks, set_properties, list_tags, find_pages, create_database, read_database, add_database_row, set_row_values, add_table_row, set_icon, pin_node, create_space, lock_page (agents never unlock). trash_node can be undone.";
 
 fn icon() -> Value {
     json!({ "src": format!("data:image/png;base64,{ICON_BASE64}"), "mimeType": "image/png", "sizes": ["64x64"] })
@@ -50,7 +50,7 @@ mod tests {
     fn instructions_name_the_overview_and_look_tools() {
         let result = initialize_result(&json!({}));
         let text = result["instructions"].as_str().unwrap();
-        for tool in ["list_tasks", "backlinks", "recent_pages", "set_icon", "pin_node", "create_space", "add_table_row", "lock_page", "set_properties", "list_tags", "find_pages", "create_database", "read_database", "add_database_row", "set_row_values", "@YYYY-MM-DD", "folio://database/"] {
+        for tool in ["list_tasks", "backlinks", "recent_pages", "set_icon", "pin_node", "create_space", "add_table_row", "lock_page", "set_properties", "list_tags", "find_pages", "create_database", "read_database", "add_database_row", "set_row_values", "make_pdf", "draw_picture", "@YYYY-MM-DD", "folio://database/"] {
             assert!(text.contains(tool), "{tool}");
         }
         assert!(text.chars().count() <= 2000);

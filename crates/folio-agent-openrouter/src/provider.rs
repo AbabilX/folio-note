@@ -34,7 +34,7 @@ pub trait Provider: Send + Sync {
     /// Sends the request once. `stop` is set when the person stopped the turn.
     fn open_stream(&self, body: &Value, stop: &AtomicBool) -> Result<Box<dyn BufRead + Send>, TurnError>;
     /// Whether a tool can show the model a picture. Otherwise it is only named.
-    fn takes_tool_pictures(&self) -> bool {
+    fn takes_tool_pictures(&self, _model: &str) -> bool {
         false
     }
     fn reader(&self) -> Box<dyn ReplyReader>;

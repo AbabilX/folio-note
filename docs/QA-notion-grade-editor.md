@@ -465,3 +465,38 @@ A link to another page of the same shared folder is drawn on the web as in the a
 - Tests first: `bun test` 2,914 pass, 0 fail, and `bunx tsc --noEmit` clean.
 - In the viewer on this computer: click, middle click and Enter open the page, the hand is shown, at 1100 and 390 px: passed. Only the light theme was looked at.
 - A link to a page that is not in the share stays plain text, so its name and id are not told to readers.
+
+## Web search for the ChatGPT agent (2027-01-01)
+
+ChatGPT can search the web with OpenAI's own `web_search`. Live pages are opened only in Bypass mode.
+
+- Tests first, then the whole Rust workspace (1,336 passed, 0 failed, 12 ignored by the suite), `bun test` (2,914 passed, 0 failed) and `bunx tsc --noEmit`: passed. The ChatGPT side was a stand-in server on this computer.
+- Access modes: all five, and a switch from Bypass to Auto in one conversation: passed.
+- A model that refuses the search still answers, also when it refuses reasoning summaries too: passed.
+- Security (script and `folio://` addresses as sources, a title or address that tries to end its link, 500 sources, very long searches): passed in tests.
+- Real ChatGPT account (the sign-in of a test copy, `gpt-6-luna`, made-up notes), run through the agent code without the app window: an English and a Bangla search in Auto, a live page in Bypass, and a follow-up question without a new search: passed. The answers had their sources as links in the text, so no `Sources:` line was added.
+- Files with the same real account and the real note tools on made-up notes: reading a picture and a PDF, making a page with a table, a to-do list and a diagram, and making a `.md` file: passed. Making a picture: failed, OpenAI answers 400 `subscription_sharing_unsupported_capability` to `image_generation`. Making a PDF: failed, `code_interpreter` is refused too and Folio Note has no tool for it. In both cases the agent said plainly that it cannot.
+- Skipped: the real app window, themes, window and font sizes, Windows, and 1,000+ simulated users. No screen was changed.
+
+## Pictures and PDFs made by an agent (2027-01-01)
+
+`draw_picture` and `make_pdf`, run on macOS in a separate test app with its own data folder, started hidden.
+
+- Tests first, then the last full run: Rust workspace 1,365 passed, 0 failed, 12 ignored; `bun test` 2,915 passed, 0 failed; `bunx tsc --noEmit` clean.
+- Real app: a page with Bangla, a table, a to-do list, a callout, math, a diagram and a picture became a 4 page A4 PDF in 1 second. It was looked at page by page: passed.
+- Real ChatGPT account (`gpt-6-luna`) in Auto mode, with one request: page, table, drawn apple and PDF, no question asked: passed.
+- Odd pages: empty, with a cover, locked, 1,000 to-dos, 400 long paragraphs, a broken diagram, broken math, a lost picture, three requests at once: passed. Nothing was left behind.
+- Security: a page with script, an iframe to a local file and a `javascript:` link still made a PDF. In tests, drawings that point to local files or addresses stayed empty, a drawing that multiplies itself was refused, and a file name could not leave its folder.
+- Windows: the printing code was only type-checked against the Windows libraries, never run. Linux: not supported.
+- Skipped: the panel's look of the two new steps, app lock on while a PDF is made, window and font sizes, 1,000+ simulated users.
+
+## Files in notes that every agent can read (2027-01-01)
+
+New: PowerPoint, spreadsheets, and the pictures inside Word and PowerPoint files. OpenRouter models that can see now get the pictures of notes too.
+
+- Real agents through Folio Note's own code, in Auto mode, with made-up files on one page (slides with a picture, Word, PDF, picture, spreadsheet with Bangla) and 7 questions: Claude Code 7 of 7, Antigravity 7 of 7, ChatGPT 7 of 7.
+- OpenRouter: only against a stand-in server: passed. No real request was sent, as that costs credits.
+- Real files of one Mac, read on that Mac only: pptx 17 of 18, xlsx 11 of 11, xls 2 of 3, docx 22 of 23, pdf 25 of 25. At least one of the failures is a lock file of Word (`~$...`).
+- Spreadsheets written by SheetJS as xlsx, xls, xlsb and ods: the same table from all four.
+- Security: damaged files, a zip that unpacks to 30 MB, a cell at XFD1048576, and links that leave the file: refused or harmless, and the server went on.
+- Skipped: scanned PDFs (no text recognition), chart numbers, .doc and .ppt: not read, and the agent is told. The app window, Windows and 1,000+ simulated users were not run.

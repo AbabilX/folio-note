@@ -36,3 +36,11 @@ pub fn tool_reply(id: &str, name: &str, arguments: &str) -> Reply {
 pub fn failed(code: &str) -> Reply {
     Reply::Stream(vec![json!({ "type": "response.failed", "response": { "error": { "code": code, "message": "secret server words" } } })])
 }
+
+pub fn search_item(action: Value) -> Value {
+    json!({ "type": "web_search_call", "id": "ws_1", "status": "completed", "action": action })
+}
+
+pub fn done(item: Value) -> Value {
+    json!({ "type": "response.output_item.done", "item": item })
+}

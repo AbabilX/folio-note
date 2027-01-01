@@ -26,7 +26,7 @@ fn tool_kinds_follow_the_folio_rules() {
 
 #[test]
 fn the_request_streams_with_usage_and_tools() {
-    let body = chat_body("openai/gpt-5", "Be kind", &[user_message("hi", &[])], &function_tools(&[tool("grep", true)]));
+    let body = chat_body("openai/gpt-5", "Be kind", &[user_message("hi", &[])], &function_tools(&[tool("grep", true)]), true);
     assert_eq!(body["model"], "openai/gpt-5");
     assert_eq!(body["stream"], true);
     assert_eq!(body["usage"]["include"], true);

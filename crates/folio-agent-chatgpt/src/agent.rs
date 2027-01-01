@@ -8,7 +8,6 @@ use folio_agent_protocol::{AgentOption, EventSink, McpServer, OptionCategory, Op
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
 
 pub const AGENT_ID: &str = "chatgpt";
 
@@ -59,6 +58,7 @@ pub fn start_chatgpt(config: ChatGptConfig, sink: EventSink) -> Result<ToolAgent
     let responses_url = format!("{}/responses", config.addresses.api);
     let account = ChatGpt::new(config.addresses, &config.data_dir);
     let (model_option, thinking) = choose_model(&account)?;
+    let provider = ChatGptProvider::new(account, responses_url, config.access.clone());
     let tool_agent = ToolAgentConfig {
         model_option,
         contexts: HashMap::new(),
@@ -70,6 +70,5 @@ pub fn start_chatgpt(config: ChatGptConfig, sink: EventSink) -> Result<ToolAgent
         rewind_at: config.rewind_at,
         access: config.access,
     };
-    let provider = ChatGptProvider { account, responses_url, without_summaries: AtomicBool::new(false) };
     ToolAgent::start(Arc::new(provider), tool_agent, sink)
 }

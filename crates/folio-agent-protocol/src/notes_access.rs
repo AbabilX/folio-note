@@ -21,7 +21,7 @@ pub const FOLIO_READ_TOOLS: [&str; 19] = [
     "show_preview",
     "read_database",
 ];
-pub const FOLIO_WRITE_TOOLS: [&str; 40] = [
+pub const FOLIO_WRITE_TOOLS: [&str; 42] = [
     "create_page",
     "create_folder",
     "create_file",
@@ -62,6 +62,8 @@ pub const FOLIO_WRITE_TOOLS: [&str; 40] = [
     "update_database_field",
     "delete_database_field",
     "add_database_view",
+    "draw_picture",
+    "make_pdf",
 ];
 const PROMPT_ALWAYS_TOOLS: [&str; 2] = ["attach_file", "delete_database_field"];
 pub const NOTES_SERVER_NAMES: [&str; 2] = ["folio", "cairn"];

@@ -24,7 +24,7 @@ fn text_thoughts_calls_and_usage_are_read() {
         json!({ "type": "response.output_text.delta", "delta": "Hi" }),
         done(sealed.clone()),
         done(call.clone()),
-        done(json!({ "type": "web_search_call" })),
+        done(json!({ "type": "something_new" })),
         json!({ "type": "response.completed", "response": { "usage": { "input_tokens": 7, "output_tokens": 3 } } }),
     ]);
     assert_eq!(pieces, [StreamPiece::Reasoning("One".into()), StreamPiece::Reasoning("\n\n".into()), StreamPiece::Text("Hi".into())]);

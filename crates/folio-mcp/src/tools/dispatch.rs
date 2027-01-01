@@ -1,4 +1,4 @@
-use super::{Context, backlinks, batch, database_create, database_fields, database_read, database_rows, database_views, edit, essentials, files, files_text, grep, lines, list, look, organize, preview, properties, property_search, read_attachment, recent, search, sections, spaces, table, table_edit, task_list, tasks, templates, trash, write};
+use super::{Context, backlinks, batch, database_create, database_fields, database_read, database_rows, database_views, draw_picture, edit, essentials, files, files_text, grep, lines, list, look, make_pdf, organize, preview, properties, property_search, read_attachment, recent, search, sections, spaces, table, table_edit, task_list, tasks, templates, trash, write};
 use serde_json::Value;
 
 pub fn run(context: &Context, name: &str, arguments: &Value) -> Result<String, String> {
@@ -30,6 +30,8 @@ pub fn run(context: &Context, name: &str, arguments: &Value) -> Result<String, S
         "trash_node" => trash::trash_node(context, arguments),
         "restore_node" => trash::restore_node(context, arguments),
         "attach_file" => files::attach_file(context, arguments),
+        "make_pdf" => make_pdf::make_pdf(context, arguments),
+        "draw_picture" => draw_picture::draw_picture(context, arguments),
         "read_attachment" => read_attachment::read_text_only(context, arguments),
         "create_space" => spaces::create_space(context, arguments),
         "rename_space" => spaces::rename_space(context, arguments),
