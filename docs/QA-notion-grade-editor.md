@@ -487,8 +487,9 @@ ChatGPT can search the web with OpenAI's own `web_search`. Live pages are opened
 - Real ChatGPT account (`gpt-6-luna`) in Auto mode, with one request: page, table, drawn apple and PDF, no question asked: passed.
 - Odd pages: empty, with a cover, locked, 1,000 to-dos, 400 long paragraphs, a broken diagram, broken math, a lost picture, three requests at once: passed. Nothing was left behind.
 - Security: a page with script, an iframe to a local file and a `javascript:` link still made a PDF. In tests, drawings that point to local files or addresses stayed empty, a drawing that multiplies itself was refused, and a file name could not leave its folder.
-- Windows: the printing code was only type-checked against the Windows libraries, never run. Linux: not supported.
-- Skipped: the panel's look of the two new steps, app lock on while a PDF is made, window and font sizes, 1,000+ simulated users.
+- Windows: the built app made a PDF and a picture on GitHub's Windows machine, and the PDF was looked at: passed, but the paper is Letter instead of A4. Every Windows build repeats this check. Linux: not supported.
+- App lock: with a PIN set and the app locked, a PDF is still made: passed (macOS).
+- Skipped: the panel's look of the two new steps, window and font sizes, 1,000+ simulated users.
 
 ## Files in notes that every agent can read (2027-01-01)
 
