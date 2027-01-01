@@ -83,7 +83,7 @@ These are the same names AbabilX Talk's desktop scripts use. Never commit them.
    ```
    git tag v0.2.0 && git push origin main v0.2.0
    ```
-2. **Windows** builds by itself: the tag starts the "Windows build" workflow (or run it by hand from the Actions tab). It uploads `folio-note-windows-0.2.0` as a workflow artifact and nothing else. It needs no secrets.
+2. **Windows** builds by itself: the tag starts the "Windows build" workflow (or run it by hand from the Actions tab). It uploads `folio-note-windows-0.2.0` as a workflow artifact and nothing else. Before that it starts the built app and has it make a PDF; the artifact `pdf-check` holds that PDF, so look at it. It needs no secrets.
 3. **macOS**, on our Mac, from a clean checkout of the tag:
    ```
    RELEASE_NOTES="What changed" bun run release:collect

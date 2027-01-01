@@ -52,6 +52,20 @@ jobs:
           FOLIO_SHARE_CDN_URL: ${{ vars.FOLIO_SHARE_CDN_URL }}
         run: bun tauri build --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.bundle.conf.json
 
+      - name: Make a PDF with the built app
+        shell: bash
+        timeout-minutes: 5
+        run: bun scripts/release/check-pdf.mjs target/x86_64-pc-windows-msvc/release/folio-note.exe src-tauri/binaries/folio-mcp-x86_64-pc-windows-msvc.exe "$APPDATA/com.lazyhumans.folionote" pdf-check.pdf
+
+      - name: Keep the PDF to look at
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-check
+          path: pdf-check.pdf
+          if-no-files-found: ignore
+          retention-days: 3
+
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:

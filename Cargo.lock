@@ -1549,7 +1549,7 @@ dependencies = [
 
 [[package]]
 name = "folio-note"
-version = "0.0.12-beta"
+version = "0.0.13-beta"
 dependencies = [
  "block2",
  "folio-account",
