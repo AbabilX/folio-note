@@ -1,3 +1,6 @@
+import { GenUI } from "../../genui";
+import { parseWidget } from "../../genui/parse-widget";
+import { widgetProblem } from "../../genui/widget-problem";
 import { NodeViewContent, NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { useState, type ReactNode } from "react";
 import { MermaidPreview } from "../mermaid/mermaid-preview";
@@ -13,11 +16,13 @@ export function CodeBlockView({ node, updateAttributes, editor, readerTool }: Co
   const isDiagram = language === "mermaid";
   const source = node.textContent;
   const [editingSource, setEditingSource] = useState(() => !source.trim());
-  const showDiagram = isDiagram && !editingSource && source.trim() !== "";
+  const widget = language === "genui" ? parseWidget(source) : null;
+  const problem = language === "genui" && !readerTool ? widgetProblem(source) : null;
+  const showDiagram = (isDiagram || widget) && !editingSource && source.trim() !== "";
   return (
     <NodeViewWrapper className="code-block" data-diagram={showDiagram ? "shown" : undefined}>
       {readerTool}
-      {isDiagram && !readerTool && (
+      {(isDiagram || widget) && !readerTool && (
         <button
           type="button"
           className="mermaid-toggle"
@@ -25,7 +30,7 @@ export function CodeBlockView({ node, updateAttributes, editor, readerTool }: Co
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setEditingSource(!editingSource)}
         >
-          {editingSource ? "Show diagram" : "Edit source"}
+          {editingSource ? (widget ? "Preview" : "Show diagram") : "Edit source"}
         </button>
       )}
       <select
@@ -44,6 +49,8 @@ export function CodeBlockView({ node, updateAttributes, editor, readerTool }: Co
         ))}
       </select>
       {isDiagram && source.trim() !== "" && <MermaidPreview source={source} onEdit={() => !readerTool && setEditingSource(true)} />}
+      {widget && showDiagram && <GenUI widget={widget} />}
+      {problem && <div className="genui-problem" contentEditable={false} role="status">{problem}</div>}
       <pre>
         <NodeViewContent<"code"> as="code" className={language ? `language-${language}` : undefined} />
       </pre>

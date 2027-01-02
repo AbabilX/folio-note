@@ -501,3 +501,37 @@ New: PowerPoint, spreadsheets, and the pictures inside Word and PowerPoint files
 - Spreadsheets written by SheetJS as xlsx, xls, xlsb and ods: the same table from all four.
 - Security: damaged files, a zip that unpacks to 30 MB, a cell at XFD1048576, and links that leave the file: refused or harmless, and the server went on.
 - Skipped: scanned PDFs (no text recognition), chart numbers, .doc and .ppt: not read, and the agent is told. The app window, Windows and 1,000+ simulated users were not run.
+
+## GenUI v1
+
+- Tests first, passed after fixes. The parser was missing, MCP instructions omitted the fence and the language picker needed JSON highlighting.
+- Agent output, partial. Completed reply rendering, incomplete fence fallback and MCP page creation passed. Visual parity and live agent readback remain unchecked.
+- Security and unusual data, unit only. Script markup escaped, unknown fields, malformed JSON, negative bars, nonfinite numbers, empty lists, 101 items and oversized input rejected. Links and paths are plain text.
+- Bangla, unit only. Mixed English and Bangla rendered to static markup.
+- Skipped because no isolated Tauri UI harness was available in this checkout. Create/edit/undo/reopen, all six themes, window and pane combinations, font variants, long Bangla wrapping, keyboard/focus and reduced motion, locked and trashed pages and concurrent writers still need app checks.
+
+## Interactive GenUI follow-up
+
+- Tests first, fixed. Missing templates, slash command, selection context and empty SVG titles were reproduced. The unit suite covers malformed data, escaping, unsupported commands, dashboard limits, chart titles, numeric sorting, filtering, print mode and agent action visibility.
+- Passed in a temporary Tauri fixture with an isolated SQLite store, real editor and viewer node views. Created a page, edited source, verified invalid input fallback, undid, saved, reloaded and reopened the app. The five source blocks matched and all nine panels mounted.
+- Passed automated layout checks at 320, 540, 900 and 1220 px content width, 12 px serif and 24 px mono in light, dark, black, nord, paper and rose. No panel overflow or identical text/background colours. Mixed Bangla and English included. Full shell pane combinations, IME, VoiceOver, visual contrast audit and physical keyboard navigation skipped because the fixture drives component controls programmatically.
+- Passed focus, Escape to clear, sorting, chart switching and selected item and filtered row attachments in the agent store. No live model call. No animation introduced. Shared viewer mounted nine panels without agent actions or editing. No public share created.
+- Passed isolated MCP PDF export. Three pages, five table rows and expanded answers. Bangla text extraction was imperfect. Glyph fidelity not manually verified.
+- Security checks passed for escaped labels, unknown actions, malformed, oversized and nested input. No new URL or file handling. Dedicated locked, trashed and simultaneous-writer widget scenarios skipped, as this fixture exercised a single editable page.
+- 1,001 sequential static render/filter cycles passed. The separate 1,001-user ChatGPT/MCP simulator failed its memory guard (339 MB halfway, 683 MB after users). No attribution to GenUI established.
+- Optimized release rerun passed with the absolute MCP executable path. 1,001 people, 11,742 requested replies, 34.8 seconds, 0 errors, 62 MB halfway and 84 MB after cleanup. The first relative-path release attempt could not start the tools in the isolated working directories.
+
+## GenUI visual refresh and note-writing guidance
+
+- Tests first. Added chart control and label assertions and MCP guidance checks. Corrected the chart test fixture to select the line template by type. All 2,890 frontend tests and the two rich block integration tests passed.
+- Isolated Tauri fixture passed source editing, undo, database reload, chart switching, selection attachment, filtering, Escape, sorting and viewer controls. Inspected a screenshot of the bilingual dashboard at reading width. Automated overflow checks passed with six themes, two fonts and four content widths.
+- Print DOM contained nine widgets, three charts, five rows and expanded details. Final printed pages, manual screen reader input, physical keyboard traversal, app relaunch, full pane combinations and concurrent or locked page editing were not rerun for this styling change.
+- Security regression checks covered escaped labels, size limits and no agent action in the public viewer. No external model request was made. The guidance is a default and agents may vary in how they follow it.
+
+## GenUI before the 0.0.14-beta release
+
+- New, tests first: Word export of widgets as headings and tables, a message under a block that cannot be drawn, and a "Check:" note to the agent that saved it (`crates/folio-mcp/src/tools/doc/genui_check.rs`, same rules as `parse-widget.ts`).
+- Found by looking at a real PDF and fixed: a line of text was cut in half between two pages, widgets touched each other, metric cards had no padding, line breaks in details were lost and the area chart was a solid block. The PDF was made again and looked at: 4 pages, Bangla and English, 60 table rows, nothing cut.
+- Passed in the real app (test copy with its own data): 9 widgets drawn, 2 broken blocks explained, no sideways overflow in light, dark, black, nord, paper and rose at the normal window size, table filter, and "Attach to agent" put its chip in the composer.
+- Security: broken, oversized, nested and unknown input refused on both sides. The note to the agent never repeats text of the block.
+- Skipped: screenshots of the app window (macOS did not allow them), the exported Word file in Word itself (its XML was checked), other window sizes for the new message, a live model call, 1,000+ simulated users, a Windows PC. Shared pages on the web show a widget as code until the Docs site gets the new viewer.

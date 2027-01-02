@@ -1,4 +1,6 @@
 import "./lib/old-storage-keys";
+import { AgentSelection } from "./features/genui/selection";
+import { attachWidget } from "./features/agent-panel/attachments/attach-widget";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { WindowsFrame } from "./app/windows-frame";
@@ -21,7 +23,7 @@ const content = isCaptureWindowRequested(window.location.search) ? (
 ) : isPdfWindow(window.location.search) ? (
   <PdfWindow />
 ) : (
-  <AppGate>{isPreviewWindow(window.location.search) ? <PreviewWindow /> : pageWindow ? <PageWindow {...pageWindow} /> : <App />}</AppGate>
+  <AppGate>{isPreviewWindow(window.location.search) ? <PreviewWindow /> : pageWindow ? <PageWindow {...pageWindow} /> : <AgentSelection.Provider value={attachWidget}><App /></AgentSelection.Provider>}</AppGate>
 );
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

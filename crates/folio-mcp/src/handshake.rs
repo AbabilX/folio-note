@@ -12,6 +12,8 @@ Pages are markdown. Rich blocks (pick the one that fits; do not test syntax in t
 - toggle: `<details><summary>Title</summary>`, blank line, text, blank line, `</details>`\n\
 - columns, each mark on its own line: `::::columns`, `:::column` text `:::` (2 or 3), `::::`\n\
 - math `$x$`; `$$` block; ```mermaid diagram\n\
+- Lead with the takeaway. Use short headings, plain language and space. Pick one useful visual per idea. Avoid repeated data and decoration. Keep simple notes short.\n\
+- For visual summaries use a ```genui fence with JSON like {\"version\":1,\"type\":\"bars\",\"title\":\"Tasks\",\"items\":[{\"label\":\"Done\",\"value\":4}]}. Use 1-100 items. Nonnegative numbers for bars/line/area/pie/comparison (also previous for comparison), text or numbers for metrics/details. Instead of items use columns (names) and rows (cell arrays) for table, or widgets (1-12 complete non-dashboard objects) for dashboard. No extra fields.\n\
 - colour: `<span data-color=\"red\">`, `<mark data-color=\"yellow\">`\n\
 - page link `[Title](folio://page/<id>)`; live database: a line holding only `[Title](folio://database/<id>)`\n\
 - @YYYY-MM-DD is a date; a to-do with one shows in Tasks\n\

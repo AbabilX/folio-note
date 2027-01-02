@@ -1,3 +1,4 @@
+import { templates } from "../../genui/templates";
 import type { SlashItem, SlashItemId } from "./slash-items";
 
 const GROUPS = ["Basic", "Lists", "Media", "Database", "Layout", "Advanced"] as const;
@@ -39,6 +40,8 @@ const GROUP_OF: Record<SlashItemId, SlashGroup> = {
   mathBlock: "Advanced",
   mathInline: "Advanced",
   mermaid: "Advanced",
+  genui: "Advanced",
+  ...Object.fromEntries(templates.map((_, index) => [`genui-${index}`, "Advanced" as const])),
 };
 
 export function groupOf(item: SlashItem): SlashGroup {

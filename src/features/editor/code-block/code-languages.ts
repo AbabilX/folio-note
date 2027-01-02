@@ -26,7 +26,7 @@ export interface CodeLanguage {
 }
 
 export const codeLowlight = createLowlight({
-  bash, c, cpp, css, dart, diff, go, java, javascript, json, kotlin, markdown, python, r, rust, sql, swift, typescript, xml, yaml,
+  bash, c, cpp, css, dart, diff, genui: json, go, java, javascript, json, kotlin, markdown, python, r, rust, sql, swift, typescript, xml, yaml,
 });
 
 export const CODE_LANGUAGES: CodeLanguage[] = [
@@ -36,6 +36,7 @@ export const CODE_LANGUAGES: CodeLanguage[] = [
   { id: "css", label: "CSS" },
   { id: "dart", label: "Dart" },
   { id: "diff", label: "Diff" },
+  { id: "genui", label: "GenUI" },
   { id: "go", label: "Go" },
   { id: "html", label: "HTML" },
   { id: "java", label: "Java" },

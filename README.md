@@ -82,3 +82,23 @@ Folio Note works without an account. Signing in only shows who you are: name, us
 - The place and camera are taken out of JPEG, PNG and WebP pictures. Other files are sent as they are.
 
 "Open in Folio Note" on a shared page (`folionote://share/<code>`), or Settings → Data → Import → **Open a shared link**, saves a copy of somebody's page here. That needs no account. The code is in `crates/folio-share`.
+
+## GenUI in pages and agent replies
+
+Ask the agent to “show completed tasks by day as GenUI bars” or select GenUI in a code block, paste the JSON below and choose Preview. Edit source changes the saved JSON. Older clients can still read the fenced code.
+
+```genui
+{"version":1,"type":"bars","title":"Completed tasks","items":[{"label":"Monday","value":3},{"label":"Tuesday","value":7}]}
+```
+
+Type `/genui` on an empty line to choose a template. The first choice inserts a dashboard. Edit source updates the note. Chart switches, selections, expanded answers, filters and sorting are temporary.
+
+- Use `bars`, `line`, `area` or `pie` for nonnegative numbers. Switch the chart using the menu above the plot. Select one or more labels to focus on those items.
+- Use `comparison` with a nonnegative number in both `value` and `previous` on each item.
+- Use `metrics` and `details` with text or finite numbers.
+- Use `table` with `columns` (1–12 names) and `rows` (up to 1,000 arrays of text or numbers, one cell per column) in place of `items`. Sort using column headings, filter across columns and press Escape to clear. Show more adds 25 rows.
+- Use `dashboard` with `widgets` in place of `items`. Include 1–12 complete widgets, each with its version, title and type. Nested dashboards are unsupported.
+
+In the main desktop window **Attach to agent** adds a text attachment to the composer. It contains the selected items, or all items when none are selected. Tables attach only displayed rows in their current order. Check the count and any other page context in the composer before sending. Try asking “Compare these values and return a GenUI chart.” Nothing is sent automatically. Shared readers can explore the data locally. PDF exports show the saved chart, all rows and expanded answers.
+
+Each widget uses exactly the fields for its type. The title and labels allow 200 UTF-16 units each, column names 100, text values 2,000 and the entire fence body 65,536. Use 1–100 items per series. Invalid input stays visible as code with a line that says what is wrong, and an agent that saves such a block is told in the answer of its tool. Word exports have the titles and numbers as headings and tables. Widgets show snapshots and cannot execute scripts, fetch data or change notes.

@@ -8,6 +8,7 @@ import { inlineRuns, plainText } from "./inline-runs";
 import { listBlocks } from "./list-blocks";
 import { paragraphStyle } from "./paragraph-style";
 import { tableBlock } from "./table-block";
+import { widgetBlocks } from "./widget-blocks";
 
 const HEADINGS = [
   HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3,
@@ -22,6 +23,11 @@ function textParagraph(node: JSONContent, context: BlockContext, prefix = ""): P
 function headingParagraph(node: JSONContent, context: BlockContext): Paragraph {
   const level = Math.min(Math.max(Number(node.attrs?.level) || 1, 1), 6);
   return new Paragraph({ ...paragraphStyle(context), heading: HEADINGS[level - 1], children: inlineRuns(node.content) });
+}
+
+function codeBlocks(node: JSONContent, context: BlockContext): DocxBlock[] {
+  const widget = node.attrs?.language === "genui" ? widgetBlocks(plainText(node)) : null;
+  return widget ? widget.flatMap((block) => blockToDocx(block, context)) : [codeParagraph(node, context)];
 }
 
 function codeParagraph(node: JSONContent, context: BlockContext): Paragraph {
@@ -52,7 +58,7 @@ export function blockToDocx(node: JSONContent, context: BlockContext): DocxBlock
     case "paragraph": return [textParagraph(node, context)];
     case "heading": return [headingParagraph(node, context)];
     case "callout": return [textParagraph(node, context, `${lookOf(node.attrs?.icon).icon} `)];
-    case "codeBlock": return [codeParagraph(node, context)];
+    case "codeBlock": return codeBlocks(node, context);
     case "mathBlock": return [codeParagraph({ content: [{ type: "text", text: String(node.attrs?.latex ?? "") }] }, context)];
     case "details": return toggleBlocks(node, context);
     case "horizontalRule": return [ruleParagraph()];

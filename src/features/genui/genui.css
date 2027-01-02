@@ -1,0 +1,162 @@
+.genui {
+  --ink: color-mix(in srgb, var(--text) 72%, var(--surface));
+  --wash: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --plot: #128571;
+  --picked: color-mix(in srgb, var(--plot) 13%, var(--surface));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-content: start;
+  padding: clamp(14px, 3%, 24px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  color: var(--text);
+  background: var(--surface);
+  font: 400 0.94em/1.45 var(--font, system-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.genui, .genui * { box-sizing: border-box; min-width: 0; }
+:is([data-theme="dark"], [data-theme="black"], [data-theme="nord"]) .genui { --plot: #51c7ac; }
+.code-block > .genui { margin-top: 40px; }
+.genui-problem { padding: 10px 150px 6px 12px; color: var(--danger); font-size: 13px; user-select: none; }
+.genui .gu-title { font-size: 1.05em; font-weight: 600; letter-spacing: -.02em; }
+.genui[data-widget="dashboard"] > .gu-title { font-size: 1.32em; letter-spacing: -.035em; }
+.genui-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+}
+.genui-panels .genui {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 18px 0 0;
+  font-size: 1em;
+}
+.genui-panels > :is([data-widget="metrics"], [data-widget="table"], :last-child:nth-child(even)) {
+  grid-column: 1 / -1;
+}
+.genui .gu-heading, .genui .gu-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gu-actions:empty { display: none; }
+.genui :is(button, input) {
+  color: inherit;
+  font: inherit;
+  border-radius: 9px;
+  background: transparent;
+  border: 0;
+  padding: 6px 8px;
+  cursor: pointer;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.genui :focus-visible { outline: 2px solid var(--plot); outline-offset: -2px; }
+.genui button:hover, .genui tr:hover { background: var(--wash); }
+.genui .gu-views { display: flex; padding: 3px; background: var(--wash); border-radius: 10px; flex-wrap: wrap; }
+.genui .gu-views button { display: grid; place-items: center; padding: 7px; color: var(--ink); border-radius: 7px; }
+.gu-views svg { width: 16px; height: 16px; }
+.genui .gu-views [aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px #0002;
+}
+.gu-plot { position: relative; color: var(--plot); }
+.gu-plot > svg { display: block; width: 100%; }
+.gu-plot rect, .genui-pie circle { cursor: pointer; }
+.gu-tip {
+  position: absolute;
+  top: -12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: var(--text);
+  color: var(--surface);
+  padding: 5px 9px;
+  font-size: .85em;
+  border-radius: 7px;
+  width: max-content;
+  max-width: 55%;
+}
+.gu-distribution { display: grid; align-items: center; gap: 14px; }
+.genui-pie { width: min(100%, 158px); justify-self: center; }
+@container (min-width: 340px) {
+  .gu-distribution { grid-template-columns: 36% 1fr; }
+}
+.gu-items { display: grid; gap: 4px; }
+.genui-row button, .genui-row:not(:has(button)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: start;
+  gap: 6px;
+}
+.genui-row strong { font-weight: 600; }
+.genui-row small, .gu-label { color: var(--ink); font-weight: 400; }
+.genui-row i { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; }
+.genui-row button[aria-pressed="true"] { background: var(--picked); box-shadow: inset 0 0 0 1px var(--plot); }
+.genui-track { width: 100%; display: grid; gap: 3px; background: var(--wash); border-radius: 5px; }
+.genui-track > span { height: 8px; border-radius: 5px; background: var(--plot); }
+.gu-items[data-view="metrics"] { grid-template-columns: repeat(auto-fit, minmax(min(100%,130px),1fr)); gap: 10px; }
+.gu-items[data-view="metrics"] .genui-row { background: var(--wash); border-radius: 12px; }
+.gu-items[data-view="metrics"] button { padding: 14px; height: 100%; }
+.gu-items[data-view="metrics"] strong { font-size: 1.7em; letter-spacing: -.04em; }
+.gu-items:is([data-view="metrics"], [data-compact="true"]) :is(button, .genui-row:not(:has(button))) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.gu-items[data-compact="true"] { grid-template-columns: repeat(auto-fit,minmax(min(100%,42px),1fr)); }
+.gu-items[data-compact="true"] button { align-items: center; padding: 4px; gap: 1px; }
+.gu-items[data-compact="true"] .gu-label { font-size: .85em; }
+.genui .gu-actions button, .genui .genui-attach { color: var(--ink); font-size: .87em; }
+.genui .genui-attach { justify-self: end; margin-left: auto; border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; }
+.genui summary { padding: 10px 0; cursor: pointer; font-weight: 500; }
+.genui details + details { border-top: 1px solid var(--border); }
+.genui details > div { padding: 0 0 12px; color: var(--ink); white-space: pre-wrap; }
+.gu-answer > div { color: var(--ink); white-space: pre-wrap; }
+.genui input[type="search"] { background: var(--wash); padding: 10px 14px; cursor: text; width: 100%; }
+.genui-scroll { overflow: auto; }
+.genui .genui-scroll table { width: 100%; table-layout: auto; border-collapse: collapse; }
+.genui .genui-scroll :is(th, td) {
+  padding: 10px 8px;
+  min-width: 6em;
+  text-align: start;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.genui .genui-scroll th button { padding: 0; color: var(--ink); font-weight: 500; }
+@media print {
+  #folio-print-root .genui {
+    --text: #172034;
+    --surface: white;
+    --accent: #2455a0;
+    --border: #cbd2dc;
+    /* A size container cannot break between pages: the printer would cut through its text. */
+    container-type: normal;
+    display: block;
+    margin-block: 14px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #folio-print-root .genui-panels { display: block; }
+  #folio-print-root .genui > * { margin-block: 6px; }
+  #folio-print-root .genui-panels .genui { margin-block: 0; padding-bottom: 14px; }
+  #folio-print-root .gu-distribution { grid-template-columns: 36% 1fr; }
+  #folio-print-root .gu-items[data-view="metrics"] .genui-row { padding: 10px 14px; }
+  #folio-print-root :is(.genui-row, .gu-answer, .gu-plot, .genui-pie, .genui-scroll tr),
+  #folio-print-root .genui:not([data-widget="table"], [data-widget="dashboard"]) { break-inside: avoid; }
+  #folio-print-root .gu-title { break-after: avoid; }
+  #folio-print-root .genui-scroll { overflow: visible; }
+  #folio-print-root .genui-scroll table { table-layout: fixed; }
+  #folio-print-root .genui-scroll :is(th, td) { min-width: 0; }
+}

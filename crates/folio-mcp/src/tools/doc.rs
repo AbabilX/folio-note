@@ -1,6 +1,7 @@
 use super::Context;
 
-pub mod link_check;
+mod genui_check;
+mod link_check;
 use folio_markdown::{AttachmentInfo, doc_to_markdown, doc_to_text, markdown_to_doc};
 use serde_json::{Value, json};
 
@@ -43,6 +44,11 @@ pub fn attachment_info(context: &Context, reference: &str) -> Option<AttachmentI
 
 pub fn from_markdown(context: &Context, markdown: &str) -> Value {
     markdown_to_doc(markdown, &|reference| attachment_info(context, reference))
+}
+
+/// What an agent should look at again after a write: links to nothing and widgets that cannot be drawn.
+pub fn check_note(context: &Context, before: &str, after: &str) -> String {
+    link_check::note(context, before, after) + &genui_check::note(before, after)
 }
 
 fn blocks(doc: &Value) -> Vec<Value> {

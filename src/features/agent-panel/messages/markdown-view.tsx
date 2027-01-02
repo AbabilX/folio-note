@@ -1,3 +1,5 @@
+import { GenUI } from "../../genui";
+import { parseWidget } from "../../genui/parse-widget";
 import { type Block, parseBlocks } from "../model/markdown";
 import { InlineText } from "./inline-text";
 import { MarkdownTable } from "./markdown-table";
@@ -8,8 +10,11 @@ function BlockView({ block }: { block: Block }) {
       return <div className={`ap-md-h ap-md-h${Math.min(block.level, 3)}`}><InlineText text={block.text} /></div>;
     case "paragraph":
       return <p><InlineText text={block.text} /></p>;
-    case "code":
+    case "code": {
+      const widget = block.genui && parseWidget(block.text);
+      if (widget) return <GenUI widget={widget} />;
       return <pre><code>{block.text}</code></pre>;
+    }
     case "quote":
       return <blockquote><InlineText text={block.text} /></blockquote>;
     case "rule":

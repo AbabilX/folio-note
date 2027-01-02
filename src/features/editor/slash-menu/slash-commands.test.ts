@@ -54,3 +54,11 @@ describe("slash dates and page links", () => {
     expect(typed("linkToPage")).toBe("Due [[");
   });
 });
+
+test("GenUI slash command inserts a dashboard", () => {
+  const editor = headlessEditor(paragraph("/genui"));
+  runSlashItem(editor, {from:1,to:7}, "genui", () => {});
+  const [block] = codeBlocks(editor);
+  expect(block.language).toBe("genui");
+  expect(JSON.parse(block.text).type).toBe("dashboard");
+});

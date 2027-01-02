@@ -1,7 +1,7 @@
 export type Block =
   | { type: "heading"; level: number; text: string }
   | { type: "paragraph"; text: string }
-  | { type: "code"; text: string }
+  | { type: "code"; text: string; genui?: boolean }
   | { type: "quote"; text: string }
   | { type: "rule" }
   | { type: "list"; ordered: boolean; items: { text: string; checked: boolean | null }[] }
@@ -67,7 +67,8 @@ export function parseBlocks(markdown: string): Block[] {
       index += 1;
     } else if (line.trimStart().startsWith("```")) {
       const body = takeWhile(lines, index + 1, (next) => !next.trimStart().startsWith("```"));
-      blocks.push({ type: "code", text: body.join("\n") });
+      const genui = line.trim() === "```genui" && lines[index + body.length + 1]?.trim() === "```";
+      blocks.push({ type: "code", text: body.join("\n"), ...(genui && { genui }) });
       index += body.length + 2;
     } else if (/^#{1,6}\s/.test(line)) {
       const hashes = line.match(/^#+/)![0].length;

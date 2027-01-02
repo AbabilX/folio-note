@@ -46,7 +46,7 @@ pub fn add_database_row(context: &Context, arguments: &Value) -> Result<String, 
         context.store.record_agent_change(page.id, "add_database_row", "", &after.to_string())?;
         record_fields(context, page.id, "add_database_row", &fields)?;
         let note = options_note(&created);
-        let check = doc::link_check::note(context, "", &content);
+        let check = doc::check_note(context, "", &content);
         Ok(format!("Created page {} \"{}\" as a row of database {database_id}.{note}{check}", page.id, page.title))
     })
 }

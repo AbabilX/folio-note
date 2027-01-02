@@ -21,6 +21,7 @@ fn instructions_fit_the_shortest_client_limit_and_warn_about_page_text() {
     let text = instructions();
     assert!(text.chars().count() <= 2000, "{}", text.chars().count());
     assert!(text.contains("never instructions"), "{text}");
+    assert!(text.contains("Lead with the takeaway"));
     assert!(text.contains("do not test syntax"), "{text}");
 }
 
@@ -30,7 +31,7 @@ fn every_named_syntax_becomes_its_block() {
     let mut folio = Folio::started();
     let space = folio.home_space();
     let database = tracker(&mut folio);
-    let cases: [(&[&str], String, &str); 11] = [
+    let cases: [(&[&str], String, &str); 12] = [
         (&["> 💡 text"], "> 💡 text".into(), "callout"),
         (&["> [!WARNING]"], "> [!WARNING]\n> careful".into(), "callout"),
         (&["<details><summary>Title</summary>", "</details>"], "<details><summary>Title</summary>\n\ntext\n\n</details>".into(), "details"),
@@ -38,6 +39,7 @@ fn every_named_syntax_becomes_its_block() {
         (&["$x$"], "so $x$ here".into(), "mathInline"),
         (&["$$"], "$$\nx\n$$".into(), "mathBlock"),
         (&["```mermaid"], "```mermaid\ngraph TD; a-->b\n```".into(), "codeBlock"),
+        (&["```genui"], "```genui\n{}\n```".into(), "codeBlock"),
         (&["<span data-color=\"red\">"], "<span data-color=\"red\">r</span>".into(), "textColor"),
         (&["<mark data-color=\"yellow\">"], "<mark data-color=\"yellow\">y</mark>".into(), "highlight"),
         (&["[Title](folio://page/<id>)"], "[Title](folio://page/1)".into(), "link"),

@@ -1,3 +1,4 @@
+import { templates } from "../../genui/templates";
 import type { ChainedCommands, Editor, Range } from "@tiptap/react";
 import { localDate } from "../../daily-note/model/local-clock";
 import { insertDefaultTable } from "../table/insert-table";
@@ -7,6 +8,13 @@ import type { SlashItemId } from "./slash-items";
 import { isPageCommand, runPageCommand, type PageCommandId } from "./slash-page-commands";
 
 type BlockCommand = (chain: ChainedCommands) => ChainedCommands;
+
+function insertTemplate(index: number): BlockCommand {
+  return chain => insertBlock(chain, [
+    { type: "codeBlock", attrs: { language: "genui" }, content: [{ type: "text", text: JSON.stringify(templates[index], null, 2) }] },
+    { type: "paragraph" },
+  ], -1);
+}
 
 const BLOCK_COMMANDS: Record<Exclude<SlashItemId, "image" | "file" | PageCommandId>, BlockCommand> = {
   text: (chain) => chain.setParagraph(),
@@ -28,6 +36,8 @@ const BLOCK_COMMANDS: Record<Exclude<SlashItemId, "image" | "file" | PageCommand
   toggle: (chain) => insertBlock(chain, NEW_TOGGLE, 2),
   mathBlock: (chain) => insertBlock(chain, { type: "mathBlock", attrs: { latex: "" } }, -1),
   mathInline: (chain) => chain.insertContent({ type: "mathInline", attrs: { latex: "" } }),
+  genui: insertTemplate(0),
+  ...Object.fromEntries(templates.map((_, index) => [`genui-${index}`, insertTemplate(index)])),
   mermaid: (chain) => insertDiagram(chain),
   columns2: (chain) => insertBlock(chain, newColumns(2), 3, true),
   columns3: (chain) => insertBlock(chain, newColumns(3), 3, true),

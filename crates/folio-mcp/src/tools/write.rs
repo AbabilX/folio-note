@@ -28,7 +28,7 @@ pub fn create_page(context: &Context, arguments: &Value) -> Result<String, Strin
     }
     let after = json!({ "node": page, "content": content }).to_string();
     context.store.record_agent_change(page.id, "create_page", "", &after)?;
-    let check = doc::link_check::note(context, "", &content);
+    let check = doc::check_note(context, "", &content);
     Ok(format!("Created page {} \"{}\" in space {space_id}.{check}", page.id, page.title))
 }
 
@@ -45,7 +45,7 @@ pub fn change_body(
         let after = new_doc(before)?;
         let unchanged = doc::parse(before).as_ref() == Ok(&after);
         let content = (!unchanged).then(|| doc::to_content(&after));
-        check = content.as_deref().map(|content| doc::link_check::note(context, before, content)).unwrap_or_default();
+        check = content.as_deref().map(|content| doc::check_note(context, before, content)).unwrap_or_default();
         Ok(content)
     })?;
     Ok((page, check))

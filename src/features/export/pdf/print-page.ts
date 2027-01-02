@@ -1,6 +1,7 @@
 import { getHTMLFromFragment, type Editor, type JSONContent } from "@tiptap/react";
 import { renderMathIn } from "../../editor/math/render-latex";
 import { fillAttachments } from "./print-attachments";
+import { drawWidgets } from "./print-genui";
 import { drawDiagrams } from "./print-diagrams";
 import { liftHeaderRows, shrinkWideTables } from "./print-tables";
 import "./print.css";
@@ -27,6 +28,7 @@ function buildPrintView(editor: Editor, page: JSONContent, title: string, cover:
   body.innerHTML = getHTMLFromFragment(editor.schema.nodeFromJSON(page).content, editor.schema);
   body.querySelectorAll("input").forEach((input) => input.setAttribute("disabled", ""));
   liftHeaderRows(body);
+  drawWidgets(body);
   shrinkWideTables(body);
   root.append(heading, body);
   if (cover) root.prepend(cover);
