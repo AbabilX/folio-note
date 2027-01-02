@@ -2,8 +2,9 @@ use super::{Context, args, call, is_known, preview_launch};
 use serde_json::{Value, json};
 
 const MAX_CALLS: usize = 50;
-/// Waits for the app, which cannot write while a batch holds the notes.
-const ONLY_ALONE: &str = "make_pdf";
+/// make_pdf waits for the app, which cannot write while a batch holds the notes.
+/// delete_database_field deletes for good, so the other app must see it and may ask first.
+const ONLY_ALONE: [&str; 2] = ["make_pdf", "delete_database_field"];
 
 pub fn batch(context: &Context, arguments: &Value) -> Result<String, String> {
     let Some(calls) = arguments["calls"].as_array() else {
@@ -14,8 +15,8 @@ pub fn batch(context: &Context, arguments: &Value) -> Result<String, String> {
     }
     for (index, entry) in calls.iter().enumerate() {
         let tool = entry["tool"].as_str().unwrap_or_default();
-        if tool == ONLY_ALONE {
-            return Err(format!("call {}: {ONLY_ALONE} cannot run in a batch; call it on its own. Nothing ran.", index + 1));
+        if ONLY_ALONE.contains(&tool) {
+            return Err(format!("call {}: {tool} cannot run in a batch; call it on its own. Nothing ran.", index + 1));
         }
         if tool == "batch" || !is_known(tool) {
             return Err(format!("call {}: \"{tool}\" is not a tool batch can run (a batch cannot hold another batch). Nothing ran.", index + 1));

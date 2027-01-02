@@ -535,3 +535,11 @@ New: PowerPoint, spreadsheets, and the pictures inside Word and PowerPoint files
 - Passed in the real app (test copy with its own data): 9 widgets drawn, 2 broken blocks explained, no sideways overflow in light, dark, black, nord, paper and rose at the normal window size, table filter, and "Attach to agent" put its chip in the composer.
 - Security: broken, oversized, nested and unknown input refused on both sides. The note to the agent never repeats text of the block.
 - Skipped: screenshots of the app window (macOS did not allow them), the exported Word file in Word itself (its XML was checked), other window sizes for the new message, a live model call, 1,000+ simulated users, a Windows PC. Shared pages on the web show a widget as code until the Docs site gets the new viewer.
+
+## Writes from agents in other apps (2027-01-03)
+
+- Cause: no tool sent `openWorldHint`, so Codex treated every write as one that may reach the internet and refused it with "MCP tool call requires approval, but approval policy is never". Folio Note never received the call.
+- Fixed, tests first: every tool says `openWorldHint: false` (the connector makes no network calls), `trash_node` is no longer marked destructive because the user can restore the item for 30 days, and `delete_database_field`, which deletes for good, keeps its mark and no longer runs inside `batch`.
+- Passed with the real Codex 0.180.0 (policy `never`) on an empty test notebook: refused before the change; after it, create space, page and database, add a field, append, edit, trash, restore and batch all worked. `delete_database_field` was still refused by Codex.
+- Passed: 1,293 Rust tests (9 ignored) and 2,900 frontend tests. Eight tries to get `delete_database_field` through `batch` failed, and a locked page stayed locked.
+- Skipped: the Tauri app's own crate tests, themes, sizes and fonts (no screen changed), the ChatGPT, Claude and Gemini desktop apps, a Windows PC, 1,000+ simulated users.

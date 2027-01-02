@@ -9,7 +9,7 @@ pub fn tool(name: &str, description: &str, properties: Value, required: &[&str],
             "properties": properties,
             "required": required
         },
-        "annotations": { "readOnlyHint": read_only, "destructiveHint": false }
+        "annotations": { "readOnlyHint": read_only, "destructiveHint": false, "openWorldHint": false }
     })
 }
 

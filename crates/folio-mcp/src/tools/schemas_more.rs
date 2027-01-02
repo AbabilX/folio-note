@@ -26,15 +26,13 @@ fn edit_page_tool() -> Value {
 }
 
 fn trash_tool() -> Value {
-    let mut trash = tool(
+    tool(
         "trash_node",
         "Move a page, folder or file (with everything inside it) to Folio Note's Trash. Nothing is deleted: the user can restore it for 30 days. Locked pages are refused.",
         json!({ "node_id": id_field("Id of the page, folder or file.") }),
         &["node_id"],
         false,
-    );
-    trash["annotations"]["destructiveHint"] = json!(true);
-    trash
+    )
 }
 
 pub fn more_tools() -> Vec<Value> {
@@ -85,7 +83,7 @@ pub fn more_tools() -> Vec<Value> {
         ),
         tool(
             "batch",
-            "Run up to 50 tool calls in one request, in order. Stops at the first error unless continue_on_error is true. Each result is headed `### n. tool`. Use atomic true when the calls only make sense together: if one fails, none is saved.",
+            "Run up to 50 tool calls in one request, in order. Stops at the first error unless continue_on_error is true. Each result is headed `### n. tool`. Use atomic true when the calls only make sense together: if one fails, none is saved. make_pdf and delete_database_field only run on their own.",
             json!({
                 "calls": { "type": "array", "maxItems": 50, "items": { "type": "object", "properties": { "tool": { "type": "string" }, "arguments": { "type": "object" } }, "required": ["tool"] } },
                 "continue_on_error": flag("Keep going after a failed call. Default false."),
